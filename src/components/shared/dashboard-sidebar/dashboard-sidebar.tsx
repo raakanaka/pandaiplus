@@ -1,10 +1,37 @@
 import { cn } from "@/lib/utils";
 import { Link, useLocation } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { BookLock, Home, Settings, SquareUserRound } from "lucide-react";
+import { BookLock, Home, Settings, SquareUserRound, FileText } from "lucide-react";
 import { NavUser } from "./nav-user";
 import { NavOrganization } from "./nav-organization";
 import { LogoLink } from "../logo";
+
+const navItems = [
+  {
+    name: "Dashboard",
+    href: "/app",
+    icon: Home,
+  },
+  {
+    name: "Tests",
+    href: "/app/tests",
+    icon: FileText,
+  },
+  {
+    name: "Questions",
+    href: "/app/questions",
+    icon: BookLock,
+  },
+  {
+    name: "Participants",
+    href: "/app/participants",
+    icon: SquareUserRound,
+  },
+  {
+    name: "Settings",
+    href: "/app/settings",
+    icon: Settings,
+  },
+];
 
 const DashboardSidebar = ({ className }: { className?: string }) => {
   const pathname = useLocation({
@@ -12,52 +39,21 @@ const DashboardSidebar = ({ className }: { className?: string }) => {
       return state.pathname;
     },
   });
-  const [activeItem, setActiveItem] = useState("/dashboard");
 
-  const navItems = [
-    {
-      name: "Dashboard",
-      href: "/app",
-      icon: Home,
-    },
-    {
-      name: "Questions",
-      href: "/app/questions",
-      icon: BookLock,
-    },
-    {
-      name: "Participants",
-      href: "/app/participants",
-      icon: SquareUserRound,
-    },
-    {
-      name: "Settings",
-      href: "/app/settings",
-      icon: Settings,
-    },
-  ];
+  // Determine active item based on current pathname
+  const getActiveItem = () => {
+    // Exact match first
+    if (pathname === "/app") return "/app";
+    
+    // Find the best matching nav item (longest matching path wins)
+    const matchingItem = navItems
+      .filter(item => pathname.startsWith(item.href))
+      .sort((a, b) => b.href.length - a.href.length)[0];
+    
+    return matchingItem?.href || "/app";
+  };
 
-  useEffect(() => {
-    // Set active item based on pathname or keep it as state for demo
-    if (pathname) {
-      // Special case for /dashboard - only active for /dashboard or /dashboard/test/*
-      if (pathname === "/app" || pathname.startsWith("/app/test")) {
-        setActiveItem("/app");
-      }
-      // For other routes, find matching nav items
-      else {
-        const matchingItem = navItems
-          .filter(
-            (item) => item.href !== "/app" && pathname.startsWith(item.href)
-          )
-          .sort((a, b) => b.href.length - a.href.length)[0];
-
-        if (matchingItem) {
-          setActiveItem(matchingItem.href);
-        }
-      }
-    }
-  }, [pathname, navItems]);
+  const activeItem = getActiveItem();
 
   return (
     <div className={cn("flex flex-col", className)}>

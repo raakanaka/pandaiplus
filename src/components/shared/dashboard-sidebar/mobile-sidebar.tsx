@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { Link, useLocation } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { BookLock, Home, Settings, SquareUserRound, Menu } from "lucide-react";
+import { useState } from "react";
+import { BookLock, Home, Settings, SquareUserRound, Menu, FileText } from "lucide-react";
 import { NavUser } from "./nav-user";
 import { NavOrganization } from "./nav-organization";
 import { LogoLink } from "../logo";
@@ -13,55 +13,56 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 
+const navItems = [
+  {
+    name: "Dashboard",
+    href: "/app",
+    icon: Home,
+  },
+  {
+    name: "Tests",
+    href: "/app/tests",
+    icon: FileText,
+  },
+  {
+    name: "Questions",
+    href: "/app/questions",
+    icon: BookLock,
+  },
+  {
+    name: "Participants",
+    href: "/app/participants",
+    icon: SquareUserRound,
+  },
+  {
+    name: "Settings",
+    href: "/app/settings",
+    icon: Settings,
+  },
+];
+
 const MobileSidebar = ({ className }: { className?: string }) => {
   const pathname = useLocation({
     select(state) {
       return state.pathname;
     },
   });
-  const [activeItem, setActiveItem] = useState("/dashboard");
   const [open, setOpen] = useState(false);
 
-  const navItems = [
-    {
-      name: "Dashboard",
-      href: "/app",
-      icon: Home,
-    },
-    {
-      name: "Questions",
-      href: "/app/questions",
-      icon: BookLock,
-    },
-    {
-      name: "Participants",
-      href: "/app/participants",
-      icon: SquareUserRound,
-    },
-    {
-      name: "Settings",
-      href: "/app/settings",
-      icon: Settings,
-    },
-  ];
+  // Determine active item based on current pathname
+  const getActiveItem = () => {
+    // Exact match first
+    if (pathname === "/app") return "/app";
+    
+    // Find the best matching nav item (longest matching path wins)
+    const matchingItem = navItems
+      .filter(item => pathname.startsWith(item.href))
+      .sort((a, b) => b.href.length - a.href.length)[0];
+    
+    return matchingItem?.href || "/app";
+  };
 
-  useEffect(() => {
-    if (pathname) {
-      if (pathname === "/app" || pathname.startsWith("/app/test")) {
-        setActiveItem("/app");
-      } else {
-        const matchingItem = navItems
-          .filter(
-            (item) => item.href !== "/app" && pathname.startsWith(item.href)
-          )
-          .sort((a, b) => b.href.length - a.href.length)[0];
-
-        if (matchingItem) {
-          setActiveItem(matchingItem.href);
-        }
-      }
-    }
-  }, [pathname]);
+  const activeItem = getActiveItem();
 
   return (
     <div className={cn("sticky top-0 z-50 bg-background border-b px-4 py-3", className)}>

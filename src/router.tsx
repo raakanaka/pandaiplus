@@ -7,7 +7,7 @@ import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { routerWithQueryClient } from "@tanstack/react-router-with-query";
 import { ConvexQueryCacheProvider } from "convex-helpers/react/cache";
 
-export function createRouter() {
+export function getRouter() {
   const CONVEX_URL = import.meta.env.VITE_CONVEX_URL as string;
   if (!CONVEX_URL) {
     throw new Error("VITE_CONVEX_URL is not set");
@@ -50,8 +50,9 @@ export function createRouter() {
   return router;
 }
 
+
 declare module "@tanstack/react-router" {
   interface Register {
-    router: ReturnType<typeof createRouter>;
+    router: ReturnType<typeof getRouter>;
   }
 }

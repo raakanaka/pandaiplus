@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProfileImageUpload } from "@/components/shared/profile-image-upload";
 import { api } from "@convex/_generated/api";
 import type { FunctionReturnType } from "convex/server";

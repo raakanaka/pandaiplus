@@ -139,7 +139,7 @@ const organizerAppQuestionsDetailsRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof participantRouteRouteWithChildren
+  '/': typeof IndexRoute
   '/pricing': typeof PricingRoute
   '/use-cases': typeof UseCasesRoute
   '/app': typeof organizerAppRouteRouteWithChildren
@@ -160,7 +160,7 @@ export interface FileRoutesByFullPath {
   '/s/$testId': typeof participantSTestIdIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof participantRouteRouteWithChildren
+  '/': typeof IndexRoute
   '/pricing': typeof PricingRoute
   '/use-cases': typeof UseCasesRoute
   '/invite/$token': typeof InviteTokenRoute
@@ -295,8 +295,8 @@ declare module '@tanstack/react-router' {
     }
     '/(participant)': {
       id: '/(participant)'
-      path: '/'
-      fullPath: '/'
+      path: ''
+      fullPath: ''
       preLoaderRoute: typeof participantRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
@@ -479,3 +479,12 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { createStart } from '@tanstack/react-start'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+  }
+}

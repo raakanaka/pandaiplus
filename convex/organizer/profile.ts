@@ -59,7 +59,6 @@ export const getProfile = query({
 export const updateProfile = mutation({
   args: {
     name: v.optional(v.string()),
-    image: v.optional(v.string()),
     phone: v.optional(v.string()),
     bio: v.optional(v.string()),
   },
@@ -70,9 +69,9 @@ export const updateProfile = mutation({
     }
 
     // Only update fields that are provided
+    // Note: Image is handled separately via syncProfileImageMetadata mutation
     const updateData: Record<string, string | undefined> = {};
     if (args.name !== undefined) updateData.name = args.name;
-    if (args.image !== undefined) updateData.image = args.image;
     if (args.phone !== undefined) updateData.phone = args.phone;
     if (args.bio !== undefined) updateData.bio = args.bio;
 

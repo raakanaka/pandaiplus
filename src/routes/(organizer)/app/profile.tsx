@@ -14,13 +14,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProfileImageUpload } from "@/components/shared/profile-image-upload";
 import { createFileRoute } from "@tanstack/react-router";
-import { useForm, Controller } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { useQuery } from "convex-helpers/react/cache";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { Briefcase, Mail, Phone, Shield } from "lucide-react";
 
 export const Route = createFileRoute("/(organizer)/app/profile")({
   component: RouteComponent,
@@ -28,7 +27,6 @@ export const Route = createFileRoute("/(organizer)/app/profile")({
 
 type ProfileFormData = {
   name: string;
-  image?: string;
   email?: string;
   phone?: string;
   bio?: string;
@@ -40,7 +38,6 @@ function RouteComponent() {
 
   const {
     register,
-    control,
     handleSubmit,
     reset,
     formState: { isDirty, isSubmitting },
@@ -51,7 +48,6 @@ function RouteComponent() {
     if (profile) {
       reset({
         name: profile.name || "",
-        image: profile.image,
         email: profile.email,
         phone: profile.phone,
         bio: profile.bio,
@@ -61,10 +57,9 @@ function RouteComponent() {
 
   const onSubmit = async (data: ProfileFormData) => {
     try {
-      // Update user profile fields
+      // Update user profile fields (image is handled separately by ProfileImageUpload)
       await updateProfile({
         name: data.name,
-        image: data.image,
         phone: data.phone,
         bio: data.bio,
       });
@@ -95,20 +90,20 @@ function RouteComponent() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="dashboard-title">Profile Settings</h1>
-        <p className="dashboard-description">
-          Manage your personal information and preferences
-        </p>
-      </div>
-
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        {/* Save Button */}
-        <div className="flex justify-end">
+        {/* Header with Save Button */}
+        <div className="flex items-start justify-between mb-6">
+          <div>
+            <h1 className="dashboard-title">Profile Settings</h1>
+            <p className="dashboard-description">
+              Manage your personal information and preferences
+            </p>
+          </div>
           <Button type="submit" disabled={!isDirty || isSubmitting}>
             {isSubmitting ? "Saving..." : "Save Changes"}
           </Button>
         </div>
+
         {/* Profile Card */}
         <Card>
           <CardHeader>
@@ -116,19 +111,13 @@ function RouteComponent() {
             <CardDescription>Update your profile details</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-row gap-6">
-            {/* Profile Image */}
+            {/* Profile Image - handled separately via ProfileImageUpload */}
             <div className="flex justify-center min-w-[200px]">
-              <Controller
-                name="image"
-                control={control}
-                render={({ field }) => (
-                  <ProfileImageUpload
-                    value={field.value}
-                    name={profile?.name || undefined}
-                    onChange={field.onChange}
-                    disabled={isSubmitting}
-                  />
-                )}
+              <ProfileImageUpload
+                value={profile?.image}
+                name={profile?.name || undefined}
+                onChange={() => {}} // Image is auto-saved via syncProfileImageMetadata
+                disabled={isSubmitting}
               />
             </div>
             <div className="space-y-6 flex-1">

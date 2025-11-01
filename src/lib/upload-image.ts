@@ -26,15 +26,16 @@ export function validateImageFile(
 }
 
 /**
- * Hook to upload a profile image using Convex R2 storage with custom key
- * This preserves file extension and handles old image deletion
+ * Hook to upload a profile image using Convex R2 storage
+ * Uses two-mutation approach: generate upload URL, then sync metadata after upload
+ * The old image is automatically deleted by querying the user's current image from the database
  * @returns A function to upload a profile image and get its key
  */
 export function useProfileImageUpload() {
-  const generateUploadUrl = useMutation(api.common.storage.generateProfileImageUploadUrl);
-  const syncMetadata = useMutation(api.common.storage.syncProfileImageMetadata);
+  const generateUploadUrl = useMutation(api.organizer.profile.generateProfileImageUploadUrl);
+  const syncMetadata = useMutation(api.organizer.profile.syncProfileImageMetadata);
 
-  const uploadImage = async (file: File, oldImageKey?: string): Promise<string> => {
+  const uploadImage = async (file: File): Promise<string> => {
     // Validate the file first
     const validationError = validateImageFile(file);
     if (validationError) {
@@ -42,10 +43,12 @@ export function useProfileImageUpload() {
     }
 
     try {
-      // Generate upload URL with custom key that includes file extension
-      const { uploadUrl, key } = await generateUploadUrl({ filename: file.name });
+      // Step 1: Generate upload URL
+      const { uploadUrl, key } = await generateUploadUrl({
+        filename: file.name,
+      });
 
-      // Upload file to R2
+      // Step 2: Upload file to R2
       const uploadResponse = await fetch(uploadUrl, {
         method: "PUT",
         body: file,
@@ -58,8 +61,8 @@ export function useProfileImageUpload() {
         throw new Error("Failed to upload image to storage");
       }
 
-      // Sync metadata and save to database (also deletes old image if exists)
-      await syncMetadata({ key, oldImageKey });
+      // Step 3: Sync metadata and cleanup old image (automatically fetched from DB)
+      await syncMetadata({ key });
 
       return key;
     } catch (error) {

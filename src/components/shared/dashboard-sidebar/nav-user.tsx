@@ -1,14 +1,5 @@
 "use client";
 
-import {
-  LogOut,
-  Home,
-  User,
-  LayoutDashboard,
-  Crown,
-  Lock,
-} from "lucide-react";
-
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -80,15 +71,12 @@ export const NavUser = () => {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => navigate({ to: "/app" })}>
-          <LayoutDashboard className="size-3.5 mr-1" />
           Dashboard
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => navigate({ to: "/app/account" })}>
-          <User className="size-3.5 mr-1" />
           Account Settings
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => navigate({ to: "/" })}>
-          <Home className="size-3.5 mr-1" />
           Home Page
         </DropdownMenuItem>
         <DropdownMenuSeparator />
@@ -97,20 +85,13 @@ export const NavUser = () => {
             signOut();
           }}
         >
-          <LogOut className="size-3.5 mr-1" />
           Log out
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem disabled className="opacity-100">
           <div className="flex items-center justify-between w-full">
-            <div className="flex items-center gap-1.5">
-              <Crown className="size-3.5 text-amber-500" />
-              <span>Upgrade to Pro</span>
-            </div>
-            <div className="flex items-center gap-1 text-xs text-muted-foreground">
-              <Lock className="size-3" />
-              <span>Soon</span>
-            </div>
+            <span>Upgrade to Pro</span>
+            <span className="text-xs text-muted-foreground">Soon</span>
           </div>
         </DropdownMenuItem>
       </DropdownMenuContent>

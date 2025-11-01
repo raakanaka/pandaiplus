@@ -1,9 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Upload, X, Loader2 } from "lucide-react";
+import { Upload, Loader2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useProfileImageUpload, validateImageFile, fileToDataUrl } from "@/lib/upload-image";
 import { toast } from "sonner";
@@ -11,7 +10,6 @@ import { toast } from "sonner";
 interface ProfileImageUploadProps {
   value?: string;
   name?: string;
-  onChange: (url: string | undefined) => void;
   className?: string;
   disabled?: boolean;
 }
@@ -19,7 +17,6 @@ interface ProfileImageUploadProps {
 export function ProfileImageUpload({
   value,
   name,
-  onChange,
   className,
   disabled = false,
 }: ProfileImageUploadProps) {
@@ -52,11 +49,8 @@ export function ProfileImageUpload({
       const dataUrl = await fileToDataUrl(file);
       setPreview(dataUrl);
 
-      // Upload to R2 and automatically delete old image
-      const key = await uploadImage(file, value);
-
-      // Update form field with new key
-      onChange(key);
+      // Upload to R2 and automatically delete old image (fetched from DB)
+      await uploadImage(file);
 
       toast.success("Profile image uploaded successfully");
     } catch (error) {
@@ -104,15 +98,6 @@ export function ProfileImageUpload({
     e.stopPropagation();
   };
 
-  const handleRemove = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (!disabled && !isUploading) {
-      setPreview(undefined);
-      onChange(undefined);
-      toast.success("Profile image removed");
-    }
-  };
-
   const getInitials = () => {
     if (!name) return "U";
     const parts = name.trim().split(" ");
@@ -133,11 +118,11 @@ export function ProfileImageUpload({
         onDrop={handleDrop}
         onDragOver={handleDragOver}
       >
-        <Avatar className="size-32 border-2 border-border">
+        <Avatar className="size-20 border-2 border-border">
           <AvatarImage src={preview} alt={name || "Profile"} />
-          <AvatarFallback className="text-2xl">
+          <AvatarFallback className="text-xl">
             {isUploading ? (
-              <Loader2 className="size-8 animate-spin" />
+              <Loader2 className="size-6 animate-spin" />
             ) : (
               getInitials()
             )}
@@ -147,28 +132,15 @@ export function ProfileImageUpload({
         {/* Hover overlay */}
         {!disabled && !isUploading && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-            <Upload className="size-6 text-white" />
+            <Upload className="size-5 text-white" />
           </div>
         )}
 
         {/* Loading overlay */}
         {isUploading && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full">
-            <Loader2 className="size-6 text-white animate-spin" />
+            <Loader2 className="size-5 text-white animate-spin" />
           </div>
-        )}
-
-        {/* Remove button */}
-        {preview && !disabled && !isUploading && (
-          <Button
-            type="button"
-            variant="destructive"
-            size="icon"
-            className="absolute -top-2 -right-2 size-6 rounded-full opacity-0 group-hover:opacity-100 transition-opacity"
-            onClick={handleRemove}
-          >
-            <X className="size-3" />
-          </Button>
         )}
       </div>
 
@@ -180,17 +152,6 @@ export function ProfileImageUpload({
         onChange={handleFileInputChange}
         disabled={disabled || isUploading}
       />
-
-      <div className="text-center space-y-0.5">
-        <p className="text-xs text-muted-foreground">
-          {isUploading
-            ? "Uploading..."
-            : "Click or drag to upload"}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          PNG, JPG (5MB max)
-        </p>
-      </div>
     </div>
   );
 }

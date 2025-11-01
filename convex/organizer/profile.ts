@@ -118,3 +118,77 @@ export const createInitialOrganization = mutation({
     return organization;
   },
 });
+
+/**
+ * Generate a pre-signed upload URL for profile image upload
+ * Validates file extension and creates a unique key in R2
+ */
+export const generateProfileImageUploadUrl = mutation({
+  args: {
+    filename: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) {
+      throw new Error("Not authenticated");
+    }
+
+    // Extract file extension from filename
+    const extension = args.filename.split('.').pop()?.toLowerCase() || '';
+
+    // Validate extension
+    const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+    if (!allowedExtensions.includes(extension)) {
+      throw new Error(`Invalid file type. Allowed: ${allowedExtensions.join(', ')}`);
+    }
+
+    // Create key with user ID and extension: profile-images/{userId}/{uuid}.{ext}
+    const uuid = crypto.randomUUID();
+    const key = `profile-images/${userId}/${uuid}.${extension}`;
+
+    // Generate upload URL with custom key
+    const result = await r2.generateUploadUrl(key);
+
+    return { uploadUrl: result.url, key: result.key };
+  },
+});
+
+/**
+ * Sync profile image metadata after upload
+ * Updates user.image with the new key and deletes old image from R2
+ */
+export const syncProfileImageMetadata = mutation({
+  args: {
+    key: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) {
+      throw new Error("Not authenticated");
+    }
+
+    // Get user's current image key from database
+    const user = await ctx.db.get(userId);
+    const oldImageKey = user?.image;
+
+    // Delete old image if exists and is not the same as new one
+    if (oldImageKey && oldImageKey !== args.key) {
+      try {
+        // Only delete R2 keys, not OAuth URLs
+        if (!oldImageKey.startsWith("http")) {
+          await r2.deleteObject(ctx, oldImageKey);
+        }
+      } catch (error) {
+        console.error("Failed to delete old image:", error);
+        // Don't fail the upload if deletion fails
+      }
+    }
+
+    // Update user's image field with the new key
+    await ctx.db.patch(userId, {
+      image: args.key,
+    });
+
+    return { success: true };
+  },
+});

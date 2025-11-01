@@ -116,7 +116,6 @@ function RouteComponent() {
               <ProfileImageUpload
                 value={profile?.image}
                 name={profile?.name || undefined}
-                onChange={() => {}} // Image is auto-saved via syncProfileImageMetadata
                 disabled={isSubmitting}
               />
             </div>

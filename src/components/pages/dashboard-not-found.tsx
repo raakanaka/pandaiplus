@@ -29,7 +29,7 @@ export function DashboardNotFound() {
         {/* Fun Header */}
         <div className="text-center">
           <div className="text-8xl mb-4">🤷‍♀️</div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+          <h1 className="text-2xl font-medium text-gray-900 mb-2">
             {randomMessage}
           </h1>
           <p className="text-gray-600">

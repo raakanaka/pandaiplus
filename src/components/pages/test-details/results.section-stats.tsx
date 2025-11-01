@@ -41,7 +41,7 @@ const SectionStats = ({ className }: { className?: string }) => {
           <div className="flex flex-row items-center gap-4">
             <NumberFlow
               value={progress?.workingInProgress || 0}
-              className="text-3xl font-bold"
+              className="text-2xl font-medium"
             />
 
             <NumberFlow
@@ -57,7 +57,7 @@ const SectionStats = ({ className }: { className?: string }) => {
           <h1 className="font-medium text-sm">Submission</h1>
           <NumberFlow
             value={progress?.submissions || 0}
-            className="text-3xl font-bold"
+            className="text-2xl font-medium"
           />
         </div>
       </div>
@@ -69,7 +69,7 @@ const SectionStats = ({ className }: { className?: string }) => {
               style={{
                 fontVariantNumeric: "tabular-nums",
               }}
-              className="text-3xl font-bold flex item-baseline gap-2"
+              className="text-2xl font-medium flex item-baseline gap-2"
             >
               {averageFinished.h > 0 ? (
                 <NumberFlow
@@ -105,7 +105,7 @@ const SectionStats = ({ className }: { className?: string }) => {
           <h1 className="font-medium text-sm">Completetion Rate</h1>
           <NumberFlow
             value={progress?.completitionRate || 0}
-            className="text-3xl font-bold"
+            className="text-2xl font-medium"
             suffix="%"
           />
         </div>

@@ -11,7 +11,7 @@ const LoginParticipantPage = () => {
     <div className="flex flex-row">
       <div className="flex-1 min-h-screen flex flex-col items-center justify-center container">
         <div className="w-full max-w-md">
-          <h1 className="text-3xl font-bold text-primary">Welcome to Evaly</h1>
+          <h1 className="text-2xl font-medium text-primary">Welcome to Evaly</h1>
           <h2 className="mb-6 text-muted-foreground mt-2">
           Login to your account to continue starting your exams
           </h2>

@@ -160,7 +160,7 @@
 
 @utility container {
   @apply mx-auto px-4;
-  @apply 2xl:max-w-[1400px] max-w-[1300px];
+  @apply max-w-[1200px];
 }
 
 a {

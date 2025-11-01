@@ -1,7 +1,7 @@
 "use client";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Building2, Users } from "lucide-react";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { GeneralSettings } from "./general-settings";
 import { MembersSettings } from "./members-settings";
 import { useQuery } from "convex-helpers/react/cache";
@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 const SettingsPage = () => {
   const user = useQuery(api.organizer.profile.getProfile);
+  const [activeSection, setActiveSection] = useState<"general" | "members">("general");
 
   if (!user || !user.selectedOrganizationId) {
     return (
@@ -26,32 +27,44 @@ const SettingsPage = () => {
   return (
     <div className="w-full space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+        <h1 className="text-2xl font-medium tracking-tight">Settings</h1>
         <p className="text-muted-foreground mt-1">
           Manage your organization settings and team members
         </p>
       </div>
 
-      <Tabs defaultValue="general" className="space-y-6">
-        <TabsList className="grid w-full max-w-md grid-cols-2">
-          <TabsTrigger value="general" className="gap-2">
-            <Building2 className="size-4" />
+      <div className="flex flex-row gap-6">
+        {/* Main Content */}
+        <main className="flex-1 space-y-4">
+          {activeSection === "general" && (
+            <GeneralSettings organizationId={user.selectedOrganizationId} />
+          )}
+          {activeSection === "members" && (
+            <MembersSettings organizationId={user.selectedOrganizationId} />
+          )}
+        </main>
+
+          {/* Sidebar */}
+          <aside className="flex flex-col gap-1 w-48">
+          <Button
+            variant={activeSection === "general" ? "secondary" : "ghost"}
+            className="justify-start"
+            rounded={false}
+            onClick={() => setActiveSection("general")}
+          >
             General
-          </TabsTrigger>
-          <TabsTrigger value="members" className="gap-2">
-            <Users className="size-4" />
+          </Button>
+          <Button
+            variant={activeSection === "members" ? "secondary" : "ghost"}
+            className="justify-start"
+            rounded={false}
+            onClick={() => setActiveSection("members")}
+          >
             Members
-          </TabsTrigger>
-        </TabsList>
+          </Button>
+        </aside>
 
-        <TabsContent value="general" className="space-y-4">
-          <GeneralSettings organizationId={user.selectedOrganizationId} />
-        </TabsContent>
-
-        <TabsContent value="members" className="space-y-4">
-          <MembersSettings organizationId={user.selectedOrganizationId} />
-        </TabsContent>
-      </Tabs>
+      </div>
     </div>
   );
 };

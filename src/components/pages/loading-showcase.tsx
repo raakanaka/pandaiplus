@@ -56,7 +56,7 @@ export function LoadingShowcase() {
   return (
     <div className="container mx-auto p-8 max-w-6xl">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">Loading States Showcase</h1>
+        <h1 className="text-2xl font-medium mb-2">Loading States Showcase</h1>
         <p className="text-gray-600">
           Comprehensive demonstration of all loading states and components available in the application.
         </p>

@@ -40,12 +40,14 @@ export const NavOrganization = () => {
     }
   };
 
-  if (!user) {
-    return <Skeleton className="h-12 w-full" />;
-  }
-
-  if (!organizations) {
-    return <Skeleton className="h-12 w-full" />;
+  if (!user || !organizations) {
+    return (
+      <Button variant="outline" rounded={false} className="pl-1.5" disabled>
+        <Skeleton className="size-6 rounded-lg" />
+        <Skeleton className="h-3 w-20 flex-1" />
+        <ChevronsUpDownIcon className="size-4 text-muted-foreground" />
+      </Button>
+    );
   }
 
   return (

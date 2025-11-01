@@ -251,15 +251,15 @@ const LandingPage = () => {
             {/* Simple Stats */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <Card className="p-6">
-                <div className="text-3xl font-bold text-gray-900">24</div>
+                <div className="text-2xl font-medium text-gray-900">24</div>
                 <div className="text-sm text-gray-500 mt-1">Active tests</div>
               </Card>
               <Card className="p-6">
-                <div className="text-3xl font-bold text-gray-900">1,248</div>
+                <div className="text-2xl font-medium text-gray-900">1,248</div>
                 <div className="text-sm text-gray-500 mt-1">Total responses</div>
               </Card>
               <Card className="p-6">
-                <div className="text-3xl font-bold text-gray-900">89%</div>
+                <div className="text-2xl font-medium text-gray-900">89%</div>
                 <div className="text-sm text-gray-500 mt-1">Average score</div>
               </Card>
             </div>
@@ -302,7 +302,7 @@ const LandingPage = () => {
                   <Zap className="h-3 w-3 mr-1" />
                   QUESTION BUILDER
                 </Badge>
-                <h3 className="text-3xl font-bold text-gray-900">
+                <h3 className="text-2xl font-medium text-gray-900">
                   Create any type of question in seconds
                 </h3>
                 <p className="text-lg text-gray-600 leading-relaxed">
@@ -339,7 +339,7 @@ const LandingPage = () => {
                   <Clock className="h-3 w-3 mr-1" />
                   LIVE MONITORING
                 </Badge>
-                <h3 className="text-3xl font-bold text-gray-900">
+                <h3 className="text-2xl font-medium text-gray-900">
                   Watch progress unfold in real-time
                 </h3>
                 <p className="text-lg text-gray-600 leading-relaxed">
@@ -370,7 +370,7 @@ const LandingPage = () => {
                   <LineChart className="h-3 w-3 mr-1" />
                   ANALYTICS
                 </Badge>
-                <h3 className="text-3xl font-bold text-gray-900">
+                <h3 className="text-2xl font-medium text-gray-900">
                   Insights that drive improvement
                 </h3>
                 <p className="text-lg text-gray-600 leading-relaxed">
@@ -407,7 +407,7 @@ const LandingPage = () => {
                   <MousePointer className="h-3 w-3 mr-1" />
                   INSTANT ACCESS
                 </Badge>
-                <h3 className="text-3xl font-bold text-gray-900">
+                <h3 className="text-2xl font-medium text-gray-900">
                   Share with one click, start in seconds
                 </h3>
                 <p className="text-lg text-gray-600 leading-relaxed">
@@ -438,7 +438,7 @@ const LandingPage = () => {
                   <Shield className="h-3 w-3 mr-1" />
                   SECURE TESTING
                 </Badge>
-                <h3 className="text-3xl font-bold text-gray-900">
+                <h3 className="text-2xl font-medium text-gray-900">
                   Keep your tests secure and fair
                 </h3>
                 <p className="text-lg text-gray-600 leading-relaxed">
@@ -509,7 +509,7 @@ const LandingPage = () => {
       <section className="py-20">
         <div className="container max-w-4xl mx-auto px-6">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">
+            <h2 className="text-2xl font-medium text-gray-900 mb-4">
               Perfect for educators and trainers
             </h2>
             <p className="text-lg text-gray-600">
@@ -562,7 +562,7 @@ const LandingPage = () => {
       {/* Simple Pricing */}
       <section className="py-20 bg-white border-t border-gray-100">
         <div className="container max-w-4xl mx-auto px-6 text-center">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">
+          <h2 className="text-2xl font-medium text-gray-900 mb-4">
             Simple, transparent pricing
           </h2>
           <p className="text-lg text-gray-600 mb-12">
@@ -572,7 +572,7 @@ const LandingPage = () => {
           <div className="grid md:grid-cols-2 gap-8 max-w-2xl mx-auto">
             <Card className="p-8">
               <h3 className="font-semibold text-xl mb-2">Free</h3>
-              <div className="text-3xl font-bold mb-4">$0</div>
+              <div className="text-2xl font-medium mb-4">$0</div>
               <ul className="space-y-2 text-sm text-gray-600 mb-6">
                 <li>Up to 100 responses/month</li>
                 <li>Unlimited tests</li>
@@ -588,7 +588,7 @@ const LandingPage = () => {
                 RECOMMENDED
               </Badge>
               <h3 className="font-semibold text-xl mb-2">Pro</h3>
-              <div className="text-3xl font-bold mb-4">$29<span className="text-base font-normal text-gray-600">/month</span></div>
+              <div className="text-2xl font-medium mb-4">$29<span className="text-base font-normal text-gray-600">/month</span></div>
               <ul className="space-y-2 text-sm text-gray-600 mb-6">
                 <li>Unlimited responses</li>
                 <li>Advanced analytics</li>
@@ -605,7 +605,7 @@ const LandingPage = () => {
       {/* Final CTA */}
       <section className="py-20">
         <div className="container max-w-4xl mx-auto px-6 text-center">
-          <h2 className="text-3xl font-bold text-gray-900 mb-4">
+          <h2 className="text-2xl font-medium text-gray-900 mb-4">
             Ready to get started?
           </h2>
           <p className="text-lg text-gray-600 mb-8">

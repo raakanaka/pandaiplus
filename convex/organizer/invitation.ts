@@ -1,6 +1,6 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query, action } from "../_generated/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { api } from "../_generated/api";
 import { requireAuth, requireCanManageOrganization } from "../common/permissions";
 
@@ -32,7 +32,7 @@ export const createInvitation = mutation({
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(args.email)) {
-      throw new Error("Invalid email address");
+      throw new ConvexError({ message: "Invalid email address" });
     }
 
     // Check if user is already a member
@@ -45,7 +45,7 @@ export const createInvitation = mutation({
     for (const member of existingMember) {
       const user = await ctx.db.get(member.userId);
       if (user?.email?.toLowerCase() === args.email.toLowerCase()) {
-        throw new Error("This user is already a member of the organization");
+        throw new ConvexError({ message: "This user is already a member of the organization" });
       }
     }
 
@@ -62,7 +62,7 @@ export const createInvitation = mutation({
       .first();
 
     if (existingInvitation) {
-      throw new Error("An invitation for this email is already pending");
+      throw new ConvexError({ message: "An invitation for this email is already pending" });
     }
 
     // Generate unique token

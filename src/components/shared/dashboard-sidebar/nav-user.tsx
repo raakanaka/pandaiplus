@@ -22,7 +22,11 @@ export const NavUser = () => {
   const navigate = useNavigate();
 
   if (!user) {
-    return <Skeleton className="h-12 w-full" />;
+    return (
+      <Button variant="outline" size="icon" disabled>
+        <Skeleton className="size-8 rounded-full" />
+      </Button>
+    );
   }
 
   return (

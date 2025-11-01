@@ -10,6 +10,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { ConvexError } from "convex/values";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
@@ -63,8 +64,13 @@ export const InviteMemberForm = ({ organizationId }: InviteMemberFormProps) => {
         "with invite link:",
         `${window.location.origin}/invite/${result.token}`
       );
-    } catch (error: any) {
-      toast.error(error.message || "Failed to send invitation");
+    } catch (error) {
+      const errorMessage =
+        error instanceof ConvexError
+          ? (error.data as { message: string }).message
+          : "Unexpected error occurred";
+
+      toast.error(errorMessage);
       console.error("Error creating invitation:", error);
     } finally {
       setIsInviting(false);
@@ -110,18 +116,6 @@ export const InviteMemberForm = ({ organizationId }: InviteMemberFormProps) => {
               <SelectItem value="owner">Owner</SelectItem>
             </SelectContent>
           </Select>
-        </div>
-      </div>
-
-      {/* Role Descriptions */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs text-muted-foreground">
-        <div className="p-3 rounded-md bg-muted/50 border">
-          <p className="font-medium text-foreground mb-1">Admin</p>
-          <p>Can create tests, manage questions, and invite members</p>
-        </div>
-        <div className="p-3 rounded-md bg-muted/50 border">
-          <p className="font-medium text-foreground mb-1">Owner</p>
-          <p>Full access including organization settings and member management</p>
         </div>
       </div>
 

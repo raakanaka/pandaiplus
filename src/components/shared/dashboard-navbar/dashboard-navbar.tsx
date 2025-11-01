@@ -7,7 +7,6 @@ import {
   SquareUserRound,
   FileText,
   Menu,
-  UserCircle,
 } from "lucide-react";
 import { NavUser } from "../dashboard-sidebar/nav-user";
 import { NavOrganization } from "../dashboard-sidebar/nav-organization";
@@ -39,11 +38,6 @@ const navItems = [
     name: "Participants",
     href: "/app/participants",
     icon: SquareUserRound,
-  },
-  {
-    name: "Account",
-    href: "/app/account",
-    icon: UserCircle,
   },
   {
     name: "Settings",

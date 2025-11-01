@@ -4,8 +4,9 @@ import {
   LogOut,
   Home,
   User,
-  Building2,
-  Settings,
+  LayoutDashboard,
+  Crown,
+  Lock,
 } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -78,23 +79,19 @@ export const NavUser = () => {
           </div>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => navigate({ to: "/app/profile" })}>
+        <DropdownMenuItem onClick={() => navigate({ to: "/app" })}>
+          <LayoutDashboard className="size-3.5 mr-1" />
+          Dashboard
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => navigate({ to: "/app/account" })}>
           <User className="size-3.5 mr-1" />
-          Profile
+          Account Settings
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => navigate({ to: "/" })}>
-          <Building2 className="size-3.5 mr-1" />
-          Organization
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => navigate({ to: "/app/settings" })}>
-          <Settings className="size-3.5 mr-1" />
-          Settings
+          <Home className="size-3.5 mr-1" />
+          Home Page
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => navigate({ to: "/app" })}>
-          <Home className="size-3.5 mr-1" />
-          Home
-        </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() => {
             signOut();
@@ -102,6 +99,19 @@ export const NavUser = () => {
         >
           <LogOut className="size-3.5 mr-1" />
           Log out
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem disabled className="opacity-100">
+          <div className="flex items-center justify-between w-full">
+            <div className="flex items-center gap-1.5">
+              <Crown className="size-3.5 text-amber-500" />
+              <span>Upgrade to Pro</span>
+            </div>
+            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+              <Lock className="size-3" />
+              <span>Soon</span>
+            </div>
+          </div>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

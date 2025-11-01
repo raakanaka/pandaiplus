@@ -86,7 +86,7 @@ const AccountSettingsPage = () => {
 
   if (!user) {
     return (
-      <div className="max-w-4xl mx-auto space-y-6">
+      <div className="w-full space-y-6">
         <div>
           <Skeleton className="h-8 w-48 mb-2" />
           <Skeleton className="h-4 w-96" />
@@ -97,7 +97,7 @@ const AccountSettingsPage = () => {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Account Settings</h1>
         <p className="text-muted-foreground mt-1">
@@ -109,26 +109,28 @@ const AccountSettingsPage = () => {
         {/* Avatar Card */}
         <Card>
           <CardHeader>
-            <CardTitle>Profile Picture</CardTitle>
-            <CardDescription>Update your profile picture</CardDescription>
+            <CardTitle>Avatar</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex items-center gap-4">
-              <Avatar className="size-20">
+            <div className="flex items-start justify-between gap-6">
+              <div className="flex-1">
+                <p className="text-sm text-muted-foreground">
+                  This is your avatar.
+                </p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Click on the avatar to upload a custom one from your files.
+                </p>
+              </div>
+              {user.image}
+              <Avatar className="size-20 shrink-0 cursor-pointer hover:opacity-80 transition-opacity">
                 {user.image ? (
-                  <AvatarImage src={user.image} />
+                  <AvatarImage src={user.image || ""} />
                 ) : (
                   <AvatarFallback className="bg-primary/10">
                     <User className="size-8 text-primary" />
                   </AvatarFallback>
                 )}
               </Avatar>
-              <div className="flex-1">
-                <p className="text-sm font-medium">{user.name || "No name set"}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Profile picture synced from Google
-                </p>
-              </div>
             </div>
           </CardContent>
         </Card>

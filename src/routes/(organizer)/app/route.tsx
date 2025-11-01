@@ -1,7 +1,6 @@
 import LoginOrganizerPage from "@/components/pages/login-organizer";
 import OrganizerOnboarding from "@/components/pages/organizer-onboarding";
-import DashboardSidebar from "@/components/shared/dashboard-sidebar/dashboard-sidebar";
-import MobileSidebar from "@/components/shared/dashboard-sidebar/mobile-sidebar";
+import DashboardNavbar from "@/components/shared/dashboard-navbar/dashboard-navbar";
 import LoadingScreen from "@/components/shared/loading-screen";
 import { DashboardNotFound } from "@/components/pages/dashboard-not-found";
 import { api } from "@convex/_generated/api";
@@ -43,11 +42,9 @@ function App() {
         {user && !user?.selectedOrganizationId ? (
           <OrganizerOnboarding defaultFullname={user?.name} />
         ) : (
-          <div className="container flex flex-col lg:flex-row lg:gap-10">
-            {/* <DashboardNavbar /> */}
-            <DashboardSidebar className="hidden lg:flex w-[240px] sticky top-0 h-dvh pt-10 pb-5"/>
-            <MobileSidebar className="lg:hidden" />
-            <main className="flex-1 pt-4 lg:pt-10 pb-5">
+          <div className="flex flex-col min-h-screen">
+            <DashboardNavbar />
+            <main className="container flex-1 py-6">
               <Outlet />
             </main>
           </div>

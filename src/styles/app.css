@@ -17,15 +17,15 @@
 
 :root {
   --background: hsl(0 0% 100%);
-  --foreground: hsl(0 0% 13%);
+  --foreground: hsl(0 0% 15%);
   --card: hsl(0 0% 100%);
-  --card-foreground: hsl(0 0% 13%);
+  --card-foreground: hsl(0 0% 15%);
   --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(0 0% 13%);
-  --primary: hsl(0 0% 13%);
+  --popover-foreground: hsl(0 0% 15%);
+  --primary: hsl(0 0% 15%);
   --primary-foreground: hsl(0, 0%, 100%);
   --secondary: hsl(0 0% 95%);
-  --secondary-foreground: hsl(0 0% 13%);
+  --secondary-foreground: hsl(0 0% 15%);
   --muted: hsl(0 0% 95%);
   --muted-foreground: hsl(0 0% 50%);
   --accent: hsl(349.7 89.2% 60.2%);
@@ -40,7 +40,7 @@
   --chart-3: hsl(197 37% 24%);
   --chart-4: hsl(43 74% 66%);
   --chart-5: hsl(27 87% 67%);
-  --radius: 0.6rem;
+  --radius: 0.5rem;
 
   --sidebar: hsl(0, 0%, 100%);
   --sidebar-foreground: hsl(0, 0%, 13%);
@@ -170,6 +170,7 @@ a {
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    @apply font-sans;
     scrollbar-width: thin;
     scrollbar-color: color-mix(in srgb, var(--primary) 15%, transparent)
       transparent;

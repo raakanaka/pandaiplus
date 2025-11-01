@@ -11,4 +11,7 @@ export const users = defineTable({
   isAnonymous: v.optional(v.boolean()),
   selectedOrganizationId: v.optional(v.id("organization")),
   selectedOrganizerId: v.optional(v.id("organizer")),
+  bio: v.optional(v.string()),
+  // Deprecated: kept for backward compatibility with existing data
+  jobTitle: v.optional(v.string()),
 }).index("email", ["email"]);

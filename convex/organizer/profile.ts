@@ -2,6 +2,7 @@ import { getAuthSessionId, getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "../_generated/server";
 import { type Id } from "../_generated/dataModel";
 import { v } from "convex/values";
+import { r2 } from "../common/storage";
 
 export const isAuthenticated = query({
   args: {},
@@ -22,9 +23,10 @@ export const getProfile = query({
       .query("users")
       .withIndex("by_id", (q) => q.eq("_id", userId))
       .first();
-    
+
     let organizer;
     let organization;
+    let imageUrl;
 
     if (user?.selectedOrganizerId) {
       organizer = await ctx.db
@@ -40,8 +42,14 @@ export const getProfile = query({
         .first();
     }
 
+    // Convert R2 key to URL if image exists
+    if (user?.image) {
+      imageUrl = await r2.getUrl(user.image);
+    }
+
     return {
       ...user,
+      image: imageUrl, // Override key with URL for frontend
       organizer,
       organization,
     };
@@ -50,19 +58,25 @@ export const getProfile = query({
 
 export const updateProfile = mutation({
   args: {
-    name: v.string(),
+    name: v.optional(v.string()),
     image: v.optional(v.string()),
+    phone: v.optional(v.string()),
+    bio: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      return undefined;
+      throw new Error("Not authenticated");
     }
 
-    await ctx.db.patch(userId, {
-      name: args.name,
-      image: args.image,
-    });
+    // Only update fields that are provided
+    const updateData: Record<string, string | undefined> = {};
+    if (args.name !== undefined) updateData.name = args.name;
+    if (args.image !== undefined) updateData.image = args.image;
+    if (args.phone !== undefined) updateData.phone = args.phone;
+    if (args.bio !== undefined) updateData.bio = args.bio;
+
+    await ctx.db.patch(userId, updateData);
 
     return {
       success: true,
@@ -93,7 +107,6 @@ export const createInitialOrganization = mutation({
       userId,
       organizationId: organization,
       level: "owner",
-      organizationRole: "admin",
     });
 
     // Update user

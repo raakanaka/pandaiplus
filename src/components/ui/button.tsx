@@ -19,7 +19,7 @@ const buttonVariants = cva(
         "outline-solid":
           "border border-primary bg-card hover:border-primary/50",
         secondary:
-          "bg-secondary text-secondary-foreground  hover:bg-foreground/15",
+          "bg-secondary text-secondary-foreground  hover:bg-foreground/10",
         "secondary-outline":
           "bg-secondary border-foreground/10 text-secondary-foreground  hover:bg-secondary/80 hover:border-transparent",
         ghost: "hover:bg-muted hover:primary",
@@ -28,25 +28,25 @@ const buttonVariants = cva(
         accent: "bg-accent text-accent-foreground hover:bg-accent/90",
       },
       size: {
-        default: "h-8 px-2.5 gap-2 rounded-md",
-        sm: "h-7 px-2  gap-1.5 text-sm rounded-md",
-        xs: "h-6 px-3 text-xs gap-1 text-xs rounded-md",
-        xxs: "h-5 px-2 text-xs gap-1 text-xs rounded-md",
+        default: "h-8 px-2.5 gap-2",
+        sm: "h-7 px-2  gap-1.5 text-sm",
+        xs: "h-6 px-3 text-xs gap-1 text-xs",
+        xxs: "h-5 px-2 text-xs gap-1 text-xs",
         lg: "h-9 px-4 gap-3 text-base [&_svg:not([class*='size-'])]:size-4 rounded-lg",
-        icon: "size-8 rounded-md",
-        "icon-sm": "size-7 text-sm rounded-md",
-        "icon-xs": "size-6 text-xs rounded-md",
-        "icon-xxs": "size-5 text-xs rounded-md",
+        icon: "size-8",
+        "icon-sm": "size-7 text-sm",
+        "icon-xs": "size-6 text-xs",
+        "icon-xxs": "size-5 text-xs",
       },
       rounded: {
-        false: "",
+        false: "rounded-lg",
         true: "rounded-full",
       }
     },
     defaultVariants: {
       variant: "default",
       size: "default",
-      rounded: false,
+      rounded: true,
     },
   }
 );

@@ -1,99 +1,137 @@
-import { NavUser } from "../dashboard-sidebar/nav-user";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
+import {
+  BookLock,
+  Home,
+  Settings,
+  SquareUserRound,
+  FileText,
+  Menu,
+} from "lucide-react";
+import { NavUser } from "../dashboard-sidebar/nav-user";
+import { NavOrganization } from "../dashboard-sidebar/nav-organization";
+import { Button } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { useState } from "react";
 
-const DashboardNavbar = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
+const navItems = [
+  {
+    name: "Dashboard",
+    href: "/app",
+    icon: Home,
+  },
+  {
+    name: "Tests",
+    href: "/app/tests",
+    icon: FileText,
+  },
+  {
+    name: "Questions",
+    href: "/app/questions",
+    icon: BookLock,
+  },
+  {
+    name: "Participants",
+    href: "/app/participants",
+    icon: SquareUserRound,
+  },
+  {
+    name: "Settings",
+    href: "/app/settings",
+    icon: Settings,
+  },
+];
+
+const DashboardNavbar = ({ className }: { className?: string }) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = useLocation({
     select(state) {
       return state.pathname;
     },
   });
-  const [activeItem, setActiveItem] = useState("/dashboard");
 
-  const navItems = [
-    {
-      name: "Dashboard",
-      href: "/app",
-    },
-    {
-      name: "Questions",
-      href: "/app/questions",
-    },
-    {
-      name: "Participants",
-      href: "/app/participants",
-    },
-    {
-      name: "Settings",
-      href: "/app/settings",
-    },
-  ];
+  // Determine active item based on current pathname
+  const getActiveItem = () => {
+    // Exact match first
+    if (pathname === "/app") return "/app";
 
-  useEffect(() => {
-    // Set active item based on pathname or keep it as state for demo
-    if (pathname) {
-      // Special case for /dashboard - only active for /dashboard or /dashboard/test/*
-      if (pathname === "/app" || pathname.startsWith("/app/test")) {
-        setActiveItem("/app");
-      }
-      // For other routes, find matching nav items
-      else {
-        const matchingItem = navItems
-          .filter(
-            (item) => item.href !== "/app" && pathname.startsWith(item.href)
-          )
-          .sort((a, b) => b.href.length - a.href.length)[0];
+    // Find the best matching nav item (longest matching path wins)
+    const matchingItem = navItems
+      .filter((item) => pathname.startsWith(item.href))
+      .sort((a, b) => b.href.length - a.href.length)[0];
 
-        if (matchingItem) {
-          setActiveItem(matchingItem.href);
-        }
-      }
-    }
-  }, [pathname, navItems]);
+    return matchingItem?.href || "/app";
+  };
 
+  const activeItem = getActiveItem();
 
-  useEffect(() => {
-    if (!window) return;
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
   return (
-    <div
+    <nav
       className={cn(
-        "h-14 flex flex-row justify-between items-center px-4 md:px-6 sticky top-0 bg-background border-b border-transparent",
-        isScrolled ? "border-border" : ""
+        "sticky top-0 z-50 w-full bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60",
+        className
       )}
     >
-      <div className="flex flex-row items-center gap-2">
-        {/* <Button variant={"outline"} className="mr-8">
-          <Building2 />
-          SMK Adi Sanggoro
-          <ChevronsUpDown />
-        </Button> */}
+      <div className="flex h-14 items-center justify-between gap-4 px-6">
+        {/* Left side - Navigation */}
+        <div className="flex items-center gap-8">
+          {/* Mobile - Hamburger Menu */}
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetTrigger asChild className="lg:hidden">
+              <Button variant="secondary" size="icon">
+                <Menu  />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="w-[280px] p-0">
+              <div className="flex flex-col p-4 gap-1">
+                {navItems.map((item) => (
+                  <Link
+                    to={item.href}
+                    key={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full"
+                  >
+                    <Button
+                      size={"default"}
+                      rounded={false}
+                      variant={activeItem === item.href ? "secondary" : "ghost"}
+                      className="w-full justify-start"
+                    >
+                      {item.name}
+                    </Button>
+                  </Link>
+                ))}
+              </div>
+            </SheetContent>
+          </Sheet>
 
-        {navItems.map((e) => (
-          <Link to={e.href}>
-            <button
-              className={cn(
-                "text-[15px] font-medium px-2",
-                activeItem === e.href ? "" : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {e.name}
-            </button>
-          </Link>
-        ))}
+          {/* Desktop Navigation */}
+          <div className="hidden lg:flex items-center gap-1.5">
+            {navItems.map((item) => (
+              <Link to={item.href} key={item.href}>
+                <Button
+                  rounded={false}
+                  variant={activeItem === item.href ? "secondary" : "ghost"}
+                >
+                  {item.name}
+                </Button>
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Right side - Organization & User */}
+        <div className="flex items-end gap-4">
+          <NavOrganization />
+          <NavUser />
+        </div>
       </div>
-      <div className="flex flex-row items-center gap-2">
-        <NavUser />
-      </div>
-    </div>
+    </nav>
   );
 };
 

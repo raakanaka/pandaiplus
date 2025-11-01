@@ -5,9 +5,11 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite dev",
-    "start": "vite start",
+    "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "deploy": "bun run build && wrangler deploy",
+    "cf-typegen": "wrangler types"
   },
   "dependencies": {
     "@auth/core": "0.37.0",
@@ -78,6 +80,7 @@
     "zod": "^3.24.4"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.13.18",
     "@tailwindcss/typography": "^0.5.16",
     "@testing-library/dom": "^10.4.0",
     "@testing-library/react": "^16.2.0",
@@ -91,6 +94,7 @@
     "vite": "^6.1.0",
     "vite-tsconfig-paths": "^5.1.4",
     "vitest": "^3.0.5",
-    "web-vitals": "^4.2.4"
+    "web-vitals": "^4.2.4",
+    "wrangler": "^4.45.3"
   }
 }

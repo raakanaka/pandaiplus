@@ -3,21 +3,48 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
-  DropdownMenuContent, DropdownMenuLabel, DropdownMenuTrigger
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useQuery } from "convex-helpers/react/cache";
+import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { Button } from "@/components/ui/button";
+import { CheckIcon, ChevronsUpDownIcon, PlusIcon } from "lucide-react";
+import { toast } from "sonner";
+import type { Id } from "@convex/_generated/dataModel";
 
 export const NavOrganization = () => {
-  const isMobile = useIsMobile();
   const user = useQuery(api.organizer.profile.getProfile);
+  const organizations = useQuery(api.organizer.organization.getUserOrganizations);
+  const switchOrganization = useMutation(api.organizer.organization.switchOrganization);
 
-  const org = user?.organization
+  const currentOrg = user?.organization;
+
+  const handleSwitchOrganization = async (organizationId: Id<"organization">) => {
+    if (organizationId === user?.selectedOrganizationId) {
+      return; // Already selected
+    }
+
+    try {
+      await switchOrganization({ organizationId });
+      toast.success("Switched organization successfully");
+    } catch (error) {
+      toast.error("Failed to switch organization");
+      console.error("Error switching organization:", error);
+    }
+  };
 
   if (!user) {
+    return <Skeleton className="h-12 w-full" />;
+  }
+
+  if (!organizations) {
     return <Skeleton className="h-12 w-full" />;
   }
 
@@ -26,24 +53,69 @@ export const NavOrganization = () => {
       <DropdownMenuTrigger asChild>
         <Button variant="outline" rounded={false} className="pl-1.5">
           <Avatar className="size-6 rounded-lg">
-            {org?.image ? (
-              <AvatarImage src={org?.image} alt="User" asChild>
-                <img src={org?.image} alt="User" width={50} height={50} />
+            {currentOrg?.image ? (
+              <AvatarImage src={currentOrg?.image} alt="Organization" asChild>
+                <img
+                  src={currentOrg?.image}
+                  alt="Organization"
+                  width={50}
+                  height={50}
+                />
               </AvatarImage>
             ) : (
               <AvatarFallback className="rounded-lg bg-foreground/10">
-                {org?.name?.charAt(0).toUpperCase()}
+                {currentOrg?.name?.charAt(0).toUpperCase()}
               </AvatarFallback>
             )}
           </Avatar>
-          <span className="text-xs">{org?.name || "N/A"}</span>
+          <span className="text-xs truncate flex-1">
+            {currentOrg?.name || "N/A"}
+          </span>
+          <ChevronsUpDownIcon className="size-4 text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
         className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
         side={"bottom"}
+        align="start"
       >
-        <DropdownMenuLabel>Will be available soon</DropdownMenuLabel>
+        <DropdownMenuLabel className="text-xs text-muted-foreground font-normal">
+          Organizations
+        </DropdownMenuLabel>
+        <DropdownMenuGroup>
+          {organizations.map((org) => (
+            <DropdownMenuItem
+              key={org._id}
+              onClick={() => handleSwitchOrganization(org._id)}
+              className="gap-2"
+            >
+              <Avatar className="size-5 rounded-md">
+                {org.image ? (
+                  <AvatarImage src={org.image} alt={org.name} />
+                ) : (
+                  <AvatarFallback className="rounded-md bg-foreground/10 text-xs">
+                    {org.name.charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                )}
+              </Avatar>
+              <div className="flex flex-col flex-1 min-w-0">
+                <span className="text-sm truncate">{org.name}</span>
+                <span className="text-xs text-muted-foreground capitalize">
+                  {org.role}
+                </span>
+              </div>
+              {org._id === user?.selectedOrganizationId && (
+                <CheckIcon className="size-4 text-primary" />
+              )}
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem disabled className="gap-2">
+          <PlusIcon className="size-4" />
+          <span>Create Organization</span>
+          <span className="ml-auto text-xs text-muted-foreground">Soon</span>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

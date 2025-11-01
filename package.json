@@ -59,6 +59,7 @@
     "class-variance-authority": "^0.7.1",
     "convex": "^1.24.1",
     "convex-helpers": "^0.1.104",
+    "date-fns": "^4.1.0",
     "dayjs": "^1.11.13",
     "input-otp": "^1.4.2",
     "lucide-react": "^0.510.0",

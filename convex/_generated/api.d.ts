@@ -9,9 +9,12 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as common_permissions from "../common/permissions.js";
 import type * as common_storage from "../common/storage.js";
 import type * as http from "../http.js";
 import type * as internal_test from "../internal/test.js";
+import type * as organizer_invitation from "../organizer/invitation.js";
+import type * as organizer_organization from "../organizer/organization.js";
 import type * as organizer_profile from "../organizer/profile.js";
 import type * as organizer_question from "../organizer/question.js";
 import type * as organizer_questionLibrary from "../organizer/questionLibrary.js";
@@ -26,6 +29,7 @@ import type * as participant_testPresence from "../participant/testPresence.js";
 import type * as participant_testResult from "../participant/testResult.js";
 import type * as participant_testSection from "../participant/testSection.js";
 import type * as schemas_organization from "../schemas/organization.js";
+import type * as schemas_organizationInvitation from "../schemas/organizationInvitation.js";
 import type * as schemas_organizer from "../schemas/organizer.js";
 import type * as schemas_question from "../schemas/question.js";
 import type * as schemas_questionLibrary from "../schemas/questionLibrary.js";
@@ -52,9 +56,12 @@ import type {
  */
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  "common/permissions": typeof common_permissions;
   "common/storage": typeof common_storage;
   http: typeof http;
   "internal/test": typeof internal_test;
+  "organizer/invitation": typeof organizer_invitation;
+  "organizer/organization": typeof organizer_organization;
   "organizer/profile": typeof organizer_profile;
   "organizer/question": typeof organizer_question;
   "organizer/questionLibrary": typeof organizer_questionLibrary;
@@ -69,6 +76,7 @@ declare const fullApi: ApiFromModules<{
   "participant/testResult": typeof participant_testResult;
   "participant/testSection": typeof participant_testSection;
   "schemas/organization": typeof schemas_organization;
+  "schemas/organizationInvitation": typeof schemas_organizationInvitation;
   "schemas/organizer": typeof schemas_organizer;
   "schemas/question": typeof schemas_question;
   "schemas/questionLibrary": typeof schemas_questionLibrary;

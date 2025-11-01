@@ -1,9 +1,6 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute } from "@tanstack/react-router";
+import SettingsPage from "@/components/pages/settings";
 
-export const Route = createFileRoute('/(organizer)/app/settings')({
-  component: RouteComponent,
-})
-
-function RouteComponent() {
-  return <div>Hello "/(dashboard)/settings"!</div>
-}
+export const Route = createFileRoute("/(organizer)/app/settings")({
+  component: SettingsPage,
+});

@@ -3,6 +3,7 @@ import { authTables } from "@convex-dev/auth/server";
 import { users } from "./schemas/users";
 import { organization } from "./schemas/organization";
 import { organizer } from "./schemas/organizer";
+import { organizationInvitationSchema } from "./schemas/organizationInvitation";
 import { test } from "./schemas/test";
 import { question } from "./schemas/question";
 import { questionLibrary } from "./schemas/questionLibrary";
@@ -15,6 +16,7 @@ export default defineSchema({
   users,
   organization,
   organizer,
+  organizationInvitation: organizationInvitationSchema,
   test,
   testSection,
   question,

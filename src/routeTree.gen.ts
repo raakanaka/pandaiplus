@@ -13,11 +13,13 @@ import { Route as UseCasesRouteImport } from './routes/use-cases'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as participantRouteRouteImport } from './routes/(participant)/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as organizerAppRouteRouteImport } from './routes/(organizer)/app/route'
 import { Route as organizerAppIndexRouteImport } from './routes/(organizer)/app/index'
 import { Route as organizerAppSettingsRouteImport } from './routes/(organizer)/app/settings'
 import { Route as organizerAppProfileRouteImport } from './routes/(organizer)/app/profile'
 import { Route as organizerAppParticipantsRouteImport } from './routes/(organizer)/app/participants'
+import { Route as organizerAppAccountRouteImport } from './routes/(organizer)/app/account'
 import { Route as participantSTestIdIndexRouteImport } from './routes/(participant)/s.$testId.index'
 import { Route as organizerAppTestsIndexRouteImport } from './routes/(organizer)/app/tests/index'
 import { Route as organizerAppQuestionsIndexRouteImport } from './routes/(organizer)/app/questions/index'
@@ -47,6 +49,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InviteTokenRoute = InviteTokenRouteImport.update({
+  id: '/invite/$token',
+  path: '/invite/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const organizerAppRouteRoute = organizerAppRouteRouteImport.update({
   id: '/(organizer)/app',
   path: '/app',
@@ -73,6 +80,11 @@ const organizerAppParticipantsRoute =
     path: '/participants',
     getParentRoute: () => organizerAppRouteRoute,
   } as any)
+const organizerAppAccountRoute = organizerAppAccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => organizerAppRouteRoute,
+} as any)
 const participantSTestIdIndexRoute = participantSTestIdIndexRouteImport.update({
   id: '/s/$testId/',
   path: '/s/$testId/',
@@ -131,6 +143,8 @@ export interface FileRoutesByFullPath {
   '/pricing': typeof PricingRoute
   '/use-cases': typeof UseCasesRoute
   '/app': typeof organizerAppRouteRouteWithChildren
+  '/invite/$token': typeof InviteTokenRoute
+  '/app/account': typeof organizerAppAccountRoute
   '/app/participants': typeof organizerAppParticipantsRoute
   '/app/profile': typeof organizerAppProfileRoute
   '/app/settings': typeof organizerAppSettingsRoute
@@ -149,6 +163,8 @@ export interface FileRoutesByTo {
   '/': typeof participantRouteRouteWithChildren
   '/pricing': typeof PricingRoute
   '/use-cases': typeof UseCasesRoute
+  '/invite/$token': typeof InviteTokenRoute
+  '/app/account': typeof organizerAppAccountRoute
   '/app/participants': typeof organizerAppParticipantsRoute
   '/app/profile': typeof organizerAppProfileRoute
   '/app/settings': typeof organizerAppSettingsRoute
@@ -170,6 +186,8 @@ export interface FileRoutesById {
   '/pricing': typeof PricingRoute
   '/use-cases': typeof UseCasesRoute
   '/(organizer)/app': typeof organizerAppRouteRouteWithChildren
+  '/invite/$token': typeof InviteTokenRoute
+  '/(organizer)/app/account': typeof organizerAppAccountRoute
   '/(organizer)/app/participants': typeof organizerAppParticipantsRoute
   '/(organizer)/app/profile': typeof organizerAppProfileRoute
   '/(organizer)/app/settings': typeof organizerAppSettingsRoute
@@ -191,6 +209,8 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/use-cases'
     | '/app'
+    | '/invite/$token'
+    | '/app/account'
     | '/app/participants'
     | '/app/profile'
     | '/app/settings'
@@ -209,6 +229,8 @@ export interface FileRouteTypes {
     | '/'
     | '/pricing'
     | '/use-cases'
+    | '/invite/$token'
+    | '/app/account'
     | '/app/participants'
     | '/app/profile'
     | '/app/settings'
@@ -229,6 +251,8 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/use-cases'
     | '/(organizer)/app'
+    | '/invite/$token'
+    | '/(organizer)/app/account'
     | '/(organizer)/app/participants'
     | '/(organizer)/app/profile'
     | '/(organizer)/app/settings'
@@ -250,6 +274,7 @@ export interface RootRouteChildren {
   PricingRoute: typeof PricingRoute
   UseCasesRoute: typeof UseCasesRoute
   organizerAppRouteRoute: typeof organizerAppRouteRouteWithChildren
+  InviteTokenRoute: typeof InviteTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -280,6 +305,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invite/$token': {
+      id: '/invite/$token'
+      path: '/invite/$token'
+      fullPath: '/invite/$token'
+      preLoaderRoute: typeof InviteTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(organizer)/app': {
@@ -315,6 +347,13 @@ declare module '@tanstack/react-router' {
       path: '/participants'
       fullPath: '/app/participants'
       preLoaderRoute: typeof organizerAppParticipantsRouteImport
+      parentRoute: typeof organizerAppRouteRoute
+    }
+    '/(organizer)/app/account': {
+      id: '/(organizer)/app/account'
+      path: '/account'
+      fullPath: '/app/account'
+      preLoaderRoute: typeof organizerAppAccountRouteImport
       parentRoute: typeof organizerAppRouteRoute
     }
     '/(participant)/s/$testId/': {
@@ -399,6 +438,7 @@ const participantRouteRouteWithChildren =
   participantRouteRoute._addFileChildren(participantRouteRouteChildren)
 
 interface organizerAppRouteRouteChildren {
+  organizerAppAccountRoute: typeof organizerAppAccountRoute
   organizerAppParticipantsRoute: typeof organizerAppParticipantsRoute
   organizerAppProfileRoute: typeof organizerAppProfileRoute
   organizerAppSettingsRoute: typeof organizerAppSettingsRoute
@@ -412,6 +452,7 @@ interface organizerAppRouteRouteChildren {
 }
 
 const organizerAppRouteRouteChildren: organizerAppRouteRouteChildren = {
+  organizerAppAccountRoute: organizerAppAccountRoute,
   organizerAppParticipantsRoute: organizerAppParticipantsRoute,
   organizerAppProfileRoute: organizerAppProfileRoute,
   organizerAppSettingsRoute: organizerAppSettingsRoute,
@@ -433,6 +474,7 @@ const rootRouteChildren: RootRouteChildren = {
   PricingRoute: PricingRoute,
   UseCasesRoute: UseCasesRoute,
   organizerAppRouteRoute: organizerAppRouteRouteWithChildren,
+  InviteTokenRoute: InviteTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,6 +1,6 @@
 import { R2 } from "@convex-dev/r2";
 import { components } from "../_generated/api";
-import { mutation, query } from "../_generated/server";
+import { mutation } from "../_generated/server";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 

@@ -1,14 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Upload, X, Loader2, User } from "lucide-react";
+import { Upload, X, Loader2 } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useProfileImageUpload, validateImageFile, fileToDataUrl } from "@/lib/upload-image";
 import { toast } from "sonner";
-import { useQuery } from "convex/react";
-import { api } from "@convex/_generated/api";
 
 interface ProfileImageUploadProps {
   value?: string;

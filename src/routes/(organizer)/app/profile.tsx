@@ -11,7 +11,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ProfileImageUpload } from "@/components/shared/profile-image-upload";
 import { createFileRoute } from "@tanstack/react-router";
@@ -21,7 +20,7 @@ import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { User, Briefcase, Mail, Phone } from "lucide-react";
+import { Briefcase, Mail, Phone, Shield } from "lucide-react";
 
 export const Route = createFileRoute("/(organizer)/app/profile")({
   component: RouteComponent,
@@ -103,139 +102,87 @@ function RouteComponent() {
         </p>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="w-full grid  md:grid-cols-2 gap-6">
-        {/* Personal Information Card */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <User className="size-5" />
-              Personal Information
-            </CardTitle>
-            <CardDescription>
-              Update your personal details and profile picture
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid md:grid-cols-[200px_1fr] gap-8">
-              {/* Left: Profile Image */}
-              <div className="flex flex-col items-center md:items-start">
-                <Controller
-                  name="image"
-                  control={control}
-                  render={({ field }) => (
-                    <ProfileImageUpload
-                      value={field.value}
-                      name={profile?.name || undefined}
-                      onChange={field.onChange}
-                      disabled={isSubmitting}
-                    />
-                  )}
-                />
-              </div>
-
-              {/* Right: Form Fields */}
-              <div className="space-y-6">
-                {/* Name */}
-                <div className="space-y-2">
-                  <Label htmlFor="name">Full Name</Label>
-                  <Input
-                    id="name"
-                    placeholder="Enter your full name"
-                    {...register("name", { required: true })}
-                    disabled={isSubmitting}
-                  />
-                </div>
-
-                {/* Email (Read-only) */}
-                <div className="space-y-2">
-                  <Label htmlFor="email" className="flex items-center gap-2">
-                    <Mail className="size-4" />
-                    Email
-                  </Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={profile?.email || ""}
-                    disabled
-                    className="bg-muted cursor-not-allowed"
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Email is managed by your authentication provider
-                  </p>
-                </div>
-
-                {/* Phone */}
-                <div className="space-y-2">
-                  <Label htmlFor="phone" className="flex items-center gap-2">
-                    <Phone className="size-4" />
-                    Phone Number
-                  </Label>
-                  <Input
-                    id="phone"
-                    type="tel"
-                    placeholder="Enter your phone number"
-                    {...register("phone")}
-                    disabled={isSubmitting}
-                  />
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Professional Information Card */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Briefcase className="size-5" />
-              Professional Information
-            </CardTitle>
-            <CardDescription>
-              Update your professional bio
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {/* Organization Role Badge */}
-            <div className="space-y-2">
-              <Label>Role in {profile?.organization?.name || "Organization"}</Label>
-              <div>
-                <Badge variant={profile?.organizer?.level === "owner" ? "default" : "secondary"} className="text-sm">
-                  {profile?.organizer?.level === "owner" ? "Owner" : "Admin"}
-                </Badge>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Your access level within the organization
-              </p>
-            </div>
-
-            {/* Bio */}
-            <div className="space-y-2">
-              <Label htmlFor="bio">Bio</Label>
-              <Textarea
-                id="bio"
-                placeholder="Tell us a bit about yourself..."
-                rows={4}
-                {...register("bio")}
-                disabled={isSubmitting}
-                className="resize-none"
-              />
-              <p className="text-xs text-muted-foreground">
-                Brief description about yourself and your role
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Save Button */}
-        <div className="flex justify-end md:col-span-2">
-          <Button
-            type="submit"
-            disabled={!isDirty || isSubmitting}
-            variant={isDirty ? "default" : "outline"}
-          >
+        <div className="flex justify-end">
+          <Button type="submit" disabled={!isDirty || isSubmitting}>
             {isSubmitting ? "Saving..." : "Save Changes"}
           </Button>
         </div>
+        {/* Profile Card */}
+        <Card>
+          <CardHeader>
+            <CardTitle>Personal Information</CardTitle>
+            <CardDescription>Update your profile details</CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-row gap-6">
+            {/* Profile Image */}
+            <div className="flex justify-center min-w-[200px]">
+              <Controller
+                name="image"
+                control={control}
+                render={({ field }) => (
+                  <ProfileImageUpload
+                    value={field.value}
+                    name={profile?.name || undefined}
+                    onChange={field.onChange}
+                    disabled={isSubmitting}
+                  />
+                )}
+              />
+            </div>
+            <div className="space-y-6 flex-1">
+              {/* Name */}
+              <div className="space-y-2">
+                <Label htmlFor="name">Full Name</Label>
+                <Input
+                  id="name"
+                  placeholder="Enter your full name"
+                  {...register("name", { required: true })}
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              {/* Email */}
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={profile?.email || ""}
+                  disabled
+                />
+                <p className="text-xs text-muted-foreground">
+                  Email is managed by your authentication provider
+                </p>
+              </div>
+
+              {/* Phone */}
+              <div className="space-y-2">
+                <Label htmlFor="phone">Phone Number</Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  placeholder="Enter your phone number"
+                  {...register("phone")}
+                  disabled={isSubmitting}
+                />
+              </div>
+
+              {/* Bio */}
+              <div className="space-y-2">
+                <Label htmlFor="bio">Bio</Label>
+                <Textarea
+                  id="bio"
+                  placeholder="Tell us about yourself..."
+                  rows={4}
+                  {...register("bio")}
+                  disabled={isSubmitting}
+                />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </form>
     </div>
   );

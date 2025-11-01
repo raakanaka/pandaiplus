@@ -42,7 +42,7 @@ export const NavUser = () => {
             alt="User"
             width={32}
             height={32}
-            className="rounded-full"
+            className="rounded-full object-cover size-8"
           />
         </Button>
       </DropdownMenuTrigger>
@@ -59,7 +59,7 @@ export const NavUser = () => {
                   alt="User"
                   width={32}
                   height={32}
-                  className="rounded-full size-8"
+                  className="rounded-full size-8 object-cover"
                 />
               </AvatarImage>
             ) : (

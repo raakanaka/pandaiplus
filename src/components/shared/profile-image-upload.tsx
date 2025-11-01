@@ -30,9 +30,6 @@ export function ProfileImageUpload({
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { uploadImage } = useProfileImageUpload();
 
-  // Check if value is a key (not URL or data URL)
-  const isKey = value && !value.startsWith("http") && !value.startsWith("data:");
-
     // Update preview when value or imageUrlFromKey changes
   React.useEffect(() => {
     if (!value) {

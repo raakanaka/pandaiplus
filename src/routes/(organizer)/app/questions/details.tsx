@@ -1,5 +1,5 @@
 import LoadingScreen from "@/components/shared/loading-screen";
-import { createFileRoute, lazyRouteComponent } from "@tanstack/react-router";
+import { lazyRouteComponent, createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 const searchSchema = z.object({
@@ -13,6 +13,6 @@ export const Route = createFileRoute("/(organizer)/app/questions/details")({
   component: lazyRouteComponent(
     () => import("@/components/pages/question-details")
   ),
-  pendingComponent:LoadingScreen,
+  pendingComponent: LoadingScreen,
   validateSearch: (search) => searchSchema.parse(search),
 });

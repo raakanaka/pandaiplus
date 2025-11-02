@@ -4,6 +4,8 @@ import { type Id } from "../_generated/dataModel";
 import { v } from "convex/values";
 import { r2 } from "../common/storage";
 
+const DEFAULT_AVATAR = "https://www.evaly.io/images/avatar-placeholder.png";
+
 export const isAuthenticated = query({
   args: {},
   handler: async (ctx) => {
@@ -43,8 +45,13 @@ export const getProfile = query({
     }
 
     // Convert R2 key to URL if image exists
-    if (user?.image) {
+    if (user?.image && user?.image !== DEFAULT_AVATAR) {
       imageUrl = await r2.getUrl(user.image);
+    }
+
+    // if image is default avatar
+    if (user?.image === DEFAULT_AVATAR) {
+      imageUrl = user?.image;
     }
 
     return {

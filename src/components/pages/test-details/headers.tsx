@@ -22,8 +22,6 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import DialogPublishTest from "@/components/shared/dialog-publish-test";
 import DialogUnpublishTest from "@/components/shared/dialog-unpublish-test";
-import { TabsList, TabsTrigger } from "@/components/ui/tabs";
-import TestSections from "./headers.test-sections";
 import { DialogReopenTest } from "@/components/shared/dialog-reopen-test";
 import DialogDeleteTest from "@/components/shared/dialog-delete-test";
 import DialogEditSchedule from "@/components/shared/dialog-edit-schedule";
@@ -178,7 +176,7 @@ const FirstSection = () => {
               onReopened={(newTestId) => {
                 navigate({
                   from: "/app/tests/details",
-                  search: { testId: newTestId, tabs: "questions", resultsTab },
+                  search: { testId: newTestId, tab: "questions", resultsTab },
                 });
               }}
             />
@@ -191,7 +189,7 @@ const FirstSection = () => {
               onPublished={() => {
                 navigate({
                   from: "/app/tests/details",
-                  search: { testId: testId, tabs: "results", resultsTab },
+                  search: { testId: testId, tab: "results", resultsTab },
                 });
               }}
             />
@@ -214,7 +212,7 @@ const FirstSection = () => {
               onUnpublished={() => {
                 navigate({
                   to: "/app/tests/details",
-                  search: { testId, tabs: "results", resultsTab },
+                  search: { testId, tab: "results", resultsTab },
                 });
               }}
             />
@@ -236,62 +234,9 @@ const FirstSection = () => {
 };
 
 const SecondSection = () => {
-  const { testId, tabs } = useSearch({
-    from: "/(organizer)/app/tests/details",
-  });
-  const dataTest = useQuery(api.organizer.test.getTestById, {
-    testId: testId as Id<"test">,
-  });
-
-  const status = useMemo(() => {
-    if (!dataTest) return "draft";
-    
-    const now = Date.now();
-    const scheduledStart = dataTest.scheduledStartAt;
-    const scheduledEnd = dataTest.scheduledEndAt;
-    const finished = dataTest.finishedAt;
-    
-    // Test is finished
-    if (finished || (scheduledEnd && now > scheduledEnd)) return "finished";
-    
-    // Test is published and active
-    if (dataTest.isPublished && !finished) return "active";
-    
-    // Test is scheduled but not started yet
-    if (scheduledStart && now < scheduledStart) return "scheduled";
-    
-    return "draft";
-  }, [dataTest]);
-
-  if (dataTest === undefined)
-    return (
-      <div>
-        <TextShimmer className="h-9">Loading...</TextShimmer>
-      </div>
-    );
-
-  return (
-    <div className="flex flex-row gap-2 items-center justify-between">
-      <TabsList>
-        <TabsTrigger
-          value="results"
-          className={status === "draft" || status === "scheduled" ? "hidden" : ""}
-        >
-          Results
-        </TabsTrigger>
-        <TabsTrigger value="questions">Questions</TabsTrigger>
-        <TabsTrigger
-          value="share"
-          className={status === "draft" || status === "scheduled" ? "hidden" : ""}
-        >
-          Share
-        </TabsTrigger>
-        <TabsTrigger value="settings">Settings</TabsTrigger>
-      </TabsList>
-
-      {tabs === "questions" ? <TestSections /> : null}
-    </div>
-  );
+  // This section is no longer needed as navigation is now in the sidebar
+  // Keeping this component for backward compatibility but it returns null
+  return null;
 };
 
 const DialogEditTest = () => {

@@ -201,7 +201,7 @@ const EditQuestion = () => {
       navigate({
         to: "/app/tests/details",
         search: {
-          tabs: "questions",
+          tab: "questions",
           testId,
           selectedSection: selectedSectionId,
           resultsTab: "summary"

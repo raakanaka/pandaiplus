@@ -37,7 +37,7 @@ const DialogCreateTest = () => {
       setIsPending(false);
       navigate({
         to: "/app/tests/details",
-        search: { testId: test, tabs: "questions", resultsTab: "summary" },
+        search: { testId: test, tab: "questions", resultsTab: "summary" },
       });
     } catch (error) {
       toast.error(

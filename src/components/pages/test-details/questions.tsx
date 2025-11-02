@@ -12,6 +12,7 @@ import { useQuery } from "convex-helpers/react/cache";
 import { PlusIcon } from "lucide-react";
 import { Reorder } from "motion/react";
 import { toast } from "sonner";
+import TestSections from "./headers.test-sections";
 
 const Questions = ({
   selectedSectionId,
@@ -75,6 +76,9 @@ const Questions = ({
   if (dataQuestions === undefined) {
     return (
       <div className="flex flex-col gap-8">
+        <div className="flex justify-end mb-4">
+          <Skeleton className="h-10 w-96" />
+        </div>
         <Skeleton className="h-44 w-full " />
         <Skeleton className="h-44 w-full " />
         <Skeleton className="h-44 w-full " />
@@ -86,23 +90,32 @@ const Questions = ({
 
   if (!dataQuestions.length) {
     return (
-      <Card className="flex flex-col p-6 gap-4">
-        <h1>No question found</h1>
-        <DialogAddQuestion
-          testId={testId as string}
-          referenceId={selectedSectionId as string}
-          order={(dataQuestions?.length || 0) + 1}
-          onSuccessCreateQuestion={(questionId) => {
-            toast.success("Questions added successfully");
-            goToDetailQuestion(questionId);
-          }}
-        />
-      </Card>
+      <div className="flex flex-col gap-4">
+        <div className="flex justify-end">
+          <TestSections />
+        </div>
+        <Card className="flex flex-col p-6 gap-4">
+          <h1>No question found</h1>
+          <DialogAddQuestion
+            testId={testId as string}
+            referenceId={selectedSectionId as string}
+            order={(dataQuestions?.length || 0) + 1}
+            onSuccessCreateQuestion={(questionId) => {
+              toast.success("Questions added successfully");
+              goToDetailQuestion(questionId);
+            }}
+          />
+        </Card>
+      </div>
     );
   }
 
   return (
-    <Reorder.Group
+    <div className="flex flex-col gap-4">
+      <div className="flex justify-end">
+        <TestSections />
+      </div>
+      <Reorder.Group
       onReorder={() => {}}
       values={dataQuestions}
       as="div"
@@ -183,7 +196,8 @@ const Questions = ({
           </Reorder.Item>
         );
       })}
-    </Reorder.Group>
+      </Reorder.Group>
+    </div>
   );
 };
 

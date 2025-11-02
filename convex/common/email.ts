@@ -15,7 +15,8 @@ interface SendEmailParams {
  * Send an email via Plunk email service
  *
  * Required environment variables:
- * - PLUNK_API_KEY: Your Plunk API key
+ * - PLUNK_SECRET_API_KEY: Your Plunk API key
+ * - PLUNK_API_URL: Your Plunk API url
  * - PLUNK_FROM_EMAIL: Default sender email (optional, can be overridden per email)
  *
  * @param params - Email parameters
@@ -35,67 +36,54 @@ export async function sendEmail(params: SendEmailParams): Promise<{
     from: from || process.env.PLUNK_FROM_EMAIL || "(Plunk default)",
   });
 
-  // ============================================================================
-  // TODO: Integrate with Plunk Email Service
-  // ============================================================================
-  //
-  // Uncomment and implement this section when ready:
-  //
-  // const plunkApiKey = process.env.PLUNK_API_KEY;
-  // if (!plunkApiKey) {
-  //   console.warn("Plunk API key not configured. Email not sent.");
-  //   return { success: true, emailSent: false };
-  // }
-  //
-  // try {
-  //   const response = await fetch("https://api.useplunk.com/v1/send", {
-  //     method: "POST",
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //       "Authorization": `Bearer ${plunkApiKey}`,
-  //     },
-  //     body: JSON.stringify({
-  //       to,
-  //       subject,
-  //       body: htmlBody,
-  //       // Optional fields:
-  //       from: from || process.env.PLUNK_FROM_EMAIL,
-  //       name: "Evaly",
-  //       reply_to: replyTo || "noreply@evaly.com",
-  //     }),
-  //   });
-  //
-  //   if (!response.ok) {
-  //     const errorData = await response.json();
-  //     console.error("Plunk API Error:", response.status, errorData);
-  //     throw new Error(`Failed to send email: ${response.status}`);
-  //   }
-  //
-  //   const result = await response.json();
-  //   console.log("✅ Email sent successfully via Plunk:", result);
-  //
-  //   return { success: true, emailSent: true };
-  // } catch (error) {
-  //   console.error("Error sending email:", error);
-  //   return {
-  //     success: true,
-  //     emailSent: false,
-  //     error: error instanceof Error ? error.message : "Unknown error",
-  //   };
-  // }
-  // ============================================================================
+  const plunkApiKey = process.env.PLUNK_SECRET_API_KEY;
+  const plunkApiUrl = process.env.PLUNK_API_URL
+  
+  if (!plunkApiKey) {
+    console.warn("Plunk API key not configured. Email not sent.");
+    return { success: true, emailSent: false };
+  }
 
-  // For now, just log and return success
-  console.log("⚠️ Email integration not yet implemented. Email prepared but not sent.");
-  console.log("Email preview:", {
-    to,
-    subject,
-    htmlBodyLength: htmlBody.length,
-  });
+  if (!plunkApiUrl){
+    console.warn("Plunk API url not configured. Email not sent.");
+    return { success: true, emailSent: false };
+  }
 
-  return {
-    success: true,
-    emailSent: false,
-    error: "Email integration pending - Plunk setup required",
-  };
+  
+  try {
+    const response = await fetch(plunkApiUrl+"/v1/send", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${plunkApiKey}`,
+      },
+      body: JSON.stringify({
+        to,
+        subject,
+        body: htmlBody,
+        from: from || process.env.PLUNK_FROM_EMAIL,
+        name: "Evaly",
+        reply_to: replyTo || "hello@evaly.io",
+      }),
+    });
+  
+    if (!response.ok) {
+      const errorData = await response.json();
+      console.error("Plunk API Error:", response.status, errorData);
+      throw new Error(`Failed to send email: ${response.status}`);
+    }
+  
+    const result = await response.json();
+    console.log("✅ Email sent successfully via Plunk:", result);
+  
+    return { success: true, emailSent: true };
+  } catch (error) {
+    console.error("Error sending email:", error);
+    return {
+      success: true,
+      emailSent: false,
+      error: error instanceof Error ? error.message : "Unknown error",
+    };
+  }
+  
 }

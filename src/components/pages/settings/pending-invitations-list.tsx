@@ -24,6 +24,7 @@ import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
 import { Clock, Mail, MoreHorizontal, RefreshCw, X } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { ConvexError } from "convex/values";
 
 interface Invitation {
   _id: Id<"organizationInvitation">;
@@ -55,26 +56,26 @@ export const PendingInvitationsList = ({
     try {
       await revokeInvitation({ invitationId });
       toast.success("Invitation revoked");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to revoke invitation");
+    } catch (error) {
+      const errorMessage =
+        error instanceof ConvexError
+          ? (error.data as { message: string }).message
+          : "Failed to revoke invitation";
+      toast.error(errorMessage);
       console.error("Error revoking invitation:", error);
     }
   };
 
   const handleResend = async (invitationId: Id<"organizationInvitation">, email: string) => {
     try {
-      const result = await resendInvitation({ invitationId });
+      await resendInvitation({ invitationId });
       toast.success(`Invitation resent to ${email}`);
-
-      // TODO: Trigger email sending action here
-      console.log(
-        "Email would be resent to:",
-        email,
-        "with invite link:",
-        `${window.location.origin}/invite/${result.token}`
-      );
-    } catch (error: any) {
-      toast.error(error.message || "Failed to resend invitation");
+    } catch (error) {
+      const errorMessage =
+        error instanceof ConvexError
+          ? (error.data as { message: string }).message
+          : "Failed to resend invitation";
+      toast.error(errorMessage);
       console.error("Error resending invitation:", error);
     }
   };

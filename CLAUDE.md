@@ -10,15 +10,21 @@ bun install          # Install dependencies
 bun run dev          # Start local development server (Vinxi)
 npx convex dev       # Start Convex backend development server
 
-# Testing  
+# Testing
 bun run test         # Run test suite with Vitest
 bun run test -- path/to/test.spec.tsx  # Run a specific test file
 
 # Building & Production
 bun run build        # Create production build
 bun run start        # Start production server
+bun run typecheck    # Type checking with TypeScript
+
+# Convex Backend
+npx convex deploy    # Deploy Convex backend to production
+npx convex env set VARIABLE_NAME value  # Set environment variables
 
 # Note: This project uses Bun as the runtime, not Node.js
+# Note: The development servers are always running - never suggest running them
 ```
 
 ## Architecture Overview
@@ -36,6 +42,7 @@ This is a **test/exam management platform** with two primary user roles:
 - **UI Components**: shadcn/ui built on Radix UI primitives
 - **Editor**: TipTap for rich text editing in questions
 - **Build/Deploy**: Vinxi bundler, AWS Lambda with streaming support
+- **File Storage**: Cloudflare R2 via @convex-dev/r2
 
 ### Key Architectural Patterns
 
@@ -43,6 +50,7 @@ This is a **test/exam management platform** with two primary user roles:
 - `(organizer)/app/*` - Protected organizer dashboard and test management
 - `(participant)/*` - Public-facing test-taking interface
 - Routes use TanStack Router with type-safe file-based routing
+- Route parameters: `$testId`, `$attemptId`, `$token` (file naming: `s.$testId.index.tsx`)
 
 **Data Flow**:
 1. Convex server functions handle all backend logic (in `convex/` directory)
@@ -56,33 +64,152 @@ This is a **test/exam management platform** with two primary user roles:
 - `components/ui/` - Base UI primitives from shadcn/ui
 - Custom hooks in `hooks/` for business logic abstraction
 
-**Authentication**:
-- Convex Auth handles authentication
-- Protected routes use `<Authenticated>` wrapper
+**Authentication & Authorization**:
+- Convex Auth handles authentication with multi-provider support (Google OAuth)
+- Protected routes use `<Authenticated>` wrapper from Convex Auth
 - Role-based access control between organizers and participants
+- Permission helpers in `convex/common/permissions.ts`:
+  - `requireAuth()` - Ensures user is authenticated
+  - `requireOrganizationMember()` - Ensures user belongs to organization
+  - `requireOrganizationOwner()` - Ensures user is organization owner
+  - `requireCanManageOrganization()` - Ensures user is owner or admin
+
+**Error Handling Pattern**:
+- **IMPORTANT**: Always use `ConvexError` from `convex/values` for throwing errors in Convex functions
+- Never use standard JavaScript `throw new Error()` in Convex code
+- Pattern: `throw new ConvexError({ message: "Error message" })`
+- This ensures proper error serialization across client-server boundary
+- Example:
+  ```typescript
+  import { ConvexError } from "convex/values";
+
+  if (!userId) {
+    throw new ConvexError({ message: "Not authenticated" });
+  }
+  ```
 
 **Real-time Features**:
 - Test presence tracking with heartbeat system for live monitoring
 - Live participant status updates during tests
 - Real-time test submission and result processing
+- Heartbeat mechanism to track active participants (via `testPresence` and `testPresenceHeartbeats`)
+
+**Multi-tenancy**:
+- Organization-based multi-tenancy with `organization`, `organizer` tables
+- Users can belong to multiple organizations
+- Each user has a `selectedOrganizationId` and `selectedOrganizerId`
+- Organization invitations use token-based system with 7-day expiry
+- Email invitations sent via Plunk email service
+
+**File Upload & Storage**:
+- Uses Cloudflare R2 for file storage via `@convex-dev/r2`
+- Storage utilities in `convex/common/storage.ts`
+- Public URLs managed via CDN (R2_CDN_URL environment variable)
+- Helper functions: `keyToPublicUrl()`, `publicUrlToKey()`
+- Upload flow: Generate upload URL → Client uploads → Sync metadata → Delete old files
 
 ### Database Schema
 
 Key entities:
-- `test`, `testSection`, `question` - Test structure
-- `testAttempt`, `testAttemptAnswer` - Participant submissions  
-- `testPresence` - Real-time presence tracking
-- `organization`, `organizer` - Multi-tenant support
+- **Test Structure**: `test`, `testSection`, `question`
+- **Participant Data**: `testAttempt`, `testAttemptAnswer`
+- **Real-time Tracking**: `testPresence`, `testPresenceHeartbeats`
+- **Multi-tenancy**: `organization`, `organizer`, `organizationInvitation`
+- **Question Management**: `questionLibrary` for reusable question banks
+- **Authentication**: Standard Convex Auth tables (`users`, sessions, etc.)
+- **Soft Deletes**: Most tables use `deletedAt` field for soft deletion
+
+**Important Schema Patterns**:
+- Soft deletes: Check `deletedAt` field (filter for `deletedAt: undefined` or use `.lte(q.field("deletedAt"), 0)`)
+- Ordering: Most collections have an `order` field for manual sorting
+- Reference IDs: Questions use `referenceId` (points to section or library) and `originalReferenceId` (tracks source when duplicated)
+- Timestamps: `_creationTime` (auto), custom timestamps like `startedAt`, `finishedAt`
+
+### Convex Backend Organization
+
+**Directory Structure**:
+```
+convex/
+├── organizer/          # Organizer-specific mutations/queries
+│   ├── test.ts         # Test CRUD operations
+│   ├── question.ts     # Question management
+│   ├── organization.ts # Organization management
+│   ├── invitation.ts   # Invitation system
+│   └── testResult.ts   # Results and analytics
+├── participant/        # Participant-specific functions
+├── common/             # Shared utilities and helpers
+│   ├── permissions.ts  # Authorization helpers
+│   ├── storage.ts      # R2 file storage utilities
+│   └── email.ts        # Email sending utilities
+├── internal/           # Internal scheduled functions
+├── schemas/            # Database schema definitions
+├── auth.config.ts      # Authentication configuration
+└── schema.ts           # Main schema export
+```
+
+**Convex Function Patterns**:
+- Use `mutation()` for data modifications
+- Use `query()` for data reads (automatically cached and reactive)
+- Use `action()` for external API calls or multi-step operations
+- Use `internalMutation()` / `internalQuery()` for scheduler-only functions
+- Always validate inputs with Convex validators (`v.*`)
+- Check ownership/permissions at the start of mutations
+
+**Scheduled Functions**:
+- Test activation/deactivation uses `ctx.scheduler.runAt()`
+- Job IDs stored in test record (`activationJobId`, `finishJobId`)
+- Cancel existing jobs before scheduling new ones to prevent duplicates
+- Email sending scheduled asynchronously via `ctx.scheduler.runAfter(0, ...)`
 
 ### Testing Approach
 
 Tests use Vitest with React Testing Library. Test files should follow the pattern `*.test.tsx` or `*.spec.tsx`.
 **Note**: Testing infrastructure is configured but no test files currently exist in the codebase.
 
+### Environment Variables
+
+**Frontend (.env.local)**:
+- `CONVEX_DEPLOYMENT` - Convex deployment name
+
+**Backend (Convex Dashboard or CLI)**:
+- `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` - OAuth credentials
+- `SITE_URL` - Application URL for redirects
+- `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` - Cloudflare R2 credentials
+- `R2_BUCKET`, `R2_ENDPOINT`, `R2_CDN_URL`, `R2_TOKEN` - R2 configuration
+- `PLUNK_SECRET_API_KEY`, `PLUNK_API_URL`, `PLUNK_FROM_EMAIL` - Email service
+- `JWKS`, `JWT_PRIVATE_KEY` - Auth tokens (auto-generated by Convex Auth)
+
+### Common Patterns & Conventions
+
+**Ownership Checking**:
+```typescript
+const { isOwner, test } = await checkTestOwnership(ctx, testId);
+if (!isOwner) {
+  throw new ConvexError({ message: "Unauthorized" });
+}
+```
+
+**Soft Delete Pattern**:
+```typescript
+// Delete (soft)
+await ctx.db.patch(id, { deletedAt: Date.now() });
+
+// Query (exclude deleted)
+.filter((q) => q.lte(q.field("deletedAt"), 0))
+// or
+.filter((q) => q.eq(q.field("deletedAt"), undefined))
+```
+
+**Order Management**:
+When adding/removing items with order field, update neighboring items' order values to maintain sequence.
+
+**Question Duplication**:
+Questions can be duplicated from question libraries to test sections. Track origin with `originalReferenceId`.
+
 ### Deployment
 
 The app is configured for AWS Lambda deployment via Vinxi with streaming support.
 - TypeScript path aliases: `@/*` → `./src/*`, `@convex/*` → `convex/*`
 - Environment configuration: `.env.local` for Convex deployment settings
-- never tells me to run the project, because its always run
-- never tell me to run the convex backend
+- Frontend deployed separately from Convex backend
+- Convex backend deploys via `npx convex deploy`

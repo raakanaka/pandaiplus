@@ -94,6 +94,11 @@ export const createInvitation = mutation({
       expiresAt,
     });
 
+    // Schedule email to be sent asynchronously
+    await ctx.scheduler.runAfter(0, api.organizer.invitation.sendInvitationEmail, {
+      invitationId,
+    });
+
     return {
       success: true,
       invitationId,
@@ -290,6 +295,11 @@ export const resendInvitation = mutation({
       createdAt: Date.now(), // Update created time to reflect resend
     });
 
+    // Resend email asynchronously
+    await ctx.scheduler.runAfter(0, api.organizer.invitation.sendInvitationEmail, {
+      invitationId: args.invitationId,
+    });
+
     return {
       success: true,
       token: invitation.token,
@@ -341,10 +351,15 @@ export const getPendingInvitations = query({
   },
 });
 
+
 /**
- * Send invitation email (action)
- * This is an action that can be called after creating an invitation
- * to send the actual email
+ * Send invitation email
+ * This action is automatically triggered when an invitation is created or resent
+ *
+ * TODO: Implement email sending by:
+ * 1. Importing template: import { getInvitationEmail } from "../templates/organizer-invitation-email";
+ * 2. Importing email utility: import { sendEmail } from "../common/email";
+ * 3. Calling sendEmail() with the template data
  */
 export const sendInvitationEmail = action({
   args: {
@@ -357,7 +372,7 @@ export const sendInvitationEmail = action({
     });
 
     if (!invitation) {
-      throw new Error("Invitation not found");
+      throw new ConvexError({ message: "Invitation not found" });
     }
 
     // Get organization details
@@ -365,32 +380,42 @@ export const sendInvitationEmail = action({
       organizationId: invitation.organizationId,
     });
 
-    // TODO: Integrate with email service (Resend, SendGrid, etc.)
-    // For now, just log the invitation details
-    console.log("Send invitation email:", {
-      to: invitation.email,
-      organizationName: organization?.name,
-      role: invitation.role,
-      inviteUrl: `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}/invite/${invitation.token}`,
+    // Get inviter details
+    const inviter = await ctx.runQuery(api.organizer.invitation.getInviterById, {
+      userId: invitation.inviterUserId,
     });
 
-    // In a real implementation, you would call the email service here:
-    // await fetch("https://api.resend.com/emails", {
-    //   method: "POST",
-    //   headers: {
-    //     "Authorization": `Bearer ${process.env.RESEND_API_KEY}`,
-    //     "Content-Type": "application/json",
-    //   },
-    //   body: JSON.stringify({
-    //     from: "noreply@yourapp.com",
-    //     to: invitation.email,
-    //     subject: `You've been invited to join ${organization.name}`,
-    //     html: `...email template...`,
+    const appUrl = process.env.APP_URL || "http://localhost:3000";
+    const inviteUrl = `${appUrl}/invite/${invitation.token}`;
+
+    // TODO: Uncomment when ready to send emails
+    // import { getInvitationEmail } from "../templates/organizer-invitation-email";
+    // import { sendEmail } from "../common/email";
+    //
+    // const result = await sendEmail({
+    //   to: invitation.email,
+    //   subject: `You've been invited to join ${organization?.name || "Evaly"}`,
+    //   htmlBody: getInvitationEmail({
+    //     organizationName: organization?.name || "an organization",
+    //     inviterName: inviter?.name || "Someone",
+    //     role: invitation.role,
+    //     inviteUrl,
     //   }),
     // });
+    //
+    // return result;
+
+    // Placeholder logging
+    console.log("📧 Email would be sent:", {
+      to: invitation.email,
+      subject: `You've been invited to join ${organization?.name || "Evaly"}`,
+      inviteUrl,
+    });
 
     return {
       success: true,
+      emailSent: false,
+      message: "Email integration pending - implement using convex/templates/organizer-invitation-email.ts and convex/common/email.ts",
     };
   },
 });
@@ -420,5 +445,18 @@ export const getOrganizationById = query({
       return null;
     }
     return org;
+  },
+});
+
+/**
+ * Helper query to get inviter user details (used by sendInvitationEmail action)
+ */
+export const getInviterById = query({
+  args: {
+    userId: v.id("users"),
+  },
+  handler: async (ctx, args) => {
+    const user = await ctx.db.get(args.userId);
+    return user ? { name: user.name, email: user.email } : null;
   },
 });

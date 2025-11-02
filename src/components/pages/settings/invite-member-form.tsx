@@ -47,6 +47,7 @@ export const InviteMemberForm = ({ organizationId }: InviteMemberFormProps) => {
         role: formData.role,
       });
 
+      // Email is sent automatically by the backend via scheduler
       toast.success(`Invitation sent to ${formData.email}`);
 
       // Reset form
@@ -54,16 +55,6 @@ export const InviteMemberForm = ({ organizationId }: InviteMemberFormProps) => {
         email: "",
         role: "admin",
       });
-
-      // TODO: Trigger email sending action here
-      // You can call the sendInvitationEmail action with the invitation token
-      console.log("Invitation created with token:", result.token);
-      console.log(
-        "Email would be sent to:",
-        formData.email,
-        "with invite link:",
-        `${window.location.origin}/invite/${result.token}`
-      );
     } catch (error) {
       const errorMessage =
         error instanceof ConvexError

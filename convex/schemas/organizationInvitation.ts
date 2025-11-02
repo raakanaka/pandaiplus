@@ -15,6 +15,7 @@ export const organizationInvitationSchema = defineTable({
   ),
   createdAt: v.number(),
   expiresAt: v.number(),
+  lastSentAt: v.optional(v.number()), // Track when email was last sent for rate limiting
 })
   .index("by_email", ["email"])
   .index("by_token", ["token"])

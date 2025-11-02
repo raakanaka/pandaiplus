@@ -82,7 +82,8 @@ export const createInvitation = mutation({
     }
 
     // Create invitation (expires in 7 days)
-    const expiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    const expiresAt = now + 7 * 24 * 60 * 60 * 1000;
     const invitationId = await ctx.db.insert("organizationInvitation", {
       organizationId: args.organizationId,
       inviterUserId: userId,
@@ -90,8 +91,9 @@ export const createInvitation = mutation({
       role: args.role,
       token,
       status: "pending",
-      createdAt: Date.now(),
+      createdAt: now,
       expiresAt,
+      lastSentAt: now, // Track when email was sent
     });
 
     // Schedule email to be sent asynchronously
@@ -268,6 +270,7 @@ export const revokeInvitation = mutation({
 
 /**
  * Resend an invitation (updates expiry and returns new token if needed)
+ * Rate limited: Can only resend once per hour
  */
 export const resendInvitation = mutation({
   args: {
@@ -278,21 +281,33 @@ export const resendInvitation = mutation({
 
     const invitation = await ctx.db.get(args.invitationId);
     if (!invitation) {
-      throw new Error("Invitation not found");
+      throw new ConvexError({ message: "Invitation not found" });
     }
 
     await requireCanManageOrganization(ctx, invitation.organizationId);
 
     if (invitation.status !== "pending") {
-      throw new Error("Can only resend pending invitations");
+      throw new ConvexError({ message: "Can only resend pending invitations" });
+    }
+
+    // Rate limiting: Check if email was sent less than 1 hour ago
+    const now = Date.now();
+    const oneHourInMs = 60 * 60 * 1000;
+    const lastSentAt = invitation.lastSentAt || invitation.createdAt;
+
+    if (now - lastSentAt < oneHourInMs) {
+      const minutesRemaining = Math.ceil((oneHourInMs - (now - lastSentAt)) / 60000);
+      throw new ConvexError({
+        message: `Please wait ${minutesRemaining} minute${minutesRemaining > 1 ? 's' : ''} before resending the invitation`
+      });
     }
 
     // Extend expiry by 7 days from now
-    const newExpiresAt = Date.now() + 7 * 24 * 60 * 60 * 1000;
+    const newExpiresAt = now + 7 * 24 * 60 * 60 * 1000;
 
     await ctx.db.patch(args.invitationId, {
       expiresAt: newExpiresAt,
-      createdAt: Date.now(), // Update created time to reflect resend
+      lastSentAt: now, // Track when email was last sent
     });
 
     // Resend email asynchronously

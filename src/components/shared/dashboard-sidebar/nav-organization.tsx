@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { CheckIcon, ChevronsUpDownIcon, PlusIcon } from "lucide-react";
 import { toast } from "sonner";
 import type { Id } from "@convex/_generated/dataModel";
+import { Image } from "@/components/ui/image";
 
 export const NavOrganization = () => {
   const user = useQuery(api.organizer.profile.getProfile);
@@ -57,11 +58,12 @@ export const NavOrganization = () => {
           <Avatar className="size-6 rounded-lg">
             {currentOrg?.image ? (
               <AvatarImage src={currentOrg?.image} alt="Organization" asChild>
-                <img
+                <Image
                   src={currentOrg?.image}
                   alt="Organization"
-                  width={50}
-                  height={50}
+                  width={40}
+                  height={40}
+                  className="rounded-lg"
                 />
               </AvatarImage>
             ) : (
@@ -93,7 +95,15 @@ export const NavOrganization = () => {
             >
               <Avatar className="size-5 rounded-md">
                 {org.image ? (
-                  <AvatarImage src={org.image} alt={org.name} />
+                  <AvatarImage src={org.image} alt={org.name} asChild>
+                    <Image
+                      src={org.image}
+                      alt={org.name}
+                      width={35}
+                      height={35}
+                      className="rounded-md"
+                    />
+                  </AvatarImage>
                 ) : (
                   <AvatarFallback className="rounded-md bg-foreground/10 text-xs">
                     {org.name.charAt(0).toUpperCase()}

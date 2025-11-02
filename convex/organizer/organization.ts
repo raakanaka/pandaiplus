@@ -1,7 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "../_generated/server";
 import { ConvexError, v } from "convex/values";
-import { r2 } from "../common/storage";
+import { r2, keyToPublicUrl, publicUrlToKey } from "../common/storage";
 
 /**
  * Get all organizations the current user belongs to
@@ -29,15 +29,10 @@ export const getUserOrganizations = query({
           return null;
         }
 
-        // Convert R2 key to URL if image exists
-        let imageUrl;
-        if (org.image) {
-          imageUrl = await r2.getUrl(org.image);
-        }
-
+        // Image is already stored as public URL in database
         return {
           ...org,
-          image: imageUrl,
+          image: org.image,
           role: organizer.level,
           organizerId: organizer._id,
         };
@@ -59,7 +54,7 @@ export const getOrganizationMembers = query({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Not authenticated");
+      throw new ConvexError({ message: "Not authenticated" });
     }
 
     // Verify user is a member of this organization
@@ -75,7 +70,7 @@ export const getOrganizationMembers = query({
       .first();
 
     if (!userOrganizer) {
-      throw new Error("Not authorized to view this organization's members");
+      throw new ConvexError({ message: "Not authorized to view this organization's members" });
     }
 
     // Get all members of this organization
@@ -93,18 +88,13 @@ export const getOrganizationMembers = query({
           return null;
         }
 
-        // Convert R2 key to URL if image exists
-        let imageUrl;
-        if (user.image) {
-          imageUrl = await r2.getUrl(user.image);
-        }
-
+        // Image is already stored as public URL in database
         return {
           organizerId: organizer._id,
           userId: user._id,
           name: user.name,
           email: user.email,
-          image: imageUrl,
+          image: user.image,
           role: organizer.level,
           joinedAt: organizer._creationTime,
         };
@@ -132,7 +122,7 @@ export const switchOrganization = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Not authenticated");
+      throw new ConvexError({ message: "Not authenticated" });
     }
 
     // Verify user is a member of this organization
@@ -148,7 +138,7 @@ export const switchOrganization = mutation({
       .first();
 
     if (!organizer) {
-      throw new Error("Not a member of this organization");
+      throw new ConvexError({ message: "Not a member of this organization" });
     }
 
     // Update user's selected organization
@@ -177,7 +167,7 @@ export const updateOrganization = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Not authenticated");
+      throw new ConvexError({ message: "Not authenticated" });
     }
 
     // Verify user is an owner of this organization
@@ -193,7 +183,7 @@ export const updateOrganization = mutation({
       .first();
 
     if (!organizer || organizer.level !== "owner") {
-      throw new Error("Only organization owners can update organization details");
+      throw new ConvexError({ message: "Only organization owners can update organization details" });
     }
 
     // Build update object with only provided fields
@@ -220,13 +210,13 @@ export const removeOrganizationMember = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Not authenticated");
+      throw new ConvexError({ message: "Not authenticated" });
     }
 
     // Get the organizer record being removed
     const targetOrganizer = await ctx.db.get(args.organizerId);
     if (!targetOrganizer || targetOrganizer.deletedAt) {
-      throw new Error("Member not found");
+      throw new ConvexError({ message: "Member not found" });
     }
 
     // Verify the current user is an owner of the same organization
@@ -242,12 +232,12 @@ export const removeOrganizationMember = mutation({
       .first();
 
     if (!currentUserOrganizer || currentUserOrganizer.level !== "owner") {
-      throw new Error("Only organization owners can remove members");
+      throw new ConvexError({ message: "Only organization owners can remove members" });
     }
 
     // Prevent removing yourself
     if (targetOrganizer.userId === userId) {
-      throw new Error("Cannot remove yourself from the organization");
+      throw new ConvexError({ message: "Cannot remove yourself from the organization" });
     }
 
     // Count remaining owners
@@ -264,7 +254,7 @@ export const removeOrganizationMember = mutation({
 
     // Prevent removing the last owner
     if (targetOrganizer.level === "owner" && owners.length <= 1) {
-      throw new Error("Cannot remove the last owner of the organization");
+      throw new ConvexError({ message: "Cannot remove the last owner of the organization" });
     }
 
     // Soft delete the organizer record
@@ -305,13 +295,13 @@ export const updateMemberRole = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Not authenticated");
+      throw new ConvexError({ message: "Not authenticated" });
     }
 
     // Get the organizer record being updated
     const targetOrganizer = await ctx.db.get(args.organizerId);
     if (!targetOrganizer || targetOrganizer.deletedAt) {
-      throw new Error("Member not found");
+      throw new ConvexError({ message: "Member not found" });
     }
 
     // Verify the current user is an owner of the same organization
@@ -327,12 +317,12 @@ export const updateMemberRole = mutation({
       .first();
 
     if (!currentUserOrganizer || currentUserOrganizer.level !== "owner") {
-      throw new Error("Only organization owners can update member roles");
+      throw new ConvexError({ message: "Only organization owners can update member roles" });
     }
 
     // Prevent changing your own role
     if (targetOrganizer.userId === userId) {
-      throw new Error("Cannot change your own role");
+      throw new ConvexError({ message: "Cannot change your own role" });
     }
 
     // If demoting from owner, ensure there's at least one other owner
@@ -349,7 +339,7 @@ export const updateMemberRole = mutation({
         .collect();
 
       if (owners.length <= 1) {
-        throw new Error("Cannot demote the last owner of the organization");
+        throw new ConvexError({ message: "Cannot demote the last owner of the organization" });
       }
     }
 
@@ -357,6 +347,117 @@ export const updateMemberRole = mutation({
     await ctx.db.patch(args.organizerId, {
       level: args.newRole,
     });
+
+    return {
+      success: true,
+    };
+  },
+});
+
+/**
+ * Generate an upload URL for organization logo
+ */
+export const generateOrganizationLogoUploadUrl = mutation({
+  args: {
+    organizationId: v.id("organization"),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) {
+      throw new ConvexError({ message: "Not authenticated" });
+    }
+
+    // Verify user is an owner of this organization
+    const organizer = await ctx.db
+      .query("organizer")
+      .withIndex("by_user_id", (q) => q.eq("userId", userId))
+      .filter((q) =>
+        q.and(
+          q.eq(q.field("organizationId"), args.organizationId),
+          q.eq(q.field("deletedAt"), undefined)
+        )
+      )
+      .first();
+
+    if (!organizer || organizer.level !== "owner") {
+      throw new ConvexError({
+        message: "Only organization owners can upload organization logo"
+      });
+    }
+
+    // Generate R2 upload URL
+    const key = `organization-logos/${args.organizationId}-${Date.now()}`;
+    const result = await r2.generateUploadUrl(key);
+
+    // Convert key to public URL for storage in database
+    const publicUrl = keyToPublicUrl(result.key);
+
+    return {
+      uploadUrl: result.url,
+      key: result.key,
+      publicUrl,
+    };
+  },
+});
+
+/**
+ * Update organization image metadata after successful upload
+ */
+export const syncOrganizationLogoMetadata = mutation({
+  args: {
+    organizationId: v.id("organization"),
+    publicUrl: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) {
+      throw new ConvexError({ message: "Not authenticated" });
+    }
+
+    // Verify user is an owner of this organization
+    const organizer = await ctx.db
+      .query("organizer")
+      .withIndex("by_user_id", (q) => q.eq("userId", userId))
+      .filter((q) =>
+        q.and(
+          q.eq(q.field("organizationId"), args.organizationId),
+          q.eq(q.field("deletedAt"), undefined)
+        )
+      )
+      .first();
+
+    if (!organizer || organizer.level !== "owner") {
+      throw new ConvexError({
+        message: "Only organization owners can update organization logo"
+      });
+    }
+
+    // Get organization to check for existing image
+    const organization = await ctx.db.get(args.organizationId);
+    if (!organization) {
+      throw new ConvexError({ message: "Organization not found" });
+    }
+
+    const oldImageUrl = organization.image;
+
+    // Update organization with new public URL
+    await ctx.db.patch(args.organizationId, {
+      image: args.publicUrl,
+    });
+
+    // Delete old image from R2 if it exists
+    if (oldImageUrl && oldImageUrl !== args.publicUrl) {
+      try {
+        // Convert public URL to key for deletion
+        const oldKey = publicUrlToKey(oldImageUrl);
+        if (oldKey) {
+          await r2.deleteObject(ctx, oldKey);
+        }
+      } catch (error) {
+        console.error("Failed to delete old logo:", error);
+        // Don't fail the upload if deletion fails
+      }
+    }
 
     return {
       success: true,

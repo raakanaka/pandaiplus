@@ -3,6 +3,8 @@
  * This module provides a generic interface for sending emails via Plunk
  */
 
+import { ConvexError } from "convex/values";
+
 interface SendEmailParams {
   to: string;
   subject: string;
@@ -72,7 +74,7 @@ export async function sendEmail(params: SendEmailParams): Promise<{
     if (!response.ok) {
       const errorData = await response.json();
       console.error("Plunk API Error:", response.status, errorData);
-      throw new Error(`Failed to send email: ${response.status}`);
+      throw new ConvexError({ message: `Failed to send email: ${response.status}` });
     }
   
     const result = await response.json();

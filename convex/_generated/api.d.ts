@@ -14,6 +14,7 @@ import type * as common_permissions from "../common/permissions.js";
 import type * as common_storage from "../common/storage.js";
 import type * as http from "../http.js";
 import type * as internal_test from "../internal/test.js";
+import type * as migrations_convertKeysToPublicUrls from "../migrations/convertKeysToPublicUrls.js";
 import type * as organizer_invitation from "../organizer/invitation.js";
 import type * as organizer_organization from "../organizer/organization.js";
 import type * as organizer_profile from "../organizer/profile.js";
@@ -62,6 +63,7 @@ declare const fullApi: ApiFromModules<{
   "common/storage": typeof common_storage;
   http: typeof http;
   "internal/test": typeof internal_test;
+  "migrations/convertKeysToPublicUrls": typeof migrations_convertKeysToPublicUrls;
   "organizer/invitation": typeof organizer_invitation;
   "organizer/organization": typeof organizer_organization;
   "organizer/profile": typeof organizer_profile;

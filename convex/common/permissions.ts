@@ -1,6 +1,7 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { type QueryCtx, type MutationCtx } from "../_generated/server";
 import { type Id } from "../_generated/dataModel";
+import { ConvexError } from "convex/values";
 
 /**
  * Check if the current user is a member of the specified organization
@@ -142,7 +143,7 @@ export async function getCurrentOrganizationContext(ctx: QueryCtx | MutationCtx)
 export async function requireAuth(ctx: QueryCtx | MutationCtx): Promise<Id<"users">> {
   const userId = await getAuthUserId(ctx);
   if (!userId) {
-    throw new Error("Not authenticated");
+    throw new ConvexError({ message: "Not authenticated" });
   }
   return userId;
 }
@@ -157,7 +158,7 @@ export async function requireOrganizationMember(
 ): Promise<void> {
   const isMember = await isOrganizationMember(ctx, organizationId);
   if (!isMember) {
-    throw new Error("Not a member of this organization");
+    throw new ConvexError({ message: "Not a member of this organization" });
   }
 }
 
@@ -171,7 +172,7 @@ export async function requireOrganizationOwner(
 ): Promise<void> {
   const isOwner = await isOrganizationOwner(ctx, organizationId);
   if (!isOwner) {
-    throw new Error("Only organization owners can perform this action");
+    throw new ConvexError({ message: "Only organization owners can perform this action" });
   }
 }
 
@@ -185,6 +186,6 @@ export async function requireCanManageOrganization(
 ): Promise<void> {
   const canManage = await canManageOrganization(ctx, organizationId);
   if (!canManage) {
-    throw new Error("Only organization owners and admins can perform this action");
+    throw new ConvexError({ message: "Only organization owners and admins can perform this action" });
   }
 }

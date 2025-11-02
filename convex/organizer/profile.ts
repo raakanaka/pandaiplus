@@ -1,10 +1,8 @@
 import { getAuthSessionId, getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "../_generated/server";
 import { type Id } from "../_generated/dataModel";
-import { v } from "convex/values";
-import { r2 } from "../common/storage";
-
-const DEFAULT_AVATAR = "https://www.evaly.io/images/avatar-placeholder.png";
+import { ConvexError, v } from "convex/values";
+import { r2, keyToPublicUrl, publicUrlToKey } from "../common/storage";
 
 export const isAuthenticated = query({
   args: {},
@@ -44,19 +42,12 @@ export const getProfile = query({
         .first();
     }
 
-    // Convert R2 key to URL if image exists
-    if (user?.image && user?.image !== DEFAULT_AVATAR) {
-      imageUrl = await r2.getUrl(user.image);
-    }
-
-    // if image is default avatar
-    if (user?.image === DEFAULT_AVATAR) {
-      imageUrl = user?.image;
-    }
+    // Image is already stored as public URL in database
+    imageUrl = user?.image;
 
     return {
       ...user,
-      image: imageUrl, // Override key with URL for frontend
+      image: imageUrl,
       organizer,
       organization,
     };
@@ -72,7 +63,7 @@ export const updateProfile = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Not authenticated");
+      throw new ConvexError({ message: "Not authenticated" });
     }
 
     // Only update fields that are provided
@@ -137,7 +128,7 @@ export const generateProfileImageUploadUrl = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Not authenticated");
+      throw new ConvexError({ message: "Not authenticated" });
     }
 
     // Extract file extension from filename
@@ -146,7 +137,7 @@ export const generateProfileImageUploadUrl = mutation({
     // Validate extension
     const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
     if (!allowedExtensions.includes(extension)) {
-      throw new Error(`Invalid file type. Allowed: ${allowedExtensions.join(', ')}`);
+      throw new ConvexError({ message: `Invalid file type. Allowed: ${allowedExtensions.join(', ')}` });
     }
 
     // Create key with user ID and extension: profile-images/{userId}/{uuid}.{ext}
@@ -156,34 +147,40 @@ export const generateProfileImageUploadUrl = mutation({
     // Generate upload URL with custom key
     const result = await r2.generateUploadUrl(key);
 
-    return { uploadUrl: result.url, key: result.key };
+    // Convert key to public URL for storage in database
+    const publicUrl = keyToPublicUrl(result.key);
+
+    return { uploadUrl: result.url, key: result.key, publicUrl };
   },
 });
 
 /**
  * Sync profile image metadata after upload
- * Updates user.image with the new key and deletes old image from R2
+ * Updates user.image with the public URL and deletes old image from R2
  */
 export const syncProfileImageMetadata = mutation({
   args: {
-    key: v.string(),
+    publicUrl: v.string(),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Not authenticated");
+      throw new ConvexError({ message: "Not authenticated" });
     }
 
-    // Get user's current image key from database
+    // Get user's current image from database
     const user = await ctx.db.get(userId);
-    const oldImageKey = user?.image;
+    const oldImageUrl = user?.image;
 
     // Delete old image if exists and is not the same as new one
-    if (oldImageKey && oldImageKey !== args.key) {
+    if (oldImageUrl && oldImageUrl !== args.publicUrl) {
       try {
-        // Only delete R2 keys, not OAuth URLs
-        if (!oldImageKey.startsWith("http")) {
-          await r2.deleteObject(ctx, oldImageKey);
+        // Convert public URL to key for deletion
+        const oldKey = publicUrlToKey(oldImageUrl);
+
+        // Only delete if it's an R2 key (not OAuth URLs or default avatar)
+        if (oldKey && !oldImageUrl.includes("googleusercontent.com") && !oldImageUrl.includes("evaly.io/images/avatar-placeholder")) {
+          await r2.deleteObject(ctx, oldKey);
         }
       } catch (error) {
         console.error("Failed to delete old image:", error);
@@ -191,9 +188,9 @@ export const syncProfileImageMetadata = mutation({
       }
     }
 
-    // Update user's image field with the new key
+    // Update user's image field with the new public URL
     await ctx.db.patch(userId, {
-      image: args.key,
+      image: args.publicUrl,
     });
 
     return { success: true };

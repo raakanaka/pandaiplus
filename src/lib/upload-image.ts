@@ -44,7 +44,7 @@ export function useProfileImageUpload() {
 
     try {
       // Step 1: Generate upload URL
-      const { uploadUrl, key } = await generateUploadUrl({
+      const { uploadUrl, publicUrl } = await generateUploadUrl({
         filename: file.name,
       });
 
@@ -62,9 +62,9 @@ export function useProfileImageUpload() {
       }
 
       // Step 3: Sync metadata and cleanup old image (automatically fetched from DB)
-      await syncMetadata({ key });
+      await syncMetadata({ publicUrl });
 
-      return key;
+      return publicUrl;
     } catch (error) {
       console.error("Image upload error:", error);
       throw new Error(

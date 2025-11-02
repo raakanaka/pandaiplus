@@ -2,6 +2,7 @@ import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import LoadingScreen from "@/components/shared/loading-screen";
+import { Image } from "@/components/ui/image";
 
 interface Props {
   testId: Id<"test">;
@@ -41,15 +42,17 @@ export default function ResultsLeaderboard({ testId }: Props) {
 
               <div className="size-7 rounded-full bg-muted flex items-center justify-center overflow-hidden">
                 {result.participantImage ? (
-                  <img 
-                    src={result.participantImage} 
-                    alt={result.participantName || 'Participant'} 
+                  <Image
+                    src={result.participantImage}
+                    alt={result.participantName || 'Participant'}
+                    width={45}
+                    height={45}
                     className="size-7 rounded-full object-cover"
                   />
                 ) : (
                   <span className="text-xs font-medium text-muted-foreground">
-                    {result.participantName ? 
-                      result.participantName.slice(0, 2).toUpperCase() : 
+                    {result.participantName ?
+                      result.participantName.slice(0, 2).toUpperCase() :
                       result.participantId.slice(-2).toUpperCase()
                     }
                   </span>

@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query, type QueryCtx } from "../_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { nanoid } from "nanoid";
@@ -14,15 +14,15 @@ export const create = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Unauthorized");
+      throw new ConvexError({ message: "Unauthorized" });
     }
     const user = await ctx.db.get(userId);
     if (!user) {
-      throw new Error("User not found");
+      throw new ConvexError({ message: "User not found" });
     }
     const organizationId = user.selectedOrganizationId;
     if (!organizationId) {
-      throw new Error("Organization not found");
+      throw new ConvexError({ message: "Organization not found" });
     }
 
     const questionLibraryId = await ctx.db.insert("questionLibrary", {
@@ -44,15 +44,15 @@ export const getAll = query({
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Unauthorized");
+      throw new ConvexError({ message: "Unauthorized" });
     }
     const user = await ctx.db.get(userId);
     if (!user) {
-      throw new Error("User not found");
+      throw new ConvexError({ message: "User not found" });
     }
     const organizationId = user.selectedOrganizationId;
     if (!organizationId) {
-      throw new Error("Organization not found");
+      throw new ConvexError({ message: "Organization not found" });
     }
 
     const questionLibraries = await ctx.db
@@ -100,7 +100,7 @@ export const update = mutation({
   handler: async (ctx, args) => {
     const { isOwner } = await checkQuestionLibraryOwnership(ctx, args.id);
     if (!isOwner) {
-      throw new Error("Unauthorized");
+      throw new ConvexError({ message: "Unauthorized" });
     }
 
     const updateData: any = {};
@@ -121,7 +121,7 @@ export const deleteById = mutation({
   handler: async (ctx, args) => {
     const { isOwner } = await checkQuestionLibraryOwnership(ctx, args.id);
     if (!isOwner) {
-      throw new Error("Unauthorized");
+      throw new ConvexError({ message: "Unauthorized" });
     }
 
     // Soft delete the question library
@@ -202,7 +202,7 @@ export const addQuestion = mutation({
   handler: async (ctx, args) => {
     const { isOwner } = await checkQuestionLibraryOwnership(ctx, args.questionLibraryId);
     if (!isOwner) {
-      throw new Error("Unauthorized");
+      throw new ConvexError({ message: "Unauthorized" });
     }
 
     const userId = await getAuthUserId(ctx);
@@ -271,7 +271,7 @@ export const duplicateQuestionsToSection = mutation({
   handler: async (ctx, args) => {
     const { isOwner } = await checkQuestionLibraryOwnership(ctx, args.questionLibraryId);
     if (!isOwner) {
-      throw new Error("Unauthorized");
+      throw new ConvexError({ message: "Unauthorized" });
     }
 
     const userId = await getAuthUserId(ctx);

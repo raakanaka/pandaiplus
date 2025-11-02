@@ -15,6 +15,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
+import { Image } from "@/components/ui/image";
 
 export const NavUser = () => {
   const user = useQuery(api.organizer.profile.getProfile);
@@ -33,11 +34,11 @@ export const NavUser = () => {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size={"icon"}>
-          <img
-            src={user?.image}
+          <Image
+            src={user?.image || ""}
             alt="User"
-            width={32}
-            height={32}
+            width={60}
+            height={60}
             className="rounded-full object-cover size-8"
           />
         </Button>
@@ -50,11 +51,11 @@ export const NavUser = () => {
           <Avatar className="size-8 rounded-full">
             {user?.image ? (
               <AvatarImage src={user?.image} alt="User" asChild>
-                <img
+                <Image
                   src={user?.image}
                   alt="User"
-                  width={32}
-                  height={32}
+                  width={60}
+                  height={60}
                   className="rounded-full size-8 object-cover"
                 />
               </AvatarImage>

@@ -41,7 +41,7 @@ export const InviteMemberForm = ({ organizationId }: InviteMemberFormProps) => {
 
     setIsInviting(true);
     try {
-      const result = await createInvitation({
+      await createInvitation({
         organizationId,
         email: formData.email,
         role: formData.role,
@@ -59,6 +59,8 @@ export const InviteMemberForm = ({ organizationId }: InviteMemberFormProps) => {
       const errorMessage =
         error instanceof ConvexError
           ? (error.data as { message: string }).message
+          : error instanceof Error
+          ? error.message
           : "Unexpected error occurred";
 
       toast.error(errorMessage);

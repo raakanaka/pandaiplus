@@ -21,6 +21,7 @@ import { useState } from "react";
 import { Loader2, Building2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LeaveOrganization } from "./leave-organization";
+import { OrganizationLogoUpload } from "./organization-logo-upload";
 
 interface GeneralSettingsProps {
   organizationId: Id<"organization">;
@@ -112,11 +113,17 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
                   </AvatarFallback>
                 )}
               </Avatar>
-              <div className="flex-1">
-                <p className="text-sm font-medium">Organization Logo</p>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Image upload coming soon
-                </p>
+              <div className="flex-1 flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium">Organization Logo</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Recommended: Square image, max 5MB
+                  </p>
+                </div>
+                <OrganizationLogoUpload
+                  organizationId={organizationId}
+                  isOwner={isOwner}
+                />
               </div>
             </div>
 

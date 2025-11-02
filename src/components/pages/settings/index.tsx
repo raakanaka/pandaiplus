@@ -1,5 +1,3 @@
-;
-
 import { Button } from "@/components/ui/button";
 import { GeneralSettings } from "./general-settings";
 import { MembersSettings } from "./members-settings";
@@ -7,6 +5,8 @@ import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNavigate, useSearch } from "@tanstack/react-router";
+import { LockIcon, Plus } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 const SettingsPage = () => {
   const user = useQuery(api.organizer.profile.getProfile);
@@ -35,18 +35,11 @@ const SettingsPage = () => {
       </div>
 
       <div className="flex flex-row gap-6">
-        {/* Main Content */}
-        <main className="flex-1 space-y-4">
-          {tab === "general" && (
-            <GeneralSettings organizationId={user.selectedOrganizationId} />
-          )}
-          {tab === "members" && (
-            <MembersSettings organizationId={user.selectedOrganizationId} />
-          )}
-        </main>
-
-          {/* Sidebar */}
-          <aside className="flex flex-col gap-1 w-48">
+        {/* Sidebar */}
+        <aside className="flex flex-col gap-1 w-48">
+          <Button className="mb-2 justify-start w-max" variant={"outline"} rounded={false} disabled>
+            <LockIcon /> New Team
+          </Button>
           <Button
             variant={tab === "general" ? "secondary" : "ghost"}
             className="justify-start"
@@ -65,6 +58,15 @@ const SettingsPage = () => {
           </Button>
         </aside>
 
+        {/* Main Content */}
+        <main className="flex-1 space-y-4">
+          {tab === "general" && (
+            <GeneralSettings organizationId={user.selectedOrganizationId} />
+          )}
+          {tab === "members" && (
+            <MembersSettings organizationId={user.selectedOrganizationId} />
+          )}
+        </main>
       </div>
     </div>
   );

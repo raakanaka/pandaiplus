@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query, type QueryCtx } from "../_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { type Id } from "../_generated/dataModel";
@@ -11,18 +11,18 @@ export const createTest = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("User not found");
+      throw new ConvexError({ message: "User not found" });
     }
 
     const user = await ctx.db.get(userId);
     if (!user) {
-      throw new Error("User not found");
+      throw new ConvexError({ message: "User not found" });
     }
 
     const organizationId = user.selectedOrganizationId;
     const organizerId = user.selectedOrganizerId;
     if (!organizationId || !organizerId) {
-      throw new Error("Organization or organizer not found");
+      throw new ConvexError({ message: "Organization or organizer not found" });
     }
 
     const test = await ctx.db.insert("test", {
@@ -83,7 +83,7 @@ export const deleteTest = mutation({
   handler: async (ctx, args) => {
     const { isOwner, test } = await checkTestOwnership(ctx, args.testId);
     if (!isOwner || !test) {
-      throw new Error("You are not allowed to delete this test");
+      throw new ConvexError({ message: "You are not allowed to delete this test" });
     }
 
     // Cancel any scheduled jobs before deleting
@@ -146,7 +146,7 @@ export const updateTest = mutation({
   handler: async (ctx, args) => {
     const { isOwner } = await checkTestOwnership(ctx, args.testId);
     if (!isOwner) {
-      throw new Error("You are not allowed to update this test");
+      throw new ConvexError({ message: "You are not allowed to update this test" });
     }
 
     await ctx.db.patch(args.testId, {
@@ -168,13 +168,13 @@ export const duplicateTest = mutation({
   handler: async (ctx, args) => {
     const { isOwner } = await checkTestOwnership(ctx, args.testId);
     if (!isOwner) {
-      throw new Error("You are not allowed to duplicate this test");
+      throw new ConvexError({ message: "You are not allowed to duplicate this test" });
     }
 
     // Duplicate the test
     const test = await ctx.db.get(args.testId);
     if (!test) {
-      throw new Error("Test not found");
+      throw new ConvexError({ message: "Test not found" });
     }
 
     const newTestId = await ctx.db.insert("test", {
@@ -296,7 +296,7 @@ export const publishTest = mutation({
     // Check ownership
     const { isOwner, test } = await checkTestOwnership(ctx, testId);
     if (!isOwner || !test) {
-      throw new Error("You are not allowed to publish this test");
+      throw new ConvexError({ message: "You are not allowed to publish this test" });
     }
 
     // Cancel existing scheduled jobs if they exist (for rescheduling)
@@ -344,7 +344,7 @@ export const publishTest = mutation({
         updates.activationJobId = undefined;
       }
     } else {
-      throw new Error("Invalid start option or missing scheduled start time");
+      throw new ConvexError({ message: "Invalid start option or missing scheduled start time" });
     }
 
     // Handle end scheduling
@@ -388,7 +388,7 @@ export const updateTestSchedule = mutation({
     // Check ownership
     const { isOwner, test } = await checkTestOwnership(ctx, testId);
     if (!isOwner || !test) {
-      throw new Error("You are not allowed to update this test schedule");
+      throw new ConvexError({ message: "You are not allowed to update this test schedule" });
     }
 
     // Cancel existing finish job if it exists
@@ -427,7 +427,7 @@ export const stopTest = mutation({
   handler: async (ctx, args) => {
     const { isOwner, test } = await checkTestOwnership(ctx, args.testId);
     if (!isOwner || !test) {
-      throw new Error("You are not allowed to stop this test");
+      throw new ConvexError({ message: "You are not allowed to stop this test" });
     }
 
     // Cancel any remaining scheduled jobs

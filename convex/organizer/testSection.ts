@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query } from "../_generated/server";
 import { checkTestOwnership } from "./test";
 
@@ -42,11 +42,11 @@ export const remove = mutation({
   handler: async (ctx, args) => {
     const section = await ctx.db.get(args.sectionId);
     if (!section) {
-      throw new Error("Section not found");
+      throw new ConvexError({ message: "Section not found" });
     }
 
     if (section.deletedAt) {
-      throw new Error("Section already deleted");
+      throw new ConvexError({ message: "Section already deleted" });
     }
 
     await ctx.db.patch(args.sectionId, {
@@ -87,7 +87,7 @@ export const create = mutation({
   handler: async (ctx, args) => {
     const { isOwner } = await checkTestOwnership(ctx, args.testId);
     if (!isOwner) {
-      throw new Error("You are not allowed to create a section for this test");
+      throw new ConvexError({ message: "You are not allowed to create a section for this test" });
     }
 
     const lastSection = await ctx.db

@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { mutation, query, type QueryCtx } from "../_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { nanoid } from "nanoid";
@@ -23,15 +23,15 @@ export const create = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Unauthorized");
+      throw new ConvexError({ message: "Unauthorized" });
     }
     const user = await ctx.db.get(userId);
     if (!user) {
-      throw new Error("User not found");
+      throw new ConvexError({ message: "User not found" });
     }
     const organizationId = user.selectedOrganizationId;
     if (!organizationId) {
-      throw new Error("Organization not found");
+      throw new ConvexError({ message: "Organization not found" });
     }
     
     // Generate a unique referenceId for standalone questions
@@ -111,15 +111,15 @@ export const createInitialQuestions = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Unauthorized");
+      throw new ConvexError({ message: "Unauthorized" });
     }
     const user = await ctx.db.get(userId);
     if (!user) {
-      throw new Error("User not found");
+      throw new ConvexError({ message: "User not found" });
     }
     const organizationId = user.selectedOrganizationId;
     if (!organizationId) {
-      throw new Error("Organization not found");
+      throw new ConvexError({ message: "Organization not found" });
     }
     let options;
     if (args.type === "yes-or-no") {
@@ -213,15 +213,15 @@ export const getAll = query({
   handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Unauthorized");
+      throw new ConvexError({ message: "Unauthorized" });
     }
     const user = await ctx.db.get(userId);
     if (!user) {
-      throw new Error("User not found");
+      throw new ConvexError({ message: "User not found" });
     }
     const organizationId = user.selectedOrganizationId;
     if (!organizationId) {
-      throw new Error("Organization not found");
+      throw new ConvexError({ message: "Organization not found" });
     }
 
     const questions = await ctx.db
@@ -256,7 +256,7 @@ export const changeOrder = mutation({
       args.questionIds[0].questionId
     );
     if (!isOwner) {
-      throw new Error("Unauthorized");
+      throw new ConvexError({ message: "Unauthorized" });
     }
 
     for (const q of args.questionIds) {
@@ -286,7 +286,7 @@ export const update = mutation({
   handler: async (ctx, args) => {
     const isOwner = await checkQuestionOwnership(ctx, args.id);
     if (!isOwner) {
-      throw new Error("Unauthorized");
+      throw new ConvexError({ message: "Unauthorized" });
     }
     await ctx.db.patch(args.id, args.data);
   },
@@ -316,7 +316,7 @@ export const deleteById = mutation({
   handler: async (ctx, args) => {
     const {isOwner, question} = await checkQuestionOwnership(ctx, args.id);
     if (!isOwner) {
-      throw new Error("Unauthorized");
+      throw new ConvexError({ message: "Unauthorized" });
     }
 
 

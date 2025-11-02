@@ -1,4 +1,4 @@
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { query, mutation } from "../_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { checkTestOwnership } from "./test";
@@ -100,18 +100,18 @@ export const calculateAndStoreScore = mutation({
   async handler(ctx, args) {
     const user = await getAuthUserId(ctx);
     if (!user) {
-      throw new Error("Unauthorized");
+      throw new ConvexError({ message: "Unauthorized" });
     }
 
     const testAttempt = await ctx.db.get(args.testAttemptId);
     if (!testAttempt) {
-      throw new Error("Test attempt not found");
+      throw new ConvexError({ message: "Test attempt not found" });
     }
 
     // Check if user owns the test
     const { isOwner } = await checkTestOwnership(ctx, testAttempt.testId);
     if (!isOwner) {
-      throw new Error("Unauthorized");
+      throw new ConvexError({ message: "Unauthorized" });
     }
 
     // Get all questions for this test section

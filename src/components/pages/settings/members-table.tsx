@@ -34,6 +34,8 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { MoreHorizontal, Shield, ShieldCheck, Trash2 } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { Image } from "@/components/ui/image";
+import { ConvexError } from "convex/values";
 
 interface Member {
   organizerId: Id<"organizer">;
@@ -71,8 +73,14 @@ export const MembersTable = ({
       await removeOrganizationMember({ organizerId: memberToRemove.organizerId });
       toast.success("Member removed successfully");
       setMemberToRemove(null);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to remove member");
+    } catch (error) {
+      const errorMessage =
+        error instanceof ConvexError
+          ? (error.data as { message: string }).message
+          : error instanceof Error
+          ? error.message
+          : "Failed to remove member";
+      toast.error(errorMessage);
       console.error("Error removing member:", error);
     }
   };
@@ -87,8 +95,14 @@ export const MembersTable = ({
       });
       toast.success(`Member role changed to ${memberToChangeRole.newRole}`);
       setMemberToChangeRole(null);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to change member role");
+    } catch (error) {
+      const errorMessage =
+        error instanceof ConvexError
+          ? (error.data as { message: string }).message
+          : error instanceof Error
+          ? error.message
+          : "Failed to change member role";
+      toast.error(errorMessage);
       console.error("Error changing role:", error);
     }
   };
@@ -120,7 +134,15 @@ export const MembersTable = ({
                   <div className="flex items-center gap-3">
                     <Avatar className="size-8">
                       {member.image ? (
-                        <AvatarImage src={member.image} />
+                        <AvatarImage src={member.image} asChild>
+                          <Image
+                            src={member.image}
+                            alt={member.name || "Member"}
+                            width={50}
+                            height={50}
+                            className="rounded-full"
+                          />
+                        </AvatarImage>
                       ) : (
                         <AvatarFallback>
                           {member.name?.charAt(0).toUpperCase() || "U"}

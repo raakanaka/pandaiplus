@@ -37,6 +37,7 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useSearch } from "@tanstack/react-router";
 import LoadingScreen from "@/components/shared/loading-screen";
+import { Image } from "@/components/ui/image";
 
 export type TestSubmission = {
   participantId: Id<"users">;
@@ -154,15 +155,17 @@ export default function ResultSectionSubmission({ testId }: ResultSectionSubmiss
           <div className="flex items-center space-x-3">
             <div className="size-10 rounded-full bg-muted flex items-center justify-center overflow-hidden">
               {participantImage ? (
-                <img 
-                  src={participantImage} 
-                  alt={participantName || 'Participant'} 
+                <Image
+                  src={participantImage}
+                  alt={participantName || 'Participant'}
+                  width={60}
+                  height={60}
                   className="size-10 rounded-full object-cover"
                 />
               ) : (
                 <span className="text-sm font-medium text-muted-foreground">
-                  {participantName ? 
-                    participantName.slice(0, 2).toUpperCase() : 
+                  {participantName ?
+                    participantName.slice(0, 2).toUpperCase() :
                     participantId.slice(-2).toUpperCase()
                   }
                 </span>

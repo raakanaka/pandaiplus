@@ -1,4 +1,4 @@
-"use client";
+;
 
 import { Button } from "@/components/ui/button";
 import { GeneralSettings } from "./general-settings";

@@ -1,4 +1,4 @@
-"use client";
+;
 
 import { cn } from "@/lib/utils";
 import { motion } from "motion/react";
@@ -53,7 +53,7 @@ interface DotPatternProps extends React.SVGProps<SVGSVGElement> {
  * />
  *
  * @notes
- * - The component is client-side only ("use client")
+ * - The component is client-side only ()
  * - Automatically responds to container size changes
  * - When glow is enabled, dots will animate with random delays and durations
  * - Uses Motion for animations

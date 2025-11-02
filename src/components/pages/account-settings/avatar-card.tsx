@@ -1,4 +1,4 @@
-"use client";
+;
 
 import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { ProfileImageUpload } from "@/components/shared/profile-image-upload";

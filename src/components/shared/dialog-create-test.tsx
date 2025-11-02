@@ -1,4 +1,4 @@
-"use client";
+;
 import { ArrowRight, CheckCircle, Loader2, LockIcon, PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {

@@ -1,4 +1,4 @@
-"use client";
+;
 
 import * as React from "react";
 import { Upload, Loader2 } from "lucide-react";

@@ -1,4 +1,4 @@
-"use client"
+
 
 import { useState, type KeyboardEvent, type ChangeEvent, useEffect } from "react"
 import { X } from "lucide-react"

@@ -9,6 +9,7 @@ interface SendEmailParams {
   htmlBody: string;
   from?: string;
   replyTo?: string;
+  senderName?: string;
 }
 
 /**
@@ -27,13 +28,14 @@ export async function sendEmail(params: SendEmailParams): Promise<{
   emailSent: boolean;
   error?: string;
 }> {
-  const { to, subject, htmlBody, from, replyTo } = params;
+  const { to, subject, htmlBody, from, replyTo, senderName } = params;
 
   // Log email data for debugging
   console.log("📧 Preparing to send email:", {
     to,
     subject,
     from: from || process.env.PLUNK_FROM_EMAIL || "(Plunk default)",
+    senderName: senderName || "Evaly",
   });
 
   const plunkApiKey = process.env.PLUNK_SECRET_API_KEY;
@@ -62,7 +64,7 @@ export async function sendEmail(params: SendEmailParams): Promise<{
         subject,
         body: htmlBody,
         from: from || process.env.PLUNK_FROM_EMAIL,
-        name: "Evaly",
+        name: senderName || "Evaly",
         reply_to: replyTo || "hello@evaly.io",
       }),
     });

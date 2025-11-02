@@ -9,9 +9,10 @@ import { useAuthActions } from "@convex-dev/auth/react";
 import { useParams, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
-import { Authenticated, Unauthenticated } from "convex/react";
+import { Authenticated, Unauthenticated, useMutation } from "convex/react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ConvexError } from "convex/values";
 
 const InviteAcceptance = () => {
   const { token } = useParams({ from: "/invite/$token" });
@@ -182,6 +183,7 @@ const InviteAcceptance = () => {
           <Authenticated>
             <AcceptInvitationActions
               token={token}
+              invitationEmail={invitation.email}
               isAccepting={isAccepting}
               setIsAccepting={setIsAccepting}
             />
@@ -259,27 +261,40 @@ const GoogleLogin = () => {
 
 // Accept/Decline Actions Component
 const AcceptInvitationActions = ({
+  token,
+  invitationEmail,
   isAccepting,
   setIsAccepting,
 }: {
   token: string;
+  invitationEmail: string;
   isAccepting: boolean;
   setIsAccepting: (value: boolean) => void;
 }) => {
   const navigate = useNavigate();
   const user = useQuery(api.organizer.profile.getProfile);
+  const acceptInvitation = useMutation(api.organizer.invitation.acceptInvitation);
+
+  const emailMismatch = user?.email && user.email.toLowerCase() !== invitationEmail.toLowerCase();
 
   const handleAccept = async () => {
     setIsAccepting(true);
     try {
+      await acceptInvitation({ token });
       toast.success("Successfully joined the organization!");
 
       // Navigate to the organization dashboard
       setTimeout(() => {
         navigate({ to: "/app" });
       }, 500);
-    } catch (error: any) {
-      toast.error(error.message || "Failed to accept invitation");
+    } catch (error) {
+      const errorMessage =
+        error instanceof ConvexError
+          ? (error.data as { message: string }).message
+          : error instanceof Error
+          ? error.message
+          : "Failed to accept invitation";
+      toast.error(errorMessage);
       console.error("Error accepting invitation:", error);
       setIsAccepting(false);
     }
@@ -291,10 +306,21 @@ const AcceptInvitationActions = ({
 
   return (
     <div className="space-y-3">
-      {user?.email && (
+      {user?.email && !emailMismatch && (
         <Alert>
           <AlertDescription className="text-sm">
             Signed in as <span className="font-medium">{user.email}</span>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {emailMismatch && (
+        <Alert variant="destructive">
+          <AlertCircle className="size-4" />
+          <AlertDescription className="text-sm">
+            You're signed in as <span className="font-medium">{user.email}</span>, but this
+            invitation was sent to <span className="font-medium">{invitationEmail}</span>. Please
+            sign in with the correct account.
           </AlertDescription>
         </Alert>
       )}
@@ -308,7 +334,11 @@ const AcceptInvitationActions = ({
         >
           Decline
         </Button>
-        <Button onClick={handleAccept} disabled={isAccepting} className="flex-1">
+        <Button
+          onClick={handleAccept}
+          disabled={isAccepting || !!emailMismatch}
+          className="flex-1"
+        >
           {isAccepting ? (
             <>
               <Loader2 className="size-4 animate-spin mr-2" />

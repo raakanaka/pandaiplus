@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { Loader2, Building2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LeaveOrganization } from "./leave-organization";
 
 interface GeneralSettingsProps {
   organizationId: Id<"organization">;
@@ -201,15 +202,30 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
       </Card>
 
       {/* Danger Zone Card */}
-      {isOwner && (
-        <Card className="border-destructive/50">
-          <CardHeader>
-            <CardTitle className="text-destructive">Danger Zone</CardTitle>
-            <CardDescription>
-              Irreversible actions that affect your organization
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+      <Card className="border-destructive/50">
+        <CardHeader>
+          <CardTitle className="text-destructive">Danger Zone</CardTitle>
+          <CardDescription>
+            Irreversible actions that affect your organization
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {/* Leave Organization */}
+          <div className="flex items-center justify-between p-4 border border-destructive/20 rounded-lg bg-destructive/5">
+            <div>
+              <p className="font-medium text-sm">Leave Organization</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Remove yourself from this organization
+              </p>
+            </div>
+            <LeaveOrganization
+              organizationId={organizationId}
+              organizationName={currentOrg.name}
+            />
+          </div>
+
+          {/* Delete Organization (Owner only) */}
+          {isOwner && (
             <div className="flex items-center justify-between p-4 border border-destructive/20 rounded-lg bg-destructive/5">
               <div>
                 <p className="font-medium text-sm">Delete Organization</p>
@@ -222,9 +238,9 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
                 <span className="ml-2 text-xs opacity-60">Soon</span>
               </Button>
             </div>
-          </CardContent>
-        </Card>
-      )}
+          )}
+        </CardContent>
+      </Card>
     </div>
   );
 };

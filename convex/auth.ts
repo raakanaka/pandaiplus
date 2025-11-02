@@ -22,6 +22,7 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
 
       return ctx.db.insert("users", {
         ...args.profile,
+        image: "https://www.evaly.io/images/avatar-placeholder.png" // default avatar
       });
     },
   },

@@ -167,7 +167,7 @@ export const acceptInvitation = mutation({
     const user = await ctx.db.get(userId);
 
     if (!user?.email) {
-      throw new Error("User email not found");
+      throw new ConvexError({ message: "User email not found" });
     }
 
     // Get invitation
@@ -177,22 +177,22 @@ export const acceptInvitation = mutation({
       .first();
 
     if (!invitation) {
-      throw new Error("Invitation not found");
+      throw new ConvexError({ message: "Invitation not found" });
     }
 
     // Validate invitation
     if (invitation.status !== "pending") {
-      throw new Error(`Invitation has already been ${invitation.status}`);
+      throw new ConvexError({ message: `Invitation has already been ${invitation.status}` });
     }
 
     if (invitation.expiresAt < Date.now()) {
       // Mark as expired
       await ctx.db.patch(invitation._id, { status: "expired" });
-      throw new Error("Invitation has expired");
+      throw new ConvexError({ message: "Invitation has expired" });
     }
 
     if (invitation.email.toLowerCase() !== user.email.toLowerCase()) {
-      throw new Error("This invitation was sent to a different email address");
+      throw new ConvexError({ message: "This invitation was sent to a different email address" });
     }
 
     // Check if user is already a member
@@ -210,7 +210,7 @@ export const acceptInvitation = mutation({
     if (existingMembership) {
       // Mark invitation as accepted anyway
       await ctx.db.patch(invitation._id, { status: "accepted" });
-      throw new Error("You are already a member of this organization");
+      throw new ConvexError({ message: "You are already a member of this organization" });
     }
 
     // Create organizer record
@@ -251,13 +251,13 @@ export const revokeInvitation = mutation({
 
     const invitation = await ctx.db.get(args.invitationId);
     if (!invitation) {
-      throw new Error("Invitation not found");
+      throw new ConvexError({ message: "Invitation not found" });
     }
 
     await requireCanManageOrganization(ctx, invitation.organizationId);
 
     if (invitation.status !== "pending") {
-      throw new Error("Can only revoke pending invitations");
+      throw new ConvexError({ message: "Can only revoke pending invitations" });
     }
 
     await ctx.db.patch(args.invitationId, { status: "revoked" });
@@ -270,7 +270,7 @@ export const revokeInvitation = mutation({
 
 /**
  * Resend an invitation (updates expiry and returns new token if needed)
- * Rate limited: Can only resend once per hour
+ * Rate limited: Can only resend once per 15 seconds
  */
 export const resendInvitation = mutation({
   args: {
@@ -290,15 +290,15 @@ export const resendInvitation = mutation({
       throw new ConvexError({ message: "Can only resend pending invitations" });
     }
 
-    // Rate limiting: Check if email was sent less than 1 hour ago
+    // Rate limiting: Check if email was sent less than 15 seconds ago
     const now = Date.now();
-    const oneHourInMs = 60 * 60 * 1000;
+    const rateLimitMs = 15 * 1000; // 15 seconds
     const lastSentAt = invitation.lastSentAt || invitation.createdAt;
 
-    if (now - lastSentAt < oneHourInMs) {
-      const minutesRemaining = Math.ceil((oneHourInMs - (now - lastSentAt)) / 60000);
+    if (now - lastSentAt < rateLimitMs) {
+      const secondsRemaining = Math.ceil((rateLimitMs - (now - lastSentAt)) / 1000);
       throw new ConvexError({
-        message: `Please wait ${minutesRemaining} minute${minutesRemaining > 1 ? 's' : ''} before resending the invitation`
+        message: `Please wait ${secondsRemaining} second${secondsRemaining > 1 ? 's' : ''} before resending the invitation`
       });
     }
 
@@ -370,11 +370,6 @@ export const getPendingInvitations = query({
 /**
  * Send invitation email
  * This action is automatically triggered when an invitation is created or resent
- *
- * TODO: Implement email sending by:
- * 1. Importing template: import { getInvitationEmail } from "../templates/organizer-invitation-email";
- * 2. Importing email utility: import { sendEmail } from "../common/email";
- * 3. Calling sendEmail() with the template data
  */
 export const sendInvitationEmail = action({
   args: {
@@ -403,35 +398,22 @@ export const sendInvitationEmail = action({
     const appUrl = process.env.APP_URL || "http://localhost:3000";
     const inviteUrl = `${appUrl}/invite/${invitation.token}`;
 
-    // TODO: Uncomment when ready to send emails
-    // import { getInvitationEmail } from "../templates/organizer-invitation-email";
-    // import { sendEmail } from "../common/email";
-    //
-    // const result = await sendEmail({
-    //   to: invitation.email,
-    //   subject: `You've been invited to join ${organization?.name || "Evaly"}`,
-    //   htmlBody: getInvitationEmail({
-    //     organizationName: organization?.name || "an organization",
-    //     inviterName: inviter?.name || "Someone",
-    //     role: invitation.role,
-    //     inviteUrl,
-    //   }),
-    // });
-    //
-    // return result;
+    // Import email utilities
+    const { getInvitationEmail } = await import("../../src/lib/email-templates/organizer-invitation-email");
+    const { sendEmail } = await import("../common/email");
 
-    // Placeholder logging
-    console.log("📧 Email would be sent:", {
+    const result = await sendEmail({
       to: invitation.email,
       subject: `You've been invited to join ${organization?.name || "Evaly"}`,
-      inviteUrl,
+      htmlBody: getInvitationEmail({
+        organizationName: organization?.name || "an organization",
+        inviterName: inviter?.name || "Someone",
+        recipientEmail: invitation.email,
+        inviteUrl,
+      }),
     });
 
-    return {
-      success: true,
-      emailSent: false,
-      message: "Email integration pending - implement using convex/templates/organizer-invitation-email.ts and convex/common/email.ts",
-    };
+    return result;
   },
 });
 

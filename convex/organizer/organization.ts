@@ -1,6 +1,6 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "../_generated/server";
-import { v } from "convex/values";
+import { ConvexError, v } from "convex/values";
 import { r2 } from "../common/storage";
 
 /**
@@ -374,7 +374,7 @@ export const leaveOrganization = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new Error("Not authenticated");
+      throw new ConvexError({ message: "Not authenticated" });
     }
 
     // Get the user's organizer record for this organization
@@ -390,7 +390,7 @@ export const leaveOrganization = mutation({
       .first();
 
     if (!organizer) {
-      throw new Error("Not a member of this organization");
+      throw new ConvexError({ message: "Not a member of this organization" });
     }
 
     // If user is owner, check if there are other owners
@@ -407,7 +407,9 @@ export const leaveOrganization = mutation({
         .collect();
 
       if (owners.length <= 1) {
-        throw new Error("Cannot leave: you are the last owner. Transfer ownership or delete the organization first.");
+        throw new ConvexError({
+          message: "Cannot leave: you are the last owner. Please transfer ownership to another member first."
+        });
       }
     }
 

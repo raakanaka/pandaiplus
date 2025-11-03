@@ -4,9 +4,12 @@ import ResultSectionSubmission from "./results.section-submission";
 import ResultsSectionSummary from "./results.section-summary";
 import ResultsLeaderboard from "./results.section-leaderboard";
 import { TestAnalytics } from "./results.section-analytics";
+import { useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { Id } from "@convex/_generated/dataModel";
+
 const Results = () => {
+  const [activeTab, setActiveTab] = useState<"leaderboard" | "submission" | "summary" | "analytics">("leaderboard");
   const search = useSearch({ from: "/(organizer)/app/tests/details" });
   const navigate = useNavigate({ from: "/app/tests/details" });
 
@@ -16,14 +19,9 @@ const Results = () => {
       {/* <SectionProgress className="col-span-4" />
       <SectionLeaderboards className="col-span-2" /> */}
       <Tabs
-        value={search.resultsTab || "leaderboard"}
+        value={activeTab}
         onValueChange={(value) => {
-          navigate({
-            search: {
-              ...search,
-              resultsTab: value as "leaderboard" | "submission" | "summary" | "analytics",
-            },
-          });
+          setActiveTab(value as "leaderboard" | "submission" | "summary" | "analytics");
         }}
       >
         <TabsList className="mb-4">

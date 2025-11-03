@@ -99,7 +99,7 @@ function PricingPage() {
               </a>
               
               <a href="/app">
-                <Button size="sm">Get started</Button>
+                <Button>Get started</Button>
               </a>
             </div>
           </div>

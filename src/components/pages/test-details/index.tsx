@@ -10,13 +10,13 @@ import Share from "./share";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { NotFound } from "../not-found";
 import { Button } from "@/components/ui/button";
-import { FileQuestion, Settings as SettingsIcon, Share2, BarChart3, LockIcon } from "lucide-react";
+import { FileQuestion, Settings as SettingsIcon, Paintbrush, Shield, SlidersHorizontal, Activity, FileText, BarChart3, LockIcon } from "lucide-react";
 const Questions = lazy(() => import("./questions"));
 const Results = lazy(() => import("./results"));
 
 export default function TestsDetails() {
 
-  const { tab, testId, selectedSection, resultsTab } = useSearch({
+  const { tab, testId, selectedSection } = useSearch({
     from: "/(organizer)/app/tests/details",
   });
 
@@ -36,12 +36,11 @@ export default function TestsDetails() {
           tab: "questions",
           testId,
           selectedSection: testSections[0]._id,
-          resultsTab
         },
         replace: true,
       });
     }
-  }, [testSections, navigate, testId, selectedSection, tab, resultsTab]);
+  }, [testSections, navigate, testId, selectedSection, tab]);
 
   const status = useMemo(() => {
     if (!dataTest) return "draft";
@@ -64,7 +63,7 @@ export default function TestsDetails() {
   }, [dataTest]);
 
   const isResultsDisabled = status === "draft" || status === "scheduled";
-  const isShareDisabled = status === "draft" || status === "scheduled";
+  const isAccessDisabled = status === "draft" || status === "scheduled";
 
   if (dataTest === null) {
     return <NotFound />
@@ -76,79 +75,160 @@ export default function TestsDetails() {
 
       <div className="flex flex-row gap-6">
         {/* Sidebar */}
-        <aside className="flex flex-col gap-1 w-56 flex-shrink-0">
-          <Button
-            variant={tab === "questions" ? "secondary" : "ghost"}
-            className="justify-start"
-            rounded={false}
-            onClick={() => navigate({
-              search: {
-                tab: "questions",
-                testId,
-                selectedSection,
-                resultsTab
-              }
-            })}
-          >
-            <FileQuestion className="size-4" />
-            Questions
-          </Button>
-          <Button
-            variant={tab === "results" ? "secondary" : "ghost"}
-            className="justify-start"
-            rounded={false}
-            disabled={isResultsDisabled}
-            onClick={() => !isResultsDisabled && navigate({
-              search: {
-                tab: "results",
-                testId,
-                selectedSection,
-                resultsTab
-              }
-            })}
-          >
-            {isResultsDisabled && <LockIcon className="size-4" />}
-            {!isResultsDisabled && <BarChart3 className="size-4" />}
-            Results
-          </Button>
-          <Button
-            variant={tab === "share" ? "secondary" : "ghost"}
-            className="justify-start"
-            rounded={false}
-            disabled={isShareDisabled}
-            onClick={() => !isShareDisabled && navigate({
-              search: {
-                tab: "share",
-                testId,
-                selectedSection,
-                resultsTab
-              }
-            })}
-          >
-            {isShareDisabled && <LockIcon className="size-4" />}
-            {!isShareDisabled && <Share2 className="size-4" />}
-            Share
-          </Button>
-          <Button
-            variant={tab === "settings" ? "secondary" : "ghost"}
-            className="justify-start"
-            rounded={false}
-            onClick={() => navigate({
-              search: {
-                tab: "settings",
-                testId,
-                selectedSection,
-                resultsTab
-              }
-            })}
-          >
-            <SettingsIcon className="size-4" />
-            Settings
-          </Button>
+        <aside className="flex flex-col gap-4 w-56 flex-shrink-0">
+          {/* Build Section */}
+          <div className="flex flex-col gap-1">
+            <div className="px-3 py-1.5 text-xs font-medium text-muted-foreground">
+              Build
+            </div>
+            <Button
+              variant={tab === "questions" ? "secondary" : "ghost"}
+              className="justify-start"
+              rounded={false}
+              onClick={() => navigate({
+                search: {
+                  tab: "questions",
+                  testId,
+                  selectedSection,
+                }
+              })}
+            >
+              <FileQuestion className="size-4" />
+              Questions
+            </Button>
+            <Button
+              variant={tab === "settings" ? "secondary" : "ghost"}
+              className="justify-start"
+              rounded={false}
+              onClick={() => navigate({
+                search: {
+                  tab: "settings",
+                  testId,
+                  selectedSection,
+                }
+              })}
+            >
+              <SettingsIcon className="size-4" />
+              Settings
+            </Button>
+            <Button
+              variant={tab === "design" ? "secondary" : "ghost"}
+              className="justify-start"
+              rounded={false}
+              onClick={() => navigate({
+                search: {
+                  tab: "design",
+                  testId,
+                  selectedSection,
+                }
+              })}
+            >
+              <Paintbrush className="size-4" />
+              Design
+            </Button>
+          </div>
+
+          {/* Control Section */}
+          <div className="flex flex-col gap-1">
+            <div className="px-3 py-1.5 text-xs font-medium text-muted-foreground">
+              Control
+            </div>
+            <Button
+              variant={tab === "access" ? "secondary" : "ghost"}
+              className="justify-start"
+              rounded={false}
+              disabled={isAccessDisabled}
+              onClick={() => !isAccessDisabled && navigate({
+                search: {
+                  tab: "access",
+                  testId,
+                  selectedSection,
+                }
+              })}
+            >
+              {isAccessDisabled && <LockIcon className="size-4" />}
+              {!isAccessDisabled && <Shield className="size-4" />}
+              Access & Security
+            </Button>
+            <Button
+              variant={tab === "advanced" ? "secondary" : "ghost"}
+              className="justify-start"
+              rounded={false}
+              onClick={() => navigate({
+                search: {
+                  tab: "advanced",
+                  testId,
+                  selectedSection,
+                }
+              })}
+            >
+              <SlidersHorizontal className="size-4" />
+              Advanced rules
+            </Button>
+          </div>
+
+          {/* Results Section */}
+          <div className="flex flex-col gap-1">
+            <div className="px-3 py-1.5 text-xs font-medium text-muted-foreground">
+              Results
+            </div>
+            <Button
+              variant={tab === "monitor" ? "secondary" : "ghost"}
+              className="justify-start"
+              rounded={false}
+              disabled={isResultsDisabled}
+              onClick={() => !isResultsDisabled && navigate({
+                search: {
+                  tab: "monitor",
+                  testId,
+                  selectedSection,
+                }
+              })}
+            >
+              {isResultsDisabled && <LockIcon className="size-4" />}
+              {!isResultsDisabled && <Activity className="size-4" />}
+              Monitor live
+            </Button>
+            <Button
+              variant={tab === "review" ? "secondary" : "ghost"}
+              className="justify-start"
+              rounded={false}
+              disabled={isResultsDisabled}
+              onClick={() => !isResultsDisabled && navigate({
+                search: {
+                  tab: "review",
+                  testId,
+                  selectedSection,
+                }
+              })}
+            >
+              {isResultsDisabled && <LockIcon className="size-4" />}
+              {!isResultsDisabled && <FileText className="size-4" />}
+              Review answers
+            </Button>
+            <Button
+              variant={tab === "analytics" ? "secondary" : "ghost"}
+              className="justify-start"
+              rounded={false}
+              disabled={isResultsDisabled}
+              onClick={() => !isResultsDisabled && navigate({
+                search: {
+                  tab: "analytics",
+                  testId,
+                  selectedSection,
+                }
+              })}
+            >
+              {isResultsDisabled && <LockIcon className="size-4" />}
+              {!isResultsDisabled && <BarChart3 className="size-4" />}
+              Analytics
+            </Button>
+          </div>
         </aside>
 
         {/* Main Content */}
         <main className="flex-1 pb-20">
+          {/* Build Section Pages */}
           {tab === "questions" && (
             selectedSection ? (
               <Suspense fallback={<QuestionEditorSkeleton />}>
@@ -164,13 +244,41 @@ export default function TestsDetails() {
               />
             )
           )}
-          {tab === "results" && (
+          {tab === "settings" && <Settings />}
+          {tab === "design" && (
+            <ContentPlaceholder
+              title="Design"
+              description="Logo, Welcome page, and Certificate customization coming soon"
+            />
+          )}
+
+          {/* Control Section Pages */}
+          {tab === "access" && <Share testId={testId as Id<"test">} />}
+          {tab === "advanced" && (
+            <ContentPlaceholder
+              title="Advanced rules"
+              description="Question randomization, Branching logic, and Custom grading rules coming soon"
+            />
+          )}
+
+          {/* Results Section Pages */}
+          {tab === "monitor" && (
             <Suspense fallback={<TestResultsSkeleton />}>
               <Results />
             </Suspense>
           )}
-          {tab === "settings" && <Settings />}
-          {tab === "share" && <Share testId={testId as Id<"test">} />}
+          {tab === "review" && (
+            <ContentPlaceholder
+              title="Review answers"
+              description="Individual participant answer review coming soon"
+            />
+          )}
+          {tab === "analytics" && (
+            <ContentPlaceholder
+              title="Analytics"
+              description="Question difficulty analysis, Time tracking, and Export options coming soon"
+            />
+          )}
         </main>
       </div>
     </div>

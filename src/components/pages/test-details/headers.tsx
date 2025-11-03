@@ -39,7 +39,7 @@ const Headers = () => {
 
 const FirstSection = () => {
   const navigate = useNavigate();
-  const { testId, resultsTab } = useSearch({
+  const { testId } = useSearch({
     from: "/(organizer)/app/tests/details",
   });
   const dataTest = useQuery(api.organizer.test.getTestById, {
@@ -176,7 +176,7 @@ const FirstSection = () => {
               onReopened={(newTestId) => {
                 navigate({
                   from: "/app/tests/details",
-                  search: { testId: newTestId, tab: "questions", resultsTab },
+                  search: { testId: newTestId, tab: "questions" },
                 });
               }}
             />
@@ -189,7 +189,7 @@ const FirstSection = () => {
               onPublished={() => {
                 navigate({
                   from: "/app/tests/details",
-                  search: { testId: testId, tab: "results", resultsTab },
+                  search: { testId: testId, tab: "monitor" },
                 });
               }}
             />
@@ -212,7 +212,7 @@ const FirstSection = () => {
               onUnpublished={() => {
                 navigate({
                   to: "/app/tests/details",
-                  search: { testId, tab: "results", resultsTab },
+                  search: { testId, tab: "monitor" },
                 });
               }}
             />

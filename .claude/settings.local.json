@@ -39,7 +39,9 @@
       "Bash(bunx convex:*)",
       "Bash(npx:*)",
       "Bash(bun add:*)",
-      "Read(//Users/fahreziadh/work/**)"
+      "Read(//Users/fahreziadh/work/**)",
+      "Bash(for file in /Users/fahreziadh/work/evaly/src/components/pages/test-details-v2/{settings,design,access,advanced,monitor,review,analytics}.tsx)",
+      "Bash(do echo \"=== $file ===\")"
     ],
     "deny": [],
     "ask": [],

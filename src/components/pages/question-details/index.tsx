@@ -204,7 +204,6 @@ const EditQuestion = () => {
           tab: "questions",
           testId,
           selectedSection: selectedSectionId,
-          resultsTab: "summary"
         },
       });
     } else if (bankId) {

@@ -28,7 +28,7 @@ import { useSearch } from "@tanstack/react-router";
 
 const TestSections = ({ className }: { className?: string }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const { selectedSection, tab, testId, resultsTab } = useSearch({from: "/(organizer)/app/tests/details"});
+  const { selectedSection, tab, testId } = useSearch({from: "/(organizer)/app/tests/details"});
   const navigate = useNavigate({from: "/app/tests/details"});
 
   const data = useQuery(api.organizer.testSection.getByTestId, {
@@ -61,7 +61,6 @@ const TestSections = ({ className }: { className?: string }) => {
               tab,
               testId,
               selectedSection: undefined,
-              resultsTab
             },
             replace: true,
           });
@@ -89,7 +88,6 @@ const TestSections = ({ className }: { className?: string }) => {
                   tab,
                   testId,
                   selectedSection: previousSection._id,
-                  resultsTab
                 },
                 replace: true,
               });
@@ -147,7 +145,6 @@ const TestSections = ({ className }: { className?: string }) => {
                   tab,
                   testId,
                   selectedSection: nextSection._id,
-                  resultsTab
                 },
                 replace: true,
               });
@@ -166,7 +163,7 @@ const TestSections = ({ className }: { className?: string }) => {
 };
 
 const ListSession = ({ testId }: { testId: Id<"test"> }) => {
-  const { selectedSection, tab, resultsTab } = useSearch({from: "/(organizer)/app/tests/details"});
+  const { selectedSection, tab } = useSearch({from: "/(organizer)/app/tests/details"});
   const navigate = useNavigate({from: "/app/tests/details"});
 
   const data = useQuery(api.organizer.testSection.getByTestId, {
@@ -209,7 +206,6 @@ const ListSession = ({ testId }: { testId: Id<"test"> }) => {
                 tab,
                 testId,
                 selectedSection: e._id,
-                resultsTab
               },
               replace: true,
             });
@@ -221,7 +217,7 @@ const ListSession = ({ testId }: { testId: Id<"test"> }) => {
 };
 
 const AddSession = ({ testId }: { testId: Id<"test"> }) => {
-  const { tab, resultsTab } = useSearch({from: "/(organizer)/app/tests/details"});
+  const { tab } = useSearch({from: "/(organizer)/app/tests/details"});
   const navigate = useNavigate({from: "/app/tests/details"});
   const testSections = useQuery(api.organizer.testSection.getByTestId, {
     testId: testId as Id<"test">,
@@ -239,7 +235,6 @@ const AddSession = ({ testId }: { testId: Id<"test"> }) => {
         tab,
         testId,
         selectedSection: section,
-        resultsTab
       },
       replace: true,
     });

@@ -95,14 +95,14 @@ function UseCasesPage() {
               </a>
               
               <a href="https://github.com/fahreziadh/evaly" target="_blank" rel="noopener noreferrer">
-                <Button variant="outline" size="sm" >
+                <Button variant="outline"  >
                   <Star className="h-4 w-4 mr-2" />
                   Star {stars > 0 && `${stars.toLocaleString()}`}
                 </Button>
               </a>
               
               <a href="/app">
-                <Button size="sm" >Get started</Button>
+                <Button >Get started</Button>
               </a>
             </div>
           </div>

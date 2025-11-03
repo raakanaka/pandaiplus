@@ -5,8 +5,7 @@ import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { LockIcon, Plus } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { LockIcon } from "lucide-react";
 
 const SettingsPage = () => {
   const user = useQuery(api.organizer.profile.getProfile);

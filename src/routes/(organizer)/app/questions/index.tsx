@@ -51,11 +51,11 @@ function RouteComponent() {
   return (
     <div>
       <div className="flex flex-row items-start justify-between">
-        <div className="flex flex-col">
-          <h1 className="dashboard-title">Question Libraries</h1>
-          <h2 className="dashboard-description">
+        <div>
+          <h1 className="text-2xl font-medium tracking-tight">Question Libraries</h1>
+          <p className="text-muted-foreground mt-1">
             Organize your questions into reusable libraries ({questionLibraries.length})
-          </h2>
+          </p>
         </div>
         <div className="flex flex-row gap-2">
           <Button variant={"outline"} disabled>

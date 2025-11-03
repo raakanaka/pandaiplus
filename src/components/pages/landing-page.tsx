@@ -180,13 +180,13 @@ const LandingPage = () => {
             <div className="font-bold text-xl">evaly</div>
             <div className="flex items-center gap-3">
               <a href="https://github.com/fahreziadh/evaly" target="_blank" rel="noopener noreferrer">
-                <Button variant="outline" size="sm">
+                <Button variant="outline" >
                   <Star className="h-4 w-4 mr-2" />
                   Star
                 </Button>
               </a>
               <a href="/app">
-                <Button size="sm">
+                <Button>
                   Get started
                 </Button>
               </a>

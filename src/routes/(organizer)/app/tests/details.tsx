@@ -5,8 +5,16 @@ import { z } from "zod";
 const searchSchema = z.object({
   testId: z.string().catch(""),
   tab: z
-    .enum(["questions", "results", "settings", "share"]).default("questions"),
-  resultsTab: z.enum(["leaderboard", "submission", "summary", "analytics"]).optional().default("leaderboard"),
+    .enum([
+      "questions",
+      "settings",
+      "design",
+      "access",
+      "advanced",
+      "monitor",
+      "review",
+      "analytics"
+    ]).default("questions"),
   selectedSection: z.string().optional(),
 });
 

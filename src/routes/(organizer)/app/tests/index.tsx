@@ -1,17 +1,19 @@
 import CardTest from "@/components/shared/card-test";
-import DialogCreateTest from "@/components/shared/dialog-create-test";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@convex/_generated/api";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "convex-helpers/react/cache";
 import { useMemo, useState } from "react";
+import { Plus } from "lucide-react";
 
 export const Route = createFileRoute("/(organizer)/app/tests/")({
   component: RouteComponent,
 });
 
 function RouteComponent() {
+  const navigate = useNavigate();
   const data = useQuery(api.organizer.test.getTests);
   const [activeTab, setActiveTab] = useState("all");
   
@@ -42,12 +44,17 @@ function RouteComponent() {
     <div>
       <div className="flex flex-row items-start justify-between">
         <div>
-          <h1 className="dashboard-title">Tests</h1>
-          <p className="dashboard-description">
+          <h1 className="text-2xl font-medium tracking-tight">Tests</h1>
+          <p className="text-muted-foreground mt-1">
             Manage and monitor all your tests in one place.
           </p>
         </div>
-        {data && data.length > 0 ? <DialogCreateTest /> : null}
+        {data && data.length > 0 ? (
+          <Button onClick={() => navigate({ to: "/app/tests/create" })}>
+            <Plus className="size-4" />
+            Create Test
+          </Button>
+        ) : null}
       </div>
       <Tabs className="dashboard-margin mb-2" value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
@@ -82,7 +89,10 @@ function RouteComponent() {
           <h2 className="max-w-md mt-2 text-muted-foreground mb-4">
             Create a new test to get started
           </h2>
-          <DialogCreateTest />
+          <Button onClick={() => navigate({ to: "/app/tests/create" })}>
+            <Plus className="size-4" />
+            Create Test
+          </Button>
         </div>
       ) : null}
 

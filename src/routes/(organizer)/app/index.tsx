@@ -26,8 +26,8 @@ function RouteComponent() {
     <div>
       <div className="flex flex-row items-start justify-between mb-6">
         <div>
-          <h1 className="dashboard-title">Dashboard</h1>
-          <p className="dashboard-description">
+          <h1 className="font-medium text-2xl">Dashboard</h1>
+          <p className="mt-1 text-muted-foreground">
             Monitor your test performance and participant activity at a glance.
           </p>
         </div>

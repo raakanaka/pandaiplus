@@ -160,10 +160,10 @@ function RouteComponent() {
           <ArrowLeft />
         </Button>
         <div>
-          <h1 className="dashboard-title">
+          <h1 className="font-medium text-2xl">
             {mode === "bank" ? "Create Question Library" : "Choose Question Type"}
           </h1>
-          <h2 className="dashboard-description">
+          <h2 className="mt-1 text-muted-foreground">
             {mode === "bank" 
               ? "Create a reusable collection of questions" 
               : "Select the type of question you want to create"}

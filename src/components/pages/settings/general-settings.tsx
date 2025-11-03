@@ -1,6 +1,10 @@
-;
-
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { useQuery } from "convex-helpers/react/cache";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
@@ -22,14 +26,19 @@ import { Loader2, Building2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LeaveOrganization } from "./leave-organization";
 import { OrganizationLogoUpload } from "./organization-logo-upload";
+import { Image } from "@/components/ui/image";
 
 interface GeneralSettingsProps {
   organizationId: Id<"organization">;
 }
 
 export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
-  const organizations = useQuery(api.organizer.organization.getUserOrganizations);
-  const updateOrganization = useMutation(api.organizer.organization.updateOrganization);
+  const organizations = useQuery(
+    api.organizer.organization.getUserOrganizations
+  );
+  const updateOrganization = useMutation(
+    api.organizer.organization.updateOrganization
+  );
 
   const currentOrg = organizations?.find((org) => org._id === organizationId);
   const isOwner = currentOrg?.role === "owner";
@@ -73,7 +82,8 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
   };
 
   const hasChanges =
-    currentOrg && (formData.name !== currentOrg.name || formData.type !== currentOrg.type);
+    currentOrg &&
+    (formData.name !== currentOrg.name || formData.type !== currentOrg.type);
 
   if (!currentOrg) {
     return (
@@ -104,26 +114,32 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Organization Avatar */}
             <div className="flex items-center gap-4">
-              <Avatar className="size-20 rounded-lg">
-                {currentOrg.image ? (
-                  <AvatarImage src={currentOrg.image} />
-                ) : (
+              {currentOrg.image ? (
+                <Image
+                  src={currentOrg.image}
+                  alt={currentOrg.name}
+                  width={160}
+                  height={160}
+                  className="rounded-lg size-20 aspect-square"
+                />
+              ) : (
+                <Avatar className="size-20 rounded-lg">
                   <AvatarFallback className="rounded-lg bg-primary/10">
                     <Building2 className="size-8 text-primary" />
                   </AvatarFallback>
-                )}
-              </Avatar>
+                </Avatar>
+              )}
               <div className="flex-1 flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium">Organization Logo</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
+                  <p className="text-xs text-muted-foreground mt-0.5 mb-2">
                     Recommended: Square image, max 5MB
                   </p>
+                  <OrganizationLogoUpload
+                    organizationId={organizationId}
+                    isOwner={isOwner}
+                  />
                 </div>
-                <OrganizationLogoUpload
-                  organizationId={organizationId}
-                  isOwner={isOwner}
-                />
               </div>
             </div>
 
@@ -133,7 +149,9 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
               <Input
                 id="name"
                 value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                onChange={(e) =>
+                  setFormData({ ...formData, name: e.target.value })
+                }
                 disabled={!isOwner || isUpdating}
                 placeholder="Enter organization name"
                 required
@@ -145,7 +163,9 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
               <Label htmlFor="type">Organization Type</Label>
               <Select
                 value={formData.type}
-                onValueChange={(value) => setFormData({ ...formData, type: value })}
+                onValueChange={(value) =>
+                  setFormData({ ...formData, type: value })
+                }
                 disabled={!isOwner || isUpdating}
               >
                 <SelectTrigger id="type">

@@ -17,7 +17,6 @@ import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as organizerAppRouteRouteImport } from './routes/(organizer)/app/route'
 import { Route as organizerAppIndexRouteImport } from './routes/(organizer)/app/index'
 import { Route as organizerAppSettingsRouteImport } from './routes/(organizer)/app/settings'
-import { Route as organizerAppProfileRouteImport } from './routes/(organizer)/app/profile'
 import { Route as organizerAppParticipantsRouteImport } from './routes/(organizer)/app/participants'
 import { Route as organizerAppAccountRouteImport } from './routes/(organizer)/app/account'
 import { Route as participantSTestIdIndexRouteImport } from './routes/(participant)/s.$testId.index'
@@ -79,11 +78,6 @@ const organizerAppIndexRoute = organizerAppIndexRouteImport.update({
 const organizerAppSettingsRoute = organizerAppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => organizerAppRouteRoute,
-} as any)
-const organizerAppProfileRoute = organizerAppProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
   getParentRoute: () => organizerAppRouteRoute,
 } as any)
 const organizerAppParticipantsRoute =
@@ -229,7 +223,6 @@ export interface FileRoutesByFullPath {
   '/invite/$token': typeof InviteTokenRoute
   '/app/account': typeof organizerAppAccountRoute
   '/app/participants': typeof organizerAppParticipantsRoute
-  '/app/profile': typeof organizerAppProfileRoute
   '/app/settings': typeof organizerAppSettingsRoute
   '/app/': typeof organizerAppIndexRoute
   '/app/tests/$testId': typeof organizerAppTestsTestIdRouteRouteWithChildren
@@ -261,7 +254,6 @@ export interface FileRoutesByTo {
   '/invite/$token': typeof InviteTokenRoute
   '/app/account': typeof organizerAppAccountRoute
   '/app/participants': typeof organizerAppParticipantsRoute
-  '/app/profile': typeof organizerAppProfileRoute
   '/app/settings': typeof organizerAppSettingsRoute
   '/app': typeof organizerAppIndexRoute
   '/app/questions/details': typeof organizerAppQuestionsDetailsRoute
@@ -295,7 +287,6 @@ export interface FileRoutesById {
   '/invite/$token': typeof InviteTokenRoute
   '/(organizer)/app/account': typeof organizerAppAccountRoute
   '/(organizer)/app/participants': typeof organizerAppParticipantsRoute
-  '/(organizer)/app/profile': typeof organizerAppProfileRoute
   '/(organizer)/app/settings': typeof organizerAppSettingsRoute
   '/(organizer)/app/': typeof organizerAppIndexRoute
   '/(organizer)/app/tests/$testId': typeof organizerAppTestsTestIdRouteRouteWithChildren
@@ -330,7 +321,6 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/app/account'
     | '/app/participants'
-    | '/app/profile'
     | '/app/settings'
     | '/app/'
     | '/app/tests/$testId'
@@ -362,7 +352,6 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/app/account'
     | '/app/participants'
-    | '/app/profile'
     | '/app/settings'
     | '/app'
     | '/app/questions/details'
@@ -395,7 +384,6 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/(organizer)/app/account'
     | '/(organizer)/app/participants'
-    | '/(organizer)/app/profile'
     | '/(organizer)/app/settings'
     | '/(organizer)/app/'
     | '/(organizer)/app/tests/$testId'
@@ -486,13 +474,6 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/app/settings'
       preLoaderRoute: typeof organizerAppSettingsRouteImport
-      parentRoute: typeof organizerAppRouteRoute
-    }
-    '/(organizer)/app/profile': {
-      id: '/(organizer)/app/profile'
-      path: '/profile'
-      fullPath: '/app/profile'
-      preLoaderRoute: typeof organizerAppProfileRouteImport
       parentRoute: typeof organizerAppRouteRoute
     }
     '/(organizer)/app/participants': {
@@ -711,7 +692,6 @@ const organizerAppTestsTestIdRouteRouteWithChildren =
 interface organizerAppRouteRouteChildren {
   organizerAppAccountRoute: typeof organizerAppAccountRoute
   organizerAppParticipantsRoute: typeof organizerAppParticipantsRoute
-  organizerAppProfileRoute: typeof organizerAppProfileRoute
   organizerAppSettingsRoute: typeof organizerAppSettingsRoute
   organizerAppIndexRoute: typeof organizerAppIndexRoute
   organizerAppTestsTestIdRouteRoute: typeof organizerAppTestsTestIdRouteRouteWithChildren
@@ -727,7 +707,6 @@ interface organizerAppRouteRouteChildren {
 const organizerAppRouteRouteChildren: organizerAppRouteRouteChildren = {
   organizerAppAccountRoute: organizerAppAccountRoute,
   organizerAppParticipantsRoute: organizerAppParticipantsRoute,
-  organizerAppProfileRoute: organizerAppProfileRoute,
   organizerAppSettingsRoute: organizerAppSettingsRoute,
   organizerAppIndexRoute: organizerAppIndexRoute,
   organizerAppTestsTestIdRouteRoute:

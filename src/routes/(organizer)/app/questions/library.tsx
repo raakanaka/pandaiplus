@@ -183,9 +183,9 @@ function RouteComponent() {
             </div>
           ) : (
             <>
-              <h1 className="dashboard-title">{questionLibrary.title}</h1>
+              <h1 className="font-medium text-2xl">{questionLibrary.title}</h1>
               {questionLibrary.description && (
-                <p className="dashboard-description">{questionLibrary.description}</p>
+                <p className="mt-1 text-muted-foreground">{questionLibrary.description}</p>
               )}
             </>
           )}

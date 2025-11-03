@@ -44,7 +44,7 @@ function App() {
         ) : (
           <div className="flex flex-col min-h-screen">
             <DashboardNavbar />
-            <main className="container flex-1 py-6">
+            <main className="container flex-1 py-10">
               <Outlet />
             </main>
           </div>

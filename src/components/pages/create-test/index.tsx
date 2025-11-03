@@ -1,126 +1,84 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Zap, FileText, GraduationCap } from "lucide-react";
+import { Clock, Calendar } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-type TestType = "quick" | "standard" | "advanced";
+type TestType = "live" | "self-paced";
 
 export default function CreateTestPage() {
   const navigate = useNavigate();
-  const [testName, setTestName] = useState("");
-  const [testType, setTestType] = useState<TestType>("standard");
-  const [duration, setDuration] = useState(60);
 
-  const handleCreate = () => {
-    // TODO: Create test
-    const dummyTestId = "new-test-id";
-    navigate({
-      to: "/app/tests/$testId/questions",
-      params: { testId: dummyTestId },
-    });
+  const handleCreateTest = (type: TestType) => {
+    const testData = {
+      name: "Untitled Test",
+      type: type,
+    };
+    console.log("Creating test with data:", testData);
+    // API integration will come later
+
+    // Navigate to test details page (replace to prevent going back to create page)
+    navigate({ to: "/app/tests/$testId", params: { testId: "id123" }, replace: true });
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto py-12">
-      <Card>
-        <CardHeader>
-          <CardTitle>Create Test</CardTitle>
-          <CardDescription>Fill in the details to create a new test</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {/* Test Name */}
-          <div className="space-y-2">
-            <Label htmlFor="testName">Test Name</Label>
-            <Input
-              id="testName"
-              value={testName}
-              onChange={(e) => setTestName(e.target.value)}
-              placeholder="e.g., JavaScript Quiz"
-              autoFocus
-            />
-          </div>
+    <div className="w-full min-h-[80vh] flex items-center justify-center px-4">
+      <div className="w-full max-w-md space-y-6">
+        {/* Header */}
+        <div className="text-center">
+          <h1 className="text-3xl font-medium mb-2">Create Test</h1>
+          <p className="text-muted-foreground">Choose your test type</p>
+        </div>
 
-          {/* Test Type */}
-          <div className="space-y-3">
-            <Label>Type</Label>
-            <div className="grid grid-cols-3 gap-3">
-              <button
-                onClick={() => {
-                  setTestType("quick");
-                  setDuration(30);
-                }}
-                className={`p-4 border rounded-lg text-center transition-all ${
-                  testType === "quick"
-                    ? "border-primary bg-primary/5"
-                    : "hover:border-muted-foreground/50"
-                }`}
-              >
-                <Zap className={`size-5 mx-auto mb-2 ${testType === "quick" ? "text-primary" : ""}`} />
-                <div className="text-sm font-medium">Quick</div>
-                <div className="text-xs text-muted-foreground">~30 min</div>
-              </button>
-
-              <button
-                onClick={() => {
-                  setTestType("standard");
-                  setDuration(60);
-                }}
-                className={`p-4 border rounded-lg text-center transition-all ${
-                  testType === "standard"
-                    ? "border-primary bg-primary/5"
-                    : "hover:border-muted-foreground/50"
-                }`}
-              >
-                <FileText className={`size-5 mx-auto mb-2 ${testType === "standard" ? "text-primary" : ""}`} />
-                <div className="text-sm font-medium">Standard</div>
-                <div className="text-xs text-muted-foreground">~60 min</div>
-              </button>
-
-              <button
-                onClick={() => {
-                  setTestType("advanced");
-                  setDuration(120);
-                }}
-                className={`p-4 border rounded-lg text-center transition-all ${
-                  testType === "advanced"
-                    ? "border-primary bg-primary/5"
-                    : "hover:border-muted-foreground/50"
-                }`}
-              >
-                <GraduationCap className={`size-5 mx-auto mb-2 ${testType === "advanced" ? "text-primary" : ""}`} />
-                <div className="text-sm font-medium">Advanced</div>
-                <div className="text-xs text-muted-foreground">~120 min</div>
-              </button>
-            </div>
-          </div>
-
-          {/* Duration */}
-          <div className="space-y-2">
-            <Label htmlFor="duration">Duration (minutes)</Label>
-            <Input
-              id="duration"
-              type="number"
-              min={5}
-              max={300}
-              value={duration}
-              onChange={(e) => setDuration(parseInt(e.target.value) || 60)}
-            />
-          </div>
-
-          {/* Create Button */}
-          <Button
-            onClick={handleCreate}
-            disabled={!testName.trim()}
-            size="lg"
-            className="w-full"
+        {/* Minimal Horizontal Cards - Stacked */}
+        <div className="space-y-3">
+          {/* Self-paced */}
+          <button
+            type="button"
+            className={cn(
+              "w-full p-4 rounded-xl border-2 flex items-center gap-4 transition-[border,shadow] text-left",
+              "hover:border-primary/70 hover:shadow-md",
+              "border-border bg-background"
+            )}
+            onClick={() => handleCreateTest("self-paced")}
           >
-            Create Test
-          </Button>
-        </CardContent>
-      </Card>
+            <div className="w-16 h-16 rounded-xl flex items-center justify-center shrink-0 bg-muted">
+              <Clock className="size-8" />
+            </div>
+            <div className="flex-1">
+              <div className="font-medium text-lg mb-1">Self-paced</div>
+              <div className="text-sm text-muted-foreground">
+                Participants take test anytime
+              </div>
+              <div className="text-xs text-muted-foreground/70 mt-1">
+                e.g., Hiring, Homework, Training
+              </div>
+            </div>
+          </button>
+
+          {/* Live */}
+          <button
+            type="button"
+            className={cn(
+              "w-full p-4 rounded-xl border-2 flex items-center gap-4 transition-[border,shadow] text-left",
+              "hover:border-primary/70 hover:shadow-md",
+              "border-border bg-background"
+            )}
+            onClick={() => handleCreateTest("live")}
+          >
+            <div className="w-16 h-16 rounded-xl flex items-center justify-center shrink-0 bg-muted">
+              <Calendar className="size-8" />
+            </div>
+            <div className="flex-1">
+              <div className="font-medium text-lg mb-1">Live</div>
+              <div className="text-sm text-muted-foreground">
+                Scheduled time for everyone
+              </div>
+              <div className="text-xs text-muted-foreground/70 mt-1">
+                e.g., School Exam, Quiz Competition, Final Exam
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

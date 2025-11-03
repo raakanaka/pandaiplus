@@ -56,7 +56,7 @@ function RouteComponent() {
           </Button>
         ) : null}
       </div>
-      <Tabs className="dashboard-margin mb-2" value={activeTab} onValueChange={setActiveTab}>
+      <Tabs className="mt-6 mb-2" value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
           <TabsTrigger value="all">All</TabsTrigger>
           <TabsTrigger value="active">Active</TabsTrigger>

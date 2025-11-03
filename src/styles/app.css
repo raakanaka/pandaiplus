@@ -28,8 +28,8 @@
   --secondary-foreground: hsl(0 0% 15%);
   --muted: hsl(0 0% 95%);
   --muted-foreground: hsl(0 0% 50%);
-  --accent: hsl(0 0% 94%);
-  --accent-foreground: hsl(0 0% 98%);
+  --accent: hsl(0 0% 95%);
+  --accent-foreground: hsl(0 0% 15%);
   --destructive: hsl(0 84.2% 60.2%);
   --destructive-foreground: hsl(0 0% 98%);
   --border: hsl(0 0% 92%);
@@ -192,15 +192,6 @@ a {
 }
 
 @layer components {
-  .dashboard-title {
-    @apply font-semibold md:text-lg;
-  }
-  .dashboard-description {
-    @apply text-muted-foreground text-sm md:text-base;
-  }
-  .dashboard-margin {
-    @apply mt-4 md:mt-6 lg:mt-8;
-  }
   .custom-prose {
     @apply prose prose-base dark:prose-invert prose-neutral
        prose-li:leading-normal prose-li:m-0  

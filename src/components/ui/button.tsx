@@ -35,7 +35,7 @@ const buttonVariants = cva(
         lg: "h-9 px-3 gap-2.5 text-[15px] [&_svg:not([class*='size-'])]:size-5 rounded-lg",
         icon: "size-8",
         "icon-sm": "size-7 text-sm",
-        "icon-xs": "size-6 text-xs",
+        "icon-xs": "size-6 text-xs [&_svg:not([class*='size-'])]:size-3.5",
         "icon-xxs": "size-5 text-xs",
       },
       rounded: {

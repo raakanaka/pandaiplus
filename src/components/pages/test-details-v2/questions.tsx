@@ -8,6 +8,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -23,6 +24,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useNavigate } from "@tanstack/react-router";
 import {
+  ArrowDown,
+  ArrowUp,
   ChevronDown,
   FilterIcon,
   GripHorizontal,
@@ -42,7 +45,7 @@ export default function QuestionsPage() {
       <div className="flex flex-row justify-between mb-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant={"outline"} rounded={false} size={"lg"}>
+            <Button variant={"secondary"} rounded={false}>
               Questions <ChevronDown />
             </Button>
           </DropdownMenuTrigger>
@@ -107,29 +110,46 @@ export default function QuestionsPage() {
             {/* Question Header */}
             <div className="flex flex-row gap-2 items-center justify-between">
               <Button variant={"secondary"} size={"xs"} rounded={false}>
-                <GripHorizontal className="size-4 md:size-0  group-hover:size-4 transition-all duration-100" />
                 Question {index + 1}
               </Button>
-              <div className="flex flex-row gap-4 items-center justify-end">
-                <span className="flex flex-row items-center gap-2 select-none opacity-0 group-hover:opacity-80 transition-opacity duration-100 text-sm">
+              <div className="flex flex-row gap-2 items-center justify-end">
+                <Badge
+                  variant={"secondary"}
+                  className="opacity-0 mr-2 group-hover:opacity-100 transition-opacity duration-100"
+                >
                   <SquareDashedMousePointer size={16} /> Click to see details
-                </span>
+                </Badge>
+                <Button onClick={(e)=>{
+                  e.stopPropagation()
+                }} variant={"outline"} size={"icon-xs"} rounded={false} className="opacity-0 group-hover:opacity-100 transition-opacity duration-100">
+                  <ArrowUp />
+                </Button>
+                <Button onClick={(e)=>{
+                  e.stopPropagation()
+                }} variant={"outline"} size={"icon-xs"} rounded={false} className="opacity-0 group-hover:opacity-100 transition-opacity duration-100">
+                  <ArrowDown />
+                </Button>
                 <DropdownMenu modal={false}>
                   <DropdownMenuTrigger asChild>
-                    <Button size={"icon-xs"} variant={"ghost"} rounded={false}>
+                    <Button
+                      size={"icon-xs"}
+                      variant={"ghost"}
+                      rounded={false}
+                      onClick={(e) => e.stopPropagation()}
+                    >
                       <MoreVertical />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent className="w-48" align="end">
-                    <DropdownMenuItem>Go to Details Page</DropdownMenuItem>
-
-                    <DropdownMenuSeparator />
-
-                    <DropdownMenuItem>Edit</DropdownMenuItem>
-                    <DropdownMenuItem>Duplicate</DropdownMenuItem>
+                    <DropdownMenuItem>
+                      Edit
+                    </DropdownMenuItem>
                     <DropdownMenuItem
                       variant="destructive"
-                      onClick={() => setSelectedQuestionToDelete(index)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSelectedQuestionToDelete(index);
+                      }}
                     >
                       Delete
                     </DropdownMenuItem>

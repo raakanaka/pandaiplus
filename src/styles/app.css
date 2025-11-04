@@ -199,7 +199,7 @@ a {
        prose-h1:text-xl prose-h1:mt-8 prose-h1:mb-5
        prose-h2:text-lg prose-h2:mt-6 prose-h2:mb-3 
        prose-h3:text-base prose-h3:mt-5 prose-h3:mb-2
-       prose-p:my-6 prose-p:leading-normal prose-p:text-foreground
+       prose-p:mb-6 prose-p:leading-normal prose-p:text-foreground
        prose-a:text-foreground prose-a:underline-offset-4 prose-a:decoration-1 prose-a:decoration-foreground/30 prose-a:font-medium
        prose-img:my-2;
   }

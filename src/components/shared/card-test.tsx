@@ -47,8 +47,8 @@ const CardTest = ({ data }: { data: DataModel["test"]["document"] }) => {
   const { timeLeft } = useCountdown(countdownTarget);
   
   const redirectLink = (status === "active" || status === "finished")
-    ? `/app/tests/details?testId=${data._id}&tabs=results`
-    : `/app/tests/details?testId=${data._id}&tabs=questions`;
+    ? `/app/tests/${data._id}/monitor`
+    : `/app/tests/${data._id}/questions`;
 
   return (
     <Link

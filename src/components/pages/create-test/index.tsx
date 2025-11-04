@@ -1,22 +1,36 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Clock, Calendar } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { api } from "@convex/_generated/api";
+import { useMutation } from "convex/react";
+import { useState } from "react";
+import { toast } from "sonner";
 
 type TestType = "live" | "self-paced";
 
 export default function CreateTestPage() {
   const navigate = useNavigate();
+  const createTest = useMutation(api.organizer.test.createTest);
+  const [isCreating, setIsCreating] = useState(false);
 
-  const handleCreateTest = (type: TestType) => {
-    const testData = {
-      name: "Untitled Test",
-      type: type,
-    };
-    console.log("Creating test with data:", testData);
-    // API integration will come later
+  const handleCreateTest = async (type: TestType) => {
+    setIsCreating(true);
+    try {
+      const testId = await createTest({ type });
+      toast.success("Test created successfully");
 
-    // Navigate to test details page (replace to prevent going back to create page)
-    navigate({ to: "/app/tests/$testId", params: { testId: "id123" }, replace: true });
+      // Navigate to test details page (replace to prevent going back to create page)
+      navigate({
+        to: "/app/tests/$testId/questions",
+        params: { testId },
+        replace: true,
+      });
+    } catch (error) {
+      toast.error("Failed to create test");
+      console.error(error);
+    } finally {
+      setIsCreating(false);
+    }
   };
 
   return (
@@ -36,9 +50,11 @@ export default function CreateTestPage() {
             className={cn(
               "w-full p-4 rounded-xl border-2 flex items-center gap-4 transition-[border,shadow] text-left",
               "hover:border-primary/70 hover:shadow-md",
-              "border-border bg-background"
+              "border-border bg-background",
+              "disabled:opacity-50 disabled:cursor-not-allowed"
             )}
             onClick={() => handleCreateTest("self-paced")}
+            disabled={isCreating}
           >
             <div className="w-16 h-16 rounded-xl flex items-center justify-center shrink-0 bg-muted">
               <Clock className="size-8" />
@@ -60,9 +76,11 @@ export default function CreateTestPage() {
             className={cn(
               "w-full p-4 rounded-xl border-2 flex items-center gap-4 transition-[border,shadow] text-left",
               "hover:border-primary/70 hover:shadow-md",
-              "border-border bg-background"
+              "border-border bg-background",
+              "disabled:opacity-50 disabled:cursor-not-allowed"
             )}
             onClick={() => handleCreateTest("live")}
+            disabled={isCreating}
           >
             <div className="w-16 h-16 rounded-xl flex items-center justify-center shrink-0 bg-muted">
               <Calendar className="size-8" />

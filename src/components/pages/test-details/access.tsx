@@ -12,10 +12,16 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, XCircle, Plus, Users, Shield, Copy, Dices, Mail, Trash2, UserPlus, AlertCircle, CheckIcon } from "lucide-react";
+import { Calendar as CalendarIcon, XCircle, Plus, Users, Shield, Copy, Dices, Mail, Trash2, UserPlus, AlertCircle, CheckIcon, ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import {
   Dialog,
   DialogContent,
@@ -42,8 +48,12 @@ export default function AccessPage() {
   const [emailDomains, setEmailDomains] = useState<string[]>([]);
   const [newDomain, setNewDomain] = useState("");
   const [enableScheduling, setEnableScheduling] = useState(false);
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+  const [startDate, setStartDate] = useState<Date | undefined>(undefined);
+  const [startTime, setStartTime] = useState("10:00:00");
+  const [endDate, setEndDate] = useState<Date | undefined>(undefined);
+  const [endTime, setEndTime] = useState("18:00:00");
+  const [startDateOpen, setStartDateOpen] = useState(false);
+  const [endDateOpen, setEndDateOpen] = useState(false);
   const [restrictByIP, setRestrictByIP] = useState(false);
   const [ipWhitelist, setIpWhitelist] = useState<string[]>([]);
   const [newIp, setNewIp] = useState("");
@@ -745,7 +755,7 @@ export default function AccessPage() {
       <Card>
         <CardHeader>
           <div className="flex items-center gap-2">
-            <Calendar className="size-5" />
+            <CalendarIcon className="size-5" />
             <CardTitle>When is it available?</CardTitle>
           </div>
           <CardDescription>
@@ -762,29 +772,83 @@ export default function AccessPage() {
               className="overflow-hidden"
             >
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-6">
+                  {/* Start Date & Time */}
                   <div className="space-y-2">
-                    <Label htmlFor="start-date">Start Date & Time</Label>
-                    <Input
-                      id="start-date"
-                      type="datetime-local"
-                      value={startDate}
-                      onChange={(e) => setStartDate(e.target.value)}
-                    />
+                    <Label className="text-sm font-medium">Start</Label>
+                    <div className="flex gap-2">
+                      <Popover open={startDateOpen} onOpenChange={setStartDateOpen}>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            id="start-date-picker"
+                            className="w-[140px] justify-between font-normal"
+                          >
+                            {startDate ? startDate.toLocaleDateString() : "Select date"}
+                            <ChevronDownIcon className="size-4" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={startDate}
+                            captionLayout="dropdown"
+                            onSelect={(date) => {
+                              setStartDate(date);
+                              setStartDateOpen(false);
+                            }}
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      <Input
+                        type="time"
+                        id="start-time-picker"
+                        step="1"
+                        value={startTime}
+                        onChange={(e) => setStartTime(e.target.value)}
+                        className="w-[120px] bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+                      />
+                    </div>
                   </div>
+
+                  {/* End Date & Time */}
                   <div className="space-y-2">
-                    <Label htmlFor="end-date">End Date & Time</Label>
-                    <Input
-                      id="end-date"
-                      type="datetime-local"
-                      value={endDate}
-                      onChange={(e) => setEndDate(e.target.value)}
-                    />
+                    <Label className="text-sm font-medium">End</Label>
+                    <div className="flex gap-2">
+                      <Popover open={endDateOpen} onOpenChange={setEndDateOpen}>
+                        <PopoverTrigger asChild>
+                          <Button
+                            variant="outline"
+                            id="end-date-picker"
+                            className="w-[140px] justify-between font-normal"
+                          >
+                            {endDate ? endDate.toLocaleDateString() : "Select date"}
+                            <ChevronDownIcon className="size-4" />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto overflow-hidden p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={endDate}
+                            captionLayout="dropdown"
+                            onSelect={(date) => {
+                              setEndDate(date);
+                              setEndDateOpen(false);
+                            }}
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      <Input
+                        type="time"
+                        id="end-time-picker"
+                        step="1"
+                        value={endTime}
+                        onChange={(e) => setEndTime(e.target.value)}
+                        className="w-[120px] bg-background appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+                      />
+                    </div>
                   </div>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  Test will only be accessible between these dates
-                </p>
               </CardContent>
             </motion.div>
           )}

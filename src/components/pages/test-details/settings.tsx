@@ -81,8 +81,7 @@ export default function SettingsPage() {
   // Check if Test Configuration fields are dirty
   const isConfigDirty = !!(
     dirtyFields.type ||
-    dirtyFields.showResultImmediately ||
-    dirtyFields.access
+    dirtyFields.showResultImmediately
   );
 
   const onSubmitBasicInfo = async (data: DataModel["test"]["document"]) => {
@@ -116,12 +115,12 @@ export default function SettingsPage() {
         testId: test._id,
         data: {
           type: data.type,
-          access: data.access,
           showResultImmediately: data.showResultImmediately,
           // Keep existing values for other fields
           title: test.title,
           description: test.description || "",
           isPublished: test.isPublished,
+          access: test.access,
         },
       });
       toast.success("Test configuration updated successfully");
@@ -349,31 +348,6 @@ export default function SettingsPage() {
                 />
                 <p className="text-xs text-muted-foreground">
                   Choose when participants can view their test results.
-                </p>
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="access">Access Control</Label>
-                <Controller
-                  name="access"
-                  control={control}
-                  render={({ field }) => (
-                    <Select
-                      value={field.value || "public"}
-                      onValueChange={field.onChange}
-                    >
-                      <SelectTrigger id="access">
-                        <SelectValue placeholder="Select access type" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="public">Public</SelectItem>
-                        <SelectItem value="private">Private</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
-                <p className="text-xs text-muted-foreground">
-                  Public: Anyone with the link can access. Private: Only invited participants.
                 </p>
               </div>
             </CardContent>

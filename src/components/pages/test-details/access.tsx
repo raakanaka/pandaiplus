@@ -12,9 +12,26 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, XCircle, Plus, Users, Shield, Copy, Dices, Mail, Check, Clock, Trash2, Send } from "lucide-react";
+import { Calendar, XCircle, Plus, Users, Shield, Copy, Dices, Mail, Trash2, UserPlus, AlertCircle, CheckIcon } from "lucide-react";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 export default function AccessPage() {
   // State for access controls
@@ -33,15 +50,37 @@ export default function AccessPage() {
 
   // Invitation state
   const [inviteEmail, setInviteEmail] = useState("");
-  const [invitations, setInvitations] = useState<Array<{
-    id: string;
+  const [bulkEmails, setBulkEmails] = useState("");
+  const [bulkDialogOpen, setBulkDialogOpen] = useState(false);
+  const [groupsDialogOpen, setGroupsDialogOpen] = useState(false);
+  const [viewGroupDialogOpen, setViewGroupDialogOpen] = useState(false);
+  const [selectedGroupToView, setSelectedGroupToView] = useState<string | null>(null);
+
+  // Bulk validation state
+  type EmailValidation = {
     email: string;
-    status: "pending" | "accepted" | "expired";
-    sentAt: string;
-  }>>([
-    { id: "1", email: "john@example.com", status: "pending", sentAt: "2024-11-04" },
-    { id: "2", email: "jane@example.com", status: "accepted", sentAt: "2024-11-03" },
+    status: "valid" | "invalid" | "duplicate";
+  };
+  const [validatedEmails, setValidatedEmails] = useState<EmailValidation[]>([]);
+
+  // Unified participants list (can be individuals or groups)
+  type Participant =
+    | { type: "individual"; id: string; email: string; addedAt: string; }
+    | { type: "group"; id: string; groupId: string; name: string; members: number; };
+
+  const [participants, setParticipants] = useState<Participant[]>([
+    { type: "individual", id: "1", email: "john@example.com", addedAt: "2024-11-04" },
+    { type: "individual", id: "2", email: "jane@example.com", addedAt: "2024-11-03" },
   ]);
+
+  // Mock available groups (will come from /app/participants)
+  const [availableGroups] = useState([
+    { id: "1", name: "Computer Science 101", members: 45, memberEmails: ["student1@university.edu", "student2@university.edu", "student3@university.edu"] },
+    { id: "2", name: "Web Development Bootcamp", members: 32, memberEmails: ["dev1@bootcamp.com", "dev2@bootcamp.com"] },
+    { id: "3", name: "Advanced Programming", members: 28, memberEmails: ["adv1@university.edu", "adv2@university.edu"] },
+  ]);
+
+  const [selectedGroupsForAdd, setSelectedGroupsForAdd] = useState<string[]>([]);
 
   const handleAddDomain = () => {
     if (newDomain && !emailDomains.includes(newDomain)) {
@@ -65,34 +104,109 @@ export default function AccessPage() {
     setIpWhitelist(ipWhitelist.filter((item) => item !== ip));
   };
 
-  const handleSendInvitation = () => {
-    if (inviteEmail && !invitations.find(inv => inv.email === inviteEmail)) {
-      setInvitations([
-        ...invitations,
+  const handleAddParticipant = () => {
+    if (inviteEmail && !participants.find(p => p.type === "individual" && p.email === inviteEmail)) {
+      setParticipants([
+        ...participants,
         {
+          type: "individual",
           id: Date.now().toString(),
           email: inviteEmail,
-          status: "pending",
-          sentAt: new Date().toISOString().split('T')[0],
+          addedAt: new Date().toISOString().split('T')[0],
         },
       ]);
       setInviteEmail("");
     }
   };
 
-  const handleRemoveInvitation = (id: string) => {
-    setInvitations(invitations.filter((inv) => inv.id !== id));
+  const validateEmail = (email: string): boolean => {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
   };
 
-  const getStatusBadgeVariant = (status: string) => {
-    switch (status) {
-      case "accepted":
-        return "default";
-      case "expired":
-        return "destructive";
-      default:
-        return "outline";
+  const handleBulkEmailsChange = (value: string) => {
+    setBulkEmails(value);
+
+    // Parse and validate emails
+    const emails = value
+      .split(/[\n,;]/)
+      .map(email => email.trim())
+      .filter(email => email.length > 0);
+
+    const validated: EmailValidation[] = [];
+    const seen = new Set<string>();
+
+    for (const email of emails) {
+      if (!validateEmail(email)) {
+        validated.push({ email, status: "invalid" });
+      } else if (participants.find(p => p.type === "individual" && p.email === email)) {
+        validated.push({ email, status: "duplicate" });
+      } else if (seen.has(email)) {
+        validated.push({ email, status: "duplicate" });
+      } else {
+        validated.push({ email, status: "valid" });
+        seen.add(email);
+      }
     }
+
+    setValidatedEmails(validated);
+  };
+
+  const handleBulkAdd = () => {
+    const validEmails = validatedEmails
+      .filter(v => v.status === "valid")
+      .map(v => v.email);
+
+    const newParticipants: Participant[] = validEmails.map(email => ({
+      type: "individual",
+      id: Date.now().toString() + Math.random(),
+      email,
+      addedAt: new Date().toISOString().split('T')[0],
+    }));
+
+    setParticipants([...participants, ...newParticipants]);
+    setBulkDialogOpen(false);
+  };
+
+  const handleToggleGroupForAdd = (groupId: string) => {
+    setSelectedGroupsForAdd(prev =>
+      prev.includes(groupId)
+        ? prev.filter(id => id !== groupId)
+        : [...prev, groupId]
+    );
+  };
+
+  const handleAddGroups = () => {
+    const newGroupParticipants: Participant[] = [];
+
+    for (const groupId of selectedGroupsForAdd) {
+      // Skip if group already added
+      if (participants.find(p => p.type === "group" && p.groupId === groupId)) continue;
+
+      const group = availableGroups.find(g => g.id === groupId);
+      if (group) {
+        newGroupParticipants.push({
+          type: "group",
+          id: Date.now().toString() + Math.random(),
+          groupId: group.id,
+          name: group.name,
+          members: group.members,
+        });
+      }
+    }
+
+    setParticipants([...participants, ...newGroupParticipants]);
+    setSelectedGroupsForAdd([]);
+    setGroupsDialogOpen(false);
+  };
+
+  const handleRemoveParticipant = (id: string) => {
+    setParticipants(participants.filter((p) => p.id !== id));
+  };
+
+  const handleViewGroup = (groupId: string) => {
+    setSelectedGroupToView(groupId);
+    setViewGroupDialogOpen(true);
   };
 
   return (
@@ -138,10 +252,10 @@ export default function AccessPage() {
               <RadioGroupItem value="private" id="private" className="mt-1" />
               <div className="flex-1">
                 <Label htmlFor="private" className="font-medium cursor-pointer">
-                  Private - Invitation only
+                  Private - Whitelist only
                 </Label>
                 <p className="text-sm text-muted-foreground">
-                  Only invited participants can access the test
+                  Only whitelisted emails can access the test
                 </p>
               </div>
             </div>
@@ -296,79 +410,331 @@ export default function AccessPage() {
             >
               <div className="mx-6 mb-4 border p-4 border-dashed rounded-xs">
                 <p className="text-sm text-muted-foreground mb-3">
-                  Manage Invitations
+                  Manage Participants
                 </p>
 
-                {/* Invitation Form */}
-                <div className="flex gap-2 mb-4">
-                  <Input
-                    type="email"
-                    placeholder="Enter email address"
-                    value={inviteEmail}
-                    onChange={(e) => setInviteEmail(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        handleSendInvitation();
-                      }
-                    }}
-                    className="w-xs"
-                  />
-                  <Button onClick={handleSendInvitation} variant="outline">
-                    <Send className="size-4" />
-                    Send Invite
-                  </Button>
-                </div>
+                {/* Add Participants Section */}
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  {/* Left side: Inline form for individual emails */}
+                  <div className="flex gap-2">
+                    <Input
+                      type="search"
+                      placeholder="Search email address"
+                      value={inviteEmail}
+                      onChange={(e) => setInviteEmail(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleAddParticipant();
+                        }
+                      }}
+                      className="w-xs"
+                    />
+                    <Button onClick={handleAddParticipant} variant="outline">
+                      <Plus className="size-4" />
+                      Add
+                    </Button>
+                  </div>
 
-                {/* Invitations List */}
-                {invitations.length > 0 ? (
-                  <div className="space-y-2">
-                    <p className="text-xs text-muted-foreground mb-2">
-                      Sent Invitations ({invitations.length})
-                    </p>
-                    {invitations.map((invitation) => (
-                      <div
-                        key={invitation.id}
-                        className="flex items-center justify-between p-2 border rounded-md bg-background"
-                      >
-                        <div className="flex items-center gap-3 flex-1">
-                          {invitation.status === "accepted" && (
-                            <Check className="size-4 text-green-600" />
-                          )}
-                          {invitation.status === "pending" && (
-                            <Clock className="size-4 text-yellow-600" />
-                          )}
-                          {invitation.status === "expired" && (
-                            <XCircle className="size-4 text-red-600" />
-                          )}
-                          <div className="flex-1">
-                            <p className="text-sm font-medium">{invitation.email}</p>
+                  {/* Right side: Action buttons for bulk and groups */}
+                  <div className="flex gap-2">
+                    <Dialog
+                      open={bulkDialogOpen}
+                      onOpenChange={(open) => {
+                        setBulkDialogOpen(open);
+                        if (!open) {
+                          // Reset when dialog closes
+                          setBulkEmails("");
+                          setValidatedEmails([]);
+                        }
+                      }}
+                    >
+                      <DialogTrigger asChild>
+                        <Button variant="outline">
+                          <Mail className="size-4" />
+                          Bulk Add
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="max-w-2xl">
+                        <DialogHeader>
+                          <DialogTitle>Bulk Add</DialogTitle>
+                          <DialogDescription>
+                            Enter multiple email addresses to add to the whitelist
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          <div className="space-y-2">
+                            <textarea
+                              placeholder="Enter multiple emails (one per line, or comma/semicolon separated)"
+                              value={bulkEmails}
+                              onChange={(e) => handleBulkEmailsChange(e.target.value)}
+                              className="w-full min-h-[120px] p-3 text-sm border rounded-md resize-none"
+                            />
                             <p className="text-xs text-muted-foreground">
-                              Sent {invitation.sentAt}
+                              Separate emails with commas, semicolons, or new lines
                             </p>
                           </div>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Badge variant={getStatusBadgeVariant(invitation.status)}>
-                            {invitation.status}
-                          </Badge>
+
+                          {/* Validation Summary */}
+                          {validatedEmails.length > 0 && (
+                            <div className="space-y-3">
+                              <div className="flex items-center gap-4 text-sm">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-muted-foreground">
+                                    Valid: <span className="font-medium text-foreground">
+                                      {validatedEmails.filter(v => v.status === "valid").length}
+                                    </span>
+                                  </span>
+                                </div>
+                                {validatedEmails.filter(v => v.status === "invalid").length > 0 && (
+                                  <div className="flex items-center gap-1.5">
+                                    <AlertCircle className="size-4 text-red-600" />
+                                    <span className="text-muted-foreground">
+                                      Invalid: <span className="font-medium text-foreground">
+                                        {validatedEmails.filter(v => v.status === "invalid").length}
+                                      </span>
+                                    </span>
+                                  </div>
+                                )}
+                                {validatedEmails.filter(v => v.status === "duplicate").length > 0 && (
+                                  <div className="flex items-center gap-1.5">
+                                    <AlertCircle className="size-4 text-yellow-600" />
+                                    <span className="text-muted-foreground">
+                                      Duplicate: <span className="font-medium text-foreground">
+                                        {validatedEmails.filter(v => v.status === "duplicate").length}
+                                      </span>
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Preview List */}
+                              <div className="border rounded-md max-h-[240px] overflow-y-auto">
+                                <div className="divide-y">
+                                  {validatedEmails.map((validated, idx) => (
+                                    <div
+                                      key={idx}
+                                      className={`flex items-center gap-2 p-2 text-sm ${
+                                        validated.status === "valid"
+                                          ? ""
+                                          : validated.status === "invalid"
+                                          ? "bg-red-50 dark:bg-red-950/20"
+                                          : "bg-yellow-50 dark:bg-yellow-950/20"
+                                      }`}
+                                    >
+                                      {validated.status === "valid" && (
+                                        <CheckIcon className="size-4 text-green-600 shrink-0" />
+                                      )}
+                                      {validated.status === "invalid" && (
+                                        <AlertCircle className="size-4 text-red-600 shrink-0" />
+                                      )}
+                                      {validated.status === "duplicate" && (
+                                        <AlertCircle className="size-4 text-yellow-600 shrink-0" />
+                                      )}
+                                      <span className="flex-1 font-mono break-all">{validated.email}</span>
+                                      <span className="text-xs text-muted-foreground capitalize shrink-0">
+                                        {validated.status}
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
                           <Button
-                            variant="ghost"
-                            size="icon-sm"
-                            onClick={() => handleRemoveInvitation(invitation.id)}
+                            onClick={handleBulkAdd}
+                            variant="default"
+                            className="w-full"
+                            disabled={validatedEmails.filter(v => v.status === "valid").length === 0}
                           >
-                            <Trash2 className="size-4" />
+                            <Plus className="size-4" />
+                            Add {validatedEmails.filter(v => v.status === "valid").length} Valid Email{validatedEmails.filter(v => v.status === "valid").length !== 1 ? 's' : ''}
                           </Button>
                         </div>
-                      </div>
-                    ))}
+                      </DialogContent>
+                    </Dialog>
+
+                    <Dialog open={groupsDialogOpen} onOpenChange={setGroupsDialogOpen}>
+                      <DialogTrigger asChild>
+                        <Button variant="outline">
+                          <Users className="size-4" />
+                          Add Groups
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Add Participant Groups</DialogTitle>
+                          <DialogDescription>
+                            Select groups to add to this test
+                          </DialogDescription>
+                        </DialogHeader>
+                        <div className="space-y-4">
+                          {availableGroups.length > 0 ? (
+                            <>
+                              <div className="space-y-2 max-h-[400px] overflow-y-auto">
+                                {availableGroups.map((group) => (
+                                  <div
+                                    key={group.id}
+                                    className="flex items-center gap-3 p-3 border rounded-md hover:bg-accent/50 transition-colors"
+                                  >
+                                    <Checkbox
+                                      id={`add-group-${group.id}`}
+                                      checked={selectedGroupsForAdd.includes(group.id)}
+                                      onCheckedChange={() => handleToggleGroupForAdd(group.id)}
+                                    />
+                                    <div className="flex-1">
+                                      <Label htmlFor={`add-group-${group.id}`} className="cursor-pointer font-medium">
+                                        {group.name}
+                                      </Label>
+                                      <p className="text-xs text-muted-foreground">
+                                        {group.members} members
+                                      </p>
+                                    </div>
+                                    {selectedGroupsForAdd.includes(group.id) && (
+                                      <Badge variant="default">Selected</Badge>
+                                    )}
+                                  </div>
+                                ))}
+                              </div>
+                              <Button
+                                onClick={handleAddGroups}
+                                variant="default"
+                                className="w-full"
+                                disabled={selectedGroupsForAdd.length === 0}
+                              >
+                                <Plus className="size-4" />
+                                Add {selectedGroupsForAdd.length > 0 ? `${selectedGroupsForAdd.length} ` : ''}Group{selectedGroupsForAdd.length !== 1 ? 's' : ''}
+                              </Button>
+                            </>
+                          ) : (
+                            <div className="text-center py-8 text-muted-foreground">
+                              <Users className="size-8 mx-auto mb-2 opacity-50" />
+                              <p className="text-sm">No participant groups yet</p>
+                              <Button variant="link" className="mt-2">
+                                Create your first group
+                              </Button>
+                            </div>
+                          )}
+                        </div>
+                      </DialogContent>
+                    </Dialog>
                   </div>
+                </div>
+
+                {/* Participants Table */}
+                {participants.length > 0 ? (
+                  <>
+                    <div className="border rounded-t-md">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            <TableHead>Participant</TableHead>
+                            <TableHead>Type</TableHead>
+                            <TableHead className="w-[100px]">Actions</TableHead>
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {participants.map((participant) => (
+                            <TableRow
+                              key={participant.id}
+                              className={participant.type === "group" ? "cursor-pointer hover:bg-accent/50" : ""}
+                              onClick={() => participant.type === "group" && handleViewGroup(participant.groupId)}
+                            >
+                              <TableCell>
+                                <div className="flex items-center gap-3">
+                                  {participant.type === "individual" ? (
+                                    <>
+                                      <Mail className="size-4 text-muted-foreground" />
+                                      <div>
+                                        <p className="text-sm font-medium">{participant.email}</p>
+                                        <p className="text-xs text-muted-foreground">
+                                          Added {participant.addedAt}
+                                        </p>
+                                      </div>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Users className="size-4 text-primary" />
+                                      <div>
+                                        <p className="text-sm font-medium">{participant.name}</p>
+                                        <p className="text-xs text-muted-foreground">
+                                          {participant.members} members
+                                        </p>
+                                      </div>
+                                    </>
+                                  )}
+                                </div>
+                              </TableCell>
+                              <TableCell>
+                                {participant.type === "individual" ? (
+                                  <Badge variant="outline">Individual</Badge>
+                                ) : (
+                                  <Badge variant="secondary">Group</Badge>
+                                )}
+                              </TableCell>
+                              <TableCell>
+                                <Button
+                                  variant="ghost"
+                                  size="icon-sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleRemoveParticipant(participant.id);
+                                  }}
+                                >
+                                  <Trash2 className="size-4" />
+                                </Button>
+                              </TableCell>
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+
+                    {/* Total Participants Summary */}
+                    <div className="flex items-center justify-between p-3 bg-muted/50 rounded-b-md text-sm border  border-t-0">
+                      <span className="text-muted-foreground">Total Participants</span>
+                      <div className="flex items-center gap-2">
+                        <span className="font-medium">
+                          {participants.filter(p => p.type === "individual").length +
+                           participants.filter(p => p.type === "group").reduce((sum, p) => sum + p.members, 0)}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          ({participants.filter(p => p.type === "individual").length} individual + {" "}
+                          {participants.filter(p => p.type === "group").reduce((sum, p) => sum + p.members, 0)} from groups)
+                        </span>
+                      </div>
+                    </div>
+                  </>
                 ) : (
-                  <div className="text-center py-6 text-muted-foreground border border-dashed rounded-md">
-                    <Mail className="size-8 mx-auto mb-2 opacity-50" />
-                    <p className="text-sm">No invitations sent yet</p>
+                  <div className="text-center py-8 text-muted-foreground border border-dashed rounded-md">
+                    <UserPlus className="size-8 mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">No participants added yet</p>
+                    <p className="text-xs mt-1">Add individual emails or groups to get started</p>
                   </div>
                 )}
+
+                {/* Dialog to view group members */}
+                <Dialog open={viewGroupDialogOpen} onOpenChange={setViewGroupDialogOpen}>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>
+                        {selectedGroupToView && availableGroups.find(g => g.id === selectedGroupToView)?.name}
+                      </DialogTitle>
+                      <DialogDescription>
+                        Group members
+                      </DialogDescription>
+                    </DialogHeader>
+                    <div className="space-y-2 max-h-[400px] overflow-y-auto">
+                      {selectedGroupToView && availableGroups.find(g => g.id === selectedGroupToView)?.memberEmails.map((email, idx) => (
+                        <div key={idx} className="flex items-center gap-3 p-2 border rounded-md">
+                          <Mail className="size-4 text-muted-foreground" />
+                          <p className="text-sm">{email}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </DialogContent>
+                </Dialog>
               </div>
             </motion.div>
           )}

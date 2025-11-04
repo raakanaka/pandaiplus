@@ -35,8 +35,8 @@ const navItems = [
     icon: BookLock,
   },
   {
-    name: "Participants",
-    href: "/app/participants",
+    name: "User Groups",
+    href: "/app/user-groups",
     icon: SquareUserRound,
   },
   {

@@ -89,8 +89,8 @@ function RouteComponent() {
           <h2 className="max-w-md mt-2 text-muted-foreground mb-4">
             Create a new test to get started
           </h2>
-          <Button onClick={() => navigate({ to: "/app/tests/create" })}>
-            <Plus className="size-4" />
+          <Button onClick={() => navigate({ to: "/app/tests/create" })} className="w-max" size={"lg"}>
+            <Plus />
             Create Test
           </Button>
         </div>

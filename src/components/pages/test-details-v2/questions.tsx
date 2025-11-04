@@ -40,6 +40,7 @@ import {
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import DialogAddQuestion from "@/components/shared/dialog-add-question";
+import { AnimatePresence, motion } from "motion/react";
 
 export default function QuestionsPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
@@ -66,10 +67,23 @@ export default function QuestionsPage() {
   // Mutations
   const deleteQuestion = useMutation(api.organizer.question.deleteById);
   const changeOrder = useMutation(api.organizer.question.changeOrder);
+  const createSection = useMutation(api.organizer.testSection.create);
 
   const [selectedQuestionToDelete, setSelectedQuestionToDelete] = useState<
     Id<"question"> | null
   >(null);
+
+  const handleAddSection = async () => {
+    try {
+      const newSectionId = await createSection({ testId: testId as Id<"test"> });
+      toast.success("Section added successfully");
+      // Auto-select the newly created section
+      setSelectedSectionId(newSectionId);
+    } catch (error) {
+      toast.error("Failed to add section");
+      console.error(error);
+    }
+  };
 
   const handleDeleteQuestion = async () => {
     if (!selectedQuestionToDelete) return;
@@ -157,7 +171,7 @@ export default function QuestionsPage() {
             {sections.length === 1 ? (
               <DropdownMenuGroup>
                 <DropdownMenuLabel>Add more sections?</DropdownMenuLabel>
-                <DropdownMenuItem variant="outline">
+                <DropdownMenuItem variant="outline" onClick={handleAddSection}>
                   <PlusIcon /> Add Multi-section
                 </DropdownMenuItem>
               </DropdownMenuGroup>
@@ -176,6 +190,10 @@ export default function QuestionsPage() {
                     {section.title || `Section ${section.order}`}
                   </DropdownMenuItem>
                 ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleAddSection}>
+                  <PlusIcon /> Add Section
+                </DropdownMenuItem>
               </DropdownMenuGroup>
             )}
           </DropdownMenuContent>
@@ -266,26 +284,36 @@ export default function QuestionsPage() {
       {/* Questions list */}
       {questions.length > 0 && (
         <div className="flex flex-col divide-y divide-dashed mt-10">
-          {questions.map((question, index) => (
-            <button
-              type="button"
-              onClick={() => {
-                if (!selectedSectionId) return;
-                navigate({
-                  to: "/app/questions/details",
-                  search: {
-                    questionId: question._id,
-                    selectedSectionId: selectedSectionId as string,
-                    testId: testId as Id<"test">,
-                  },
-                });
-              }}
-              key={question._id}
-              className={cn(
-                "pb-6 pt-6 group active:opacity-70 cursor-default transition-opacity text-start",
-                index === 0 ? "pt-0" : ""
-              )}
-            >
+          <AnimatePresence mode="popLayout">
+            {questions.map((question, index) => (
+              <motion.button
+                type="button"
+                onClick={() => {
+                  if (!selectedSectionId) return;
+                  navigate({
+                    to: "/app/questions/details",
+                    search: {
+                      questionId: question._id,
+                      selectedSectionId: selectedSectionId as string,
+                      testId: testId as Id<"test">,
+                    },
+                  });
+                }}
+                key={question._id}
+                layout
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{
+                  layout: { duration: 0.3, ease: "easeInOut" },
+                  opacity: { duration: 0.2 },
+                  y: { duration: 0.2 }
+                }}
+                className={cn(
+                  "pb-6 pt-6 group active:opacity-70 cursor-default transition-opacity text-start",
+                  index === 0 ? "pt-0" : ""
+                )}
+              >
               {/* Question Header */}
               <div className="flex flex-row gap-2 items-center justify-between">
                 <Button variant={"secondary"} size={"xs"} rounded={false}>
@@ -306,7 +334,10 @@ export default function QuestionsPage() {
                     variant={"outline"}
                     size={"icon-xs"}
                     rounded={false}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity duration-100"
+                    className={cn(
+                      "opacity-0 group-hover:opacity-100 transition-opacity duration-100",
+                      index === 0 && "hidden"
+                    )}
                     disabled={index === 0}
                   >
                     <ArrowUp />
@@ -319,7 +350,10 @@ export default function QuestionsPage() {
                     variant={"outline"}
                     size={"icon-xs"}
                     rounded={false}
-                    className="opacity-0 group-hover:opacity-100 transition-opacity duration-100"
+                    className={cn(
+                      "opacity-0 group-hover:opacity-100 transition-opacity duration-100",
+                      index === questions.length - 1 && "hidden"
+                    )}
                     disabled={index === questions.length - 1}
                   >
                     <ArrowDown />
@@ -400,8 +434,9 @@ export default function QuestionsPage() {
                   ))}
                 </div>
               )}
-            </button>
+            </motion.button>
           ))}
+          </AnimatePresence>
         </div>
       )}
 

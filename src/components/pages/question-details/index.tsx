@@ -199,12 +199,8 @@ const EditQuestion = () => {
   const onBack = () => {
     if (testId) {
       navigate({
-        to: "/app/tests/details",
-        search: {
-          tab: "questions",
-          testId,
-          selectedSection: selectedSectionId,
-        },
+        to: "/app/tests/$testId/questions",
+        params: { testId },
       });
     } else if (bankId) {
       navigate({

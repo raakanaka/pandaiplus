@@ -1,7 +1,6 @@
 import { Outlet, useParams, useNavigate, useLocation } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import {
-  FileQuestion,
   Settings as SettingsIcon,
   Paintbrush,
   Shield,
@@ -15,7 +14,11 @@ import {
 } from "lucide-react";
 import { useMemo } from "react";
 import { cn } from "@/lib/utils";
-import { Input } from "@/components/ui/input";
+import { api } from "@convex/_generated/api";
+import type { Id } from "@convex/_generated/dataModel";
+import { useQuery } from "convex-helpers/react/cache";
+import { Skeleton } from "@/components/ui/skeleton";
+import { DashboardNotFound } from "../dashboard-not-found";
 
 type NavItem = {
   path: string;
@@ -33,6 +36,11 @@ export default function TestDetailsLayout() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
   const navigate = useNavigate();
   const location = useLocation();
+
+  // Fetch test data
+  const test = useQuery(api.organizer.test.getTestById, {
+    testId: testId as Id<"test">,
+  });
 
   const navSections: NavSection[] = useMemo(() => [
     {
@@ -108,12 +116,40 @@ export default function TestDetailsLayout() {
 
   const isActive = (path: string) => location.pathname.includes(path);
 
+  // Loading state
+  if (test === undefined) {
+    return (
+      <div className="w-full">
+        <div className="flex flex-row justify-between items-start mb-10">
+          <Skeleton className="h-8 w-64" />
+        </div>
+        <div className="flex flex-row gap-12">
+          <aside className="flex flex-col gap-4 w-56">
+            <Skeleton className="h-32 w-full" />
+            <Skeleton className="h-32 w-full" />
+            <Skeleton className="h-32 w-full" />
+          </aside>
+          <main className="flex-1">
+            <Skeleton className="h-96 w-full" />
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  // Test not found or deleted
+  if (test === null) {
+    return <DashboardNotFound />
+  }
+
   return (
     <div className="w-full">
       {/* Header */}
       <div className="flex flex-row justify-between items-start mb-10">
         <div>
-          <h1 className="text-2xl font-medium tracking-tight">Untitled Test</h1>
+          <h1 className="text-2xl font-medium tracking-tight">
+            {test.title || "Untitled Test"}
+          </h1>
         </div>
       </div>
 
@@ -148,7 +184,7 @@ export default function TestDetailsLayout() {
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 pb-20">
+        <main className="flex-1 pb-20 overflow-y-auto">
           <Outlet />
         </main>
       </div>

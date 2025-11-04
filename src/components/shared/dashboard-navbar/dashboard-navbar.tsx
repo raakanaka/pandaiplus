@@ -98,8 +98,8 @@ const DashboardNavbar = ({ className }: { className?: string }) => {
                     <Button
                       size={"default"}
                       rounded={false}
-                      variant={activeItem === item.href ? "secondary" : "ghost"}
-                      className="w-full justify-start"
+                      variant={"ghost"}
+                      className={cn("w-full justify-start", activeItem === item.href ? "" : "text-muted-foreground")}
                     >
                       {item.name}
                     </Button>
@@ -110,12 +110,13 @@ const DashboardNavbar = ({ className }: { className?: string }) => {
           </Sheet>
 
           {/* Desktop Navigation */}
-          <div className="hidden lg:flex items-center gap-1.5">
+          <div className="hidden lg:flex items-center">
             {navItems.map((item) => (
               <Link to={item.href} key={item.href}>
                 <Button
                   rounded={false}
-                  variant={activeItem === item.href ? "secondary" : "ghost"}
+                  variant={"ghost"}
+                  className={cn("w-full justify-start font-normal", activeItem === item.href ? "" : "text-muted-foreground")}
                 >
                   {item.name}
                 </Button>

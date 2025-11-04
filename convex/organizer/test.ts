@@ -126,6 +126,11 @@ export const getTestById = query({
       return null;
     }
 
+    // Check if test is deleted
+    if (test.deletedAt) {
+      return null;
+    }
+
     return test;
   },
 });

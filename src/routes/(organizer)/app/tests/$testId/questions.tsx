@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import QuestionsPage from "@/components/pages/test-details-v2/questions";
+import QuestionsPage from "@/components/pages/test-details/questions";
 import { z } from "zod";
 
 const questionsSearchSchema = z.object({

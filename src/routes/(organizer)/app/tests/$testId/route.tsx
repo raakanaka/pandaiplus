@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import TestDetailsLayout from "@/components/pages/test-details-v2/layout";
+import TestDetailsLayout from "@/components/pages/test-details/layout";
 
 const searchSchema = z.object({});
 

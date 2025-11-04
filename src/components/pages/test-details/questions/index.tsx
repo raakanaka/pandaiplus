@@ -1,13 +1,4 @@
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@convex/_generated/api";
@@ -15,7 +6,7 @@ import type { Id } from "@convex/_generated/dataModel";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
-import { FilterIcon, PlusIcon } from "lucide-react";
+import { PlusIcon } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import DialogAddQuestion from "@/components/shared/dialog-add-question";
@@ -246,7 +237,7 @@ export default function QuestionsPage() {
 
   return (
     <div>
-      <div className="flex flex-row justify-between mb-4">
+      <div className="flex flex-row justify-between">
         <SectionDropdown
           sections={sections}
           selectedSectionId={selectedSectionId}
@@ -260,34 +251,6 @@ export default function QuestionsPage() {
         />
 
         <div className="flex flex-row gap-2 flex-1 justify-end">
-          <DropdownMenu modal={false}>
-            <DropdownMenuTrigger asChild>
-              <Button variant={"ghost"} rounded={false} size={"icon"}>
-                <FilterIcon />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-48">
-              <DropdownMenuGroup>
-                <DropdownMenuLabel>Question Type</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuCheckboxItem checked>
-                  Multiple Choice
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem>Yes/No</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem>Text Field</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem>File Upload</DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem>
-                  Fill the Blank
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem>
-                  Audio Response
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem>
-                  Video Response
-                </DropdownMenuCheckboxItem>
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
           <Input placeholder="Search" className="max-w-3xs"></Input>
           {selectedSectionId && (
             <DialogAddQuestion

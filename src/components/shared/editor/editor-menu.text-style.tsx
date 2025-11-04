@@ -26,34 +26,25 @@ const EditorMenuTextStyle = ({ editor }: { editor: Editor }) => {
           <ChevronDown size={16} />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="p-2">
-        <button
+      <PopoverContent className="p-2 flex flex-col w-32" align="start">
+        <Button
           type="button"
           onClick={() => editor.chain().focus().setParagraph().run()}
-          className={cn(
-            "w-full hover:bg-foreground/10 px-4 py-2 text-start flex flex-col rounded-lg",
-            { "bg-primary/20": editor.isActive("paragraph") }
-          )}
+          variant={editor.isActive("paragraph") ? "default" : "ghost"}
+          className="justify-start"
         >
-          <span className="font-medium text-base">Text</span>
-          <span className="opacity-70 text-xs">
-            Just start writing with plain text.
-          </span>
-        </button>
+          Text
+        </Button>
 
-        <button
-          type="button"
+        <Button
           onClick={() =>
             editor.chain().focus().toggleHeading({ level: 2 }).run()
           }
-          className={cn(
-            "w-full hover:bg-foreground/10 px-4 py-2 text-start flex flex-col rounded-lg",
-            { "bg-primary/20": editor.isActive("heading", { level: 3 }) }
-          )}
+          variant={editor.isActive("heading", { level: 2 }) ? "default" : "ghost"}
+          className="justify-start"
         >
-          <span className="font-medium text-base">Heading</span>
-          <span className="opacity-70 text-xs">Heading text.</span>
-        </button>
+          Heading
+        </Button>
       </PopoverContent>
     </Popover>
   );

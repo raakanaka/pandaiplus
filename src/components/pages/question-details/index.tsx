@@ -26,6 +26,16 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import type { DataModel, Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
@@ -35,7 +45,7 @@ import { Editor } from "@/components/shared/editor/editor";
 import { question } from "@convex/schemas/question";
 import QuestionTypeSelection from "@/components/shared/question-type-selection";
 import { getDefaultOptions } from "@/lib/get-default-options";
-import { useNavigate, useSearch } from "@tanstack/react-router";
+import { useNavigate, useSearch, useBlocker } from "@tanstack/react-router";
 
 dayjs.extend(relativeTime);
 
@@ -137,6 +147,46 @@ const EditQuestion = () => {
     }
   }, [question, reset]);
 
+  // Warn user about unsaved changes when leaving the page
+  useEffect(() => {
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (isDirty) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [isDirty]);
+
+  // Block navigation within the app when there are unsaved changes
+  const [showNavigationWarning, setShowNavigationWarning] = useState(false);
+  const [pendingNavigation, setPendingNavigation] = useState<(() => void) | null>(null);
+
+  useBlocker({
+    condition: isDirty,
+    blockerFn: () => {
+      return new Promise((resolve) => {
+        setPendingNavigation(() => resolve);
+        setShowNavigationWarning(true);
+      });
+    },
+  });
+
+  const handleConfirmNavigation = () => {
+    setShowNavigationWarning(false);
+    if (pendingNavigation) {
+      pendingNavigation();
+      setPendingNavigation(null);
+    }
+  };
+
+  const handleCancelNavigation = () => {
+    setShowNavigationWarning(false);
+    setPendingNavigation(null);
+  };
+
   const onSubmit = async (data: DataModel["question"]["document"]) => {
     if (!question?._id) return;
 
@@ -229,17 +279,17 @@ const EditQuestion = () => {
           <h1 className="">Question {question?.order}</h1>
         </div>
         <div className="flex flex-row gap-3">
-          {isDirty && (
-            <Button
-              disabled={!isDirty}
-              variant={"outline"}
-              onClick={() => {
-                reset();
-              }}
-            >
-              Reset
-            </Button>
-          )}
+          <Button
+            disabled={!isDirty}
+            variant={"outline"}
+            onClick={() => {
+              if (question) {
+                reset(question);
+              }
+            }}
+          >
+            Reset
+          </Button>
           {isDirty && ((testId && selectedSectionId) || bankId) ? (
             <Button
               disabled={!isDirty}
@@ -471,6 +521,29 @@ const EditQuestion = () => {
           />
         ) : null}
       </div>
+
+      {/* Unsaved changes warning dialog */}
+      <AlertDialog open={showNavigationWarning} onOpenChange={setShowNavigationWarning}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Unsaved Changes</AlertDialogTitle>
+            <AlertDialogDescription>
+              You have unsaved changes. Are you sure you want to leave? Your changes will be lost.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={handleCancelNavigation}>
+              Stay on Page
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmNavigation}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Leave Without Saving
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

@@ -1,8 +1,7 @@
 export default function DesignPage() {
   return (
-    <div className="p-6">
-      <h2 className="text-2xl font-medium mb-4">Design</h2>
-      {/* Content will be designed later */}
+    <div className="">
+     
     </div>
   );
 }

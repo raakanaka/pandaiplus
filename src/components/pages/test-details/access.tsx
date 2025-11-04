@@ -12,7 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, XCircle, Plus, Users, Shield, Copy, Dices } from "lucide-react";
+import { Calendar, XCircle, Plus, Users, Shield, Copy, Dices, Mail, Check, Clock, Trash2, Send } from "lucide-react";
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -30,6 +30,18 @@ export default function AccessPage() {
   const [restrictByIP, setRestrictByIP] = useState(false);
   const [ipWhitelist, setIpWhitelist] = useState<string[]>([]);
   const [newIp, setNewIp] = useState("");
+
+  // Invitation state
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [invitations, setInvitations] = useState<Array<{
+    id: string;
+    email: string;
+    status: "pending" | "accepted" | "expired";
+    sentAt: string;
+  }>>([
+    { id: "1", email: "john@example.com", status: "pending", sentAt: "2024-11-04" },
+    { id: "2", email: "jane@example.com", status: "accepted", sentAt: "2024-11-03" },
+  ]);
 
   const handleAddDomain = () => {
     if (newDomain && !emailDomains.includes(newDomain)) {
@@ -51,6 +63,36 @@ export default function AccessPage() {
 
   const handleRemoveIp = (ip: string) => {
     setIpWhitelist(ipWhitelist.filter((item) => item !== ip));
+  };
+
+  const handleSendInvitation = () => {
+    if (inviteEmail && !invitations.find(inv => inv.email === inviteEmail)) {
+      setInvitations([
+        ...invitations,
+        {
+          id: Date.now().toString(),
+          email: inviteEmail,
+          status: "pending",
+          sentAt: new Date().toISOString().split('T')[0],
+        },
+      ]);
+      setInviteEmail("");
+    }
+  };
+
+  const handleRemoveInvitation = (id: string) => {
+    setInvitations(invitations.filter((inv) => inv.id !== id));
+  };
+
+  const getStatusBadgeVariant = (status: string) => {
+    switch (status) {
+      case "accepted":
+        return "default";
+      case "expired":
+        return "destructive";
+      default:
+        return "outline";
+    }
   };
 
   return (
@@ -238,6 +280,95 @@ export default function AccessPage() {
                     )}
                   </AnimatePresence>
                 </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {accessType === "private" && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.2 }}
+              className="overflow-hidden"
+            >
+              <div className="mx-6 mb-4 border p-4 border-dashed rounded-xs">
+                <p className="text-sm text-muted-foreground mb-3">
+                  Manage Invitations
+                </p>
+
+                {/* Invitation Form */}
+                <div className="flex gap-2 mb-4">
+                  <Input
+                    type="email"
+                    placeholder="Enter email address"
+                    value={inviteEmail}
+                    onChange={(e) => setInviteEmail(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        handleSendInvitation();
+                      }
+                    }}
+                    className="w-xs"
+                  />
+                  <Button onClick={handleSendInvitation} variant="outline">
+                    <Send className="size-4" />
+                    Send Invite
+                  </Button>
+                </div>
+
+                {/* Invitations List */}
+                {invitations.length > 0 ? (
+                  <div className="space-y-2">
+                    <p className="text-xs text-muted-foreground mb-2">
+                      Sent Invitations ({invitations.length})
+                    </p>
+                    {invitations.map((invitation) => (
+                      <div
+                        key={invitation.id}
+                        className="flex items-center justify-between p-2 border rounded-md bg-background"
+                      >
+                        <div className="flex items-center gap-3 flex-1">
+                          {invitation.status === "accepted" && (
+                            <Check className="size-4 text-green-600" />
+                          )}
+                          {invitation.status === "pending" && (
+                            <Clock className="size-4 text-yellow-600" />
+                          )}
+                          {invitation.status === "expired" && (
+                            <XCircle className="size-4 text-red-600" />
+                          )}
+                          <div className="flex-1">
+                            <p className="text-sm font-medium">{invitation.email}</p>
+                            <p className="text-xs text-muted-foreground">
+                              Sent {invitation.sentAt}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Badge variant={getStatusBadgeVariant(invitation.status)}>
+                            {invitation.status}
+                          </Badge>
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            onClick={() => handleRemoveInvitation(invitation.id)}
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-6 text-muted-foreground border border-dashed rounded-md">
+                    <Mail className="size-8 mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">No invitations sent yet</p>
+                  </div>
+                )}
               </div>
             </motion.div>
           )}

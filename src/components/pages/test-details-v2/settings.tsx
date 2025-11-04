@@ -10,20 +10,32 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Clock, Calendar, Check } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Clock, Calendar, Check, Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
 import type { DataModel, Id } from "@convex/_generated/dataModel";
-import { useParams } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { Editor } from "@/components/shared/editor/editor";
 import { toast } from "sonner";
 
 export default function SettingsPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
+  const navigate = useNavigate();
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const test = useQuery(api.organizer.test.getTestById, {
     testId: testId as Id<"test">,
@@ -45,6 +57,8 @@ export default function SettingsPage() {
       }
     );
   });
+
+  const deleteTest = useMutation(api.organizer.test.deleteTest);
 
   const {
     reset,
@@ -113,6 +127,19 @@ export default function SettingsPage() {
       toast.success("Test configuration updated successfully");
     } catch (error) {
       toast.error("Failed to update test configuration");
+      console.error(error);
+    }
+  };
+
+  const handleDeleteTest = async () => {
+    if (!test?._id) return;
+
+    try {
+      await deleteTest({ testId: test._id });
+      toast.success("Test deleted successfully");
+      navigate({ to: "/app/tests" });
+    } catch (error) {
+      toast.error("Failed to delete test");
       console.error(error);
     }
   };
@@ -231,24 +258,30 @@ export default function SettingsPage() {
                         type="button"
                         onClick={() => field.onChange("self-paced")}
                         className={cn(
-                          "relative p-3 rounded-lg border-2 transition-all text-left",
+                          "relative p-3 rounded-lg border-2 text-left",
                           field.value === "self-paced"
-                            ? "border-primary bg-primary/5"
+                            ? "border-primary bg-primary text-primary-foreground"
                             : "border-border hover:border-primary/50"
                         )}
                       >
                         {field.value === "self-paced" && (
                           <div className="absolute top-2 right-2">
-                            <Check className="size-4 text-primary" />
+                            <Check className="size-4" />
                           </div>
                         )}
                         <div className="flex items-start gap-3">
-                          <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-muted">
+                          <div className={cn(
+                            "w-10 h-10 rounded-lg flex items-center justify-center shrink-0",
+                            field.value === "self-paced" ? "bg-primary-foreground/10" : "bg-muted"
+                          )}>
                             <Clock className="size-5" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="font-medium text-sm mb-0.5">Self-paced</div>
-                            <div className="text-xs text-muted-foreground line-clamp-1">
+                            <div className={cn(
+                              "text-xs line-clamp-1",
+                              field.value === "self-paced" ? "text-primary-foreground/80" : "text-muted-foreground"
+                            )}>
                               Participants take test anytime
                             </div>
                           </div>
@@ -260,24 +293,30 @@ export default function SettingsPage() {
                         type="button"
                         onClick={() => field.onChange("live")}
                         className={cn(
-                          "relative p-3 rounded-lg border-2 transition-all text-left",
+                          "relative p-3 rounded-lg border-2 text-left",
                           field.value === "live"
-                            ? "border-primary bg-primary/5"
+                            ? "border-primary bg-primary text-primary-foreground"
                             : "border-border hover:border-primary/50"
                         )}
                       >
                         {field.value === "live" && (
                           <div className="absolute top-2 right-2">
-                            <Check className="size-4 text-primary" />
+                            <Check className="size-4" />
                           </div>
                         )}
                         <div className="flex items-start gap-3">
-                          <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-muted">
+                          <div className={cn(
+                            "w-10 h-10 rounded-lg flex items-center justify-center shrink-0",
+                            field.value === "live" ? "bg-primary-foreground/10" : "bg-muted"
+                          )}>
                             <Calendar className="size-5" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="font-medium text-sm mb-0.5">Live</div>
-                            <div className="text-xs text-muted-foreground line-clamp-1">
+                            <div className={cn(
+                              "text-xs line-clamp-1",
+                              field.value === "live" ? "text-primary-foreground/80" : "text-muted-foreground"
+                            )}>
                               Scheduled time for everyone
                             </div>
                           </div>
@@ -349,7 +388,57 @@ export default function SettingsPage() {
             </CardFooter>
           </Card>
         </form>
+
+        {/* Danger Zone */}
+        <Card className="border-destructive">
+          <CardHeader>
+            <CardTitle className="text-destructive">Danger Zone</CardTitle>
+            <CardDescription>
+              Irreversible actions that will affect this test
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex-1">
+                <h4 className="text-sm font-medium mb-1">Delete this test</h4>
+                <p className="text-sm text-muted-foreground">
+                  Once you delete a test, there is no going back. Please be certain.
+                </p>
+              </div>
+              <Button
+                variant="destructive"
+                onClick={() => setShowDeleteDialog(true)}
+              >
+                <Trash2 className="size-4" />
+                Delete Test
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the test
+              &quot;{test?.title || "Untitled Test"}&quot; and remove all associated data
+              including questions, sections, and participant responses.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteTest}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete Test
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

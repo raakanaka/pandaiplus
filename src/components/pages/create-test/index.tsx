@@ -48,23 +48,23 @@ export default function CreateTestPage() {
           <button
             type="button"
             className={cn(
-              "w-full p-4 rounded-xl border-2 flex items-center gap-4 transition-[border,shadow] text-left",
-              "hover:border-primary/70 hover:shadow-md",
+              "group w-full p-3 rounded-lg border-2 flex items-center gap-3 text-left",
+              "hover:border-primary hover:bg-primary hover:text-primary-foreground",
               "border-border bg-background",
               "disabled:opacity-50 disabled:cursor-not-allowed"
             )}
             onClick={() => handleCreateTest("self-paced")}
             disabled={isCreating}
           >
-            <div className="w-16 h-16 rounded-xl flex items-center justify-center shrink-0 bg-muted">
-              <Clock className="size-8" />
+            <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-muted group-hover:bg-primary-foreground/10">
+              <Clock className="size-5" />
             </div>
             <div className="flex-1">
-              <div className="font-medium text-lg mb-1">Self-paced</div>
-              <div className="text-sm text-muted-foreground">
+              <div className="font-medium text-sm mb-0.5">Self-paced</div>
+              <div className="text-xs text-muted-foreground group-hover:text-primary-foreground/80">
                 Participants take test anytime
               </div>
-              <div className="text-xs text-muted-foreground/70 mt-1">
+              <div className="text-xs text-muted-foreground/70 mt-1 group-hover:text-primary-foreground/60">
                 e.g., Hiring, Homework, Training
               </div>
             </div>
@@ -74,23 +74,23 @@ export default function CreateTestPage() {
           <button
             type="button"
             className={cn(
-              "w-full p-4 rounded-xl border-2 flex items-center gap-4 transition-[border,shadow] text-left",
-              "hover:border-primary/70 hover:shadow-md",
+              "group w-full p-3 rounded-lg border-2 flex items-center gap-3 text-left",
+              "hover:border-primary hover:bg-primary hover:text-primary-foreground",
               "border-border bg-background",
               "disabled:opacity-50 disabled:cursor-not-allowed"
             )}
             onClick={() => handleCreateTest("live")}
             disabled={isCreating}
           >
-            <div className="w-16 h-16 rounded-xl flex items-center justify-center shrink-0 bg-muted">
-              <Calendar className="size-8" />
+            <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-muted group-hover:bg-primary-foreground/10">
+              <Calendar className="size-5" />
             </div>
             <div className="flex-1">
-              <div className="font-medium text-lg mb-1">Live</div>
-              <div className="text-sm text-muted-foreground">
+              <div className="font-medium text-sm mb-0.5">Live</div>
+              <div className="text-xs text-muted-foreground group-hover:text-primary-foreground/80">
                 Scheduled time for everyone
               </div>
-              <div className="text-xs text-muted-foreground/70 mt-1">
+              <div className="text-xs text-muted-foreground/70 mt-1 group-hover:text-primary-foreground/60">
                 e.g., School Exam, Quiz Competition, Final Exam
               </div>
             </div>

@@ -258,7 +258,7 @@ export default function QuestionsPage() {
               referenceId={selectedSectionId}
               order={(questions?.length || 0) + 1}
               triggerButton={
-                <Button rounded={false}>
+                <Button rounded={false} variant={"outline"}>
                   <PlusIcon /> Add Question
                 </Button>
               }

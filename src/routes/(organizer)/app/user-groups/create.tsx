@@ -19,6 +19,9 @@ import {
 } from "@/components/ui/dialog";
 import { Plus, Mail, Trash2, CheckIcon, AlertCircle, ArrowLeft } from "lucide-react";
 import { useState } from "react";
+import { useMutation } from "convex/react";
+import { api } from "@convex/_generated/api";
+import { toast } from "sonner";
 
 export const Route = createFileRoute('/(organizer)/app/user-groups/create')({
   component: RouteComponent,
@@ -31,15 +34,16 @@ type EmailValidation = {
 
 function RouteComponent() {
   const navigate = useNavigate();
+  const createGroup = useMutation(api.organizer.userGroup.createUserGroup);
 
   // Form state
   const [groupName, setGroupName] = useState("");
-  const [groupDescription, setGroupDescription] = useState("");
   const [memberEmail, setMemberEmail] = useState("");
   const [bulkEmails, setBulkEmails] = useState("");
   const [members, setMembers] = useState<string[]>([]);
   const [validatedEmails, setValidatedEmails] = useState<EmailValidation[]>([]);
   const [bulkAddOpen, setBulkAddOpen] = useState(false);
+  const [isCreating, setIsCreating] = useState(false);
 
   // Email validation
   const validateEmail = (email: string): boolean => {
@@ -96,14 +100,22 @@ function RouteComponent() {
     setMembers(members.filter(m => m !== email));
   };
 
-  const handleCreateGroup = () => {
+  const handleCreateGroup = async () => {
     if (!groupName.trim() || members.length === 0) return;
 
-    // TODO: Create group via Convex mutation
-    console.log("Creating group:", { groupName, groupDescription, members });
-
-    // Navigate back to list
-    navigate({ to: "/app/user-groups" });
+    setIsCreating(true);
+    try {
+      await createGroup({
+        name: groupName,
+        members: members,
+      });
+      toast.success("Group created successfully");
+      navigate({ to: "/app/user-groups" });
+    } catch (error) {
+      toast.error("Failed to create group");
+      console.error(error);
+      setIsCreating(false);
+    }
   };
 
   return (
@@ -136,16 +148,6 @@ function RouteComponent() {
               placeholder="e.g., Computer Science 101"
               value={groupName}
               onChange={(e) => setGroupName(e.target.value)}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="group-description">Description (Optional)</Label>
-            <Input
-              id="group-description"
-              placeholder="Brief description of this group"
-              value={groupDescription}
-              onChange={(e) => setGroupDescription(e.target.value)}
             />
           </div>
         </CardContent>
@@ -330,9 +332,9 @@ function RouteComponent() {
         </Link>
         <Button
           onClick={handleCreateGroup}
-          disabled={!groupName.trim() || members.length === 0}
+          disabled={!groupName.trim() || members.length === 0 || isCreating}
         >
-          Create Group
+          {isCreating ? "Creating..." : "Create Group"}
         </Button>
       </div>
     </div>

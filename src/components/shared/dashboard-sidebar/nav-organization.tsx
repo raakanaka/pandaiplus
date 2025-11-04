@@ -44,7 +44,7 @@ export const NavOrganization = () => {
   if (!user || !organizations) {
     return (
       <Button variant="outline" rounded={false} className="pl-1.5" disabled>
-        <Skeleton className="size-6 rounded-lg" />
+        <Skeleton className="size-6 rounded-sm" />
         <Skeleton className="h-3 w-20 flex-1" />
         <ChevronsUpDownIcon className="size-4 text-muted-foreground" />
       </Button>
@@ -55,19 +55,19 @@ export const NavOrganization = () => {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" rounded={false} className="pl-1.5">
-          <Avatar className="size-6 rounded-lg">
+          <Avatar className="size-6 rounded-sm">
             {currentOrg?.image ? (
               <AvatarImage src={currentOrg?.image} alt="Organization" asChild>
                 <Image
                   src={currentOrg?.image}
                   alt="Organization"
-                  width={40}
-                  height={40}
-                  className="rounded-lg"
+                  width={38}
+                  height={38}
+                  className="rounded-sm"
                 />
               </AvatarImage>
             ) : (
-              <AvatarFallback className="rounded-lg bg-foreground/10">
+              <AvatarFallback className="rounded-sm bg-foreground/10">
                 {currentOrg?.name?.charAt(0).toUpperCase()}
               </AvatarFallback>
             )}
@@ -79,7 +79,7 @@ export const NavOrganization = () => {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent
-        className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-lg"
+        className="w-[--radix-dropdown-menu-trigger-width] min-w-56 rounded-sm"
         side={"bottom"}
         align="start"
       >
@@ -93,7 +93,7 @@ export const NavOrganization = () => {
               onClick={() => handleSwitchOrganization(org._id)}
               className="gap-2"
             >
-              <Avatar className="size-5 rounded-md">
+              <Avatar className="size-5 rounded-sm">
                 {org.image ? (
                   <AvatarImage src={org.image} alt={org.name} asChild>
                     <Image
@@ -101,11 +101,11 @@ export const NavOrganization = () => {
                       alt={org.name}
                       width={35}
                       height={35}
-                      className="rounded-md"
+                      className="rounded-sm"
                     />
                   </AvatarImage>
                 ) : (
-                  <AvatarFallback className="rounded-md bg-foreground/10 text-xs">
+                  <AvatarFallback className="rounded-sm bg-foreground/10 text-xs">
                     {org.name.charAt(0).toUpperCase()}
                   </AvatarFallback>
                 )}

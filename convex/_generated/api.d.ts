@@ -23,6 +23,7 @@ import type * as organizer_questionLibrary from "../organizer/questionLibrary.js
 import type * as organizer_test from "../organizer/test.js";
 import type * as organizer_testResult from "../organizer/testResult.js";
 import type * as organizer_testSection from "../organizer/testSection.js";
+import type * as organizer_userGroup from "../organizer/userGroup.js";
 import type * as participant_profile from "../participant/profile.js";
 import type * as participant_test from "../participant/test.js";
 import type * as participant_testAttempt from "../participant/testAttempt.js";
@@ -38,6 +39,8 @@ import type * as schemas_questionLibrary from "../schemas/questionLibrary.js";
 import type * as schemas_test from "../schemas/test.js";
 import type * as schemas_testAttempt from "../schemas/testAttempt.js";
 import type * as schemas_testSection from "../schemas/testSection.js";
+import type * as schemas_userGroup from "../schemas/userGroup.js";
+import type * as schemas_userGroupMember from "../schemas/userGroupMember.js";
 import type * as schemas_users from "../schemas/users.js";
 import type * as schemas_whistlist from "../schemas/whistlist.js";
 import type * as whistlist from "../whistlist.js";
@@ -72,6 +75,7 @@ declare const fullApi: ApiFromModules<{
   "organizer/test": typeof organizer_test;
   "organizer/testResult": typeof organizer_testResult;
   "organizer/testSection": typeof organizer_testSection;
+  "organizer/userGroup": typeof organizer_userGroup;
   "participant/profile": typeof participant_profile;
   "participant/test": typeof participant_test;
   "participant/testAttempt": typeof participant_testAttempt;
@@ -87,6 +91,8 @@ declare const fullApi: ApiFromModules<{
   "schemas/test": typeof schemas_test;
   "schemas/testAttempt": typeof schemas_testAttempt;
   "schemas/testSection": typeof schemas_testSection;
+  "schemas/userGroup": typeof schemas_userGroup;
+  "schemas/userGroupMember": typeof schemas_userGroupMember;
   "schemas/users": typeof schemas_users;
   "schemas/whistlist": typeof schemas_whistlist;
   whistlist: typeof whistlist;

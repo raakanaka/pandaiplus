@@ -41,7 +41,8 @@
       "Bash(bun add:*)",
       "Read(//Users/fahreziadh/work/**)",
       "Bash(for file in /Users/fahreziadh/work/evaly/src/components/pages/test-details-v2/{settings,design,access,advanced,monitor,review,analytics}.tsx)",
-      "Bash(do echo \"=== $file ===\")"
+      "Bash(do echo \"=== $file ===\")",
+      "mcp__convex__status"
     ],
     "deny": [],
     "ask": [],

@@ -3,47 +3,83 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyContent,
+} from "@/components/ui/empty";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Plus, Users, Trash2 } from "lucide-react";
+import { useQuery } from "convex-helpers/react/cache";
+import { useMutation } from "convex/react";
+import { api } from "@convex/_generated/api";
+import type { Id } from "@convex/_generated/dataModel";
+import { toast } from "sonner";
 import { useState } from "react";
 
 export const Route = createFileRoute('/(organizer)/app/user-groups/')({
   component: RouteComponent,
 })
 
-type UserGroup = {
-  id: string;
-  name: string;
-  description: string;
-  members: string[];
-  createdAt: string;
-};
-
 function RouteComponent() {
-  // Mock data (will be replaced with Convex)
-  const [groups, setGroups] = useState<UserGroup[]>([
-    {
-      id: "1",
-      name: "Computer Science 101",
-      description: "Students enrolled in CS101 course",
-      members: ["student1@university.edu", "student2@university.edu", "student3@university.edu"],
-      createdAt: "2024-11-01",
-    },
-    {
-      id: "2",
-      name: "Web Development Bootcamp",
-      description: "Full-stack web development cohort",
-      members: ["dev1@bootcamp.com", "dev2@bootcamp.com"],
-      createdAt: "2024-11-02",
-    },
-  ]);
+  const groups = useQuery(api.organizer.userGroup.getUserGroups);
+  const deleteGroup = useMutation(api.organizer.userGroup.deleteUserGroup);
+  const [groupToDelete, setGroupToDelete] = useState<{ id: Id<"userGroup">; name: string } | null>(null);
 
-  const handleDeleteGroup = (id: string) => {
-    setGroups(groups.filter(g => g.id !== id));
+  const handleDeleteGroup = async () => {
+    if (!groupToDelete) return;
+
+    try {
+      await deleteGroup({ userGroupId: groupToDelete.id });
+      toast.success("Group deleted successfully");
+      setGroupToDelete(null);
+    } catch (error) {
+      toast.error("Failed to delete group");
+      console.error(error);
+    }
   };
+
+  // Loading state
+  if (groups === undefined) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-start justify-between">
+          <div>
+            <h1 className="text-2xl font-medium tracking-tight">User Groups</h1>
+            <p className="text-muted-foreground mt-1">
+              Create and manage reusable groups for your tests
+            </p>
+          </div>
+          <Link to="/app/user-groups/create">
+            <Button>
+              <Plus className="size-4" />
+              Create Group
+            </Button>
+          </Link>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <Skeleton className="h-32" />
+          <Skeleton className="h-32" />
+          <Skeleton className="h-32" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -68,23 +104,18 @@ function RouteComponent() {
       {groups.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {groups.map((group) => (
-            <Link key={group.id} to="/app/user-groups/$id" params={{ id: group.id }}>
+            <Link key={group._id} to="/app/user-groups/$id" params={{ id: group._id }}>
               <Card className="cursor-pointer hover:border-primary/50 transition-colors h-full">
                 <CardHeader>
                   <div className="flex items-start justify-between">
-                    <div className="flex-1">
-                      <CardTitle className="text-base">{group.name}</CardTitle>
-                      <CardDescription className="mt-1">
-                        {group.description || "No description"}
-                      </CardDescription>
-                    </div>
+                    <CardTitle className="text-base">{group.name}</CardTitle>
                     <Button
                       variant="ghost"
                       size="icon-sm"
                       onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
-                        handleDeleteGroup(group.id);
+                        setGroupToDelete({ id: group._id, name: group.name });
                       }}
                     >
                       <Trash2 className="size-4" />
@@ -94,9 +125,9 @@ function RouteComponent() {
                 <CardContent>
                   <div className="flex items-center gap-2 text-sm">
                     <Users className="size-4 text-muted-foreground" />
-                    <span className="font-medium">{group.members.length}</span>
+                    <span className="font-medium">{group.memberCount}</span>
                     <span className="text-muted-foreground">
-                      member{group.members.length !== 1 ? 's' : ''}
+                      member{group.memberCount !== 1 ? 's' : ''}
                     </span>
                   </div>
                 </CardContent>
@@ -105,20 +136,44 @@ function RouteComponent() {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-12 text-center">
-          <Users className="size-12 text-muted-foreground mb-4 opacity-50" />
-          <h2 className="text-lg font-medium">No groups yet</h2>
-          <p className="text-muted-foreground mt-2 max-w-sm">
-            Create your first user group to organize participants for your tests
-          </p>
-          <Link to="/app/user-groups/create">
-            <Button className="mt-4">
-              <Plus className="size-4" />
-              Create Your First Group
-            </Button>
-          </Link>
-        </div>
+        <Empty className="border-2">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Users />
+            </EmptyMedia>
+            <EmptyTitle>No groups yet</EmptyTitle>
+          </EmptyHeader>
+          <EmptyContent>
+            <Link to="/app/user-groups/create">
+              <Button>
+                <Plus className="size-4" />
+                Create Your First Group
+              </Button>
+            </Link>
+          </EmptyContent>
+        </Empty>
       )}
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={!!groupToDelete} onOpenChange={(open) => !open && setGroupToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete User Group</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete "{groupToDelete?.name}"? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteGroup}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

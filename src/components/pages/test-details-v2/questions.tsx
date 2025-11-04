@@ -530,8 +530,6 @@ export default function QuestionsPage() {
                 }}
                 key={question._id}
                 layout
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -10 }}
                 transition={{
                   layout: { duration: 0.3, ease: "easeInOut" },
@@ -561,7 +559,7 @@ export default function QuestionsPage() {
                         e.stopPropagation();
                         handleMoveUp(index);
                       }}
-                      variant={"outline"}
+                      variant={"secondary"}
                       size={"icon-xs"}
                       rounded={false}
                       className={cn(
@@ -577,7 +575,7 @@ export default function QuestionsPage() {
                         e.stopPropagation();
                         handleMoveDown(index);
                       }}
-                      variant={"outline"}
+                      variant={"secondary"}
                       size={"icon-xs"}
                       rounded={false}
                       className={cn(

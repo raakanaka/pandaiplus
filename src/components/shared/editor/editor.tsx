@@ -68,7 +68,6 @@ export const Editor = ({
   });
 
   useEffect(() => {
-    console.log(value)
     if (!editor || !value) return;
     if (editor.getHTML() !== value) {
       editor.commands.setContent(value);

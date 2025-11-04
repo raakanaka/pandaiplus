@@ -116,7 +116,7 @@ const DashboardNavbar = ({ className }: { className?: string }) => {
                 <Button
                   rounded={false}
                   variant={"ghost"}
-                  className={cn("w-full justify-start font-normal", activeItem === item.href ? "" : "text-muted-foreground")}
+                  className={cn("w-full justify-start text-[15px] font-normal", activeItem === item.href ? "" : "text-muted-foreground")}
                 >
                   {item.name}
                 </Button>

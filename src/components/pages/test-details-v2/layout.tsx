@@ -167,7 +167,7 @@ export default function TestDetailsLayout() {
                   <Button
                     key={item.path}
                     variant={"ghost"}
-                    className={cn("justify-start -ml-3 h-10", isActive(item.path) ? "" : "text-muted-foreground")}
+                    className={cn("justify-start -ml-3 h-10 text-[15px] font-normal", isActive(item.path) ? "" : "text-muted-foreground")}
                     rounded={false}
                     onClick={() => navigate({
                       to: item.to,

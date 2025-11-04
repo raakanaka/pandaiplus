@@ -402,7 +402,7 @@ export default function QuestionsPage() {
 
               {/* Question Text - strip HTML tags for preview */}
               <div
-                className="mt-2 line-clamp-2"
+                className="mt-2 line-clamp-4 custom-prose max-w-none"
                 dangerouslySetInnerHTML={{ __html: question.question }}
               />
 

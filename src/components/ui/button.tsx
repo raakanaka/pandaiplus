@@ -39,14 +39,14 @@ const buttonVariants = cva(
         "icon-xxs": "size-5 text-xs",
       },
       rounded: {
-        false: "rounded-lg",
+        false: "rounded-sm",
         true: "rounded-full",
       }
     },
     defaultVariants: {
       variant: "default",
       size: "default",
-      rounded: true,
+      rounded: false,
     },
   }
 );

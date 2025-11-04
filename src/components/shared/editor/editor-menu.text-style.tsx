@@ -4,7 +4,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
 import { Editor } from "@tiptap/core";
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";

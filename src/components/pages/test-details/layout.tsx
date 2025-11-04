@@ -2,9 +2,7 @@ import { Outlet, useParams, useNavigate, useLocation } from "@tanstack/react-rou
 import { Button } from "@/components/ui/button";
 import {
   Settings as SettingsIcon,
-  Paintbrush,
   Shield,
-  SlidersHorizontal,
   Activity,
   FileText,
   BarChart3,
@@ -57,12 +55,6 @@ export default function TestDetailsLayout() {
           label: "Settings",
           icon: SettingsIcon,
           to: "/app/tests/$testId/settings"
-        },
-        {
-          path: "/design",
-          label: "Design",
-          icon: Paintbrush,
-          to: "/app/tests/$testId/design"
         }
       ]
     },
@@ -80,12 +72,6 @@ export default function TestDetailsLayout() {
           label: "Share",
           icon: Share2,
           to: "/app/tests/$testId/share"
-        },
-        {
-          path: "/advanced",
-          label: "Advanced",
-          icon: SlidersHorizontal,
-          to: "/app/tests/$testId/advanced"
         }
       ]
     },

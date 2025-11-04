@@ -33,7 +33,7 @@ export const NavUser = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size={"icon"}>
+        <Button variant="outline" size={"icon"} rounded>
           <Image
             src={user?.image || ""}
             alt="User"

@@ -1,5 +1,3 @@
-;
-
 import { Button } from "@/components/ui/button";
 import {
   ArrowLeft,
@@ -8,8 +6,9 @@ import {
   ChevronRight,
   GripVertical,
   Loader2,
-  PlusIcon, Trash2,
-  XIcon
+  PlusIcon,
+  Trash2,
+  XIcon,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -200,6 +199,7 @@ const EditQuestion = () => {
     if (testId) {
       navigate({
         to: "/app/tests/$testId/questions",
+        search: { selectedSectionId },
         params: { testId },
       });
     } else if (bankId) {
@@ -246,7 +246,7 @@ const EditQuestion = () => {
               variant={isDirty ? "outline-solid" : "secondary"}
               onClick={handleSubmit((data) => {
                 onSubmit(data).then(() => {
-                  onBack()
+                  onBack();
                 });
               })}
             >

@@ -120,7 +120,7 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
                   alt={currentOrg.name}
                   width={160}
                   height={160}
-                  className="rounded-lg size-20 aspect-square"
+                  className="rounded-lg size-20 aspect-square object-cover"
                 />
               ) : (
                 <Avatar className="size-20 rounded-lg">

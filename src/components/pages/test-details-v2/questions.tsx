@@ -11,6 +11,14 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
@@ -21,11 +29,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
 import {
@@ -34,8 +43,10 @@ import {
   ChevronDown,
   FilterIcon,
   MoreVertical,
+  Pencil,
   PlusIcon,
   SquareDashedMousePointer,
+  Trash2,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
@@ -45,40 +56,66 @@ import { AnimatePresence, motion } from "motion/react";
 export default function QuestionsPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
   const navigate = useNavigate();
+  const search = useSearch({ strict: false }) as { selectedSectionId?: string };
 
   // Fetch test sections with questions
   const sections = useQuery(api.organizer.testSection.getByTestId, {
     testId: testId as Id<"test">,
   });
 
-  // Select the first section by default
-  const [selectedSectionId, setSelectedSectionId] = useState<Id<"testSection"> | null>(null);
+  // Get selected section from URL search params
+  const selectedSectionId = search.selectedSectionId as Id<"testSection"> | undefined;
 
-  // Set selected section when sections load
+  // Set selected section when sections load or validate after deletion
   useEffect(() => {
-    if (sections && sections.length > 0 && !selectedSectionId) {
-      setSelectedSectionId(sections[0]._id);
+    if (sections && sections.length > 0) {
+      // Check if the currently selected section still exists
+      const currentSectionExists = selectedSectionId
+        ? sections.some((s) => s._id === selectedSectionId)
+        : false;
+
+      // If no section is selected or the selected section doesn't exist, select the first one
+      if (!selectedSectionId || !currentSectionExists) {
+        navigate({
+          from: "/app/tests/$testId/questions",
+          search: { selectedSectionId: sections[0]._id },
+          replace: true,
+        });
+      }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sections, selectedSectionId]);
 
   // Get questions for selected section
-  const questions = sections?.find(s => s._id === selectedSectionId)?.questions || [];
+  const questions =
+    sections?.find((s) => s._id === selectedSectionId)?.questions || [];
 
   // Mutations
   const deleteQuestion = useMutation(api.organizer.question.deleteById);
   const changeOrder = useMutation(api.organizer.question.changeOrder);
   const createSection = useMutation(api.organizer.testSection.create);
+  const deleteSection = useMutation(api.organizer.testSection.remove);
+  const updateSection = useMutation(api.organizer.testSection.update);
 
-  const [selectedQuestionToDelete, setSelectedQuestionToDelete] = useState<
-    Id<"question"> | null
-  >(null);
+  const [selectedQuestionToDelete, setSelectedQuestionToDelete] =
+    useState<Id<"question"> | null>(null);
+  const [selectedSectionToDelete, setSelectedSectionToDelete] =
+    useState<Id<"testSection"> | null>(null);
+  const [editingSectionId, setEditingSectionId] =
+    useState<Id<"testSection"> | null>(null);
+  const [editingSectionTitle, setEditingSectionTitle] = useState("");
 
   const handleAddSection = async () => {
     try {
-      const newSectionId = await createSection({ testId: testId as Id<"test"> });
+      const newSectionId = await createSection({
+        testId: testId as Id<"test">,
+      });
       toast.success("Section added successfully");
       // Auto-select the newly created section
-      setSelectedSectionId(newSectionId);
+      navigate({
+        from: "/app/tests/$testId/questions",
+        search: { selectedSectionId: newSectionId },
+      });
     } catch (error) {
       toast.error("Failed to add section");
       console.error(error);
@@ -94,6 +131,57 @@ export default function QuestionsPage() {
       setSelectedQuestionToDelete(null);
     } catch (error) {
       toast.error("Failed to delete question");
+      console.error(error);
+    }
+  };
+
+  const handleDeleteSection = async () => {
+    if (!selectedSectionToDelete || !sections) return;
+
+    // Prevent deleting the last section
+    if (sections.length === 1) {
+      toast.error("Cannot delete the last section");
+      setSelectedSectionToDelete(null);
+      return;
+    }
+
+    const sectionToDelete = selectedSectionToDelete;
+
+    // Close the dialog first
+    setSelectedSectionToDelete(null);
+
+    try {
+      // Perform deletion after dialog is closed
+      await deleteSection({ sectionId: sectionToDelete });
+      toast.success("Section deleted successfully");
+      // The useEffect will automatically select a valid section after deletion
+    } catch (error) {
+      toast.error("Failed to delete section");
+      console.error(error);
+    }
+  };
+
+  const handleEditSection = (
+    sectionId: Id<"testSection">,
+    currentTitle: string
+  ) => {
+    setEditingSectionId(sectionId);
+    setEditingSectionTitle(currentTitle);
+  };
+
+  const handleSaveSection = async () => {
+    if (!editingSectionId) return;
+
+    try {
+      await updateSection({
+        sectionId: editingSectionId,
+        data: { title: editingSectionTitle },
+      });
+      toast.success("Section updated successfully");
+      setEditingSectionId(null);
+      setEditingSectionTitle("");
+    } catch (error) {
+      toast.error("Failed to update section");
       console.error(error);
     }
   };
@@ -150,24 +238,31 @@ export default function QuestionsPage() {
     return (
       <div className="flex flex-col gap-4">
         <div className="text-center py-12">
-          <p className="text-muted-foreground">No sections found. Please create a section first.</p>
+          <p className="text-muted-foreground">
+            No sections found. Please create a section first.
+          </p>
         </div>
       </div>
     );
   }
 
+  // Get current section for display
+  const currentSection = sections?.find((s) => s._id === selectedSectionId);
+  const buttonText =
+    sections.length === 1
+      ? "Questions"
+      : currentSection?.title ? `${currentSection.order}. ${currentSection.title}` : `${currentSection?.order}. Section ${currentSection?.order || 1}`;
+
   return (
     <div>
       <div className="flex flex-row justify-between mb-4">
-        <DropdownMenu>
+        <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
             <Button variant={"secondary"} rounded={false}>
-              {sections.length === 1
-                ? "Questions"
-                : (sections.find(s => s._id === selectedSectionId)?.title || `Section ${sections.find(s => s._id === selectedSectionId)?.order || 1}`)} <ChevronDown />
+              {buttonText} <ChevronDown />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-48" align="start">
+          <DropdownMenuContent className="w-64" align="start">
             {sections.length === 1 ? (
               <DropdownMenuGroup>
                 <DropdownMenuLabel>Add more sections?</DropdownMenuLabel>
@@ -178,18 +273,63 @@ export default function QuestionsPage() {
             ) : (
               <DropdownMenuGroup>
                 <DropdownMenuLabel>Sections</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                {sections.map((section) => (
-                  <DropdownMenuItem
-                    key={section._id}
-                    onClick={() => setSelectedSectionId(section._id)}
-                    className={cn(
-                      selectedSectionId === section._id && "bg-accent"
-                    )}
-                  >
-                    {section.title || `Section ${section.order}`}
-                  </DropdownMenuItem>
-                ))}
+                {sections.map((section) => {
+                  const isActive = selectedSectionId === section._id;
+                  return (
+                    <DropdownMenuItem
+                      key={section._id}
+                      onClick={() => {
+                        navigate({
+                          from: "/app/tests/$testId/questions",
+                          search: { selectedSectionId: section._id },
+                        });
+                      }}
+                      className={cn(
+                        "flex items-center justify-between group",
+                      )}
+                      variant={isActive ? "secondary" : "default"}
+                    >
+                      <span className="flex-1 flex items-center gap-2">
+                        {section.title ? `${section.order}. ${section.title}` : `${section.order}. Section ${section.order}`}
+                      </span>
+                      <div
+                        className={cn(
+                          "flex items-center gap-1",
+                          isActive
+                            ? "opacity-100 text-primary-foreground"
+                            : "opacity-0 group-hover:opacity-100"
+                        )}
+                      >
+                        <button
+                          type="button"
+                          className={cn(
+                            "p-1 rounded transition-opacity",
+                            !isActive && "hover:bg-accent"
+                          )}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleEditSection(section._id, section.title || "");
+                          }}
+                        >
+                          <Pencil className="size-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          className={cn(
+                            "p-1 rounded transition-opacity",
+                            !isActive && "hover:bg-accent"
+                          )}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedSectionToDelete(section._id);
+                          }}
+                        >
+                          <Trash2 className="size-3.5 text-destructive" />
+                        </button>
+                      </div>
+                    </DropdownMenuItem>
+                  );
+                })}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleAddSection}>
                   <PlusIcon /> Add Section
@@ -199,7 +339,7 @@ export default function QuestionsPage() {
           </DropdownMenuContent>
         </DropdownMenu>
         <div className="flex flex-row gap-2 flex-1 justify-end">
-          <DropdownMenu>
+          <DropdownMenu modal={false}>
             <DropdownMenuTrigger asChild>
               <Button variant={"ghost"} rounded={false} size={"icon"}>
                 <FilterIcon />
@@ -256,7 +396,9 @@ export default function QuestionsPage() {
       {/* Empty state for no questions */}
       {questions.length === 0 && selectedSectionId && (
         <div className="flex flex-col items-center justify-center py-12 text-center">
-          <p className="text-muted-foreground mb-4">No questions yet. Add your first question to get started.</p>
+          <p className="text-muted-foreground mb-4">
+            No questions yet. Add your first question to get started.
+          </p>
           <DialogAddQuestion
             testId={testId}
             referenceId={selectedSectionId}
@@ -286,8 +428,7 @@ export default function QuestionsPage() {
         <div className="flex flex-col divide-y divide-dashed mt-10">
           <AnimatePresence mode="popLayout">
             {questions.map((question, index) => (
-              <motion.button
-                type="button"
+              <motion.div
                 onClick={() => {
                   if (!selectedSectionId) return;
                   navigate({
@@ -307,139 +448,144 @@ export default function QuestionsPage() {
                 transition={{
                   layout: { duration: 0.3, ease: "easeInOut" },
                   opacity: { duration: 0.2 },
-                  y: { duration: 0.2 }
+                  y: { duration: 0.2 },
                 }}
                 className={cn(
                   "pb-6 pt-6 group active:opacity-70 cursor-default transition-opacity text-start",
                   index === 0 ? "pt-0" : ""
                 )}
               >
-              {/* Question Header */}
-              <div className="flex flex-row gap-2 items-center justify-between">
-                <Button variant={"secondary"} size={"xs"} rounded={false}>
-                  Question {index + 1}
-                </Button>
-                <div className="flex flex-row gap-2 items-center justify-end">
-                  <Badge
-                    variant={"secondary"}
-                    className="opacity-0 mr-2 group-hover:opacity-100 transition-opacity duration-100"
-                  >
-                    <SquareDashedMousePointer size={16} /> Click to see details
-                  </Badge>
-                  <Button
-                    onClick={(e)=>{
-                      e.stopPropagation();
-                      handleMoveUp(index);
-                    }}
-                    variant={"outline"}
-                    size={"icon-xs"}
-                    rounded={false}
-                    className={cn(
-                      "opacity-0 group-hover:opacity-100 transition-opacity duration-100",
-                      index === 0 && "hidden"
-                    )}
-                    disabled={index === 0}
-                  >
-                    <ArrowUp />
+                {/* Question Header */}
+                <div className="flex flex-row gap-2 items-center justify-between">
+                  <Button variant={"secondary"} size={"xs"} rounded={false}>
+                    Question {question.order}
                   </Button>
-                  <Button
-                    onClick={(e)=>{
-                      e.stopPropagation();
-                      handleMoveDown(index);
-                    }}
-                    variant={"outline"}
-                    size={"icon-xs"}
-                    rounded={false}
-                    className={cn(
-                      "opacity-0 group-hover:opacity-100 transition-opacity duration-100",
-                      index === questions.length - 1 && "hidden"
-                    )}
-                    disabled={index === questions.length - 1}
-                  >
-                    <ArrowDown />
-                  </Button>
-                  <DropdownMenu modal={false}>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        size={"icon-xs"}
-                        variant={"ghost"}
-                        rounded={false}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <MoreVertical />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-48" align="end">
-                      <DropdownMenuItem
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          if (!selectedSectionId) return;
-                          navigate({
-                            to: "/app/questions/details",
-                            search: {
-                              questionId: question._id,
-                              selectedSectionId: selectedSectionId as string,
-                              testId: testId as Id<"test">,
-                            },
-                          });
-                        }}
-                      >
-                        Edit
-                      </DropdownMenuItem>
-                      <DropdownMenuItem
-                        variant="destructive"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedQuestionToDelete(question._id);
-                        }}
-                      >
-                        Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              </div>
-
-              {/* Question Text - strip HTML tags for preview */}
-              <div
-                className="mt-2 line-clamp-4 custom-prose max-w-none"
-                dangerouslySetInnerHTML={{ __html: question.question }}
-              />
-
-              {/* Question options (only for multiple choice and yes/no) */}
-              {question.options && question.options.length > 0 && (
-                <div className="flex flex-col gap-3 mt-4">
-                  {question.options.map((option, optionIndex) => (
-                    <div
-                      key={option.id}
-                      className={cn(
-                        "flex flex-row gap-2",
-                        option.isCorrect
-                          ? "text-primary font-medium"
-                          : "text-muted-foreground"
-                      )}
+                  <div className="flex flex-row gap-2 items-center justify-end">
+                    <Badge
+                      variant={"secondary"}
+                      className="opacity-0 mr-2 group-hover:opacity-100 transition-opacity duration-100"
                     >
-                      <p
+                      <SquareDashedMousePointer size={16} /> Click to see
+                      details
+                    </Badge>
+                    <Button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleMoveUp(index);
+                      }}
+                      variant={"outline"}
+                      size={"icon-xs"}
+                      rounded={false}
+                      className={cn(
+                        "opacity-0 group-hover:opacity-100 transition-opacity duration-100",
+                        index === 0 && "hidden"
+                      )}
+                      disabled={index === 0}
+                    >
+                      <ArrowUp />
+                    </Button>
+                    <Button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleMoveDown(index);
+                      }}
+                      variant={"outline"}
+                      size={"icon-xs"}
+                      rounded={false}
+                      className={cn(
+                        "opacity-0 group-hover:opacity-100 transition-opacity duration-100",
+                        index === questions.length - 1 && "hidden"
+                      )}
+                      disabled={index === questions.length - 1}
+                    >
+                      <ArrowDown />
+                    </Button>
+                    <DropdownMenu modal={false}>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          size={"icon-xs"}
+                          variant={"ghost"}
+                          rounded={false}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <MoreVertical />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent className="w-48" align="end">
+                        <DropdownMenuItem
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!selectedSectionId) return;
+                            navigate({
+                              to: "/app/questions/details",
+                              search: {
+                                questionId: question._id,
+                                selectedSectionId: selectedSectionId as string,
+                                testId: testId as Id<"test">,
+                              },
+                            });
+                          }}
+                        >
+                          Edit
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          variant="destructive"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setSelectedQuestionToDelete(question._id);
+                          }}
+                        >
+                          Delete
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </div>
+
+                {/* Question Text - strip HTML tags for preview */}
+                <div
+                  className="mt-2 line-clamp-4 custom-prose max-w-none"
+                  dangerouslySetInnerHTML={{ __html: question.question }}
+                />
+
+                {/* Question options (only for multiple choice and yes/no) */}
+                {question.options && question.options.length > 0 && (
+                  <div className="flex flex-col gap-3">
+                    {question.options.map((option, optionIndex) => (
+                      <div
+                        key={option.id}
                         className={cn(
-                          "text-muted-foreground",
+                          "flex flex-row gap-2",
                           option.isCorrect
                             ? "text-primary font-medium"
                             : "text-muted-foreground"
                         )}
                       >
-                        {String.fromCharCode(65 + optionIndex).toLocaleLowerCase()}.
-                      </p>
-                      <p className="line-clamp-1">{option.text}</p>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </motion.button>
-          ))}
+                        <p
+                          className={cn(
+                            "text-muted-foreground",
+                            option.isCorrect
+                              ? "text-primary font-medium"
+                              : "text-muted-foreground"
+                          )}
+                        >
+                          {String.fromCharCode(
+                            65 + optionIndex
+                          ).toLocaleLowerCase()}
+                          .
+                        </p>
+                        <p className="line-clamp-1">{option.text}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </motion.div>
+            ))}
           </AnimatePresence>
         </div>
       )}
 
+      {/* Delete Question Dialog */}
       <AlertDialog
         open={selectedQuestionToDelete !== null}
         onOpenChange={(open) => {
@@ -462,6 +608,79 @@ export default function QuestionsPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Delete Section Dialog */}
+      <AlertDialog
+        open={selectedSectionToDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedSectionToDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Section</AlertDialogTitle>
+          </AlertDialogHeader>
+          <AlertDialogDescription>
+            This action cannot be undone. This will permanently delete the
+            section and all questions within it from the test.
+          </AlertDialogDescription>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteSection}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Delete Section
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Edit Section Dialog */}
+      <Dialog
+        open={editingSectionId !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setEditingSectionId(null);
+            setEditingSectionTitle("");
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Section</DialogTitle>
+            <DialogDescription>Update the section title</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="section-title">Section Title</Label>
+              <Input
+                id="section-title"
+                value={editingSectionTitle}
+                onChange={(e) => setEditingSectionTitle(e.target.value)}
+                placeholder="Enter section title"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    handleSaveSection();
+                  }
+                }}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setEditingSectionId(null);
+                setEditingSectionTitle("");
+              }}
+            >
+              Cancel
+            </Button>
+            <Button onClick={handleSaveSection}>Save Changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

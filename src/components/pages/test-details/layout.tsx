@@ -16,7 +16,6 @@ import {
   Code2,
   Download,
   ExternalLink,
-  XCircle,
   StopCircle
 } from "lucide-react";
 import { useMemo, useState } from "react";

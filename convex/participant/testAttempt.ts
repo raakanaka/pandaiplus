@@ -5,6 +5,8 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 export const start = mutation({
   args: {
     testSectionId: v.id("testSection"),
+    password: v.optional(v.string()),
+    clientIp: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -22,6 +24,88 @@ export const start = mutation({
     if (!test) {
       throw new ConvexError("Test not found");
     }
+
+    // ===== ACCESS CONTROL VALIDATION =====
+
+    // Get user email for validation
+    const user = await ctx.db.get(userId);
+    if (!user || !user.email) {
+      throw new ConvexError({ message: "User not found or email missing" });
+    }
+    const userEmail = user.email;
+
+    // 1. Password Protection (applies to both public and private tests)
+    if (test.password && test.password.length > 0) {
+      if (!args.password || args.password !== test.password) {
+        throw new ConvexError({ message: "Incorrect password" });
+      }
+    }
+
+    // 2. Private Access - Check Participant Whitelist
+    if (test.access === "private") {
+      let isAuthorized = false;
+
+      // Check if user is in individual participants
+      const individualParticipant = await ctx.db
+        .query("testParticipant")
+        .withIndex("by_test_id_email", (q) =>
+          q.eq("testId", test._id).eq("email", userEmail)
+        )
+        .filter((q) => q.lte(q.field("deletedAt"), 0))
+        .first();
+
+      if (individualParticipant) {
+        isAuthorized = true;
+      } else {
+        // Check if user belongs to any authorized groups
+        const testGroups = await ctx.db
+          .query("testParticipantGroup")
+          .withIndex("by_test_id", (q) => q.eq("testId", test._id))
+          .filter((q) => q.lte(q.field("deletedAt"), 0))
+          .collect();
+
+        for (const testGroup of testGroups) {
+          const groupMember = await ctx.db
+            .query("userGroupMember")
+            .withIndex("by_user_group_id", (q) => q.eq("userGroupId", testGroup.userGroupId))
+            .filter((q) =>
+              q.and(
+                q.eq(q.field("email"), userEmail),
+                q.lte(q.field("deletedAt"), 0)
+              )
+            )
+            .first();
+
+          if (groupMember) {
+            isAuthorized = true;
+            break;
+          }
+        }
+      }
+
+      if (!isAuthorized) {
+        throw new ConvexError({ message: "You are not authorized to access this test" });
+      }
+    }
+
+    // 3. Email Domain Restrictions (applies to public tests)
+    if (test.allowedEmailDomains && test.allowedEmailDomains.length > 0) {
+      const emailDomain = userEmail.split("@")[1];
+      if (!test.allowedEmailDomains.includes(emailDomain)) {
+        throw new ConvexError({
+          message: `Only users with email domains ${test.allowedEmailDomains.join(", ")} can access this test`
+        });
+      }
+    }
+
+    // 4. IP Address Restrictions
+    if (test.allowedIpAddresses && test.allowedIpAddresses.length > 0) {
+      if (!args.clientIp || !test.allowedIpAddresses.includes(args.clientIp)) {
+        throw new ConvexError({ message: "Your IP address is not authorized to access this test" });
+      }
+    }
+
+    // ===== END ACCESS CONTROL VALIDATION =====
 
     // If the user has already started the test, return the current test attempt
     const currentTestAttempt = await ctx.db

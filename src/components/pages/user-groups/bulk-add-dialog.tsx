@@ -7,9 +7,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Plus, Mail, CheckIcon, AlertCircle } from "lucide-react";
+import { Plus, Mail } from "lucide-react";
 import { useState, memo } from "react";
 import type { EmailValidation } from "./types";
+import { EmailInputArea } from "./email-input-area";
+import { EmailValidationSummary } from "./email-validation-summary";
+import { EmailPreviewList } from "./email-preview-list";
 
 type BulkAddDialogProps = {
   existingEmails: string[];
@@ -54,6 +57,14 @@ export const BulkAddDialog = memo(function BulkAddDialog({
     }
   };
 
+  const handleOpenChange = (newOpen: boolean) => {
+    setOpen(newOpen);
+    if (!newOpen) {
+      setBulkEmails("");
+      setValidatedEmails([]);
+    }
+  };
+
   const validCount = validatedEmails.filter((v) => v.status === "valid").length;
   const invalidCount = validatedEmails.filter(
     (v) => v.status === "invalid"
@@ -63,16 +74,7 @@ export const BulkAddDialog = memo(function BulkAddDialog({
   ).length;
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(newOpen) => {
-        setOpen(newOpen);
-        if (!newOpen) {
-          setBulkEmails("");
-          setValidatedEmails([]);
-        }
-      }}
-    >
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button variant="outline">
           <Mail className="size-4" />
@@ -87,85 +89,16 @@ export const BulkAddDialog = memo(function BulkAddDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
-          <div className="space-y-2">
-            <textarea
-              placeholder="Enter multiple emails (one per line, or comma/semicolon separated)"
-              value={bulkEmails}
-              onChange={(e) => handleTextChange(e.target.value)}
-              className="w-full min-h-[120px] p-3 text-sm border rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-ring"
-            />
-            <p className="text-xs text-muted-foreground">
-              Separate emails with commas, semicolons, or new lines
-            </p>
-          </div>
+          <EmailInputArea value={bulkEmails} onChange={handleTextChange} />
 
-          {/* Validation Summary */}
           {validatedEmails.length > 0 && (
             <div className="space-y-3">
-              <div className="flex items-center gap-4 text-sm">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-muted-foreground">
-                    Valid:{" "}
-                    <span className="font-medium text-foreground">
-                      {validCount}
-                    </span>
-                  </span>
-                </div>
-                {invalidCount > 0 && (
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-muted-foreground">
-                      Invalid:{" "}
-                      <span className="font-medium text-foreground">
-                        {invalidCount}
-                      </span>
-                    </span>
-                  </div>
-                )}
-                {duplicateCount > 0 && (
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-muted-foreground">
-                      Duplicate:{" "}
-                      <span className="font-medium text-foreground">
-                        {duplicateCount}
-                      </span>
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Preview List */}
-              <div className="border rounded-md max-h-[240px] overflow-y-auto">
-                <div className="divide-y">
-                  {validatedEmails.map((validated, idx) => (
-                    <div
-                      key={idx}
-                      className={`flex items-center gap-2 p-2 text-sm ${
-                        validated.status === "valid"
-                          ? ""
-                          : validated.status === "invalid"
-                            ? "bg-red-50 dark:bg-red-950/20"
-                            : "bg-yellow-50 dark:bg-yellow-950/20"
-                      }`}
-                    >
-                      {validated.status === "valid" && (
-                        <CheckIcon className="size-4 text-green-600 shrink-0" />
-                      )}
-                      {validated.status === "invalid" && (
-                        <AlertCircle className="size-4 text-red-600 shrink-0" />
-                      )}
-                      {validated.status === "duplicate" && (
-                        <AlertCircle className="size-4 text-yellow-600 shrink-0" />
-                      )}
-                      <span className="flex-1 font-mono break-all">
-                        {validated.email}
-                      </span>
-                      <span className="text-xs text-muted-foreground capitalize shrink-0">
-                        {validated.status}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <EmailValidationSummary
+                validCount={validCount}
+                invalidCount={invalidCount}
+                duplicateCount={duplicateCount}
+              />
+              <EmailPreviewList emails={validatedEmails} />
             </div>
           )}
 

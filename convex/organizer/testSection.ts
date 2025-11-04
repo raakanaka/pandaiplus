@@ -115,3 +115,21 @@ export const update = mutation({
     await ctx.db.patch(args.sectionId, args.data);
   },
 });
+
+export const changeOrder = mutation({
+  args: {
+    sectionIds: v.array(
+      v.object({
+        sectionId: v.id("testSection"),
+        order: v.number(),
+      })
+    ),
+  },
+  handler: async (ctx, args) => {
+    for (const section of args.sectionIds) {
+      await ctx.db.patch(section.sectionId, {
+        order: section.order,
+      });
+    }
+  },
+});

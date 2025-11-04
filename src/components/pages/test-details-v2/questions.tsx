@@ -40,11 +40,13 @@ import { useQuery } from "convex-helpers/react/cache";
 import {
   ArrowDown,
   ArrowUp,
+  ArrowUpDown,
   ChevronDown,
   FilterIcon,
   MoreVertical,
   Pencil,
   PlusIcon,
+  SaveIcon,
   SquareDashedMousePointer,
   Trash2,
 } from "lucide-react";
@@ -96,6 +98,7 @@ export default function QuestionsPage() {
   const createSection = useMutation(api.organizer.testSection.create);
   const deleteSection = useMutation(api.organizer.testSection.remove);
   const updateSection = useMutation(api.organizer.testSection.update);
+  const changeSectionOrder = useMutation(api.organizer.testSection.changeOrder);
 
   const [selectedQuestionToDelete, setSelectedQuestionToDelete] =
     useState<Id<"question"> | null>(null);
@@ -104,6 +107,7 @@ export default function QuestionsPage() {
   const [editingSectionId, setEditingSectionId] =
     useState<Id<"testSection"> | null>(null);
   const [editingSectionTitle, setEditingSectionTitle] = useState("");
+  const [isReorderingMode, setIsReorderingMode] = useState(false);
 
   const handleAddSection = async () => {
     try {
@@ -214,6 +218,34 @@ export default function QuestionsPage() {
     });
   };
 
+  const handleMoveSectionUp = (currentIndex: number) => {
+    if (!sections || currentIndex === 0) return;
+
+    const currentSection = sections[currentIndex];
+    const previousSection = sections[currentIndex - 1];
+
+    changeSectionOrder({
+      sectionIds: [
+        { sectionId: previousSection._id, order: previousSection.order + 1 },
+        { sectionId: currentSection._id, order: previousSection.order },
+      ],
+    });
+  };
+
+  const handleMoveSectionDown = (currentIndex: number) => {
+    if (!sections || currentIndex === sections.length - 1) return;
+
+    const currentSection = sections[currentIndex];
+    const nextSection = sections[currentIndex + 1];
+
+    changeSectionOrder({
+      sectionIds: [
+        { sectionId: nextSection._id, order: nextSection.order - 1 },
+        { sectionId: currentSection._id, order: nextSection.order },
+      ],
+    });
+  };
+
   // Loading state
   if (sections === undefined) {
     return (
@@ -272,66 +304,122 @@ export default function QuestionsPage() {
               </DropdownMenuGroup>
             ) : (
               <DropdownMenuGroup>
-                <DropdownMenuLabel>Sections</DropdownMenuLabel>
-                {sections.map((section) => {
-                  const isActive = selectedSectionId === section._id;
-                  return (
-                    <DropdownMenuItem
-                      key={section._id}
-                      onClick={() => {
-                        navigate({
-                          from: "/app/tests/$testId/questions",
-                          search: { selectedSectionId: section._id },
-                        });
-                      }}
-                      className={cn(
-                        "flex items-center justify-between group",
-                      )}
-                      variant={isActive ? "secondary" : "default"}
-                    >
-                      <span className="flex-1 flex items-center gap-2">
-                        {section.title ? `${section.order}. ${section.title}` : `${section.order}. Section ${section.order}`}
-                      </span>
-                      <div
+                <div className="flex items-center justify-between px-2 py-1.5">
+                  <DropdownMenuLabel className="p-0">Sections</DropdownMenuLabel>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    onClick={() => setIsReorderingMode(!isReorderingMode)}
+                  >
+                    {isReorderingMode ? <SaveIcon /> : <ArrowUpDown />}
+                  </Button>
+                </div>
+                <AnimatePresence mode="popLayout">
+                  {sections.map((section, index) => {
+                    const isActive = selectedSectionId === section._id;
+                    return (
+                      <DropdownMenuItem
+                        key={section._id}
+                        onClick={() => {
+                          if (!isReorderingMode) {
+                            navigate({
+                              from: "/app/tests/$testId/questions",
+                              search: { selectedSectionId: section._id },
+                            });
+                          }
+                        }}
                         className={cn(
-                          "flex items-center gap-1",
-                          isActive
-                            ? "opacity-100 text-primary-foreground"
-                            : "opacity-0 group-hover:opacity-100"
+                          "flex items-center justify-between group",
+                          isReorderingMode && "cursor-default"
                         )}
+                        variant={isActive ? "secondary" : "default"}
+                        asChild
                       >
-                        <button
-                          type="button"
-                          className={cn(
-                            "p-1 rounded transition-opacity",
-                            !isActive && "hover:bg-accent"
-                          )}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleEditSection(section._id, section.title || "");
+                        <motion.div
+                          layout
+                          exit={{ opacity: 0, y: -10 }}
+                          transition={{
+                            layout: { duration: 0.3, ease: "easeInOut" },
+                            opacity: { duration: 0.2 },
+                            y: { duration: 0.2 },
                           }}
                         >
-                          <Pencil className="size-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          className={cn(
-                            "p-1 rounded transition-opacity",
-                            !isActive && "hover:bg-accent"
-                          )}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedSectionToDelete(section._id);
-                          }}
-                        >
-                          <Trash2 className="size-3.5 text-destructive" />
-                        </button>
-                      </div>
-                    </DropdownMenuItem>
-                  );
-                })}
+                          <span className="flex-1 flex items-center gap-2">
+                            {section.title ? `${section.order}. ${section.title}` : `${section.order}. Section ${section.order}`}
+                          </span>
+                          <div
+                            className={cn(
+                              "flex items-center gap-1",
+                              isReorderingMode
+                                ? "opacity-100"
+                                : isActive
+                                ? "opacity-100 text-primary-foreground"
+                                : "opacity-0 group-hover:opacity-100"
+                            )}
+                          >
+                            {isReorderingMode ? (
+                              <>
+                                {index !== 0 && (
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="icon-xxs"
+                                    rounded={false}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleMoveSectionUp(index);
+                                    }}
+                                  >
+                                    <ArrowUp />
+                                  </Button>
+                                )}
+                                {index !== sections.length - 1 && (
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="icon-xxs"
+                                    rounded={false}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleMoveSectionDown(index);
+                                    }}
+                                  >
+                                    <ArrowDown />
+                                  </Button>
+                                )}
+                              </>
+                            ) : (
+                              <>
+                                <Button
+                                  size="icon-xxs"
+                                  variant={"outline"}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleEditSection(section._id, section.title || "");
+                                  }}
+                                >
+                                  <Pencil className="size-3"/>
+                                </Button>
+                                <Button
+                                  size="icon-xxs"
+                                  variant={"destructive"}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setSelectedSectionToDelete(section._id);
+                                  }}
+                                >
+                                  <Trash2 className="size-3 text-destructive"/>
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </motion.div>
+                      </DropdownMenuItem>
+                    );
+                  })}
+                </AnimatePresence>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={handleAddSection}>
+                <DropdownMenuItem onClick={handleAddSection} disabled={isReorderingMode}>
                   <PlusIcon /> Add Section
                 </DropdownMenuItem>
               </DropdownMenuGroup>

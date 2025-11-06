@@ -36,7 +36,7 @@ export const GroupSelectionDialog = memo(function GroupSelectionDialog({
     setSelectedGroups((prev) =>
       prev.includes(groupId)
         ? prev.filter((id) => id !== groupId)
-        : [...prev, groupId]
+        : [...prev, groupId],
     );
   };
 
@@ -64,10 +64,7 @@ export const GroupSelectionDialog = memo(function GroupSelectionDialog({
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline">
-          <UserPlus className="size-4" />
-          Add Groups
-        </Button>
+        <Button variant="outline">Add Groups</Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
@@ -120,7 +117,9 @@ export const GroupSelectionDialog = memo(function GroupSelectionDialog({
           ) : (
             <div className="text-center py-8 text-muted-foreground">
               <p>No user groups available</p>
-              <p className="text-xs mt-1">Create user groups first to add them here</p>
+              <p className="text-xs mt-1">
+                Create user groups first to add them here
+              </p>
             </div>
           )}
         </div>

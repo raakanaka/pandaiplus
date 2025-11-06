@@ -19,7 +19,7 @@ type BulkAddDialogProps = {
   onAddMembers: (emails: string[]) => Promise<void>;
   validateBulkEmails: (
     value: string,
-    existingEmails: string[]
+    existingEmails: string[],
   ) => EmailValidation[];
 };
 
@@ -67,19 +67,16 @@ export const BulkAddDialog = memo(function BulkAddDialog({
 
   const validCount = validatedEmails.filter((v) => v.status === "valid").length;
   const invalidCount = validatedEmails.filter(
-    (v) => v.status === "invalid"
+    (v) => v.status === "invalid",
   ).length;
   const duplicateCount = validatedEmails.filter(
-    (v) => v.status === "duplicate"
+    (v) => v.status === "duplicate",
   ).length;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button variant="outline">
-          <Mail className="size-4" />
-          Add Email
-        </Button>
+        <Button variant="outline">Bulk Add</Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl">
         <DialogHeader>

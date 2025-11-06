@@ -2,8 +2,15 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Mail, Users, Trash2, Plus } from "lucide-react";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Mail, Users, Trash2, Plus, UserPlus } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
@@ -27,20 +34,35 @@ export function WhitelistSection({ testId, visible }: WhitelistSectionProps) {
   const participants = useQuery(api.organizer.testAccess.getTestParticipants, {
     testId: testId as Id<"test">,
   });
-  const participantGroups = useQuery(api.organizer.testAccess.getTestParticipantGroups, {
-    testId: testId as Id<"test">,
-  });
+  const participantGroups = useQuery(
+    api.organizer.testAccess.getTestParticipantGroups,
+    {
+      testId: testId as Id<"test">,
+    },
+  );
   const availableGroups = useQuery(api.organizer.userGroup.getUserGroups);
 
   const addParticipant = useMutation(api.organizer.testAccess.addParticipant);
   const addParticipants = useMutation(api.organizer.testAccess.addParticipants);
-  const removeParticipant = useMutation(api.organizer.testAccess.removeParticipant);
-  const addParticipantGroup = useMutation(api.organizer.testAccess.addParticipantGroup);
-  const removeParticipantGroup = useMutation(api.organizer.testAccess.removeParticipantGroup);
+  const removeParticipant = useMutation(
+    api.organizer.testAccess.removeParticipant,
+  );
+  const addParticipantGroup = useMutation(
+    api.organizer.testAccess.addParticipantGroup,
+  );
+  const removeParticipantGroup = useMutation(
+    api.organizer.testAccess.removeParticipantGroup,
+  );
 
   type Participant =
     | { type: "individual"; id: string; email: string; addedAt: string }
-    | { type: "group"; id: string; groupId: string; name: string; members: number };
+    | {
+        type: "group";
+        id: string;
+        groupId: string;
+        name: string;
+        members: number;
+      };
 
   const combinedParticipants: Participant[] = [
     ...(participants?.map((p) => ({
@@ -62,7 +84,10 @@ export function WhitelistSection({ testId, visible }: WhitelistSectionProps) {
     if (!email.trim()) return;
     setIsAdding(true);
     try {
-      await addParticipant({ testId: testId as Id<"test">, email: email.trim() });
+      await addParticipant({
+        testId: testId as Id<"test">,
+        email: email.trim(),
+      });
       toast.success("Participant added");
       setEmail("");
     } finally {
@@ -87,7 +112,9 @@ export function WhitelistSection({ testId, visible }: WhitelistSectionProps) {
 
   const handleRemove = async (participant: Participant) => {
     if (participant.type === "individual") {
-      await removeParticipant({ participantId: participant.id as Id<"testParticipant"> });
+      await removeParticipant({
+        participantId: participant.id as Id<"testParticipant">,
+      });
       toast.success("Participant removed");
     } else {
       await removeParticipantGroup({
@@ -108,10 +135,12 @@ export function WhitelistSection({ testId, visible }: WhitelistSectionProps) {
           className="overflow-hidden"
         >
           <div className="mx-6 mb-4 border p-4 border-dashed rounded-lg">
-            <p className="text-sm text-muted-foreground mb-3">Manage Participants</p>
+            <p className="text-sm text-muted-foreground mb-3">
+              Manage Participants
+            </p>
 
             <div className="flex items-center justify-between gap-2 mb-4">
-              <div className="flex gap-2 flex-1">
+              <div className="flex gap-2 max-w-md">
                 <Input
                   placeholder="Enter email address"
                   value={email}
@@ -124,7 +153,10 @@ export function WhitelistSection({ testId, visible }: WhitelistSectionProps) {
                   }}
                   disabled={isAdding}
                 />
-                <Button onClick={handleAdd} disabled={!email.trim() || isAdding}>
+                <Button
+                  onClick={handleAdd}
+                  disabled={!email.trim() || isAdding}
+                >
                   <Plus className="size-4" />
                   {isAdding ? "Adding..." : "Add"}
                 </Button>
@@ -144,7 +176,7 @@ export function WhitelistSection({ testId, visible }: WhitelistSectionProps) {
               </div>
             </div>
 
-            {combinedParticipants.length > 0 && (
+            {combinedParticipants.length > 0 ? (
               <div className="border rounded-md">
                 <Table>
                   <TableHeader>
@@ -158,7 +190,11 @@ export function WhitelistSection({ testId, visible }: WhitelistSectionProps) {
                     {combinedParticipants.map((participant) => (
                       <TableRow
                         key={participant.id}
-                        className={participant.type === "group" ? "cursor-pointer hover:bg-accent/50" : ""}
+                        className={
+                          participant.type === "group"
+                            ? "cursor-pointer hover:bg-accent/50"
+                            : ""
+                        }
                       >
                         <TableCell>
                           <div className="flex items-center gap-3">
@@ -166,15 +202,21 @@ export function WhitelistSection({ testId, visible }: WhitelistSectionProps) {
                               <>
                                 <Mail className="size-4 text-muted-foreground" />
                                 <div>
-                                  <p className="text-sm font-medium">{participant.email}</p>
-                                  <p className="text-xs text-muted-foreground">Added {participant.addedAt}</p>
+                                  <p className="text-sm font-medium">
+                                    {participant.email}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground">
+                                    Added {participant.addedAt}
+                                  </p>
                                 </div>
                               </>
                             ) : (
                               <>
                                 <Users className="size-4 text-primary" />
                                 <div>
-                                  <p className="text-sm font-medium">{participant.name}</p>
+                                  <p className="text-sm font-medium">
+                                    {participant.name}
+                                  </p>
                                   <p className="text-xs text-muted-foreground">
                                     {participant.members} members
                                   </p>
@@ -184,8 +226,16 @@ export function WhitelistSection({ testId, visible }: WhitelistSectionProps) {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <Badge variant={participant.type === "individual" ? "outline" : "secondary"}>
-                            {participant.type === "individual" ? "Individual" : "Group"}
+                          <Badge
+                            variant={
+                              participant.type === "individual"
+                                ? "outline"
+                                : "secondary"
+                            }
+                          >
+                            {participant.type === "individual"
+                              ? "Individual"
+                              : "Group"}
                           </Badge>
                         </TableCell>
                         <TableCell>
@@ -204,6 +254,12 @@ export function WhitelistSection({ testId, visible }: WhitelistSectionProps) {
                     ))}
                   </TableBody>
                 </Table>
+              </div>
+            ) : (
+              <div className="flex items-center justify-center py-8">
+                <p className="text-sm text-muted-foreground">
+                  No participants added yet
+                </p>
               </div>
             )}
           </div>

@@ -212,7 +212,7 @@ export function StartTestDialog() {
           Start Test
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle>Review & Publish Test</DialogTitle>
           <DialogDescription>
@@ -220,45 +220,45 @@ export function StartTestDialog() {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-4">
+        <div className="space-y-3">
           {/* Errors */}
           {errors.map((error, index) => (
-            <Alert key={index} variant="destructive">
+            <Alert key={index} variant="destructive" className="py-2">
               <AlertCircle className="size-4" />
-              <AlertDescription>{error}</AlertDescription>
+              <AlertDescription className="text-sm">{error}</AlertDescription>
             </Alert>
           ))}
 
           {/* Warnings */}
           {warnings.map((warning, index) => (
-            <Alert key={index}>
+            <Alert key={index} className="py-2">
               <AlertTriangle className="size-4" />
-              <AlertDescription>{warning}</AlertDescription>
+              <AlertDescription className="text-sm">{warning}</AlertDescription>
             </Alert>
           ))}
 
           {/* Test Summary */}
-          <div className="rounded-lg border p-4 space-y-3">
+          <div className="rounded-lg border p-3 space-y-1.5">
             <div className="flex items-center gap-2">
-              <FileQuestion className="size-5 text-muted-foreground" />
-              <h3 className="font-medium">Test Content</h3>
+              <FileQuestion className="size-4 text-muted-foreground" />
+              <h3 className="font-medium text-sm">Test Content</h3>
             </div>
-            <div className="text-sm text-muted-foreground">
+            <div className="text-sm text-muted-foreground pl-6">
               {questionCount} {questionCount === 1 ? "question" : "questions"} across {sectionCount} {sectionCount === 1 ? "section" : "sections"}
             </div>
           </div>
 
           {/* Schedule Summary */}
-          <div className="rounded-lg border p-4 space-y-3">
+          <div className="rounded-lg border p-3 space-y-1.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Calendar className="size-5 text-muted-foreground" />
-                <h3 className="font-medium">Schedule</h3>
+                <Calendar className="size-4 text-muted-foreground" />
+                <h3 className="font-medium text-sm">Schedule</h3>
               </div>
               <Link
                 to="/app/tests/$testId/settings"
                 params={{ testId }}
-                className="text-sm text-primary hover:underline flex items-center gap-1"
+                className="text-xs text-primary hover:underline flex items-center gap-1"
                 onClick={() => setReviewOpen(false)}
               >
                 Edit
@@ -266,51 +266,46 @@ export function StartTestDialog() {
               </Link>
             </div>
             {hasSchedule ? (
-              <div className="space-y-2 text-sm">
-                <div className="flex items-center gap-2">
-                  <Clock className="size-4 text-muted-foreground" />
-                  <span className="text-muted-foreground">Starts:</span>
-                  <span>{scheduledStart ? format(scheduledStart, "MMM dd, yyyy 'at' h:mm a") : "—"}</span>
+              <div className="space-y-1 text-sm pl-6">
+                <div className="flex items-center gap-1.5 text-muted-foreground">
+                  <span>Starts:</span>
+                  <span className="text-foreground">{scheduledStart ? format(scheduledStart, "MMM dd, yyyy 'at' h:mm a") : "—"}</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Clock className="size-4 text-muted-foreground" />
-                  <span className="text-muted-foreground">Ends:</span>
-                  <span>{scheduledEnd ? format(scheduledEnd, "MMM dd, yyyy 'at' h:mm a") : "No end time"}</span>
+                <div className="flex items-center gap-1.5 text-muted-foreground">
+                  <span>Ends:</span>
+                  <span className="text-foreground">{scheduledEnd ? format(scheduledEnd, "MMM dd, yyyy 'at' h:mm a") : "No end time"}</span>
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-muted-foreground">No schedule configured</p>
+              <p className="text-sm text-muted-foreground pl-6">No schedule configured</p>
             )}
           </div>
 
           {/* Access Summary */}
-          <div className="rounded-lg border p-4 space-y-3">
-            <div className="flex items-center justify-between">
+          <div className="rounded-lg border p-3">
+            <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
-                <Shield className="size-5 text-muted-foreground" />
-                <h3 className="font-medium">Access Control</h3>
+                <Shield className="size-4 text-muted-foreground" />
+                <h3 className="font-medium text-sm">Access Control</h3>
               </div>
               <Link
                 to="/app/tests/$testId/access"
                 params={{ testId }}
-                className="text-sm text-primary hover:underline flex items-center gap-1"
+                className="text-xs text-primary hover:underline flex items-center gap-1"
                 onClick={() => setReviewOpen(false)}
               >
                 Edit
                 <ChevronRight className="size-3" />
               </Link>
             </div>
-            <div className="space-y-2 text-sm">
-              <div className="flex items-center justify-between">
+            <div className="flex items-center gap-6 text-sm pl-6">
+              <div className="flex items-center gap-1.5">
                 <span className="text-muted-foreground">Type:</span>
                 <span className="capitalize">{accessType}</span>
               </div>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center gap-1.5">
                 <span className="text-muted-foreground">Password:</span>
-                <div className="flex items-center gap-1">
-                  {hasPassword && <Lock className="size-3" />}
-                  <span>{hasPassword ? "Required" : "None"}</span>
-                </div>
+                <span>{hasPassword ? "Required" : "None"}</span>
               </div>
             </div>
           </div>

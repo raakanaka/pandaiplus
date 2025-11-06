@@ -46,6 +46,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StartTestDialog } from "./start-test-dialog";
 import { TestStatusBadge } from "./test-status-badge";
@@ -73,6 +74,7 @@ export default function TestDetailsLayout() {
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedEmbed, setCopiedEmbed] = useState(false);
   const [isStopping, setIsStopping] = useState(false);
+  const [stopReason, setStopReason] = useState("");
 
   // Mutations
   const stopTest = useMutation(api.organizer.test.stopTest);
@@ -119,8 +121,12 @@ export default function TestDetailsLayout() {
 
     setIsStopping(true);
     try {
-      await stopTest({ testId: test._id });
+      await stopTest({
+        testId: test._id,
+        reason: stopReason.trim() || undefined
+      });
       toast.success(isTestActive ? "Test stopped successfully" : "Schedule cancelled");
+      setStopReason(""); // Clear the reason after successful stop
     } catch (error) {
       const errorMessage = getErrorMessage(error, "Failed to stop test");
       toast.error(errorMessage);
@@ -253,8 +259,24 @@ export default function TestDetailsLayout() {
                     This will cancel the scheduled test. The test will return to draft mode and will not start at the scheduled time.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
+                <div className="py-4">
+                  <Label htmlFor="cancel-reason" className="text-sm font-medium">
+                    Reason (Optional)
+                  </Label>
+                  <Textarea
+                    id="cancel-reason"
+                    placeholder="Why are you cancelling this test?"
+                    value={stopReason}
+                    onChange={(e) => setStopReason(e.target.value)}
+                    className="mt-2"
+                    rows={3}
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    This helps track why tests are cancelled
+                  </p>
+                </div>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel onClick={() => setStopReason("")}>Cancel</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={handleStopTest}
                     className={cn(buttonVariants({ variant: "destructive" }))}
@@ -285,8 +307,24 @@ export default function TestDetailsLayout() {
                     This will immediately stop the test and prevent any new participants from joining. Participants currently taking the test will be able to finish their attempt.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
+                <div className="py-4">
+                  <Label htmlFor="stop-reason" className="text-sm font-medium">
+                    Reason (Optional)
+                  </Label>
+                  <Textarea
+                    id="stop-reason"
+                    placeholder="Why are you stopping this test?"
+                    value={stopReason}
+                    onChange={(e) => setStopReason(e.target.value)}
+                    className="mt-2"
+                    rows={3}
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    This helps track why tests are stopped
+                  </p>
+                </div>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel onClick={() => setStopReason("")}>Cancel</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={handleStopTest}
                     className={cn(buttonVariants({ variant: "destructive" }))}

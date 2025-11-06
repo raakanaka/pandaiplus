@@ -14,6 +14,7 @@ import { AnimatePresence } from "motion/react";
 import SectionDropdown from "./section-dropdown";
 import QuestionCard from "./question-card";
 import ManagementDialogs from "./management-dialogs";
+import { getErrorMessage } from "@/lib/utils";
 
 export default function QuestionsPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
@@ -68,6 +69,7 @@ export default function QuestionsPage() {
   const [editingSectionId, setEditingSectionId] =
     useState<Id<"testSection"> | null>(null);
   const [editingSectionTitle, setEditingSectionTitle] = useState("");
+  const [editingSectionDuration, setEditingSectionDuration] = useState<number | undefined>(undefined);
   const [isReorderingMode, setIsReorderingMode] = useState(false);
 
   // Section handlers
@@ -110,10 +112,12 @@ export default function QuestionsPage() {
 
   const handleEditSection = (
     sectionId: Id<"testSection">,
-    currentTitle: string
+    currentTitle: string,
+    currentDuration?: number
   ) => {
     setEditingSectionId(sectionId);
     setEditingSectionTitle(currentTitle);
+    setEditingSectionDuration(currentDuration);
   };
 
   const handleSaveSection = async () => {
@@ -122,13 +126,18 @@ export default function QuestionsPage() {
     try {
       await updateSection({
         sectionId: editingSectionId,
-        data: { title: editingSectionTitle },
+        data: {
+          title: editingSectionTitle,
+          duration: editingSectionDuration
+        },
       });
       toast.success("Section updated successfully");
       setEditingSectionId(null);
       setEditingSectionTitle("");
+      setEditingSectionDuration(undefined);
     } catch (error) {
-      toast.error("Failed to update section");
+      const errorMessage = getErrorMessage(error, "Failed to update section");
+      toast.error(errorMessage);
       console.error(error);
     }
   };
@@ -333,11 +342,14 @@ export default function QuestionsPage() {
       <ManagementDialogs
         editingSectionId={editingSectionId}
         editingSectionTitle={editingSectionTitle}
+        editingSectionDuration={editingSectionDuration}
         onEditingSectionTitleChange={setEditingSectionTitle}
+        onEditingSectionDurationChange={setEditingSectionDuration}
         onSaveSection={handleSaveSection}
         onCancelEditSection={() => {
           setEditingSectionId(null);
           setEditingSectionTitle("");
+          setEditingSectionDuration(undefined);
         }}
         selectedSectionToDelete={selectedSectionToDelete}
         onConfirmDeleteSection={handleDeleteSection}

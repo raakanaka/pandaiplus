@@ -20,8 +20,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Clock, Calendar, Check, Trash2 } from "lucide-react";
-import { cn, getErrorMessage } from "@/lib/utils";
+import { Trash2 } from "lucide-react";
+import { getErrorMessage } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useMutation } from "convex/react";
@@ -74,9 +74,8 @@ export default function SettingsPage() {
   });
 
   // Separate form for Test Configuration
-  const configForm = useForm<Pick<DataModel["test"]["document"], "type" | "showResultImmediately">>({
+  const configForm = useForm<Pick<DataModel["test"]["document"], "showResultImmediately">>({
     defaultValues: {
-      type: test?.type || "self-paced",
       showResultImmediately: test?.showResultImmediately ?? true,
     },
   });
@@ -88,12 +87,11 @@ export default function SettingsPage() {
         description: test.description || "",
       });
       configForm.reset({
-        type: test.type,
         showResultImmediately: test.showResultImmediately,
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [test?._id, test?.title, test?.description, test?.type, test?.showResultImmediately]);
+  }, [test?._id, test?.title, test?.description, test?.showResultImmediately]);
 
   // Check if Basic Information fields are dirty
   const isBasicInfoDirty = basicInfoForm.formState.isDirty;
@@ -114,7 +112,6 @@ export default function SettingsPage() {
           access: test.access,
           showResultImmediately: test.showResultImmediately,
           isPublished: test.isPublished,
-          type: test.type,
         },
       });
       // Reset form to mark as not dirty after successful save
@@ -127,14 +124,13 @@ export default function SettingsPage() {
     }
   };
 
-  const onSubmitConfig = async (data: Pick<DataModel["test"]["document"], "type" | "showResultImmediately">) => {
+  const onSubmitConfig = async (data: Pick<DataModel["test"]["document"], "showResultImmediately">) => {
     if (!test?._id) return;
 
     try {
       await updateTest({
         testId: test._id,
         data: {
-          type: data.type,
           showResultImmediately: data.showResultImmediately,
           // Keep existing values for other fields
           title: test.title,
@@ -269,78 +265,6 @@ export default function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label>Test Type</Label>
-                <Controller
-                  name="type"
-                  control={configForm.control}
-                  render={({ field }) => (
-                    <div className="grid grid-cols-2 gap-3">
-                      {/* Flexible (Self-Paced) */}
-                      <button
-                        type="button"
-                        onClick={() => field.onChange("self-paced")}
-                        className={cn(
-                          "relative p-3 rounded-lg border-2 text-left bg-background",
-                          field.value === "self-paced"
-                            ? "border-primary"
-                            : "border-border hover:border-primary/50"
-                        )}
-                      >
-                        {field.value === "self-paced" && (
-                          <div className="absolute top-2 right-2">
-                            <Check className="size-4" />
-                          </div>
-                        )}
-                        <div className="flex gap-3">
-                          <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-muted">
-                            <Clock className="size-6" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="font-medium text-base mb-0.5">Flexible</div>
-                            <div className="text-sm line-clamp-1 text-muted-foreground">
-                              Start anytime within schedule window
-                            </div>
-                          </div>
-                        </div>
-                      </button>
-
-                      {/* Scheduled (Live) */}
-                      <button
-                        type="button"
-                        onClick={() => field.onChange("live")}
-                        className={cn(
-                          "relative p-3 rounded-lg border-2 text-left bg-background",
-                          field.value === "live"
-                            ? "border-primary"
-                            : "border-border hover:border-primary/50"
-                        )}
-                      >
-                        {field.value === "live" && (
-                          <div className="absolute top-2 right-2">
-                            <Check className="size-4" />
-                          </div>
-                        )}
-                        <div className="flex gap-3">
-                          <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-muted">
-                            <Calendar className="size-6" />
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="font-medium text-base mb-0.5">Scheduled</div>
-                            <div className="text-sm line-clamp-1 text-muted-foreground">
-                              Everyone starts at the same time
-                            </div>
-                          </div>
-                        </div>
-                      </button>
-                    </div>
-                  )}
-                />
-                <p className="text-xs text-muted-foreground">
-                  Both test types can have schedule windows to control when the test is available and when it starts.
-                </p>
-              </div>
-
               <div className="space-y-2">
                 <Label htmlFor="showResultImmediately">Show Results</Label>
                 <Controller

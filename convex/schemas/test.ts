@@ -3,7 +3,7 @@ import { v } from "convex/values";
 
 export const test = defineTable({
   title: v.string(),
-  type: v.union(v.literal("live"), v.literal("self-paced")),
+  type: v.optional(v.union(v.literal("live"), v.literal("self-paced"))), // Deprecated - kept for backward compatibility
   access: v.union(v.literal("public"), v.literal("private")),
   organizationId: v.id("organization"),
   showResultImmediately: v.boolean(),
@@ -13,7 +13,7 @@ export const test = defineTable({
   heldAt: v.optional(v.string()),
   finishedAt: v.optional(v.number()),
   deletedAt: v.optional(v.number()),
-  
+
   // Scheduling fields
   scheduledStartAt: v.optional(v.number()),
   scheduledEndAt: v.optional(v.number()),
@@ -21,6 +21,9 @@ export const test = defineTable({
   // Job IDs for cancellation
   activationJobId: v.optional(v.id("_scheduled_functions")),
   finishJobId: v.optional(v.id("_scheduled_functions")),
+
+  // Stop/Cancel reason
+  stoppedReason: v.optional(v.string()),
 
   // Access control fields
   password: v.optional(v.string()),

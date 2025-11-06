@@ -27,6 +27,7 @@ type Section = {
   _id: Id<"testSection">;
   title: string | null;
   order: number;
+  duration?: number;
 };
 
 interface SectionDropdownProps {
@@ -34,7 +35,7 @@ interface SectionDropdownProps {
   selectedSectionId: Id<"testSection"> | undefined;
   isReorderingMode: boolean;
   onAddSection: () => void;
-  onEditSection: (sectionId: Id<"testSection">, currentTitle: string) => void;
+  onEditSection: (sectionId: Id<"testSection">, currentTitle: string, currentDuration?: number) => void;
   onDeleteSection: (sectionId: Id<"testSection">) => void;
   onMoveSectionUp: (index: number) => void;
   onMoveSectionDown: (index: number) => void;
@@ -174,7 +175,8 @@ export default function SectionDropdown({
                                 e.stopPropagation();
                                 onEditSection(
                                   section._id,
-                                  section.title || ""
+                                  section.title || "",
+                                  section.duration
                                 );
                               }}
                             >

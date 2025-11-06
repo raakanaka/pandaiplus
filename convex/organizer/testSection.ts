@@ -109,9 +109,55 @@ export const update = mutation({
     sectionId: v.id("testSection"),
     data: v.object({
       title: v.string(),
+      duration: v.optional(v.number()),
     }),
   },
   handler: async (ctx, args) => {
+    // Validate duration if provided
+    if (args.data.duration !== undefined) {
+      if (args.data.duration < 0) {
+        throw new ConvexError({ message: "Duration must be a positive number" });
+      }
+
+      // Get the section and test to validate against test window
+      const section = await ctx.db.get(args.sectionId);
+      if (!section) {
+        throw new ConvexError({ message: "Section not found" });
+      }
+
+      const test = await ctx.db.get(section.testId);
+      if (!test) {
+        throw new ConvexError({ message: "Test not found" });
+      }
+
+      // If test has a scheduled time window, validate total duration
+      if (test.scheduledStartAt && test.scheduledEndAt) {
+        const testWindowMinutes = Math.floor((test.scheduledEndAt - test.scheduledStartAt) / (1000 * 60));
+
+        // Get all sections for this test
+        const allSections = await ctx.db
+          .query("testSection")
+          .withIndex("by_test_id", (q) => q.eq("testId", section.testId))
+          .filter((q) => q.lte(q.field("deletedAt"), 0))
+          .collect();
+
+        // Calculate total duration including the update
+        const totalDuration = allSections.reduce((sum, s) => {
+          if (s._id === args.sectionId) {
+            // Use the new duration for the section being updated
+            return sum + (args.data.duration || 0);
+          }
+          return sum + (s.duration || 0);
+        }, 0);
+
+        if (totalDuration > testWindowMinutes) {
+          throw new ConvexError({
+            message: `Total section duration (${totalDuration} min) exceeds test window (${testWindowMinutes} min). Please adjust the duration or test schedule.`
+          });
+        }
+      }
+    }
+
     await ctx.db.patch(args.sectionId, args.data);
   },
 });

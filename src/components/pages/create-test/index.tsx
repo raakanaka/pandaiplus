@@ -1,22 +1,20 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Clock, Calendar } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { api } from "@convex/_generated/api";
 import { useMutation } from "convex/react";
 import { useState } from "react";
 import { toast } from "sonner";
-
-type TestType = "live" | "self-paced";
+import { Button } from "@/components/ui/button";
+import { Loader2 } from "lucide-react";
 
 export default function CreateTestPage() {
   const navigate = useNavigate();
   const createTest = useMutation(api.organizer.test.createTest);
   const [isCreating, setIsCreating] = useState(false);
 
-  const handleCreateTest = async (type: TestType) => {
+  const handleCreateTest = async () => {
     setIsCreating(true);
     try {
-      const testId = await createTest({ type });
+      const testId = await createTest({});
       toast.success("Test created successfully");
 
       // Navigate to test details page (replace to prevent going back to create page)
@@ -39,63 +37,18 @@ export default function CreateTestPage() {
         {/* Header */}
         <div className="text-center">
           <h1 className="text-3xl font-medium mb-2">Create Test</h1>
-          <p className="text-muted-foreground">Choose your test type</p>
+          <p className="text-muted-foreground">Create a new test to start adding questions</p>
         </div>
 
-        {/* Minimal Horizontal Cards - Stacked */}
-        <div className="space-y-3">
-          {/* Flexible (Self-paced) */}
-          <button
-            type="button"
-            className={cn(
-              "group w-full p-3 rounded-lg border-2 flex gap-3 text-left",
-              "hover:border-primary",
-              "border-border bg-background",
-              "disabled:opacity-50 disabled:cursor-not-allowed"
-            )}
-            onClick={() => handleCreateTest("self-paced")}
-            disabled={isCreating}
-          >
-            <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-muted">
-              <Clock className="size-6" />
-            </div>
-            <div className="flex-1">
-              <div className="font-medium text-base mb-0.5">Flexible</div>
-              <div className="text-sm text-muted-foreground">
-                Start anytime within schedule window
-              </div>
-              <div className="text-sm text-muted-foreground/70 mt-1">
-                e.g., Hiring, Homework, Training
-              </div>
-            </div>
-          </button>
-
-          {/* Scheduled (Live) */}
-          <button
-            type="button"
-            className={cn(
-              "group w-full p-3 rounded-lg border-2 flex gap-3 text-left",
-              "hover:border-primary",
-              "border-border bg-background",
-              "disabled:opacity-50 disabled:cursor-not-allowed"
-            )}
-            onClick={() => handleCreateTest("live")}
-            disabled={isCreating}
-          >
-            <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-muted">
-              <Calendar className="size-6" />
-            </div>
-            <div className="flex-1">
-              <div className="font-medium text-base mb-0.5">Scheduled</div>
-              <div className="text-sm text-muted-foreground">
-                Everyone starts at the same time
-              </div>
-              <div className="text-sm text-muted-foreground/70 mt-1">
-                e.g., School Exam, Quiz Competition, Final Exam
-              </div>
-            </div>
-          </button>
-        </div>
+        <Button
+          onClick={handleCreateTest}
+          disabled={isCreating}
+          size="lg"
+          className="w-full"
+        >
+          {isCreating && <Loader2 className="size-4 animate-spin" />}
+          Create Test
+        </Button>
       </div>
     </div>
   );

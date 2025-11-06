@@ -14,7 +14,6 @@ import {
   LockIcon,
   BarChart3
 } from "lucide-react";
-import { testTypeFormatter } from "@/lib/test-type-formatter";
 import LoadingScreen from "@/components/shared/loading-screen";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -109,7 +108,6 @@ const QuickInfo = ({ test }: { test: DataModel["test"]["document"] }) => {
             Test Finished
           </Badge>
         ) : null}
-        <Badge variant={"secondary"}>{testTypeFormatter(test.type)}</Badge>
         {testSections && testSections?.length > 1 ? (
           <Badge variant={"secondary"}>
             <FileSearch className="h-4 w-4 text-muted-foreground" />

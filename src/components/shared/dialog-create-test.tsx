@@ -1,5 +1,5 @@
 ;
-import { ArrowRight, CheckCircle, Loader2, LockIcon, PlusCircle } from "lucide-react";
+import { ArrowRight, Loader2, PlusCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,9 +11,6 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useState } from "react";
-import { Card } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
@@ -29,7 +26,7 @@ const DialogCreateTest = () => {
   const onCreateNewTest = async () => {
     try {
       setIsPending(true);
-      const test = await createTest({ type: "self-paced" });
+      const test = await createTest({});
       if (!test) {
         toast.error("Failed to create test");
         return;
@@ -57,29 +54,9 @@ const DialogCreateTest = () => {
         <DialogHeader>
           <DialogTitle>Create Test</DialogTitle>
           <DialogDescription>
-            Choose the type of test you want to create
+            Create a new test to start adding questions
           </DialogDescription>
         </DialogHeader>
-        <Card className="p-4  ring-2 ring-offset-2">
-          <div className="flex flex-row items-start justify-between">
-            <h1>Flexible Test</h1>
-            <CheckCircle size={20} />
-          </div>
-          <Label className="text-sm">
-            Participants can start the test anytime within the schedule window.
-          </Label>
-        </Card>
-        <Card className="p-4 opacity-80">
-          <div className="flex flex-row items-start justify-between">
-            <h1>Scheduled Test</h1>
-            <Badge variant={"secondary"}>
-              <LockIcon /> Coming Soon
-            </Badge>
-          </div>
-          <Label className="text-sm">
-            All participants start the test at the same time.
-          </Label>
-        </Card>
         <DialogFooter>
           <Button variant={"secondary"} onClick={onBack}>
             Back

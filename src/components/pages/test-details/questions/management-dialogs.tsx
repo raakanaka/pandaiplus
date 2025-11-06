@@ -25,7 +25,9 @@ interface ManagementDialogsProps {
   // Edit Section Dialog
   editingSectionId: Id<"testSection"> | null;
   editingSectionTitle: string;
+  editingSectionDuration: number | undefined;
   onEditingSectionTitleChange: (title: string) => void;
+  onEditingSectionDurationChange: (duration: number | undefined) => void;
   onSaveSection: () => void;
   onCancelEditSection: () => void;
 
@@ -44,7 +46,9 @@ interface ManagementDialogsProps {
 export default function ManagementDialogs({
   editingSectionId,
   editingSectionTitle,
+  editingSectionDuration,
   onEditingSectionTitleChange,
+  onEditingSectionDurationChange,
   onSaveSection,
   onCancelEditSection,
   selectedSectionToDelete,
@@ -67,7 +71,7 @@ export default function ManagementDialogs({
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Edit Section</DialogTitle>
-            <DialogDescription>Update the section title</DialogDescription>
+            <DialogDescription>Update the section title and duration</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             <div className="space-y-2">
@@ -83,6 +87,38 @@ export default function ManagementDialogs({
                   }
                 }}
               />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="section-duration">
+                Duration (minutes)
+                <span className="text-xs text-muted-foreground ml-2">Optional - Max time limit for this section</span>
+              </Label>
+              <Input
+                id="section-duration"
+                type="number"
+                min="0"
+                value={editingSectionDuration ?? ""}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  if (value === "") {
+                    onEditingSectionDurationChange(undefined);
+                  } else {
+                    const numValue = parseInt(value);
+                    if (!isNaN(numValue) && numValue >= 0) {
+                      onEditingSectionDurationChange(numValue);
+                    }
+                  }
+                }}
+                placeholder="Leave empty for no time limit"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    onSaveSection();
+                  }
+                }}
+              />
+              <p className="text-xs text-muted-foreground">
+                Leave empty if you don't want to set a time limit for this section
+              </p>
             </div>
           </div>
           <DialogFooter>

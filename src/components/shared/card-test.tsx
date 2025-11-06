@@ -1,7 +1,6 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { testTypeFormatter } from "@/lib/test-type-formatter";
 import type { DataModel } from "@convex/_generated/dataModel";
 import { Link } from "@tanstack/react-router";
 import dayjs from "dayjs";
@@ -17,7 +16,6 @@ import {
 
 dayjs.extend(relativeTime);
 import DialogDeleteTest from "./dialog-delete-test";
-import { Label } from "../ui/label";
 
 const CardTest = ({ data }: { data: DataModel["test"]["document"] }) => {
   const now = Date.now();
@@ -96,17 +94,6 @@ const CardTest = ({ data }: { data: DataModel["test"]["document"] }) => {
       </div>
 
       <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground">
-        <div className="flex flex-wrap items-center gap-2">
-          <Label>
-            {testTypeFormatter(data.type)}
-          </Label>
-          {/* {Number(data.duration || "0") > 0 ? (
-              <Badge variant={"secondary"}>
-                <Clock size={14} />
-                <span>{`${data.duration}m`}</span>
-              </Badge>
-            ) : null} */}
-        </div>
         <div className="flex items-center gap-1">
           <CircleUserIcon size={14} />
           <span>{data.access === "public" ? "Public" : `Private`}</span>

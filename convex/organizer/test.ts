@@ -5,10 +5,8 @@ import { type Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 
 export const createTest = mutation({
-  args: {
-    type: v.union(v.literal("live"), v.literal("self-paced")),
-  },
-  handler: async (ctx, args) => {
+  args: {},
+  handler: async (ctx) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
       throw new ConvexError({ message: "User not found" });
@@ -32,7 +30,6 @@ export const createTest = mutation({
       organizationId,
       isPublished: false,
       showResultImmediately: false,
-      type: args.type,
     });
 
     await ctx.db.insert("testSection", {
@@ -128,7 +125,6 @@ export const updateTest = mutation({
       access: v.union(v.literal("public"), v.literal("private")),
       showResultImmediately: v.boolean(),
       isPublished: v.boolean(),
-      type: v.union(v.literal("live"), v.literal("self-paced")),
       description: v.optional(v.string()),
       finishedAt: v.optional(v.number()),
     }),
@@ -151,7 +147,6 @@ export const updateTest = mutation({
         access: args.data.access,
         showResultImmediately: args.data.showResultImmediately,
         isPublished: args.data.isPublished,
-        type: args.data.type,
         description: args.data.description,
         finishedAt: args.data.finishedAt,
         // Clear job IDs when cancelling jobs
@@ -164,7 +159,6 @@ export const updateTest = mutation({
         access: args.data.access,
         showResultImmediately: args.data.showResultImmediately,
         isPublished: args.data.isPublished,
-        type: args.data.type,
         description: args.data.description,
         finishedAt: args.data.finishedAt,
       });
@@ -195,10 +189,9 @@ export const duplicateTest = mutation({
       organizationId: test.organizationId,
       isPublished: false,
       showResultImmediately: test.showResultImmediately,
-      type: test.type,
       description: test.description,
-      // Note: activationJobId and finishJobId are intentionally excluded
-      // Duplicates should never inherit scheduler jobs from the original test
+      // Note: activationJobId, finishJobId, and type are intentionally excluded
+      // Duplicates should never inherit scheduler jobs or deprecated fields from the original test
     });
 
     // Duplicate the all test sections
@@ -460,6 +453,7 @@ export const updateTestSchedule = mutation({
 export const stopTest = mutation({
   args: {
     testId: v.id("test"),
+    reason: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const { isOwner, test } = await checkTestOwnership(ctx, args.testId);
@@ -485,6 +479,8 @@ export const stopTest = mutation({
       // Clear schedule times
       scheduledStartAt: undefined,
       scheduledEndAt: undefined,
+      // Save the reason if provided
+      stoppedReason: args.reason,
     });
 
     return { success: true };

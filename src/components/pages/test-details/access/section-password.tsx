@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
+import { useForm } from "react-hook-form";
 import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Copy, Dices, Shield, Check, Plus } from "lucide-react";
+import { Copy, Plus } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
@@ -22,25 +23,49 @@ type PasswordSectionProps = {
   initialPassword?: string | null;
 };
 
+type PasswordFormValues = {
+  password: string;
+};
+
+const generatePassword = () => {
+  const chars =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+  return Array.from({ length: 12 }, () =>
+    chars.charAt(Math.floor(Math.random() * chars.length)),
+  ).join("");
+};
+
 export function PasswordSection({
   testId,
   initialPassword,
 }: PasswordSectionProps) {
   const [requirePassword, setRequirePassword] = useState(!!initialPassword);
-  const [password, setPassword] = useState(initialPassword || "");
   const updateAccessSettings = useMutation(
     api.organizer.testAccess.updateAccessSettings,
   );
 
+  const {
+    register,
+    watch,
+    setValue,
+    reset,
+  } = useForm<PasswordFormValues>({
+    defaultValues: {
+      password: initialPassword || "",
+    },
+  });
+
+  const password = watch("password");
+
   useEffect(() => {
     setRequirePassword(!!initialPassword);
-    setPassword(initialPassword || "");
-  }, [initialPassword]);
+    reset({ password: initialPassword || "" });
+  }, [initialPassword, reset]);
 
   const handleToggle = async (checked: boolean) => {
     setRequirePassword(checked);
     if (!checked) {
-      setPassword("");
+      setValue("password", "");
       try {
         await updateAccessSettings({
           testId: testId as Id<"test">,
@@ -49,6 +74,19 @@ export function PasswordSection({
         toast.success("Password protection disabled");
       } catch (error: any) {
         toast.error(error.message || "Failed to disable password");
+      }
+    } else {
+      // Generate a random password when enabling for the first time
+      const generated = generatePassword();
+      setValue("password", generated);
+      try {
+        await updateAccessSettings({
+          testId: testId as Id<"test">,
+          password: generated,
+        });
+        toast.success("Password protection enabled");
+      } catch (error: any) {
+        toast.error(error.message || "Failed to enable password");
       }
     }
   };
@@ -67,12 +105,8 @@ export function PasswordSection({
   };
 
   const handleGenerate = () => {
-    const chars =
-      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
-    const generated = Array.from({ length: 12 }, () =>
-      chars.charAt(Math.floor(Math.random() * chars.length)),
-    ).join("");
-    setPassword(generated);
+    const generated = generatePassword();
+    setValue("password", generated);
   };
 
   const handleCopy = () => {
@@ -83,35 +117,17 @@ export function PasswordSection({
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle>Password Protection</CardTitle>
-          <Button
-            variant={requirePassword ? "secondary" : "default"}
-            onClick={() => handleToggle(!requirePassword)}
-          >
-            {requirePassword ? (
-              <>
-                <Check className="size-4 mr-1" />
-                Enabled
-              </>
-            ) : (
-              <>
-                <Plus className="size-4 mr-1" />
-                Enable
-              </>
-            )}
-          </Button>
-        </div>
+        <CardTitle>Password Protection</CardTitle>
         <CardDescription>Require a password to access the test</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <AnimatePresence>
-          {requirePassword && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-            >
+      <AnimatePresence>
+        {requirePassword && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+          >
+            <CardContent>
               <div onBlur={handlePasswordBlur} className="space-y-2">
                 <Label htmlFor="password">Test password</Label>
                 <div className="flex items-center gap-2 max-w-xs">
@@ -119,10 +135,15 @@ export function PasswordSection({
                     <Input
                       id="password"
                       type="text"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
                       placeholder="Enter password"
                       className="pr-10"
+                      {...register("password", {
+                        required: requirePassword,
+                        minLength: {
+                          value: 4,
+                          message: "Password must be at least 4 characters",
+                        },
+                      })}
                     />
                     {password && (
                       <Button
@@ -147,10 +168,29 @@ export function PasswordSection({
                   </Button>
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </CardContent>
+            </CardContent>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      <CardFooter className="px-6 py-4 flex justify-end gap-2">
+        {requirePassword ? (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => handleToggle(false)}
+          >
+            Disable
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            onClick={() => handleToggle(true)}
+          >
+            <Plus className="size-4 mr-1" />
+            Enable
+          </Button>
+        )}
+      </CardFooter>
     </Card>
   );
 }

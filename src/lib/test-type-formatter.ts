@@ -2,9 +2,9 @@
 export const testTypeFormatter = (type?: string) => {
   switch (type) {
     case "live":
-      return "Live test";
+      return "Scheduled";
     case "self-paced":
-      return "Self-Paced test";
+      return "Flexible";
     default:
       return "Unknown test type";
   }

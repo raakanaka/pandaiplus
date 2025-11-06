@@ -62,22 +62,22 @@ const DialogCreateTest = () => {
         </DialogHeader>
         <Card className="p-4  ring-2 ring-offset-2">
           <div className="flex flex-row items-start justify-between">
-            <h1>Self-Paced Test</h1>
+            <h1>Flexible Test</h1>
             <CheckCircle size={20} />
           </div>
           <Label className="text-sm">
-            A self-paced test is a test that you can take at your own pace.
+            Participants can start the test anytime within the schedule window.
           </Label>
         </Card>
         <Card className="p-4 opacity-80">
           <div className="flex flex-row items-start justify-between">
-            <h1>Live Test</h1>
+            <h1>Scheduled Test</h1>
             <Badge variant={"secondary"}>
               <LockIcon /> Coming Soon
             </Badge>
           </div>
           <Label className="text-sm">
-            A live test is a test that is taken at a specific time.
+            All participants start the test at the same time.
           </Label>
         </Card>
         <DialogFooter>

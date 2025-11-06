@@ -4,7 +4,6 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { AccessTypeSection } from "./section-access-type";
 import { PasswordSection } from "./section-password";
-import { SchedulingSection } from "./section-scheduling";
 import { WhitelistSection } from "./section-whitelist";
 import { RestrictionsSection } from "./section-restrictions";
 
@@ -45,12 +44,6 @@ export default function AccessPage() {
       </AccessTypeSection>
 
       <PasswordSection testId={testId} initialPassword={accessSettings.password} />
-
-      <SchedulingSection
-        testId={testId}
-        initialStartAt={accessSettings.scheduledStartAt}
-        initialEndAt={accessSettings.scheduledEndAt}
-      />
     </div>
   );
 }

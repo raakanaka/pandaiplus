@@ -17,6 +17,7 @@ type DateTimePickerProps = {
   value: Date | undefined;
   onChange: (date: Date | undefined) => void;
   className?: string;
+  minDate?: Date;
 };
 
 export function DateTimePicker({
@@ -24,8 +25,26 @@ export function DateTimePicker({
   value,
   onChange,
   className,
+  minDate,
 }: DateTimePickerProps) {
   const [open, setOpen] = useState(false);
+
+  const isToday = (date: Date) => {
+    const today = new Date();
+    return (
+      date.getDate() === today.getDate() &&
+      date.getMonth() === today.getMonth() &&
+      date.getFullYear() === today.getFullYear()
+    );
+  };
+
+  const isSameDay = (date1: Date, date2: Date) => {
+    return (
+      date1.getDate() === date2.getDate() &&
+      date1.getMonth() === date2.getMonth() &&
+      date1.getFullYear() === date2.getFullYear()
+    );
+  };
 
   function handleDateSelect(date: Date | undefined) {
     if (date) {
@@ -39,8 +58,9 @@ export function DateTimePicker({
   }
 
   function handleTimeChange(type: "hour" | "minute", timeValue: string) {
-    const currentDate = value || new Date();
-    const newDate = new Date(currentDate);
+    if (!value) return; // Require date selection first
+
+    const newDate = new Date(value);
 
     if (type === "hour") {
       newDate.setHours(parseInt(timeValue, 10));
@@ -50,6 +70,26 @@ export function DateTimePicker({
 
     onChange(newDate);
   }
+
+  const isTimeDisabled = (hour: number, minute?: number) => {
+    if (!value || !minDate) return false;
+
+    // Check if selected date is the same as minDate
+    if (isSameDay(value, minDate)) {
+      const now = new Date();
+      if (minute !== undefined) {
+        // Checking minute
+        return (
+          hour < minDate.getHours() ||
+          (hour === minDate.getHours() && minute < minDate.getMinutes())
+        );
+      } else {
+        // Checking hour
+        return hour < minDate.getHours();
+      }
+    }
+    return false;
+  };
 
   return (
     <div className={cn("space-y-2", className)}>
@@ -77,7 +117,17 @@ export function DateTimePicker({
               mode="single"
               selected={value}
               onSelect={handleDateSelect}
-              initialFocus
+              disabled={
+                minDate
+                  ? (date) => {
+                      const minDateOnly = new Date(minDate);
+                      minDateOnly.setHours(0, 0, 0, 0);
+                      const dateOnly = new Date(date);
+                      dateOnly.setHours(0, 0, 0, 0);
+                      return dateOnly < minDateOnly;
+                    }
+                  : undefined
+              }
             />
             <div className="flex flex-col sm:flex-row sm:h-[300px] divide-y sm:divide-y-0 sm:divide-x">
               <ScrollArea className="w-64 sm:w-auto">
@@ -97,6 +147,7 @@ export function DateTimePicker({
                         onClick={() =>
                           handleTimeChange("hour", hour.toString())
                         }
+                        disabled={!value || isTimeDisabled(hour)}
                         type="button"
                       >
                         {hour}
@@ -119,6 +170,9 @@ export function DateTimePicker({
                       className="sm:w-full shrink-0 aspect-square"
                       onClick={() =>
                         handleTimeChange("minute", minute.toString())
+                      }
+                      disabled={
+                        !value || isTimeDisabled(value.getHours(), minute)
                       }
                       type="button"
                     >

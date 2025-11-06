@@ -75,8 +75,7 @@ export default function QuestionCard({
         y: { duration: 0.2 },
       }}
       className={cn(
-        "pb-6 pt-6 group active:opacity-70 cursor-default transition-opacity text-start",
-        index === 0 ? "pt-0" : ""
+        "p-4 rounded-xs group border active:opacity-70 cursor-default transition-opacity text-start"
       )}
     >
       {/* Question Header */}

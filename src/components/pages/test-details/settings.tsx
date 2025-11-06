@@ -31,6 +31,7 @@ import type { DataModel, Id } from "@convex/_generated/dataModel";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { Editor } from "@/components/shared/editor/editor";
 import { toast } from "sonner";
+import { SchedulingSection } from "./access/section-scheduling";
 
 export default function SettingsPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
@@ -38,6 +39,10 @@ export default function SettingsPage() {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   const test = useQuery(api.organizer.test.getTestById, {
+    testId: testId as Id<"test">,
+  });
+
+  const accessSettings = useQuery(api.organizer.testAccess.getAccessSettings, {
     testId: testId as Id<"test">,
   });
 
@@ -60,31 +65,42 @@ export default function SettingsPage() {
 
   const deleteTest = useMutation(api.organizer.test.deleteTest);
 
-  const {
-    reset,
-    control,
-    formState: { dirtyFields },
-    handleSubmit,
-  } = useForm<DataModel["test"]["document"]>({
-    defaultValues: test || undefined,
+  // Separate form for Basic Information
+  const basicInfoForm = useForm<Pick<DataModel["test"]["document"], "title" | "description">>({
+    defaultValues: {
+      title: test?.title || "",
+      description: test?.description || "",
+    },
+  });
+
+  // Separate form for Test Configuration
+  const configForm = useForm<Pick<DataModel["test"]["document"], "type" | "showResultImmediately">>({
+    defaultValues: {
+      type: test?.type || "self-paced",
+      showResultImmediately: test?.showResultImmediately ?? true,
+    },
   });
 
   useEffect(() => {
     if (test) {
-      reset(test, { keepDefaultValues: false });
+      basicInfoForm.reset({
+        title: test.title,
+        description: test.description || "",
+      });
+      configForm.reset({
+        type: test.type,
+        showResultImmediately: test.showResultImmediately,
+      });
     }
-  }, [test, reset]);
+  }, [test, basicInfoForm, configForm]);
 
   // Check if Basic Information fields are dirty
-  const isBasicInfoDirty = !!(dirtyFields.title || dirtyFields.description);
+  const isBasicInfoDirty = basicInfoForm.formState.isDirty;
 
   // Check if Test Configuration fields are dirty
-  const isConfigDirty = !!(
-    dirtyFields.type ||
-    dirtyFields.showResultImmediately
-  );
+  const isConfigDirty = configForm.formState.isDirty;
 
-  const onSubmitBasicInfo = async (data: DataModel["test"]["document"]) => {
+  const onSubmitBasicInfo = async (data: Pick<DataModel["test"]["document"], "title" | "description">) => {
     if (!test?._id) return;
 
     try {
@@ -100,6 +116,8 @@ export default function SettingsPage() {
           type: test.type,
         },
       });
+      // Reset form to mark as not dirty after successful save
+      basicInfoForm.reset(data);
       toast.success("Basic information updated successfully");
     } catch (error) {
       toast.error("Failed to update basic information");
@@ -107,7 +125,7 @@ export default function SettingsPage() {
     }
   };
 
-  const onSubmitConfig = async (data: DataModel["test"]["document"]) => {
+  const onSubmitConfig = async (data: Pick<DataModel["test"]["document"], "type" | "showResultImmediately">) => {
     if (!test?._id) return;
 
     try {
@@ -123,6 +141,8 @@ export default function SettingsPage() {
           access: test.access,
         },
       });
+      // Reset form to mark as not dirty after successful save
+      configForm.reset(data);
       toast.success("Test configuration updated successfully");
     } catch (error) {
       toast.error("Failed to update test configuration");
@@ -168,7 +188,7 @@ export default function SettingsPage() {
     <div className="pb-20">
       <div className="flex flex-col gap-6">
         {/* Basic Information */}
-        <form onSubmit={handleSubmit(onSubmitBasicInfo)}>
+        <form onSubmit={basicInfoForm.handleSubmit(onSubmitBasicInfo)}>
           <Card>
             <CardHeader>
               <CardTitle>Basic Information</CardTitle>
@@ -181,7 +201,7 @@ export default function SettingsPage() {
                 <Label htmlFor="title">Test Title</Label>
                 <Controller
                   name="title"
-                  control={control}
+                  control={basicInfoForm.control}
                   rules={{
                     required: "Test title is required",
                     minLength: {
@@ -211,7 +231,7 @@ export default function SettingsPage() {
                 <Label htmlFor="description">Description</Label>
                 <Controller
                   name="description"
-                  control={control}
+                  control={basicInfoForm.control}
                   render={({ field }) => (
                     <Editor
                       placeholder="Enter test description (optional)"
@@ -223,7 +243,7 @@ export default function SettingsPage() {
                 />
               </div>
             </CardContent>
-            <CardFooter className="border-t px-6 py-4 flex justify-end">
+            <CardFooter className="px-6 py-4 flex justify-end">
               <Button
                 disabled={!isBasicInfoDirty}
                 type="submit"
@@ -236,7 +256,7 @@ export default function SettingsPage() {
         </form>
 
         {/* Test Configuration */}
-        <form onSubmit={handleSubmit(onSubmitConfig)}>
+        <form onSubmit={configForm.handleSubmit(onSubmitConfig)}>
           <Card>
             <CardHeader>
               <CardTitle>Test Configuration</CardTitle>
@@ -249,17 +269,17 @@ export default function SettingsPage() {
                 <Label>Test Type</Label>
                 <Controller
                   name="type"
-                  control={control}
+                  control={configForm.control}
                   render={({ field }) => (
                     <div className="grid grid-cols-2 gap-3">
-                      {/* Self-Paced */}
+                      {/* Flexible (Self-Paced) */}
                       <button
                         type="button"
                         onClick={() => field.onChange("self-paced")}
                         className={cn(
-                          "relative p-3 rounded-lg border-2 text-left",
+                          "relative p-3 rounded-lg border-2 text-left bg-background",
                           field.value === "self-paced"
-                            ? "border-primary bg-primary text-primary-foreground"
+                            ? "border-primary"
                             : "border-border hover:border-primary/50"
                         )}
                       >
@@ -268,33 +288,27 @@ export default function SettingsPage() {
                             <Check className="size-4" />
                           </div>
                         )}
-                        <div className="flex items-start gap-3">
-                          <div className={cn(
-                            "w-10 h-10 rounded-lg flex items-center justify-center shrink-0",
-                            field.value === "self-paced" ? "bg-primary-foreground/10" : "bg-muted"
-                          )}>
-                            <Clock className="size-5" />
+                        <div className="flex gap-3">
+                          <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-muted">
+                            <Clock className="size-6" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="font-medium text-sm mb-0.5">Self-paced</div>
-                            <div className={cn(
-                              "text-xs line-clamp-1",
-                              field.value === "self-paced" ? "text-primary-foreground/80" : "text-muted-foreground"
-                            )}>
-                              Participants take test anytime
+                            <div className="font-medium text-base mb-0.5">Flexible</div>
+                            <div className="text-sm line-clamp-1 text-muted-foreground">
+                              Start anytime within schedule window
                             </div>
                           </div>
                         </div>
                       </button>
 
-                      {/* Live */}
+                      {/* Scheduled (Live) */}
                       <button
                         type="button"
                         onClick={() => field.onChange("live")}
                         className={cn(
-                          "relative p-3 rounded-lg border-2 text-left",
+                          "relative p-3 rounded-lg border-2 text-left bg-background",
                           field.value === "live"
-                            ? "border-primary bg-primary text-primary-foreground"
+                            ? "border-primary"
                             : "border-border hover:border-primary/50"
                         )}
                       >
@@ -303,20 +317,14 @@ export default function SettingsPage() {
                             <Check className="size-4" />
                           </div>
                         )}
-                        <div className="flex items-start gap-3">
-                          <div className={cn(
-                            "w-10 h-10 rounded-lg flex items-center justify-center shrink-0",
-                            field.value === "live" ? "bg-primary-foreground/10" : "bg-muted"
-                          )}>
-                            <Calendar className="size-5" />
+                        <div className="flex gap-3">
+                          <div className="w-10 h-10 rounded-lg flex items-center justify-center shrink-0 bg-muted">
+                            <Calendar className="size-6" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="font-medium text-sm mb-0.5">Live</div>
-                            <div className={cn(
-                              "text-xs line-clamp-1",
-                              field.value === "live" ? "text-primary-foreground/80" : "text-muted-foreground"
-                            )}>
-                              Scheduled time for everyone
+                            <div className="font-medium text-base mb-0.5">Scheduled</div>
+                            <div className="text-sm line-clamp-1 text-muted-foreground">
+                              Everyone starts at the same time
                             </div>
                           </div>
                         </div>
@@ -324,13 +332,16 @@ export default function SettingsPage() {
                     </div>
                   )}
                 />
+                <p className="text-xs text-muted-foreground">
+                  Both test types can have schedule windows to control when the test is available and when it starts.
+                </p>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="showResultImmediately">Show Results</Label>
                 <Controller
                   name="showResultImmediately"
-                  control={control}
+                  control={configForm.control}
                   render={({ field }) => (
                     <Select
                       value={field.value ? "true" : "false"}
@@ -351,7 +362,7 @@ export default function SettingsPage() {
                 </p>
               </div>
             </CardContent>
-            <CardFooter className="border-t px-6 py-4 flex justify-end">
+            <CardFooter className="px-6 py-4 flex justify-end">
               <Button
                 disabled={!isConfigDirty}
                 type="submit"
@@ -362,6 +373,15 @@ export default function SettingsPage() {
             </CardFooter>
           </Card>
         </form>
+
+        {/* Test Scheduling */}
+        {accessSettings && (
+          <SchedulingSection
+            testId={testId}
+            initialStartAt={accessSettings.scheduledStartAt}
+            initialEndAt={accessSettings.scheduledEndAt}
+          />
+        )}
 
         {/* Danger Zone */}
         <Card className="border-destructive">

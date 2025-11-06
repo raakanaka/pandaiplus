@@ -1,5 +1,3 @@
-;
-
 import { cn } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
 
@@ -16,7 +14,7 @@ export const LogoLink = ({ className, href = "/" }: Props) => {
   );
 };
 
-export const LogoType = ({ className }: { className?: string}) => {
+export const LogoType = ({ className }: { className?: string }) => {
   return (
     <div className={cn("font-extrabold text-primary text-xl", className)}>
       Evaly

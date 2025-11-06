@@ -1,5 +1,11 @@
 import { useEffect, useState } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Users } from "lucide-react";
@@ -14,9 +20,17 @@ type AccessTypeSectionProps = {
   children?: React.ReactNode;
 };
 
-export function AccessTypeSection({ testId, initialValue, children }: AccessTypeSectionProps) {
-  const [accessType, setAccessType] = useState<"public" | "private">(initialValue);
-  const updateAccessSettings = useMutation(api.organizer.testAccess.updateAccessSettings);
+export function AccessTypeSection({
+  testId,
+  initialValue,
+  children,
+}: AccessTypeSectionProps) {
+  const [accessType, setAccessType] = useState<"public" | "private">(
+    initialValue,
+  );
+  const updateAccessSettings = useMutation(
+    api.organizer.testAccess.updateAccessSettings,
+  );
 
   useEffect(() => {
     setAccessType(initialValue);
@@ -40,10 +54,11 @@ export function AccessTypeSection({ testId, initialValue, children }: AccessType
     <Card>
       <CardHeader>
         <div className="flex items-center gap-2">
-          <Users className="size-5" />
           <CardTitle>Who can access this test?</CardTitle>
         </div>
-        <CardDescription>Choose who is allowed to take this test</CardDescription>
+        <CardDescription>
+          Choose who is allowed to take this test
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <RadioGroup

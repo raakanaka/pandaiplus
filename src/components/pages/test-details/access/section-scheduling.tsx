@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import { Calendar as CalendarIcon, XCircle } from "lucide-react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Calendar as CalendarIcon, Check, Plus } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
@@ -17,88 +21,103 @@ type SchedulingSectionProps = {
   initialEndAt?: number;
 };
 
-export function SchedulingSection({ testId, initialStartAt, initialEndAt }: SchedulingSectionProps) {
+export function SchedulingSection({
+  testId,
+  initialStartAt,
+  initialEndAt,
+}: SchedulingSectionProps) {
   const [enabled, setEnabled] = useState(!!(initialStartAt && initialEndAt));
-  const [startDate, setStartDate] = useState<Date | undefined>(
-    initialStartAt ? new Date(initialStartAt) : undefined
+  const [startDateTime, setStartDateTime] = useState<Date | undefined>(
+    initialStartAt ? new Date(initialStartAt) : undefined,
   );
-  const [startTime, setStartTime] = useState("10:00:00");
-  const [endDate, setEndDate] = useState<Date | undefined>(
-    initialEndAt ? new Date(initialEndAt) : undefined
+  const [endDateTime, setEndDateTime] = useState<Date | undefined>(
+    initialEndAt ? new Date(initialEndAt) : undefined,
   );
-  const [endTime, setEndTime] = useState("18:00:00");
-  const [startDateOpen, setStartDateOpen] = useState(false);
-  const [endDateOpen, setEndDateOpen] = useState(false);
 
   const publishTest = useMutation(api.organizer.test.publishTest);
 
   useEffect(() => {
     if (initialStartAt && initialEndAt) {
       setEnabled(true);
-      const start = new Date(initialStartAt);
-      const end = new Date(initialEndAt);
-      setStartDate(start);
-      setStartTime(start.toTimeString().split(" ")[0]);
-      setEndDate(end);
-      setEndTime(end.toTimeString().split(" ")[0]);
+      setStartDateTime(new Date(initialStartAt));
+      setEndDateTime(new Date(initialEndAt));
     }
   }, [initialStartAt, initialEndAt]);
 
   const handleSave = async () => {
-    if (!startDate || !endDate) return;
+    if (!startDateTime || !endDateTime) {
+      toast.error("Please select both start and end dates");
+      return;
+    }
 
-    const [sH, sM, sS] = startTime.split(":");
-    const start = new Date(startDate);
-    start.setHours(parseInt(sH), parseInt(sM), parseInt(sS || "0"));
+    const start = startDateTime.getTime();
+    const end = endDateTime.getTime();
 
-    const [eH, eM, eS] = endTime.split(":");
-    const end = new Date(endDate);
-    end.setHours(parseInt(eH), parseInt(eM), parseInt(eS || "0"));
+    if (end <= start) {
+      toast.error("End date must be after start date");
+      return;
+    }
 
     try {
       await publishTest({
         testId: testId as Id<"test">,
         startOption: "schedule",
-        scheduledStartAt: start.getTime(),
-        scheduledEndAt: end.getTime(),
+        scheduledStartAt: start,
+        scheduledEndAt: end,
       });
-      toast.success("Schedule saved");
+      toast.success("Schedule saved successfully");
     } catch (error: any) {
       toast.error(error.message || "Failed to save schedule");
     }
   };
 
-  const handleDisable = async () => {
-    setEnabled(false);
-    setStartDate(undefined);
-    setEndDate(undefined);
-    try {
-      await publishTest({
-        testId: testId as Id<"test">,
-        startOption: "now",
-        scheduledStartAt: undefined,
-        scheduledEndAt: undefined,
-      });
-      toast.success("Scheduling disabled");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to disable scheduling");
+  const handleToggle = async (checked: boolean) => {
+    setEnabled(checked);
+
+    if (!checked) {
+      // Disable scheduling
+      try {
+        await publishTest({
+          testId: testId as Id<"test">,
+          startOption: "now",
+          scheduledStartAt: undefined,
+          scheduledEndAt: undefined,
+        });
+        setStartDateTime(undefined);
+        setEndDateTime(undefined);
+        toast.success("Scheduling disabled");
+      } catch (error: any) {
+        toast.error(error.message || "Failed to disable scheduling");
+        setEnabled(true); // Revert on error
+      }
     }
   };
 
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center gap-2">
-          <CalendarIcon className="size-5" />
+        <div className="flex items-center justify-between">
           <CardTitle>Test Scheduling</CardTitle>
+          <Button
+            variant={enabled ? "secondary" : "default"}
+            onClick={() => handleToggle(!enabled)}
+          >
+            {enabled ? (
+              <>
+                <Check className="size-4 mr-1" />
+                Enabled
+              </>
+            ) : (
+              <>
+                <Plus className="size-4 mr-1" />
+                Enable
+              </>
+            )}
+          </Button>
         </div>
         <CardDescription>Set when the test should be available</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex items-center justify-between">
-          <Label htmlFor="enable-scheduling">Enable scheduling</Label>
-          <Switch id="enable-scheduling" checked={enabled} onCheckedChange={setEnabled} />
-        </div>
         <AnimatePresence>
           {enabled && (
             <motion.div
@@ -109,31 +128,21 @@ export function SchedulingSection({ testId, initialStartAt, initialEndAt }: Sche
             >
               <DateTimePicker
                 label="Start Date & Time"
-                date={startDate}
-                time={startTime}
-                datePickerOpen={startDateOpen}
-                onDateChange={setStartDate}
-                onTimeChange={setStartTime}
-                onDatePickerOpenChange={setStartDateOpen}
+                value={startDateTime}
+                onChange={setStartDateTime}
               />
               <DateTimePicker
                 label="End Date & Time"
-                date={endDate}
-                time={endTime}
-                datePickerOpen={endDateOpen}
-                onDateChange={setEndDate}
-                onTimeChange={setEndTime}
-                onDatePickerOpenChange={setEndDateOpen}
+                value={endDateTime}
+                onChange={setEndDateTime}
               />
-              <div className="flex gap-2">
-                <Button onClick={handleSave} disabled={!startDate || !endDate} className="flex-1">
-                  Save Schedule
-                </Button>
-                <Button variant="outline" onClick={handleDisable} className="flex-1">
-                  <XCircle className="mr-2 size-4" />
-                  Disable
-                </Button>
-              </div>
+              <Button
+                onClick={handleSave}
+                disabled={!startDateTime || !endDateTime}
+                className="w-full"
+              >
+                Save Schedule
+              </Button>
             </motion.div>
           )}
         </AnimatePresence>

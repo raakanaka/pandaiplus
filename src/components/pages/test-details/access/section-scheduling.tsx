@@ -17,11 +17,13 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
 import { DateTimePicker } from "./components/date-time-picker";
+import { getErrorMessage } from "@/lib/utils";
 
 type SchedulingSectionProps = {
   testId: string;
   initialStartAt?: number;
   initialEndAt?: number;
+  isPublished?: boolean;
 };
 
 type SchedulingFormValues = {
@@ -33,6 +35,7 @@ export function SchedulingSection({
   testId,
   initialStartAt,
   initialEndAt,
+  isPublished = false,
 }: SchedulingSectionProps) {
   const [enabled, setEnabled] = useState(!!(initialStartAt && initialEndAt));
   const publishTest = useMutation(api.organizer.test.publishTest);
@@ -43,7 +46,7 @@ export function SchedulingSection({
     reset,
     watch,
     setValue,
-    formState: { errors, isDirty, isValid },
+    formState: { isDirty, isValid },
   } = useForm<SchedulingFormValues>({
     defaultValues: {
       startDateTime: initialStartAt ? new Date(initialStartAt) : undefined,
@@ -72,8 +75,16 @@ export function SchedulingSection({
         startDateTime: new Date(initialStartAt),
         endDateTime: new Date(initialEndAt),
       });
+    } else if (!initialStartAt && !initialEndAt) {
+      // If schedule is cleared from backend, reset form and disable
+      setEnabled(false);
+      reset({
+        startDateTime: undefined,
+        endDateTime: undefined,
+      });
     }
-  }, [initialStartAt, initialEndAt, reset]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialStartAt, initialEndAt]);
 
   const onSubmit = async (data: SchedulingFormValues) => {
     if (!data.startDateTime || !data.endDateTime) {
@@ -99,8 +110,10 @@ export function SchedulingSection({
       // Reset form to mark as not dirty after successful save
       reset(data);
       toast.success("Schedule saved successfully");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to save schedule");
+    } catch (error) {
+      const errorMessage = getErrorMessage(error, "Failed to save schedule");
+      toast.error(errorMessage);
+      console.error("Error saving schedule:", error);
     }
   };
 
@@ -121,8 +134,10 @@ export function SchedulingSection({
           endDateTime: undefined,
         });
         toast.success("Scheduling disabled");
-      } catch (error: any) {
-        toast.error(error.message || "Failed to disable scheduling");
+      } catch (error) {
+        const errorMessage = getErrorMessage(error, "Failed to disable scheduling");
+        toast.error(errorMessage);
+        console.error("Error disabling scheduling:", error);
         setEnabled(true); // Revert on error
       }
     }
@@ -133,7 +148,12 @@ export function SchedulingSection({
       <Card>
         <CardHeader>
           <CardTitle>Test Scheduling</CardTitle>
-          <CardDescription>Set when the test should be available</CardDescription>
+          <CardDescription>
+            {isPublished
+              ? "Cannot change schedule while test is published. Cancel or stop the test first."
+              : "Set when the test should be available"
+            }
+          </CardDescription>
         </CardHeader>
         <AnimatePresence>
           {enabled && (
@@ -154,6 +174,7 @@ export function SchedulingSection({
                         value={field.value}
                         onChange={field.onChange}
                         minDate={new Date()}
+                        disabled={isPublished}
                       />
                     )}
                   />
@@ -176,6 +197,7 @@ export function SchedulingSection({
                         value={field.value}
                         onChange={field.onChange}
                         minDate={startDateTime || new Date()}
+                        disabled={isPublished}
                       />
                     )}
                   />
@@ -189,7 +211,7 @@ export function SchedulingSection({
                       variant="outline"
                       size="sm"
                       onClick={() => handleDurationPreset(30)}
-                      disabled={!startDateTime}
+                      disabled={!startDateTime || isPublished}
                     >
                       30 min
                     </Button>
@@ -198,7 +220,7 @@ export function SchedulingSection({
                       variant="outline"
                       size="sm"
                       onClick={() => handleDurationPreset(60)}
-                      disabled={!startDateTime}
+                      disabled={!startDateTime || isPublished}
                     >
                       1 hour
                     </Button>
@@ -207,7 +229,7 @@ export function SchedulingSection({
                       variant="outline"
                       size="sm"
                       onClick={() => handleDurationPreset(90)}
-                      disabled={!startDateTime}
+                      disabled={!startDateTime || isPublished}
                     >
                       1.5 hours
                     </Button>
@@ -216,7 +238,7 @@ export function SchedulingSection({
                       variant="outline"
                       size="sm"
                       onClick={() => handleDurationPreset(120)}
-                      disabled={!startDateTime}
+                      disabled={!startDateTime || isPublished}
                     >
                       2 hours
                     </Button>
@@ -225,7 +247,7 @@ export function SchedulingSection({
                       variant="outline"
                       size="sm"
                       onClick={() => handleDurationPreset(180)}
-                      disabled={!startDateTime}
+                      disabled={!startDateTime || isPublished}
                     >
                       3 hours
                     </Button>
@@ -242,12 +264,13 @@ export function SchedulingSection({
                 type="button"
                 variant="outline"
                 onClick={() => handleToggle(false)}
+                disabled={isPublished}
               >
                 Disable
               </Button>
               <Button
                 type="submit"
-                disabled={!startDateTime || !endDateTime || !isDirty || !isValid}
+                disabled={!startDateTime || !endDateTime || !isDirty || !isValid || isPublished}
               >
                 Save Schedule
               </Button>
@@ -256,6 +279,7 @@ export function SchedulingSection({
             <Button
               type="button"
               onClick={() => handleToggle(true)}
+              disabled={isPublished}
             >
               <Plus className="size-4 mr-1" />
               Enable

@@ -17,6 +17,7 @@ import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/utils";
 
 type PasswordSectionProps = {
   testId: string;
@@ -60,7 +61,8 @@ export function PasswordSection({
   useEffect(() => {
     setRequirePassword(!!initialPassword);
     reset({ password: initialPassword || "" });
-  }, [initialPassword, reset]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialPassword]);
 
   const handleToggle = async (checked: boolean) => {
     setRequirePassword(checked);
@@ -72,8 +74,10 @@ export function PasswordSection({
           password: null,
         });
         toast.success("Password protection disabled");
-      } catch (error: any) {
-        toast.error(error.message || "Failed to disable password");
+      } catch (error) {
+        const errorMessage = getErrorMessage(error, "Failed to disable password");
+        toast.error(errorMessage);
+        console.error("Error disabling password:", error);
       }
     } else {
       // Generate a random password when enabling for the first time
@@ -85,8 +89,10 @@ export function PasswordSection({
           password: generated,
         });
         toast.success("Password protection enabled");
-      } catch (error: any) {
-        toast.error(error.message || "Failed to enable password");
+      } catch (error) {
+        const errorMessage = getErrorMessage(error, "Failed to enable password");
+        toast.error(errorMessage);
+        console.error("Error enabling password:", error);
       }
     }
   };
@@ -99,8 +105,10 @@ export function PasswordSection({
         password,
       });
       toast.success("Password saved");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to save password");
+    } catch (error) {
+      const errorMessage = getErrorMessage(error, "Failed to save password");
+      toast.error(errorMessage);
+      console.error("Error saving password:", error);
     }
   };
 

@@ -21,7 +21,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Clock, Calendar, Check, Trash2 } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { cn, getErrorMessage } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useMutation } from "convex/react";
@@ -92,7 +92,8 @@ export default function SettingsPage() {
         showResultImmediately: test.showResultImmediately,
       });
     }
-  }, [test, basicInfoForm, configForm]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [test?._id, test?.title, test?.description, test?.type, test?.showResultImmediately]);
 
   // Check if Basic Information fields are dirty
   const isBasicInfoDirty = basicInfoForm.formState.isDirty;
@@ -120,8 +121,9 @@ export default function SettingsPage() {
       basicInfoForm.reset(data);
       toast.success("Basic information updated successfully");
     } catch (error) {
-      toast.error("Failed to update basic information");
-      console.error(error);
+      const errorMessage = getErrorMessage(error, "Failed to update basic information");
+      toast.error(errorMessage);
+      console.error("Error updating basic information:", error);
     }
   };
 
@@ -145,8 +147,9 @@ export default function SettingsPage() {
       configForm.reset(data);
       toast.success("Test configuration updated successfully");
     } catch (error) {
-      toast.error("Failed to update test configuration");
-      console.error(error);
+      const errorMessage = getErrorMessage(error, "Failed to update test configuration");
+      toast.error(errorMessage);
+      console.error("Error updating test configuration:", error);
     }
   };
 
@@ -158,8 +161,9 @@ export default function SettingsPage() {
       toast.success("Test deleted successfully");
       navigate({ to: "/app/tests" });
     } catch (error) {
-      toast.error("Failed to delete test");
-      console.error(error);
+      const errorMessage = getErrorMessage(error, "Failed to delete test");
+      toast.error(errorMessage);
+      console.error("Error deleting test:", error);
     }
   };
 
@@ -380,6 +384,7 @@ export default function SettingsPage() {
             testId={testId}
             initialStartAt={accessSettings.scheduledStartAt}
             initialEndAt={accessSettings.scheduledEndAt}
+            isPublished={test?.isPublished ?? false}
           />
         )}
 

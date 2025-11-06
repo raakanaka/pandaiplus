@@ -55,7 +55,7 @@ export const NavOrganization = () => {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="outline" rounded={false} className="pl-1.5">
-          <Avatar className="size-6 rounded-sm">
+          <Avatar className="size-5 rounded-sm">
             {currentOrg?.image ? (
               <AvatarImage src={currentOrg?.image} alt="Organization" asChild>
                 <Image
@@ -93,14 +93,14 @@ export const NavOrganization = () => {
               onClick={() => handleSwitchOrganization(org._id)}
               className="gap-2"
             >
-              <Avatar className="size-5 rounded-sm">
+              <Avatar className="size-6 rounded-sm">
                 {org.image ? (
                   <AvatarImage src={org.image} alt={org.name} asChild>
                     <Image
                       src={org.image}
                       alt={org.name}
-                      width={35}
-                      height={35}
+                      width={38}
+                      height={38}
                       className="rounded-sm"
                     />
                   </AvatarImage>

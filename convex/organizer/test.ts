@@ -87,23 +87,8 @@ export const deleteTest = mutation({
     }
 
     // Cancel any scheduled jobs before deleting
-    if (test.activationJobId) {
-      try {
-        await ctx.scheduler.cancel(test.activationJobId);
-      } catch (error) {
-        // Job might already be executed or canceled, continue with deletion
-        console.warn(`Failed to cancel activation job ${test.activationJobId}:`, error);
-      }
-    }
-
-    if (test.finishJobId) {
-      try {
-        await ctx.scheduler.cancel(test.finishJobId);
-      } catch (error) {
-        // Job might already be executed or canceled, continue with deletion
-        console.warn(`Failed to cancel finish job ${test.finishJobId}:`, error);
-      }
-    }
+    await cancelJobSafely(ctx, test.activationJobId);
+    await cancelJobSafely(ctx, test.finishJobId);
 
     // Soft delete the test
     await ctx.db.patch(args.testId, {
@@ -149,20 +134,41 @@ export const updateTest = mutation({
     }),
   },
   handler: async (ctx, args) => {
-    const { isOwner } = await checkTestOwnership(ctx, args.testId);
-    if (!isOwner) {
+    const { isOwner, test } = await checkTestOwnership(ctx, args.testId);
+    if (!isOwner || !test) {
       throw new ConvexError({ message: "You are not allowed to update this test" });
     }
 
-    await ctx.db.patch(args.testId, {
-      title: args.data.title,
-      access: args.data.access,
-      showResultImmediately: args.data.showResultImmediately,
-      isPublished: args.data.isPublished,
-      type: args.data.type,
-      description: args.data.description,
-      finishedAt: args.data.finishedAt,
-    });
+    // Cancel scheduled jobs if unpublishing or finishing the test
+    const shouldCancelJobs = args.data.isPublished === false || args.data.finishedAt !== undefined;
+
+    if (shouldCancelJobs) {
+      await cancelJobSafely(ctx, test.activationJobId);
+      await cancelJobSafely(ctx, test.finishJobId);
+
+      await ctx.db.patch(args.testId, {
+        title: args.data.title,
+        access: args.data.access,
+        showResultImmediately: args.data.showResultImmediately,
+        isPublished: args.data.isPublished,
+        type: args.data.type,
+        description: args.data.description,
+        finishedAt: args.data.finishedAt,
+        // Clear job IDs when cancelling jobs
+        activationJobId: undefined,
+        finishJobId: undefined,
+      });
+    } else {
+      await ctx.db.patch(args.testId, {
+        title: args.data.title,
+        access: args.data.access,
+        showResultImmediately: args.data.showResultImmediately,
+        isPublished: args.data.isPublished,
+        type: args.data.type,
+        description: args.data.description,
+        finishedAt: args.data.finishedAt,
+      });
+    }
   },
 });
 
@@ -191,6 +197,8 @@ export const duplicateTest = mutation({
       showResultImmediately: test.showResultImmediately,
       type: test.type,
       description: test.description,
+      // Note: activationJobId and finishJobId are intentionally excluded
+      // Duplicates should never inherit scheduler jobs from the original test
     });
 
     // Duplicate the all test sections
@@ -285,6 +293,29 @@ export async function checkTestOwnership(ctx: QueryCtx, testId: Id<"test">) {
 }
 
 /**
+ * Safely cancel a scheduled job
+ * Returns true if cancellation succeeded or job doesn't exist
+ * Returns false if cancellation failed (job might be executing)
+ */
+async function cancelJobSafely(
+  ctx: { scheduler: { cancel: (jobId: Id<"_scheduled_functions">) => Promise<void> } },
+  jobId: Id<"_scheduled_functions"> | undefined
+): Promise<boolean> {
+  if (!jobId) {
+    return true; // No job to cancel
+  }
+
+  try {
+    await ctx.scheduler.cancel(jobId);
+    return true;
+  } catch (error) {
+    // Job might already be executed or cancelled, log but don't throw
+    console.warn(`Failed to cancel scheduler job ${jobId}:`, error);
+    return false;
+  }
+}
+
+/**
  * Publish a test with optional scheduling
  * Supports both immediate publishing and scheduled publishing
  */
@@ -297,28 +328,36 @@ export const publishTest = mutation({
   },
   handler: async (ctx, args) => {
     const { testId, startOption, scheduledStartAt, scheduledEndAt } = args;
-    
+
     // Check ownership
     const { isOwner, test } = await checkTestOwnership(ctx, testId);
     if (!isOwner || !test) {
       throw new ConvexError({ message: "You are not allowed to publish this test" });
     }
 
+    const now = Date.now();
+
+    // Validate timestamps - don't allow scheduling in the past
+    if (startOption === "schedule") {
+      if (!scheduledStartAt) {
+        throw new ConvexError({ message: "Scheduled start time is required when scheduling" });
+      }
+      if (scheduledStartAt < now) {
+        throw new ConvexError({ message: "Cannot schedule test to start in the past" });
+      }
+    }
+
+    if (scheduledEndAt !== undefined && scheduledEndAt < now) {
+      throw new ConvexError({ message: "Cannot schedule test to end in the past" });
+    }
+
+    if (scheduledStartAt && scheduledEndAt && scheduledEndAt <= scheduledStartAt) {
+      throw new ConvexError({ message: "End time must be after start time" });
+    }
+
     // Cancel existing scheduled jobs if they exist (for rescheduling)
-    if (test.activationJobId) {
-      try {
-        await ctx.scheduler.cancel(test.activationJobId);
-      } catch (error) {
-        console.warn(`Failed to cancel existing activation job:`, error);
-      }
-    }
-    if (test.finishJobId) {
-      try {
-        await ctx.scheduler.cancel(test.finishJobId);
-      } catch (error) {
-        console.warn(`Failed to cancel existing finish job:`, error);
-      }
-    }
+    await cancelJobSafely(ctx, test.activationJobId);
+    await cancelJobSafely(ctx, test.finishJobId);
 
     let updates: any = {};
     let activationJobId: Id<"_scheduled_functions"> | undefined;
@@ -327,27 +366,20 @@ export const publishTest = mutation({
     // Handle start scheduling
     if (startOption === "now") {
       updates.isPublished = true;
-      updates.scheduledStartAt = Date.now();
+      updates.scheduledStartAt = now;
       updates.activationJobId = undefined; // Clear any existing job ID
     } else if (startOption === "schedule" && scheduledStartAt) {
-      // Only set isPublished to false if test isn't already published
-      // This allows rescheduling without unpublishing
-      if (!test.isPublished) {
-        updates.isPublished = false;
-      }
+      // Set isPublished to true so test can be shared before it starts
+      updates.isPublished = true;
       updates.scheduledStartAt = scheduledStartAt;
-      
-      // Only schedule activation if test isn't already active
-      if (!test.isPublished || scheduledStartAt > Date.now()) {
-        activationJobId = await ctx.scheduler.runAt(
-          scheduledStartAt,
-          internal.internal.test.activateTest,
-          { testId }
-        );
-        updates.activationJobId = activationJobId;
-      } else {
-        updates.activationJobId = undefined;
-      }
+
+      // Schedule activation job (validated to be in future)
+      activationJobId = await ctx.scheduler.runAt(
+        scheduledStartAt,
+        internal.internal.test.activateTest,
+        { testId }
+      );
+      updates.activationJobId = activationJobId;
     } else {
       throw new ConvexError({ message: "Invalid start option or missing scheduled start time" });
     }
@@ -355,18 +387,14 @@ export const publishTest = mutation({
     // Handle end scheduling
     if (scheduledEndAt) {
       updates.scheduledEndAt = scheduledEndAt;
-      
-      // Only schedule finish if end time is in the future
-      if (scheduledEndAt > Date.now()) {
-        finishJobId = await ctx.scheduler.runAt(
-          scheduledEndAt,
-          internal.internal.test.finishTest,
-          { testId }
-        );
-        updates.finishJobId = finishJobId;
-      } else {
-        updates.finishJobId = undefined;
-      }
+
+      // Schedule finish job (validated to be in future and after start)
+      finishJobId = await ctx.scheduler.runAt(
+        scheduledEndAt,
+        internal.internal.test.finishTest,
+        { testId }
+      );
+      updates.finishJobId = finishJobId;
     } else {
       updates.scheduledEndAt = undefined;
       updates.finishJobId = undefined;
@@ -396,10 +424,14 @@ export const updateTestSchedule = mutation({
       throw new ConvexError({ message: "You are not allowed to update this test schedule" });
     }
 
-    // Cancel existing finish job if it exists
-    if (test.finishJobId) {
-      await ctx.scheduler.cancel(test.finishJobId);
+    // Validate timestamp
+    const now = Date.now();
+    if (scheduledEndAt !== undefined && scheduledEndAt < now) {
+      throw new ConvexError({ message: "Cannot schedule test to end in the past" });
     }
+
+    // Cancel existing finish job if it exists
+    await cancelJobSafely(ctx, test.finishJobId);
 
     let updates: any = {
       scheduledEndAt,
@@ -436,28 +468,23 @@ export const stopTest = mutation({
     }
 
     // Cancel any remaining scheduled jobs
-    if (test.activationJobId) {
-      try {
-        await ctx.scheduler.cancel(test.activationJobId);
-      } catch (error) {
-        console.warn(`Failed to cancel activation job during stop:`, error);
-      }
-    }
+    await cancelJobSafely(ctx, test.activationJobId);
+    await cancelJobSafely(ctx, test.finishJobId);
 
-    if (test.finishJobId) {
-      try {
-        await ctx.scheduler.cancel(test.finishJobId);
-      } catch (error) {
-        console.warn(`Failed to cancel finish job during stop:`, error);
-      }
-    }
+    const now = Date.now();
+    const hasStarted = test.scheduledStartAt && test.scheduledStartAt <= now;
 
-    // Stop the test
+    // Only set finishedAt if the test has actually started
+    // If it's just scheduled for the future, we're cancelling, not finishing
     await ctx.db.patch(args.testId, {
-      finishedAt: Date.now(),
+      isPublished: false,
+      finishedAt: hasStarted ? now : undefined,
       // Clear scheduler job IDs since we canceled them
       activationJobId: undefined,
       finishJobId: undefined,
+      // Clear schedule times
+      scheduledStartAt: undefined,
+      scheduledEndAt: undefined,
     });
 
     return { success: true };

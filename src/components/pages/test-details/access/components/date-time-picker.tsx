@@ -18,6 +18,7 @@ type DateTimePickerProps = {
   onChange: (date: Date | undefined) => void;
   className?: string;
   minDate?: Date;
+  disabled?: boolean;
 };
 
 export function DateTimePicker({
@@ -26,6 +27,7 @@ export function DateTimePicker({
   onChange,
   className,
   minDate,
+  disabled = false,
 }: DateTimePickerProps) {
   const [open, setOpen] = useState(false);
 
@@ -102,6 +104,7 @@ export function DateTimePicker({
               "w-full justify-start text-left font-normal",
               !value && "text-muted-foreground",
             )}
+            disabled={disabled}
           >
             {value ? (
               format(value, "MM/dd/yyyy HH:mm")

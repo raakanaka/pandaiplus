@@ -1,5 +1,5 @@
 import { Outlet, useParams, useNavigate, useLocation } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Settings as SettingsIcon,
   Shield,
@@ -19,7 +19,7 @@ import {
   StopCircle
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn, getErrorMessage } from "@/lib/utils";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useQuery } from "convex-helpers/react/cache";
@@ -33,9 +33,24 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { StartTestDialog } from "./start-test-dialog";
+import { TestStatusBadge } from "./test-status-badge";
+import { useMutation } from "convex/react";
+import { toast } from "sonner";
 
 type NavItem = {
   path: string;
@@ -57,6 +72,10 @@ export default function TestDetailsLayout() {
   // Share dialog state
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedEmbed, setCopiedEmbed] = useState(false);
+  const [isStopping, setIsStopping] = useState(false);
+
+  // Mutations
+  const stopTest = useMutation(api.organizer.test.stopTest);
 
   // Fetch test data
   const test = useQuery(api.organizer.test.getTestById, {
@@ -64,9 +83,20 @@ export default function TestDetailsLayout() {
   });
 
   // Check test status
-  const isTestStarted = test?.heldAt; // Test has been started/published
-  const isTestScheduled = test?.scheduledStartAt; // Test has a schedule
-  const canShare = isTestStarted || isTestScheduled;
+  const now = Date.now();
+  const isPublished = test?.isPublished ?? false;
+  const finishedAt = test?.finishedAt;
+  const scheduledStartAt = test?.scheduledStartAt;
+  const scheduledEndAt = test?.scheduledEndAt;
+
+  // Determine current state
+  // Check finishedAt first - if test is finished, it's finished regardless of isPublished
+  const isFinished = !!finishedAt;
+  const isScheduledFuture = !isFinished && isPublished && scheduledStartAt && scheduledStartAt > now;
+  const isTestActive = !isFinished && isPublished && scheduledStartAt && scheduledStartAt <= now;
+  const isDraft = !isFinished && !isPublished;
+
+  const canShare = isPublished && !isFinished;
 
   // Mock share data (will be replaced with real data)
   const testLink = "https://evaly.app/t/abc123def456";
@@ -82,6 +112,22 @@ export default function TestDetailsLayout() {
     navigator.clipboard.writeText(embedCode);
     setCopiedEmbed(true);
     setTimeout(() => setCopiedEmbed(false), 2000);
+  };
+
+  const handleStopTest = async () => {
+    if (!test?._id) return;
+
+    setIsStopping(true);
+    try {
+      await stopTest({ testId: test._id });
+      toast.success(isTestActive ? "Test stopped successfully" : "Schedule cancelled");
+    } catch (error) {
+      const errorMessage = getErrorMessage(error, "Failed to stop test");
+      toast.error(errorMessage);
+      console.error("Error stopping test:", error);
+    } finally {
+      setIsStopping(false);
+    }
   };
 
   const navSections: NavSection[] = useMemo(() => [
@@ -165,30 +211,94 @@ export default function TestDetailsLayout() {
     <div className="w-full">
       {/* Header */}
       <div className="flex flex-row justify-between items-start mb-10">
-        <div>
+        <div className="flex flex-col gap-2">
           <h1 className="text-2xl font-medium tracking-tight">
             {test.title || "Untitled Test"}
           </h1>
+          {/* Status Badge */}
+          <TestStatusBadge
+            status={
+              isDraft ? "draft" :
+              isScheduledFuture ? "scheduled" :
+              isTestActive ? "active" :
+              isFinished ? "finished" : "draft"
+            }
+            scheduledStartAt={scheduledStartAt}
+            scheduledEndAt={scheduledEndAt}
+            finishedAt={finishedAt}
+          />
         </div>
 
         {/* Action Buttons */}
         <div className="flex gap-2">
-          {/* Start Test Button - Show when test hasn't started */}
-          {!isTestStarted && (
-            <Button variant="default">
-              Start Test
-            </Button>
+          {/* Draft State - Show Start Test Button */}
+          {isDraft && <StartTestDialog />}
+
+          {/* Scheduled State - Show Cancel Schedule Only */}
+          {isScheduledFuture && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="destructive"
+                  disabled={isStopping}
+                >
+                  <StopCircle className="size-4" />
+                  Cancel Schedule
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Cancel Scheduled Test?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will cancel the scheduled test. The test will return to draft mode and will not start at the scheduled time.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleStopTest}
+                    className={cn(buttonVariants({ variant: "destructive" }))}
+                  >
+                    {isStopping ? "Cancelling..." : "Yes, Cancel Schedule"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           )}
 
-          {/* End Test Button - Show when test is running */}
-          {isTestStarted && !test.finishedAt && (
-            <Button variant="destructive">
-              <StopCircle className="size-4" />
-              End Test
-            </Button>
+          {/* Active State - Show Stop Test Button */}
+          {isTestActive && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="destructive"
+                  disabled={isStopping}
+                >
+                  <StopCircle className="size-4" />
+                  Stop Test
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Stop Active Test?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will immediately stop the test and prevent any new participants from joining. Participants currently taking the test will be able to finish their attempt.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleStopTest}
+                    className={cn(buttonVariants({ variant: "destructive" }))}
+                  >
+                    {isStopping ? "Stopping..." : "Yes, Stop Test"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           )}
 
-          {/* Share Button - Only show when test is ready to share */}
+          {/* Share Button - Show for scheduled and active tests */}
           {canShare && (
             <Dialog>
               <DialogTrigger asChild>

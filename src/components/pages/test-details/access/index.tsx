@@ -26,13 +26,6 @@ export default function AccessPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-medium tracking-tight">Access Control</h2>
-        <p className="text-muted-foreground mt-1">
-          Manage who can access this test and when
-        </p>
-      </div>
-
       <AccessTypeSection testId={testId} initialValue={accessSettings.access}>
         <WhitelistSection testId={testId} visible={isPrivate} />
         <RestrictionsSection

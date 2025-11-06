@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { useEmailValidation } from "@/hooks/useEmailValidation";
 import { BulkAddDialog } from "@/components/pages/user-groups/bulk-add-dialog";
 import { GroupSelectionDialog } from "./components/group-selection-dialog";
+import { formatDistanceToNow } from "date-fns";
 
 type WhitelistSectionProps = {
   testId: string;
@@ -69,7 +70,7 @@ export function WhitelistSection({ testId, visible }: WhitelistSectionProps) {
       type: "individual" as const,
       id: p._id,
       email: p.email,
-      addedAt: new Date(p.addedAt).toISOString().split("T")[0],
+      addedAt: formatDistanceToNow(new Date(p.addedAt), { addSuffix: true }),
     })) ?? []),
     ...(participantGroups?.map((g) => ({
       type: "group" as const,
@@ -140,7 +141,7 @@ export function WhitelistSection({ testId, visible }: WhitelistSectionProps) {
             </p>
 
             <div className="flex items-center justify-between gap-2 mb-4">
-              <div className="flex gap-2 max-w-md">
+              <div className="flex gap-2 w-sm">
                 <Input
                   placeholder="Enter email address"
                   value={email}

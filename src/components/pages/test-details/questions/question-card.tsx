@@ -164,7 +164,7 @@ export default function QuestionCard({
 
       {/* Question options */}
       {question.options && question.options.length > 0 && (
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1 mt-4">
           {question.options.map((option, optionIndex) => (
             <div
               key={option.id}

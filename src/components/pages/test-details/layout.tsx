@@ -192,7 +192,7 @@ export default function TestDetailsLayout() {
           {canShare && (
             <Dialog>
               <DialogTrigger asChild>
-                <Button variant="outline">
+                <Button variant="secondary">
                   <Share2 className="size-4" />
                   Share
                 </Button>

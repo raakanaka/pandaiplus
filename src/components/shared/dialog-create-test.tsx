@@ -16,7 +16,12 @@ import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { useNavigate } from "@tanstack/react-router";
 
-const DialogCreateTest = () => {
+type DialogCreateTestProps = {
+  buttonSize?: "default" | "sm" | "lg" | "icon";
+  buttonClassName?: string;
+};
+
+const DialogCreateTest = ({ buttonSize = "default", buttonClassName }: DialogCreateTestProps = {}) => {
   const [open, setOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const navigate = useNavigate();
@@ -48,7 +53,9 @@ const DialogCreateTest = () => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant={"default"} className="w-full sm:w-max"><PlusCircle /> Create Test</Button>
+        <Button variant={"default"} size={buttonSize} className={buttonClassName || "w-full sm:w-max"}>
+          <PlusCircle /> Create Test
+        </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>

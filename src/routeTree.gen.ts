@@ -26,7 +26,6 @@ import { Route as participantSTestIdResultsRouteImport } from './routes/(partici
 import { Route as participantSTestIdAttemptIdRouteImport } from './routes/(participant)/s.$testId.$attemptId'
 import { Route as organizerAppUserGroupsCreateRouteImport } from './routes/(organizer)/app/user-groups/create'
 import { Route as organizerAppUserGroupsIdRouteImport } from './routes/(organizer)/app/user-groups/$id'
-import { Route as organizerAppTestsCreateRouteImport } from './routes/(organizer)/app/tests/create'
 import { Route as organizerAppQuestionsTemplateRouteImport } from './routes/(organizer)/app/questions/template'
 import { Route as organizerAppQuestionsLibraryRouteImport } from './routes/(organizer)/app/questions/library'
 import { Route as organizerAppQuestionsDetailsRouteImport } from './routes/(organizer)/app/questions/details'
@@ -130,11 +129,6 @@ const organizerAppUserGroupsIdRoute =
     path: '/user-groups/$id',
     getParentRoute: () => organizerAppRouteRoute,
   } as any)
-const organizerAppTestsCreateRoute = organizerAppTestsCreateRouteImport.update({
-  id: '/tests/create',
-  path: '/tests/create',
-  getParentRoute: () => organizerAppRouteRoute,
-} as any)
 const organizerAppQuestionsTemplateRoute =
   organizerAppQuestionsTemplateRouteImport.update({
     id: '/questions/template',
@@ -221,7 +215,6 @@ export interface FileRoutesByFullPath {
   '/app/questions/details': typeof organizerAppQuestionsDetailsRoute
   '/app/questions/library': typeof organizerAppQuestionsLibraryRoute
   '/app/questions/template': typeof organizerAppQuestionsTemplateRoute
-  '/app/tests/create': typeof organizerAppTestsCreateRoute
   '/app/user-groups/$id': typeof organizerAppUserGroupsIdRoute
   '/app/user-groups/create': typeof organizerAppUserGroupsCreateRoute
   '/s/$testId/$attemptId': typeof participantSTestIdAttemptIdRoute
@@ -250,7 +243,6 @@ export interface FileRoutesByTo {
   '/app/questions/details': typeof organizerAppQuestionsDetailsRoute
   '/app/questions/library': typeof organizerAppQuestionsLibraryRoute
   '/app/questions/template': typeof organizerAppQuestionsTemplateRoute
-  '/app/tests/create': typeof organizerAppTestsCreateRoute
   '/app/user-groups/$id': typeof organizerAppUserGroupsIdRoute
   '/app/user-groups/create': typeof organizerAppUserGroupsCreateRoute
   '/s/$testId/$attemptId': typeof participantSTestIdAttemptIdRoute
@@ -283,7 +275,6 @@ export interface FileRoutesById {
   '/(organizer)/app/questions/details': typeof organizerAppQuestionsDetailsRoute
   '/(organizer)/app/questions/library': typeof organizerAppQuestionsLibraryRoute
   '/(organizer)/app/questions/template': typeof organizerAppQuestionsTemplateRoute
-  '/(organizer)/app/tests/create': typeof organizerAppTestsCreateRoute
   '/(organizer)/app/user-groups/$id': typeof organizerAppUserGroupsIdRoute
   '/(organizer)/app/user-groups/create': typeof organizerAppUserGroupsCreateRoute
   '/(participant)/s/$testId/$attemptId': typeof participantSTestIdAttemptIdRoute
@@ -316,7 +307,6 @@ export interface FileRouteTypes {
     | '/app/questions/details'
     | '/app/questions/library'
     | '/app/questions/template'
-    | '/app/tests/create'
     | '/app/user-groups/$id'
     | '/app/user-groups/create'
     | '/s/$testId/$attemptId'
@@ -345,7 +335,6 @@ export interface FileRouteTypes {
     | '/app/questions/details'
     | '/app/questions/library'
     | '/app/questions/template'
-    | '/app/tests/create'
     | '/app/user-groups/$id'
     | '/app/user-groups/create'
     | '/s/$testId/$attemptId'
@@ -377,7 +366,6 @@ export interface FileRouteTypes {
     | '/(organizer)/app/questions/details'
     | '/(organizer)/app/questions/library'
     | '/(organizer)/app/questions/template'
-    | '/(organizer)/app/tests/create'
     | '/(organizer)/app/user-groups/$id'
     | '/(organizer)/app/user-groups/create'
     | '/(participant)/s/$testId/$attemptId'
@@ -526,13 +514,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof organizerAppUserGroupsIdRouteImport
       parentRoute: typeof organizerAppRouteRoute
     }
-    '/(organizer)/app/tests/create': {
-      id: '/(organizer)/app/tests/create'
-      path: '/tests/create'
-      fullPath: '/app/tests/create'
-      preLoaderRoute: typeof organizerAppTestsCreateRouteImport
-      parentRoute: typeof organizerAppRouteRoute
-    }
     '/(organizer)/app/questions/template': {
       id: '/(organizer)/app/questions/template'
       path: '/questions/template'
@@ -673,7 +654,6 @@ interface organizerAppRouteRouteChildren {
   organizerAppQuestionsDetailsRoute: typeof organizerAppQuestionsDetailsRoute
   organizerAppQuestionsLibraryRoute: typeof organizerAppQuestionsLibraryRoute
   organizerAppQuestionsTemplateRoute: typeof organizerAppQuestionsTemplateRoute
-  organizerAppTestsCreateRoute: typeof organizerAppTestsCreateRoute
   organizerAppUserGroupsIdRoute: typeof organizerAppUserGroupsIdRoute
   organizerAppUserGroupsCreateRoute: typeof organizerAppUserGroupsCreateRoute
   organizerAppQuestionsIndexRoute: typeof organizerAppQuestionsIndexRoute
@@ -690,7 +670,6 @@ const organizerAppRouteRouteChildren: organizerAppRouteRouteChildren = {
   organizerAppQuestionsDetailsRoute: organizerAppQuestionsDetailsRoute,
   organizerAppQuestionsLibraryRoute: organizerAppQuestionsLibraryRoute,
   organizerAppQuestionsTemplateRoute: organizerAppQuestionsTemplateRoute,
-  organizerAppTestsCreateRoute: organizerAppTestsCreateRoute,
   organizerAppUserGroupsIdRoute: organizerAppUserGroupsIdRoute,
   organizerAppUserGroupsCreateRoute: organizerAppUserGroupsCreateRoute,
   organizerAppQuestionsIndexRoute: organizerAppQuestionsIndexRoute,

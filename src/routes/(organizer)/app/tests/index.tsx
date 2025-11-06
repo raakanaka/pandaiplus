@@ -3,17 +3,17 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@convex/_generated/api";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "convex-helpers/react/cache";
 import { useMemo, useState } from "react";
 import { Plus } from "lucide-react";
+import DialogCreateTest from "@/components/shared/dialog-create-test";
 
 export const Route = createFileRoute("/(organizer)/app/tests/")({
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  const navigate = useNavigate();
   const data = useQuery(api.organizer.test.getTests);
   const [activeTab, setActiveTab] = useState("all");
   
@@ -50,10 +50,7 @@ function RouteComponent() {
           </p>
         </div>
         {data && data.length > 0 ? (
-          <Button onClick={() => navigate({ to: "/app/tests/create" })}>
-            <Plus className="size-4" />
-            Create Test
-          </Button>
+          <DialogCreateTest />
         ) : null}
       </div>
       <Tabs className="mt-6 mb-2" value={activeTab} onValueChange={setActiveTab}>
@@ -89,10 +86,7 @@ function RouteComponent() {
           <h2 className="max-w-md mt-2 text-muted-foreground mb-4">
             Create a new test to get started
           </h2>
-          <Button onClick={() => navigate({ to: "/app/tests/create" })} className="w-max" size={"lg"}>
-            <Plus />
-            Create Test
-          </Button>
+          <DialogCreateTest buttonSize="lg" buttonClassName="w-max" />
         </div>
       ) : null}
 

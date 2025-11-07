@@ -1,37 +1,38 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import {
-  Link2,
-  QrCode,
-  Code2,
   Copy,
   Check,
   Download,
   ExternalLink,
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useRef } from "react";
+import { useParams } from "@tanstack/react-router";
+import { QRCodeSVG } from "qrcode.react";
 
 export default function SharePage() {
-  // State for UI controls (placeholder, no backend yet)
-  const [isPublic, setIsPublic] = useState(false);
+  const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
+  const qrCodeRef = useRef<HTMLDivElement>(null);
+
+  // State for UI controls
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedEmbed, setCopiedEmbed] = useState(false);
-  const [enableQR, setEnableQR] = useState(false);
-  const [enableEmbed, setEnableEmbed] = useState(false);
 
-  // Mock data
-  const testLink = "https://evaly.app/t/abc123def456";
-  const embedCode = `<iframe src="https://evaly.app/embed/abc123def456" width="100%" height="600" frameborder="0"></iframe>`;
+  // Get base URL from environment or window location
+  const baseUrl = typeof window !== "undefined"
+    ? window.location.origin
+    : "https://evaly.app";
+
+  // Generate test link
+  const testLink = `${baseUrl}/t/${testId}`;
+  const embedCode = `<iframe src="${baseUrl}/embed/${testId}" width="100%" height="600" frameborder="0"></iframe>`;
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(testLink);
@@ -45,256 +46,180 @@ export default function SharePage() {
     setTimeout(() => setCopiedEmbed(false), 2000);
   };
 
+  const handleDownloadQR = (format: "png" | "svg") => {
+    const svg = qrCodeRef.current?.querySelector("svg");
+    if (!svg) return;
+
+    if (format === "svg") {
+      // Download as SVG
+      const svgData = new XMLSerializer().serializeToString(svg);
+      const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+      const svgUrl = URL.createObjectURL(svgBlob);
+      const downloadLink = document.createElement("a");
+      downloadLink.href = svgUrl;
+      downloadLink.download = `test-qr-code.svg`;
+      document.body.appendChild(downloadLink);
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+      URL.revokeObjectURL(svgUrl);
+    } else {
+      // Download as PNG
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      const svgData = new XMLSerializer().serializeToString(svg);
+      const img = new Image();
+
+      img.onload = () => {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx?.drawImage(img, 0, 0);
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            const downloadLink = document.createElement("a");
+            downloadLink.href = url;
+            downloadLink.download = `test-qr-code.png`;
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+            URL.revokeObjectURL(url);
+          }
+        });
+      };
+
+      img.src = "data:image/svg+xml;base64," + btoa(svgData);
+    }
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div>
-        <h2 className="text-2xl font-medium tracking-tight">Share Test</h2>
-        <p className="text-muted-foreground mt-1">
-          Distribute your test to participants
-        </p>
-      </div>
-
-      {/* Public Link */}
+    <div className="space-y-4">
+      {/* Share Options */}
       <Card>
         <CardHeader>
-          <div className="flex items-center gap-2">
-            <Link2 className="size-5" />
-            <CardTitle>Public Link</CardTitle>
-          </div>
+          <CardTitle>Share Options</CardTitle>
           <CardDescription>
-            Generate a shareable link for your test
+            Share your test link with participants
           </CardDescription>
         </CardHeader>
-        {isPublic && (
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="test-link">Test URL</Label>
-              <div className="flex gap-2">
-                <Input
-                  id="test-link"
-                  type="text"
-                  value={testLink}
-                  readOnly
-                  className="font-mono text-sm"
-                />
-                <Button
-                  onClick={handleCopyLink}
-                  variant="outline"
-                  className="shrink-0"
+        <CardContent>
+          <div className="flex gap-4 items-start">
+            {/* QR Code - Left Side */}
+            <div className="space-y-2 shrink-0">
+              <div className="flex items-center justify-center p-2 border-2 border-dashed rounded-lg bg-muted/30">
+                <div
+                  ref={qrCodeRef}
+                  className="p-1.5 bg-white border rounded-lg"
                 >
-                  {copiedLink ? (
-                    <>
-                      <Check className="size-4" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="size-4" />
-                      Copy
-                    </>
-                  )}
-                </Button>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Anyone with this link can access and take the test
-              </p>
-            </div>
-
-            <div className="flex gap-2">
-              <Button variant="outline" className="flex-1">
-                <ExternalLink className="size-4" />
-                Open Link
-              </Button>
-            </div>
-          </CardContent>
-        )}
-        <CardFooter>
-          <div className="flex items-center justify-between w-full">
-            <div className="flex-1">
-              <Label htmlFor="enable-public-link">Make test public</Label>
-              <p className="text-xs text-muted-foreground mt-1">
-                {isPublic
-                  ? "Test is publicly accessible"
-                  : "Test is private, only accessible via invitations"}
-              </p>
-            </div>
-            <Switch
-              id="enable-public-link"
-              checked={isPublic}
-              onCheckedChange={setIsPublic}
-            />
-          </div>
-        </CardFooter>
-      </Card>
-
-      {/* QR Code */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <QrCode className="size-5" />
-            <CardTitle>QR Code</CardTitle>
-          </div>
-          <CardDescription>
-            Generate a QR code for easy in-person distribution
-          </CardDescription>
-        </CardHeader>
-        {enableQR && (
-          <CardContent className="space-y-4">
-            <div className="flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-lg bg-muted/30">
-              <div className="size-48 bg-background border rounded-lg flex items-center justify-center">
-                {/* Placeholder QR code */}
-                <div className="grid grid-cols-8 gap-1 p-4">
-                  {Array.from({ length: 64 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className={`size-2 ${
-                        Math.random() > 0.5 ? "bg-foreground" : "bg-background"
-                      }`}
-                    />
-                  ))}
+                  <QRCodeSVG
+                    value={testLink}
+                    size={120}
+                    level="H"
+                  />
                 </div>
               </div>
-              <p className="text-sm text-muted-foreground mt-4">
-                Scan to access test
-              </p>
-            </div>
-
-            <div className="flex gap-2">
-              <Button variant="outline" className="flex-1">
-                <Download className="size-4" />
-                Download PNG
-              </Button>
-              <Button variant="outline" className="flex-1">
-                <Download className="size-4" />
-                Download SVG
-              </Button>
-            </div>
-
-            <p className="text-xs text-muted-foreground">
-              Print or display this QR code for participants to scan with their
-              mobile devices
-            </p>
-          </CardContent>
-        )}
-        <CardFooter>
-          <div className="flex items-center justify-between w-full">
-            <Label htmlFor="enable-qr" className="flex-1">
-              Enable QR code generation
-            </Label>
-            <Switch
-              id="enable-qr"
-              checked={enableQR}
-              onCheckedChange={setEnableQR}
-            />
-          </div>
-        </CardFooter>
-      </Card>
-
-      {/* Embed Code */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center gap-2">
-            <Code2 className="size-5" />
-            <CardTitle>Embed Code</CardTitle>
-          </div>
-          <CardDescription>
-            Embed this test directly on your website or LMS
-          </CardDescription>
-        </CardHeader>
-        {enableEmbed && (
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="embed-code">HTML Embed Code</Label>
-              <div className="relative">
-                <pre className="p-4 bg-muted rounded-lg overflow-x-auto text-xs font-mono">
-                  {embedCode}
-                </pre>
+              <div className="flex gap-1.5">
                 <Button
-                  onClick={handleCopyEmbed}
                   variant="outline"
                   size="sm"
-                  className="absolute top-2 right-2"
+                  className="flex-1 h-8"
+                  onClick={() => handleDownloadQR("png")}
                 >
-                  {copiedEmbed ? (
-                    <>
-                      <Check className="size-3" />
-                      Copied
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="size-3" />
-                      Copy
-                    </>
-                  )}
+                  <Download className="size-3" />
+                  PNG
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="flex-1 h-8"
+                  onClick={() => handleDownloadQR("svg")}
+                >
+                  <Download className="size-3" />
+                  SVG
                 </Button>
               </div>
-              <p className="text-xs text-muted-foreground">
-                Copy and paste this code into your website's HTML to embed the
-                test
-              </p>
             </div>
 
-            <div className="space-y-2">
-              <Label>Embed Settings</Label>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="embed-width" className="text-xs">
-                    Width
-                  </Label>
+            {/* Test Link and Embed - Right Side */}
+            <div className="flex-1 space-y-3 min-w-0 max-w-md">
+              {/* Test Link */}
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-medium text-muted-foreground">Test Link</h3>
+                <div className="flex gap-2">
                   <Input
-                    id="embed-width"
                     type="text"
-                    defaultValue="100%"
-                    className="text-sm"
+                    value={testLink}
+                    readOnly
+                    className="font-mono text-xs h-9"
                   />
+                  <Button
+                    onClick={handleCopyLink}
+                    variant="outline"
+                    size="icon"
+                  >
+                    {copiedLink ? <Check className="size-3" /> : <Copy className="size-3" />}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    onClick={() => window.open(testLink, "_blank")}
+                  >
+                    <ExternalLink className="size-3" />
+                  </Button>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="embed-height" className="text-xs">
-                    Height
-                  </Label>
+              </div>
+
+              {/* Embed Code */}
+              <div className="space-y-1.5">
+                <h3 className="text-xs font-medium text-muted-foreground">Embed Code</h3>
+                <div className="relative">
+                  <pre className="p-2 bg-muted rounded-lg overflow-x-auto text-[10px] font-mono leading-tight">
+                    {embedCode}
+                  </pre>
+                  <Button
+                    onClick={handleCopyEmbed}
+                    variant="outline"
+                    size="sm"
+                    className="absolute top-1 right-1 h-6 w-6 p-0"
+                  >
+                    {copiedEmbed ? <Check className="size-3" /> : <Copy className="size-3" />}
+                  </Button>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
                   <Input
-                    id="embed-height"
                     type="text"
+                    placeholder="Width"
+                    defaultValue="100%"
+                    className="text-xs h-7"
+                  />
+                  <Input
+                    type="text"
+                    placeholder="Height"
                     defaultValue="600px"
-                    className="text-sm"
+                    className="text-xs h-7"
                   />
                 </div>
               </div>
             </div>
-          </CardContent>
-        )}
-        <CardFooter>
-          <div className="flex items-center justify-between w-full">
-            <Label htmlFor="enable-embed" className="flex-1">
-              Allow test embedding
-            </Label>
-            <Switch
-              id="enable-embed"
-              checked={enableEmbed}
-              onCheckedChange={setEnableEmbed}
-            />
           </div>
-        </CardFooter>
+        </CardContent>
       </Card>
 
       {/* Share Stats */}
       <Card className="bg-muted/50">
-        <CardHeader>
-          <CardTitle className="text-base">Share Statistics</CardTitle>
-          <CardDescription>Track how your test is being accessed</CardDescription>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Statistics</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-3 gap-4">
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               <p className="text-2xl font-semibold">0</p>
               <p className="text-xs text-muted-foreground">Link Clicks</p>
             </div>
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               <p className="text-2xl font-semibold">0</p>
               <p className="text-xs text-muted-foreground">QR Scans</p>
             </div>
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               <p className="text-2xl font-semibold">0</p>
               <p className="text-xs text-muted-foreground">Embeds</p>
             </div>

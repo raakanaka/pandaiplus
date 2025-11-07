@@ -9,13 +9,6 @@ import {
   type LucideIcon,
   FolderTree,
   Share2,
-  Link2,
-  Copy,
-  Check,
-  QrCode,
-  Code2,
-  Download,
-  ExternalLink,
   StopCircle
 } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -25,14 +18,6 @@ import type { Id } from "@convex/_generated/dataModel";
 import { useQuery } from "convex-helpers/react/cache";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DashboardNotFound } from "../dashboard-not-found";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -44,10 +29,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StartTestDialog } from "./start-test-dialog";
 import { TestStatusBadge } from "./test-status-badge";
 import { useMutation } from "convex/react";
@@ -69,10 +52,6 @@ export default function TestDetailsLayout() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
   const navigate = useNavigate();
   const location = useLocation();
-
-  // Share dialog state
-  const [copiedLink, setCopiedLink] = useState(false);
-  const [copiedEmbed, setCopiedEmbed] = useState(false);
   const [isStopping, setIsStopping] = useState(false);
   const [stopReason, setStopReason] = useState("");
 
@@ -99,22 +78,6 @@ export default function TestDetailsLayout() {
   const isDraft = !isFinished && !isPublished;
 
   const canShare = isPublished && !isFinished;
-
-  // Mock share data (will be replaced with real data)
-  const testLink = "https://evaly.app/t/abc123def456";
-  const embedCode = `<iframe src="https://evaly.app/embed/abc123def456" width="100%" height="600" frameborder="0"></iframe>`;
-
-  const handleCopyLink = () => {
-    navigator.clipboard.writeText(testLink);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
-  };
-
-  const handleCopyEmbed = () => {
-    navigator.clipboard.writeText(embedCode);
-    setCopiedEmbed(true);
-    setTimeout(() => setCopiedEmbed(false), 2000);
-  };
 
   const handleStopTest = async () => {
     if (!test?._id) return;
@@ -157,6 +120,12 @@ export default function TestDetailsLayout() {
           label: "Access",
           icon: Shield,
           to: "/app/tests/$testId/access"
+        },
+        {
+          path: "/share",
+          label: "Share",
+          icon: Share2,
+          to: "/app/tests/$testId/share"
         }
       ]
     },
@@ -338,173 +307,16 @@ export default function TestDetailsLayout() {
 
           {/* Share Button - Show for scheduled and active tests */}
           {canShare && (
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button variant="secondary">
-                  <Share2 className="size-4" />
-                  Share
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Share Test</DialogTitle>
-              <DialogDescription>
-                Share your test with participants
-              </DialogDescription>
-            </DialogHeader>
-
-            <Tabs defaultValue="link" className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
-                <TabsTrigger value="link">
-                  <Link2 className="size-4" />
-                  Link
-                </TabsTrigger>
-                <TabsTrigger value="qr">
-                  <QrCode className="size-4" />
-                  QR Code
-                </TabsTrigger>
-                <TabsTrigger value="embed">
-                  <Code2 className="size-4" />
-                  Embed
-                </TabsTrigger>
-              </TabsList>
-
-              {/* Link Tab */}
-              <TabsContent value="link" className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="share-link">Test URL</Label>
-                  <div className="flex gap-2">
-                    <Input
-                      id="share-link"
-                      type="text"
-                      value={testLink}
-                      readOnly
-                      className="font-mono text-sm"
-                    />
-                    <Button onClick={handleCopyLink} variant="outline" className="shrink-0">
-                      {copiedLink ? (
-                        <>
-                          <Check className="size-4" />
-                          Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="size-4" />
-                          Copy
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Anyone with this link can access the test
-                  </p>
-                </div>
-
-                <div className="flex gap-2">
-                  <Button variant="outline" className="flex-1">
-                    <ExternalLink className="size-4" />
-                    Open Link
-                  </Button>
-                </div>
-              </TabsContent>
-
-              {/* QR Code Tab */}
-              <TabsContent value="qr" className="space-y-4">
-                <div className="flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-lg bg-muted/30">
-                  <div className="size-48 bg-background border rounded-lg flex items-center justify-center">
-                    {/* Placeholder QR code */}
-                    <div className="grid grid-cols-8 gap-1 p-4">
-                      {Array.from({ length: 64 }).map((_, i) => (
-                        <div
-                          key={i}
-                          className={`size-2 ${
-                            Math.random() > 0.5 ? "bg-foreground" : "bg-background"
-                          }`}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <p className="text-sm text-muted-foreground mt-4">
-                    Scan to access test
-                  </p>
-                </div>
-
-                <div className="flex gap-2">
-                  <Button variant="outline" className="flex-1">
-                    <Download className="size-4" />
-                    Download PNG
-                  </Button>
-                  <Button variant="outline" className="flex-1">
-                    <Download className="size-4" />
-                    Download SVG
-                  </Button>
-                </div>
-
-                <p className="text-xs text-muted-foreground">
-                  Print or display this QR code for participants to scan with their mobile devices
-                </p>
-              </TabsContent>
-
-              {/* Embed Tab */}
-              <TabsContent value="embed" className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="embed-code">HTML Embed Code</Label>
-                  <div className="relative">
-                    <pre className="p-4 bg-muted rounded-lg overflow-x-auto text-xs font-mono">
-                      {embedCode}
-                    </pre>
-                    <Button
-                      onClick={handleCopyEmbed}
-                      variant="outline"
-                      size="sm"
-                      className="absolute top-2 right-2"
-                    >
-                      {copiedEmbed ? (
-                        <>
-                          <Check className="size-3" />
-                          Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="size-3" />
-                          Copy
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Copy and paste this code into your website's HTML
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="embed-width" className="text-xs">
-                      Width
-                    </Label>
-                    <Input
-                      id="embed-width"
-                      type="text"
-                      defaultValue="100%"
-                      className="text-sm"
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="embed-height" className="text-xs">
-                      Height
-                    </Label>
-                    <Input
-                      id="embed-height"
-                      type="text"
-                      defaultValue="600px"
-                      className="text-sm"
-                    />
-                  </div>
-                </div>
-              </TabsContent>
-            </Tabs>
-          </DialogContent>
-        </Dialog>
+            <Button
+              variant="secondary"
+              onClick={() => navigate({
+                to: "/app/tests/$testId/share",
+                params: { testId }
+              })}
+            >
+              <Share2 className="size-4" />
+              Share
+            </Button>
           )}
         </div>
       </div>

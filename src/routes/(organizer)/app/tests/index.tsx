@@ -10,21 +10,40 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { api } from "@convex/_generated/api";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "convex-helpers/react/cache";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { Search, ArrowUpDown } from "lucide-react";
 import DialogCreateTest from "@/components/shared/dialog-create-test";
+import { z } from "zod";
+
+const testsSearchSchema = z.object({
+  tab: z.enum(["all", "active", "scheduled", "draft", "finished"]).optional().default("all"),
+  search: z.string().optional().default(""),
+  sort: z.enum(["recent", "title-asc", "title-desc", "attempts", "questions"]).optional().default("recent"),
+});
 
 export const Route = createFileRoute("/(organizer)/app/tests/")({
   component: RouteComponent,
+  validateSearch: testsSearchSchema,
 });
 
 function RouteComponent() {
+  const navigate = useNavigate();
+  const { tab: activeTab, search: searchQuery, sort: sortBy } = Route.useSearch();
   const data = useQuery(api.organizer.test.getTests);
-  const [activeTab, setActiveTab] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState("recent");
+
+  const setActiveTab = (tab: string) => {
+    navigate({ to: ".", search: { tab: tab as any, search: searchQuery, sort: sortBy } });
+  };
+
+  const setSearchQuery = (search: string) => {
+    navigate({ to: ".", search: { tab: activeTab, search, sort: sortBy } });
+  };
+
+  const setSortBy = (sort: string) => {
+    navigate({ to: ".", search: { tab: activeTab, search: searchQuery, sort: sort as any } });
+  };
 
   const filteredAndSortedTests = useMemo(() => {
     if (!data) return data;
@@ -39,14 +58,14 @@ function RouteComponent() {
         const scheduledEnd = test.scheduledEndAt;
         const finished = test.finishedAt;
 
-        // Determine status
+        // Determine status (same logic as card-test.tsx)
         let status = "draft";
         if (finished || (scheduledEnd && now > scheduledEnd)) {
           status = "finished";
-        } else if (test.isPublished && !finished) {
-          status = "active";
-        } else if (scheduledStart && now < scheduledStart) {
+        } else if (test.isPublished && scheduledStart && scheduledStart > now) {
           status = "scheduled";
+        } else if (test.isPublished && (!scheduledStart || scheduledStart <= now)) {
+          status = "active";
         }
 
         return status === activeTab;

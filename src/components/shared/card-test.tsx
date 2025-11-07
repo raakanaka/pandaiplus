@@ -62,11 +62,11 @@ const CardTest = ({ data }: { data: TestWithStats }) => {
     // Test is finished
     if (finished || (scheduledEnd && now > scheduledEnd)) return "finished";
 
-    // Test is published and active
-    if (data.isPublished && !finished) return "active";
+    // Test is scheduled for the future
+    if (data.isPublished && scheduledStart && scheduledStart > now) return "scheduled";
 
-    // Test is scheduled but not started yet
-    if (scheduledStart && now < scheduledStart) return "scheduled";
+    // Test is published and active (either no schedule or schedule has started)
+    if (data.isPublished && (!scheduledStart || scheduledStart <= now)) return "active";
 
     return "draft";
   })();

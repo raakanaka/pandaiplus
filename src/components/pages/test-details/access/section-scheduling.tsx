@@ -9,14 +9,13 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
 import { Plus } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
-import { DateTimePicker } from "./components/date-time-picker";
+import { DateTimeRangePicker } from "./components/date-time-range-picker";
 import { getErrorMessage } from "@/lib/utils";
 
 type SchedulingSectionProps = {
@@ -38,7 +37,7 @@ export function SchedulingSection({
   isPublished = false,
 }: SchedulingSectionProps) {
   const [enabled, setEnabled] = useState(!!(initialStartAt && initialEndAt));
-  const publishTest = useMutation(api.organizer.test.publishTest);
+  const updateAccessSettings = useMutation(api.organizer.testAccess.updateAccessSettings);
 
   const {
     control,
@@ -57,16 +56,6 @@ export function SchedulingSection({
 
   const startDateTime = watch("startDateTime");
   const endDateTime = watch("endDateTime");
-
-  const handleDurationPreset = (minutes: number) => {
-    if (!startDateTime) {
-      toast.error("Please select a start date first");
-      return;
-    }
-    const newEndTime = new Date(startDateTime);
-    newEndTime.setMinutes(newEndTime.getMinutes() + minutes);
-    setValue("endDateTime", newEndTime, { shouldDirty: true, shouldValidate: true });
-  };
 
   useEffect(() => {
     if (initialStartAt && initialEndAt) {
@@ -101,9 +90,8 @@ export function SchedulingSection({
     }
 
     try {
-      await publishTest({
+      await updateAccessSettings({
         testId: testId as Id<"test">,
-        startOption: "schedule",
         scheduledStartAt: start,
         scheduledEndAt: end,
       });
@@ -123,11 +111,10 @@ export function SchedulingSection({
     if (!checked) {
       // Disable scheduling
       try {
-        await publishTest({
+        await updateAccessSettings({
           testId: testId as Id<"test">,
-          startOption: "now",
-          scheduledStartAt: undefined,
-          scheduledEndAt: undefined,
+          scheduledStartAt: null,
+          scheduledEndAt: null,
         });
         reset({
           startDateTime: undefined,
@@ -163,96 +150,39 @@ export function SchedulingSection({
               exit={{ opacity: 0, height: 0 }}
             >
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Controller
-                    name="startDateTime"
-                    control={control}
-                    rules={{ required: "Start date is required" }}
-                    render={({ field }) => (
-                      <DateTimePicker
-                        label="Start Date & Time"
-                        value={field.value}
-                        onChange={field.onChange}
-                        minDate={new Date()}
-                        disabled={isPublished}
-                      />
-                    )}
-                  />
-                  <Controller
-                    name="endDateTime"
-                    control={control}
-                    rules={{
-                      required: "End date is required",
-                      validate: (value) => {
-                        if (!value || !startDateTime) return true;
-                        return (
-                          value.getTime() > startDateTime.getTime() ||
-                          "End date must be after start date"
-                        );
-                      },
-                    }}
-                    render={({ field }) => (
-                      <DateTimePicker
-                        label="End Date & Time"
-                        value={field.value}
-                        onChange={field.onChange}
-                        minDate={startDateTime || new Date()}
-                        disabled={isPublished}
-                      />
-                    )}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label className="text-sm text-muted-foreground">Quick Duration</Label>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleDurationPreset(30)}
-                      disabled={!startDateTime || isPublished}
-                    >
-                      30 min
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleDurationPreset(60)}
-                      disabled={!startDateTime || isPublished}
-                    >
-                      1 hour
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleDurationPreset(90)}
-                      disabled={!startDateTime || isPublished}
-                    >
-                      1.5 hours
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleDurationPreset(120)}
-                      disabled={!startDateTime || isPublished}
-                    >
-                      2 hours
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleDurationPreset(180)}
-                      disabled={!startDateTime || isPublished}
-                    >
-                      3 hours
-                    </Button>
-                  </div>
-                </div>
+                <Controller
+                  name="startDateTime"
+                  control={control}
+                  rules={{ required: "Start date is required" }}
+                  render={({ field: startField }) => (
+                    <Controller
+                      name="endDateTime"
+                      control={control}
+                      rules={{
+                        required: "End date is required",
+                        validate: (value) => {
+                          if (!value || !startDateTime) return true;
+                          return (
+                            value.getTime() > startDateTime.getTime() ||
+                            "End date must be after start date"
+                          );
+                        },
+                      }}
+                      render={({ field: endField }) => (
+                        <DateTimeRangePicker
+                          label="Test Schedule"
+                          startValue={startField.value}
+                          endValue={endField.value}
+                          onStartChange={startField.onChange}
+                          onEndChange={endField.onChange}
+                          minDate={new Date()}
+                          disabled={isPublished}
+                          className="max-w-sm"
+                        />
+                      )}
+                    />
+                  )}
+                />
               </CardContent>
             </motion.div>
           )}

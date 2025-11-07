@@ -2,15 +2,15 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { CalendarIcon } from "lucide-react";
-import { useState } from "react";
+import { CalendarIcon, Clock } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
 
 type DateTimePickerProps = {
   label: string;
@@ -30,68 +30,111 @@ export function DateTimePicker({
   disabled = false,
 }: DateTimePickerProps) {
   const [open, setOpen] = useState(false);
+  const [timeInput, setTimeInput] = useState("");
+  const timeInputRef = useRef<HTMLInputElement>(null);
 
-  const isToday = (date: Date) => {
-    const today = new Date();
-    return (
-      date.getDate() === today.getDate() &&
-      date.getMonth() === today.getMonth() &&
-      date.getFullYear() === today.getFullYear()
-    );
-  };
-
-  const isSameDay = (date1: Date, date2: Date) => {
-    return (
-      date1.getDate() === date2.getDate() &&
-      date1.getMonth() === date2.getMonth() &&
-      date1.getFullYear() === date2.getFullYear()
-    );
-  };
+  // Initialize time input when value changes
+  useEffect(() => {
+    if (value) {
+      const hours = value.getHours();
+      const minutes = value.getMinutes();
+      setTimeInput(`${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`);
+    } else {
+      setTimeInput("");
+    }
+  }, [value]);
 
   function handleDateSelect(date: Date | undefined) {
     if (date) {
-      // Preserve existing time if date already has one
+      // If we already have a value, preserve the time
       if (value) {
         date.setHours(value.getHours());
         date.setMinutes(value.getMinutes());
+      } else {
+        // Default to current time if no previous value
+        const now = new Date();
+        date.setHours(now.getHours());
+        date.setMinutes(now.getMinutes());
       }
       onChange(date);
+    } else {
+      onChange(undefined);
     }
   }
 
-  function handleTimeChange(type: "hour" | "minute", timeValue: string) {
-    if (!value) return; // Require date selection first
+  function handleTimeChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const timeValue = e.target.value;
+    setTimeInput(timeValue);
 
-    const newDate = new Date(value);
+    // Parse time input (HH:mm format)
+    const [hoursStr, minutesStr] = timeValue.split(":");
+    const hours = parseInt(hoursStr, 10);
+    const minutes = parseInt(minutesStr, 10);
 
-    if (type === "hour") {
-      newDate.setHours(parseInt(timeValue, 10));
-    } else if (type === "minute") {
-      newDate.setMinutes(parseInt(timeValue, 10));
-    }
-
-    onChange(newDate);
-  }
-
-  const isTimeDisabled = (hour: number, minute?: number) => {
-    if (!value || !minDate) return false;
-
-    // Check if selected date is the same as minDate
-    if (isSameDay(value, minDate)) {
-      const now = new Date();
-      if (minute !== undefined) {
-        // Checking minute
-        return (
-          hour < minDate.getHours() ||
-          (hour === minDate.getHours() && minute < minDate.getMinutes())
-        );
+    if (
+      !isNaN(hours) &&
+      !isNaN(minutes) &&
+      hours >= 0 &&
+      hours < 24 &&
+      minutes >= 0 &&
+      minutes < 60
+    ) {
+      if (!value) {
+        // If no date selected, use today
+        const newDate = new Date();
+        newDate.setHours(hours);
+        newDate.setMinutes(minutes);
+        newDate.setSeconds(0);
+        newDate.setMilliseconds(0);
+        onChange(newDate);
       } else {
-        // Checking hour
-        return hour < minDate.getHours();
+        // Update existing date
+        const newDate = new Date(value);
+        newDate.setHours(hours);
+        newDate.setMinutes(minutes);
+        newDate.setSeconds(0);
+        newDate.setMilliseconds(0);
+
+        // Check if time is valid based on minDate
+        if (minDate) {
+          const minDateOnly = new Date(minDate);
+          minDateOnly.setHours(0, 0, 0, 0);
+          const newDateOnly = new Date(newDate);
+          newDateOnly.setHours(0, 0, 0, 0);
+
+          // If same day as minDate, check time
+          if (newDateOnly.getTime() === minDateOnly.getTime()) {
+            if (newDate.getTime() < minDate.getTime()) {
+              // Time is before minDate, don't update
+              return;
+            }
+          }
+        }
+
+        onChange(newDate);
       }
     }
-    return false;
-  };
+  }
+
+  function handleTimeBlur() {
+    // Reformat time on blur to ensure proper format
+    if (value) {
+      const hours = value.getHours();
+      const minutes = value.getMinutes();
+      setTimeInput(`${hours.toString().padStart(2, "0")}:${minutes.toString().padStart(2, "0")}`);
+    }
+  }
+
+  function formatDisplayValue(date: Date) {
+    const formattedDate = format(date, "MMM d, yyyy");
+    const hours = date.getHours();
+    const minutes = date.getMinutes();
+    const ampm = hours >= 12 ? "PM" : "AM";
+    const displayHours = hours % 12 || 12;
+    const displayMinutes = minutes.toString().padStart(2, "0");
+
+    return `${formattedDate} at ${displayHours}:${displayMinutes} ${ampm}`;
+  }
 
   return (
     <div className={cn("space-y-2", className)}>
@@ -107,15 +150,15 @@ export function DateTimePicker({
             disabled={disabled}
           >
             {value ? (
-              format(value, "MM/dd/yyyy HH:mm")
+              formatDisplayValue(value)
             ) : (
-              <span>MM/DD/YYYY HH:mm</span>
+              <span>Pick a date and time</span>
             )}
             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">
-          <div className="sm:flex">
+          <div className="p-3 space-y-3">
             <Calendar
               mode="single"
               selected={value}
@@ -131,60 +174,24 @@ export function DateTimePicker({
                     }
                   : undefined
               }
+              initialFocus
             />
-            <div className="flex flex-col sm:flex-row sm:h-[300px] divide-y sm:divide-y-0 sm:divide-x">
-              <ScrollArea className="w-64 sm:w-auto">
-                <div className="flex sm:flex-col p-2">
-                  {Array.from({ length: 24 }, (_, i) => i)
-                    .reverse()
-                    .map((hour) => (
-                      <Button
-                        key={hour}
-                        size="icon"
-                        variant={
-                          value && value.getHours() === hour
-                            ? "default"
-                            : "ghost"
-                        }
-                        className="sm:w-full shrink-0 aspect-square"
-                        onClick={() =>
-                          handleTimeChange("hour", hour.toString())
-                        }
-                        disabled={!value || isTimeDisabled(hour)}
-                        type="button"
-                      >
-                        {hour}
-                      </Button>
-                    ))}
-                </div>
-                <ScrollBar orientation="horizontal" className="sm:hidden" />
-              </ScrollArea>
-              <ScrollArea className="w-64 sm:w-auto">
-                <div className="flex sm:flex-col p-2">
-                  {Array.from({ length: 12 }, (_, i) => i * 5).map((minute) => (
-                    <Button
-                      key={minute}
-                      size="icon"
-                      variant={
-                        value && value.getMinutes() === minute
-                          ? "default"
-                          : "ghost"
-                      }
-                      className="sm:w-full shrink-0 aspect-square"
-                      onClick={() =>
-                        handleTimeChange("minute", minute.toString())
-                      }
-                      disabled={
-                        !value || isTimeDisabled(value.getHours(), minute)
-                      }
-                      type="button"
-                    >
-                      {minute.toString().padStart(2, "0")}
-                    </Button>
-                  ))}
-                </div>
-                <ScrollBar orientation="horizontal" className="sm:hidden" />
-              </ScrollArea>
+            <div className="border-t pt-3 space-y-2">
+              <Label htmlFor="time-input" className="text-sm flex items-center gap-2">
+                <Clock className="h-4 w-4" />
+                Time
+              </Label>
+              <Input
+                id="time-input"
+                ref={timeInputRef}
+                type="time"
+                value={timeInput}
+                onChange={handleTimeChange}
+                onBlur={handleTimeBlur}
+                disabled={!value || disabled}
+                className="w-full"
+                placeholder="HH:MM"
+              />
             </div>
           </div>
         </PopoverContent>

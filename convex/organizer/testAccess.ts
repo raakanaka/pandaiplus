@@ -108,7 +108,7 @@ export const getTestParticipantGroups = query({
 // ============================================================================
 
 /**
- * Update access control settings (password, email domains, IP whitelist)
+ * Update access control settings (password, email domains, IP whitelist, scheduling)
  */
 export const updateAccessSettings = mutation({
   args: {
@@ -117,6 +117,8 @@ export const updateAccessSettings = mutation({
     password: v.optional(v.union(v.string(), v.null())),
     allowedEmailDomains: v.optional(v.array(v.string())),
     allowedIpAddresses: v.optional(v.array(v.string())),
+    scheduledStartAt: v.optional(v.union(v.number(), v.null())),
+    scheduledEndAt: v.optional(v.union(v.number(), v.null())),
   },
   handler: async (ctx, args) => {
     const { isOwner, test } = await checkTestOwnership(ctx, args.testId);
@@ -144,6 +146,14 @@ export const updateAccessSettings = mutation({
       updates.allowedIpAddresses = args.allowedIpAddresses.length > 0
         ? args.allowedIpAddresses
         : undefined;
+    }
+
+    if (args.scheduledStartAt !== undefined) {
+      updates.scheduledStartAt = args.scheduledStartAt === null ? undefined : args.scheduledStartAt;
+    }
+
+    if (args.scheduledEndAt !== undefined) {
+      updates.scheduledEndAt = args.scheduledEndAt === null ? undefined : args.scheduledEndAt;
     }
 
     await ctx.db.patch(args.testId, updates);

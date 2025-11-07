@@ -1,0 +1,358 @@
+import { ConvexError, v } from "convex/values";
+import { query } from "../_generated/server";
+import { checkTestOwnership } from "./test";
+
+/**
+ * Get real-time monitoring overview with stats and section distribution
+ */
+export const getMonitoringOverview = query({
+  args: {
+    testId: v.id("test"),
+  },
+  handler: async (ctx, args) => {
+    // Check ownership
+    const { isOwner, test } = await checkTestOwnership(ctx, args.testId);
+    if (!isOwner || !test) {
+      throw new ConvexError({ message: "Unauthorized" });
+    }
+
+    // Get active participants (present = true)
+    const activePresence = await ctx.db
+      .query("testPresence")
+      .withIndex("by_test_id_present_join", (q) =>
+        q.eq("testId", args.testId).eq("present", true)
+      )
+      .collect();
+
+    const activeCount = activePresence.length;
+
+    // Get all attempts for this test
+    const allAttempts = await ctx.db
+      .query("testAttempt")
+      .withIndex("by_test", (q) => q.eq("testId", args.testId))
+      .filter((q) => q.lte(q.field("deletedAt"), 0))
+      .collect();
+
+    // Group attempts by participant to find completed participants
+    const participantAttempts = new Map<string, typeof allAttempts>();
+    for (const attempt of allAttempts) {
+      const pid = attempt.participantId;
+      if (!participantAttempts.has(pid)) {
+        participantAttempts.set(pid, []);
+      }
+      participantAttempts.get(pid)!.push(attempt);
+    }
+
+    // Get test sections to know total sections
+    const sections = await ctx.db
+      .query("testSection")
+      .withIndex("by_test_id", (q) => q.eq("testId", args.testId))
+      .filter((q) => q.lte(q.field("deletedAt"), 0))
+      .collect();
+
+    const totalSections = sections.length;
+
+    // Count completed participants (all sections finished)
+    let completedCount = 0;
+    let totalProgress = 0;
+    let totalTimeSpent = 0;
+    let participantsWithTime = 0;
+
+    for (const [, attempts] of participantAttempts) {
+      const completedSections = attempts.filter((a) => a.finishedAt).length;
+      const isCompleted = completedSections === totalSections;
+
+      if (isCompleted) {
+        completedCount++;
+      }
+
+      // Calculate progress percentage
+      totalProgress += totalSections > 0 ? (completedSections / totalSections) * 100 : 0;
+
+      // Calculate time spent for completed attempts
+      for (const attempt of attempts) {
+        if (attempt.finishedAt && attempt.startedAt) {
+          totalTimeSpent += attempt.finishedAt - attempt.startedAt;
+          participantsWithTime++;
+        }
+      }
+    }
+
+    const totalParticipants = participantAttempts.size;
+    const averageProgress = totalParticipants > 0 ? totalProgress / totalParticipants : 0;
+    const averageTime = participantsWithTime > 0 ? totalTimeSpent / participantsWithTime : 0;
+
+    // Section distribution - count how many people are in each section
+    const sectionDistribution = new Map<string, number>();
+    for (const section of sections) {
+      sectionDistribution.set(section._id, 0);
+    }
+
+    // Count participants per section based on active presence data
+    for (const presence of activePresence) {
+      const data = presence.data as any;
+      if (data?.testSectionId) {
+        const currentCount = sectionDistribution.get(data.testSectionId) || 0;
+        sectionDistribution.set(data.testSectionId, currentCount + 1);
+      }
+    }
+
+    // Build section distribution array
+    const sectionStats = sections.map((section) => ({
+      sectionId: section._id,
+      sectionTitle: section.title || "Untitled Section",
+      participantCount: sectionDistribution.get(section._id) || 0,
+    }));
+
+    return {
+      activeCount,
+      completedCount,
+      totalParticipants,
+      averageProgress: Math.round(averageProgress),
+      averageTime: Math.round(averageTime),
+      sectionDistribution: sectionStats,
+    };
+  },
+});
+
+/**
+ * Get list of all participants with their current status and progress
+ */
+export const getActiveParticipants = query({
+  args: {
+    testId: v.id("test"),
+  },
+  handler: async (ctx, args) => {
+    // Check ownership
+    const { isOwner, test } = await checkTestOwnership(ctx, args.testId);
+    if (!isOwner || !test) {
+      throw new ConvexError({ message: "Unauthorized" });
+    }
+
+    // Get all presence data (both active and inactive)
+    const presenceData = await ctx.db
+      .query("testPresence")
+      .withIndex("by_test_id_present_join", (q) => q.eq("testId", args.testId))
+      .collect();
+
+    // Get all attempts
+    const allAttempts = await ctx.db
+      .query("testAttempt")
+      .withIndex("by_test", (q) => q.eq("testId", args.testId))
+      .filter((q) => q.lte(q.field("deletedAt"), 0))
+      .collect();
+
+    // Get test sections
+    const sections = await ctx.db
+      .query("testSection")
+      .withIndex("by_test_id", (q) => q.eq("testId", args.testId))
+      .filter((q) => q.lte(q.field("deletedAt"), 0))
+      .collect();
+
+    const totalSections = sections.length;
+
+    // Group attempts by participant
+    const participantAttempts = new Map<string, typeof allAttempts>();
+    for (const attempt of allAttempts) {
+      const pid = attempt.participantId;
+      if (!participantAttempts.has(pid)) {
+        participantAttempts.set(pid, []);
+      }
+      participantAttempts.get(pid)!.push(attempt);
+    }
+
+    // Build participant list
+    const participants = await Promise.all(
+      Array.from(participantAttempts.entries()).map(async ([participantId, attempts]) => {
+        // Get user data
+        const userId = ctx.db.normalizeId("users", participantId);
+        const user = userId ? await ctx.db.get(userId) : null;
+
+        // Find presence data for this participant
+        const presence = presenceData.find((p) => p.participantId === participantId);
+
+        // Calculate progress
+        const completedSections = attempts.filter((a) => a.finishedAt).length;
+        const isCompleted = completedSections === totalSections;
+
+        // Get current section from presence data
+        const presenceData_: any = presence?.data || {};
+        const currentSectionId = presenceData_.testSectionId;
+        const currentSection = currentSectionId
+          ? sections.find((s) => s._id === currentSectionId)
+          : null;
+
+        // Calculate time elapsed (from first start to now or last finish)
+        const startTimes = attempts.map((a) => a.startedAt).filter((t): t is number => typeof t === "number");
+        const finishTimes = attempts.map((a) => a.finishedAt).filter((t): t is number => typeof t === "number");
+        const firstStart = startTimes.length > 0 ? Math.min(...startTimes) : 0;
+        const lastFinish =
+          finishTimes.length > 0 ? Math.max(...finishTimes) : Date.now();
+
+        const timeElapsed = firstStart > 0 ? lastFinish - firstStart : 0;
+
+        return {
+          participantId,
+          name: user?.name || "Unknown",
+          email: user?.email || "unknown@email.com",
+          image: user?.image,
+          isOnline: presence?.present || false,
+          isCompleted,
+          currentSection: currentSection?.title || null,
+          currentSectionId: currentSectionId || null,
+          completedSections,
+          totalSections,
+          timeElapsed,
+          lastActive: presence?.latestJoinedAt || 0,
+        };
+      })
+    );
+
+    // Sort by online status first, then by last active time
+    participants.sort((a, b) => {
+      if (a.isOnline && !b.isOnline) return -1;
+      if (!a.isOnline && b.isOnline) return 1;
+      return b.lastActive - a.lastActive;
+    });
+
+    return participants;
+  },
+});
+
+/**
+ * Get detailed question-level progress for all participants
+ * Used for GitHub-style tracker grid visualization
+ */
+export const getQuestionProgress = query({
+  args: {
+    testId: v.id("test"),
+  },
+  handler: async (ctx, args) => {
+    // Check ownership
+    const { isOwner, test } = await checkTestOwnership(ctx, args.testId);
+    if (!isOwner || !test) {
+      throw new ConvexError({ message: "Unauthorized" });
+    }
+
+    // Get all sections with their order
+    const sections = await ctx.db
+      .query("testSection")
+      .withIndex("by_test_id", (q) => q.eq("testId", args.testId))
+      .filter((q) => q.lte(q.field("deletedAt"), 0))
+      .collect();
+
+    // Sort sections by order
+    sections.sort((a, b) => (a.order || 0) - (b.order || 0));
+
+    // Get all questions for these sections
+    const questionsPromises = sections.map((section) =>
+      ctx.db
+        .query("question")
+        .withIndex("by_reference_id", (q) => q.eq("referenceId", section._id))
+        .filter((q) => q.lte(q.field("deletedAt"), 0))
+        .collect()
+    );
+    const questionsArrays = await Promise.all(questionsPromises);
+
+    // Build section -> questions map
+    const sectionQuestions = sections.map((section, idx) => {
+      const questions = questionsArrays[idx].sort((a, b) => (a.order || 0) - (b.order || 0));
+      return {
+        sectionId: section._id,
+        sectionTitle: section.title || "Untitled Section",
+        sectionOrder: section.order || 0,
+        questions: questions.map((q) => ({
+          questionId: q._id,
+          questionNumber: q.order || 0,
+        })),
+      };
+    });
+
+    // Get all attempts to identify participants
+    const allAttempts = await ctx.db
+      .query("testAttempt")
+      .withIndex("by_test", (q) => q.eq("testId", args.testId))
+      .filter((q) => q.lte(q.field("deletedAt"), 0))
+      .collect();
+
+    // Get unique participant IDs
+    const participantIds = Array.from(new Set(allAttempts.map((a) => a.participantId)));
+
+    // Get user data for all participants
+    const participants = await Promise.all(
+      participantIds.map(async (participantId) => {
+        const userId = ctx.db.normalizeId("users", participantId);
+        const user = userId ? await ctx.db.get(userId) : null;
+        return {
+          participantId,
+          name: user?.name || "Unknown",
+          email: user?.email || "unknown@email.com",
+          image: user?.image,
+        };
+      })
+    );
+
+    // Build attemptId -> participantId mapping
+    const attemptToParticipant = new Map<string, string>();
+    for (const attempt of allAttempts) {
+      attemptToParticipant.set(attempt._id, attempt.participantId);
+    }
+
+    // Get all answers for this test
+    const allAnswers = await ctx.db
+      .query("testAttemptAnswer")
+      .withIndex("by_test", (q) => q.eq("testId", args.testId))
+      .filter((q) => q.lte(q.field("deletedAt"), 0))
+      .collect();
+
+    // Build answer map: participantId -> questionId -> answer status
+    const answerMap = new Map<string, Map<string, "correct" | "wrong" | "unanswered">>();
+
+    for (const answer of allAnswers) {
+      const participantId = attemptToParticipant.get(answer.testAttemptId);
+      if (!participantId) continue;
+
+      if (!answerMap.has(participantId)) {
+        answerMap.set(participantId, new Map());
+      }
+      const participantAnswers = answerMap.get(participantId)!;
+
+      // Determine status based on isCorrect field
+      let status: "correct" | "wrong" | "unanswered" = "unanswered";
+      if (answer.isCorrect === true) {
+        status = "correct";
+      } else if (answer.isCorrect === false) {
+        status = "wrong";
+      }
+
+      participantAnswers.set(answer.questionId, status);
+    }
+
+    // Build the grid data
+    const grid = participants.map((participant) => {
+      const participantAnswers = answerMap.get(participant.participantId) || new Map();
+
+      const sections = sectionQuestions.map((section) => {
+        const questions = section.questions.map((q) => ({
+          questionId: q.questionId,
+          status: participantAnswers.get(q.questionId) || "unanswered",
+        }));
+
+        return {
+          sectionId: section.sectionId,
+          questions,
+        };
+      });
+
+      return {
+        participant,
+        sections,
+      };
+    });
+
+    return {
+      sections: sectionQuestions,
+      grid,
+    };
+  },
+});

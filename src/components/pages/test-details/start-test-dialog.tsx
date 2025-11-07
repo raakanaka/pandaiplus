@@ -13,9 +13,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Play,
   Calendar,
-  Clock,
   Shield,
-  Lock,
   AlertCircle,
   AlertTriangle,
   ChevronRight,
@@ -24,6 +22,7 @@ import {
 } from "lucide-react";
 import { format } from "date-fns";
 import { Link, useParams } from "@tanstack/react-router";
+import { DateTimeRangePicker } from "./access/components/date-time-range-picker";
 import { DateTimePicker } from "./access/components/date-time-picker";
 import { toast } from "sonner";
 import { useQuery } from "convex-helpers/react/cache";
@@ -37,8 +36,8 @@ export function StartTestDialog() {
   const [reviewOpen, setReviewOpen] = useState(false);
   const [endTimeOpen, setEndTimeOpen] = useState(false);
   const [scheduleDialogOpen, setScheduleDialogOpen] = useState(false);
-  const [selectedDuration, setSelectedDuration] = useState<number | null>(null);
   const [noEndTime, setNoEndTime] = useState(false);
+  const [endTimeDate, setEndTimeDate] = useState<Date | undefined>(undefined);
   const [startDateTime, setStartDateTime] = useState<Date | undefined>(undefined);
   const [endDateTime, setEndDateTime] = useState<Date | undefined>(undefined);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -132,13 +131,12 @@ export function StartTestDialog() {
   };
 
   const handlePublishNow = async () => {
-    if (!noEndTime && !selectedDuration) {
-      toast.error("Please select a duration or choose no end time");
+    if (!noEndTime && !endTimeDate) {
+      toast.error("Please select an end time or choose no end time");
       return;
     }
 
-    const now = Date.now();
-    const endTime = noEndTime ? undefined : now + (selectedDuration! * 60 * 1000);
+    const endTime = noEndTime ? undefined : endTimeDate?.getTime();
 
     setIsPublishing(true);
     try {
@@ -149,7 +147,7 @@ export function StartTestDialog() {
       });
       toast.success("Test started successfully!");
       setEndTimeOpen(false);
-      setSelectedDuration(null);
+      setEndTimeDate(undefined);
       setNoEndTime(false);
     } catch (error) {
       const errorMessage = getErrorMessage(error, "Failed to start test");
@@ -158,16 +156,6 @@ export function StartTestDialog() {
     } finally {
       setIsPublishing(false);
     }
-  };
-
-  const handleDurationPreset = (minutes: number) => {
-    if (!startDateTime) {
-      toast.error("Please select a start date first");
-      return;
-    }
-    const newEndTime = new Date(startDateTime);
-    newEndTime.setMinutes(newEndTime.getMinutes() + minutes);
-    setEndDateTime(newEndTime);
   };
 
   const handlePublishWithSchedule = async () => {
@@ -349,71 +337,16 @@ export function StartTestDialog() {
         </DialogHeader>
 
         <div className="space-y-4 py-4">
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Quick Duration</label>
-            <div className="grid grid-cols-2 gap-2">
-              <Button
-                type="button"
-                variant={selectedDuration === 30 && !noEndTime ? "default" : "outline"}
-                onClick={() => {
-                  setSelectedDuration(30);
-                  setNoEndTime(false);
-                }}
-              >
-                30 minutes
-              </Button>
-              <Button
-                type="button"
-                variant={selectedDuration === 60 && !noEndTime ? "default" : "outline"}
-                onClick={() => {
-                  setSelectedDuration(60);
-                  setNoEndTime(false);
-                }}
-              >
-                1 hour
-              </Button>
-              <Button
-                type="button"
-                variant={selectedDuration === 90 && !noEndTime ? "default" : "outline"}
-                onClick={() => {
-                  setSelectedDuration(90);
-                  setNoEndTime(false);
-                }}
-              >
-                1.5 hours
-              </Button>
-              <Button
-                type="button"
-                variant={selectedDuration === 120 && !noEndTime ? "default" : "outline"}
-                onClick={() => {
-                  setSelectedDuration(120);
-                  setNoEndTime(false);
-                }}
-              >
-                2 hours
-              </Button>
-              <Button
-                type="button"
-                variant={selectedDuration === 180 && !noEndTime ? "default" : "outline"}
-                onClick={() => {
-                  setSelectedDuration(180);
-                  setNoEndTime(false);
-                }}
-              >
-                3 hours
-              </Button>
-              <Button
-                type="button"
-                variant={selectedDuration === 240 && !noEndTime ? "default" : "outline"}
-                onClick={() => {
-                  setSelectedDuration(240);
-                  setNoEndTime(false);
-                }}
-              >
-                4 hours
-              </Button>
-            </div>
-          </div>
+          <DateTimePicker
+            label="End Date & Time"
+            value={endTimeDate}
+            onChange={(date) => {
+              setEndTimeDate(date);
+              setNoEndTime(false);
+            }}
+            minDate={new Date()}
+            disabled={noEndTime}
+          />
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
@@ -429,8 +362,10 @@ export function StartTestDialog() {
             variant={noEndTime ? "default" : "outline"}
             className="w-full"
             onClick={() => {
-              setNoEndTime(true);
-              setSelectedDuration(null);
+              setNoEndTime(!noEndTime);
+              if (!noEndTime) {
+                setEndTimeDate(undefined);
+              }
             }}
           >
             <Infinity className="size-4" />
@@ -444,7 +379,7 @@ export function StartTestDialog() {
           </Button>
           <Button
             onClick={handlePublishNow}
-            disabled={(!noEndTime && !selectedDuration) || isPublishing}
+            disabled={(!noEndTime && !endTimeDate) || isPublishing}
           >
             <Play className="size-4" />
             {isPublishing ? "Starting..." : "Start Test"}
@@ -463,72 +398,15 @@ export function StartTestDialog() {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4 py-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <DateTimePicker
-              label="Start Date & Time"
-              value={startDateTime}
-              onChange={setStartDateTime}
-              minDate={new Date()}
-            />
-            <DateTimePicker
-              label="End Date & Time"
-              value={endDateTime}
-              onChange={setEndDateTime}
-              minDate={startDateTime || new Date()}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm text-muted-foreground">Quick Duration</label>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => handleDurationPreset(30)}
-                disabled={!startDateTime}
-              >
-                30 min
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => handleDurationPreset(60)}
-                disabled={!startDateTime}
-              >
-                1 hour
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => handleDurationPreset(90)}
-                disabled={!startDateTime}
-              >
-                1.5 hours
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => handleDurationPreset(120)}
-                disabled={!startDateTime}
-              >
-                2 hours
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => handleDurationPreset(180)}
-                disabled={!startDateTime}
-              >
-                3 hours
-              </Button>
-            </div>
-          </div>
+        <div className="py-4">
+          <DateTimeRangePicker
+            label="Test Schedule"
+            startValue={startDateTime}
+            endValue={endDateTime}
+            onStartChange={setStartDateTime}
+            onEndChange={setEndDateTime}
+            minDate={new Date()}
+          />
         </div>
 
         <DialogFooter>

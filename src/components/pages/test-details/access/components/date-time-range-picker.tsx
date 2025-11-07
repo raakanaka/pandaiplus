@@ -175,7 +175,7 @@ export function DateTimeRangePicker({
       if (isSameDay) {
         return `${format(startValue, "MMM d, yyyy")} • ${formatTime(startValue)} - ${formatTime(endValue)}`;
       } else {
-        return `${format(startValue, "MMM d")} - ${format(endValue, "MMM d, yyyy")}`;
+        return `${format(startValue, "MMM d, yyyy")} ${formatTime(startValue)} - ${format(endValue, "MMM d, yyyy")} ${formatTime(endValue)}`;
       }
     }
 
@@ -188,7 +188,7 @@ export function DateTimeRangePicker({
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
-            variant="outline"
+            variant="secondary"
             className={cn(
               "w-full justify-start text-left font-normal",
               !startValue && !endValue && "text-muted-foreground",

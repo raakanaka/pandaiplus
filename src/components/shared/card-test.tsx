@@ -1,8 +1,20 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { Separator } from "@/components/ui/separator";
 import type { DataModel } from "@convex/_generated/dataModel";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { useCountdown } from "@/hooks/use-countdown";
@@ -10,109 +22,253 @@ import {
   CheckIcon,
   CircleIcon,
   CircleUserIcon,
-  PencilLine,
   ClockIcon,
+  FileQuestion,
+  Users,
+  Timer,
+  Copy,
+  Share2,
+  BarChart3,
+  Eye,
+  MoreHorizontal,
 } from "lucide-react";
+import { toast } from "sonner";
+import { useMutation } from "convex/react";
+import { api } from "@convex/_generated/api";
+import { getErrorMessage } from "@/lib/utils";
 
 dayjs.extend(relativeTime);
 import DialogDeleteTest from "./dialog-delete-test";
 
-const CardTest = ({ data }: { data: DataModel["test"]["document"] }) => {
+type TestWithStats = DataModel["test"]["document"] & {
+  stats?: {
+    questionCount: number;
+    attemptCount: number;
+    sectionCount: number;
+    totalDuration?: number;
+  };
+};
+
+const CardTest = ({ data }: { data: TestWithStats }) => {
+  const navigate = useNavigate();
+  const duplicateTest = useMutation(api.organizer.test.duplicateTest);
+
   const now = Date.now();
   const scheduledStart = data.scheduledStartAt;
   const scheduledEnd = data.scheduledEndAt;
   const finished = data.finishedAt;
-  
+
   const status = (() => {
     // Test is finished
     if (finished || (scheduledEnd && now > scheduledEnd)) return "finished";
-    
+
     // Test is published and active
     if (data.isPublished && !finished) return "active";
-    
+
     // Test is scheduled but not started yet
     if (scheduledStart && now < scheduledStart) return "scheduled";
-    
+
     return "draft";
   })();
-  
+
   const countdownTarget = (() => {
     if (status === "scheduled" && scheduledStart) return scheduledStart;
     if (status === "active" && scheduledEnd && now < scheduledEnd) return scheduledEnd;
     return undefined;
   })();
-  
+
   const { timeLeft } = useCountdown(countdownTarget);
-  
+
   const redirectLink = (status === "active" || status === "finished")
     ? `/app/tests/${data._id}/monitor`
     : `/app/tests/${data._id}/questions`;
 
+  // Quick action handlers
+  const handleDuplicate = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    try {
+      const newTestId = await duplicateTest({ testId: data._id });
+      toast.success("Test duplicated successfully");
+      navigate({ to: `/app/tests/${newTestId}/questions` });
+    } catch (error) {
+      const errorMessage = getErrorMessage(error, "Failed to duplicate test");
+      toast.error(errorMessage);
+    }
+  };
+
+  const handleShare = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!data.isPublished) {
+      toast.error("Test must be published to share");
+      return;
+    }
+
+    const testUrl = `${window.location.origin}/test/${data._id}`;
+
+    try {
+      await navigator.clipboard.writeText(testUrl);
+      toast.success("Test link copied to clipboard");
+    } catch (error) {
+      toast.error("Failed to copy link");
+    }
+  };
+
+  const handleViewResults = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    navigate({ to: `/app/tests/${data._id}/results` });
+  };
+
+  const handlePreview = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    // Navigate to the test page (same as clicking the card)
+    navigate({ to: redirectLink });
+  };
+
   return (
-    <Link
-      to={redirectLink}
-      className="bg-card w-full active:opacity-80 flex flex-col gap-2 p-4 hover:opacity-70"
-    >
-      <div className="flex justify-between items-start">
-        <h3 className="font-normal">{data.title || "Untitled Test"}</h3>
-
-        <div className="flex flex-col items-end gap-1">
-          <Badge 
-            variant={
-              status === "draft" 
-                ? "outline" 
-                : status === "scheduled" 
-                  ? "secondary" 
-                  : status === "active" 
-                    ? "ghost" 
-                    : "success"
-            } 
-            className={status === "active" ? "text-muted-foreground" : ""}
+    <TooltipProvider>
+      <Tooltip delayDuration={300}>
+        <TooltipTrigger asChild>
+          <Link
+            to={redirectLink}
+            className="bg-card w-full active:opacity-80 flex flex-col gap-2 p-4 hover:opacity-70 transition-opacity"
           >
-            {status === "active" ? (
-              <CircleIcon className="fill-success-foreground stroke-success-foreground size-3" />
-            ) : status === "scheduled" ? (
-              <ClockIcon className="size-3" />
-            ) : status === "finished" ? (
-              <CheckIcon className="size-3" />
-            ) : null}
-            {status === "scheduled" ? "Scheduled" : status.charAt(0).toUpperCase() + status.slice(1)}
-          </Badge>
-          
-          {status === "scheduled" && timeLeft && (
-            <span className="text-xs text-muted-foreground">
-              Starts in {timeLeft}
-            </span>
-          )}
-          
-          {status === "active" && timeLeft && (
-            <span className="text-xs text-muted-foreground">
-              Ends in {timeLeft}
-            </span>
-          )}
-        </div>
-      </div>
+            {/* Header Row */}
+            <div className="flex justify-between items-start">
+              <h3 className="font-normal">{data.title || "Untitled Test"}</h3>
 
-      <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground">
-        <div className="flex items-center gap-1">
-          <CircleUserIcon size={14} />
-          <span>{data.access === "public" ? "Public" : `Private`}</span>
-        </div>
-        {data.heldAt && (
-          <div className="flex items-center gap-1">
-            Held on {dayjs(data.heldAt).format("DD MMM YYYY")}
+              <Badge
+                variant={
+                  status === "draft"
+                    ? "outline"
+                    : status === "scheduled"
+                      ? "secondary"
+                      : status === "active"
+                        ? "ghost"
+                        : "success"
+                }
+                className={status === "active" ? "text-muted-foreground" : ""}
+              >
+                {status === "active" ? (
+                  <CircleIcon className="fill-success-foreground stroke-success-foreground size-3" />
+                ) : status === "scheduled" ? (
+                  <ClockIcon className="size-3" />
+                ) : status === "finished" ? (
+                  <CheckIcon className="size-3" />
+                ) : null}
+                {status === "scheduled" ? "Scheduled" : status.charAt(0).toUpperCase() + status.slice(1)}
+              </Badge>
+            </div>
+
+            {/* Bottom Row: Access Type, Countdown, and Actions */}
+            <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground">
+              <div className="flex items-center gap-1">
+                <CircleUserIcon size={14} />
+                <span>{data.access === "public" ? "Public" : "Private"}</span>
+              </div>
+
+              {/* Countdown text */}
+              {status === "scheduled" && timeLeft && (
+                <div className="flex items-center gap-1">
+                  Starts in {timeLeft}
+                </div>
+              )}
+
+              {status === "active" && timeLeft && (
+                <div className="flex items-center gap-1">
+                  Ends in {timeLeft}
+                </div>
+              )}
+
+              {data.heldAt && (
+                <div className="flex items-center gap-1">
+                  Held on {dayjs(data.heldAt).format("DD MMM YYYY")}
+                </div>
+              )}
+
+              <div className="ml-auto flex space-x-1">
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon-xs"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
+                    >
+                      <MoreHorizontal />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={handleDuplicate}>
+                      <Copy className="size-4 mr-2" />
+                      Duplicate
+                    </DropdownMenuItem>
+
+                    {data.isPublished && (
+                      <DropdownMenuItem onClick={handleShare}>
+                        <Share2 className="size-4 mr-2" />
+                        Copy test link
+                      </DropdownMenuItem>
+                    )}
+
+                    {(status === "active" || status === "finished") && (
+                      <DropdownMenuItem onClick={handleViewResults}>
+                        <BarChart3 className="size-4 mr-2" />
+                        View results
+                      </DropdownMenuItem>
+                    )}
+
+                    <DropdownMenuItem onClick={handlePreview}>
+                      <Eye className="size-4 mr-2" />
+                      Preview
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <Separator orientation="vertical" />
+                <DialogDeleteTest testId={data._id} />
+              </div>
+            </div>
+          </Link>
+        </TooltipTrigger>
+        <TooltipContent side="right" className="max-w-xs">
+          <div className="space-y-2">
+            {/* Description */}
+            {data.description && (
+              <p className="text-sm">{data.description}</p>
+            )}
+
+            {/* Stats */}
+            <div className="space-y-1 text-xs">
+              <div className="flex items-center gap-2">
+                <FileQuestion className="size-3" />
+                <span>{data.stats?.questionCount || 0} question{data.stats?.questionCount !== 1 ? 's' : ''}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Users className="size-3" />
+                <span>{data.stats?.attemptCount || 0} attempt{data.stats?.attemptCount !== 1 ? 's' : ''}</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Timer className="size-3" />
+                <span>
+                  {data.stats?.totalDuration
+                    ? `${data.stats.totalDuration} min`
+                    : "No time limit"}
+                </span>
+              </div>
+            </div>
           </div>
-        )}
-
-        <div className="ml-auto flex space-x-1">
-          <Button variant={"ghost"} size={"icon-xs"}>
-            <PencilLine />
-          </Button>
-          <Separator orientation="vertical" />
-          <DialogDeleteTest testId={data._id} />
-        </div>
-      </div>
-    </Link>
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
   );
 };
 

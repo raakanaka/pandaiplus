@@ -69,7 +69,59 @@ export const getTests = query({
       .order("desc")
       .collect();
 
-    return tests;
+    // Enrich tests with aggregated stats
+    const enrichedTests = await Promise.all(
+      tests.map(async (test) => {
+        // Get all sections for this test
+        const sections = await ctx.db
+          .query("testSection")
+          .withIndex("by_test_id", (q) => q.eq("testId", test._id))
+          .filter((q) => q.lte(q.field("deletedAt"), 0))
+          .collect();
+
+        const sectionCount = sections.length;
+
+        // Get total question count across all sections
+        let questionCount = 0;
+        let totalDuration = 0;
+
+        for (const section of sections) {
+          const questions = await ctx.db
+            .query("question")
+            .withIndex("by_reference_id", (q) => q.eq("referenceId", section._id))
+            .filter((q) => q.lte(q.field("deletedAt"), 0))
+            .collect();
+
+          questionCount += questions.length;
+
+          // Sum section durations if set
+          if (section.duration) {
+            totalDuration += section.duration;
+          }
+        }
+
+        // Get attempt count for this test
+        const attempts = await ctx.db
+          .query("testAttempt")
+          .withIndex("by_test", (q) => q.eq("testId", test._id))
+          .filter((q) => q.lte(q.field("deletedAt"), 0))
+          .collect();
+
+        const attemptCount = attempts.length;
+
+        return {
+          ...test,
+          stats: {
+            questionCount,
+            attemptCount,
+            sectionCount,
+            totalDuration: totalDuration > 0 ? totalDuration : undefined,
+          },
+        };
+      })
+    );
+
+    return enrichedTests;
   },
 });
 

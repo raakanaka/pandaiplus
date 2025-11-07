@@ -9,6 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+import {
   Table,
   TableBody,
   TableCell,
@@ -32,6 +37,8 @@ import {
   Search,
   TrendingUp,
   TrendingDown,
+  ChevronDown,
+  ChevronRight,
 } from "lucide-react";
 import {
   BarChart,
@@ -43,12 +50,16 @@ import {
   ResponsiveContainer,
   Cell,
 } from "recharts";
+import { cn } from "@/lib/utils";
 
 export default function AnalyticsPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("score-desc");
-  const [showDummyData, setShowDummyData] = useState(false);
+
+  // Question progress filters
+  const [progressSearch, setProgressSearch] = useState("");
+  const [progressSort, setProgressSort] = useState("score-desc");
 
   // Fetch analytics data
   const analytics = useQuery(api.organizer.testResult.getComprehensiveAnalytics, {
@@ -63,93 +74,15 @@ export default function AnalyticsPage() {
     testId: testId as Id<"test">,
   });
 
-  // Dummy data for preview
-  const dummyAnalytics = {
-    testTitle: "Sample Test",
-    overview: {
-      totalParticipants: 25,
-      completedParticipants: 20,
-      completionRate: 80,
-      averageScore: 72.5,
-      medianScore: 75,
-      highestScore: 95,
-      lowestScore: 45,
-      averageTimeSpent: 1800,
-    },
-    scoreDistribution: {
-      "0-20": 1,
-      "20-40": 2,
-      "40-60": 5,
-      "60-80": 10,
-      "80-100": 7,
-    },
-    hardestQuestions: [
-      { questionId: "1" as any, question: "What is the time complexity of quicksort?", successRate: 35, totalAttempts: 25, correctAttempts: 9 },
-      { questionId: "2" as any, question: "Explain the CAP theorem", successRate: 42, totalAttempts: 25, correctAttempts: 11 },
-      { questionId: "3" as any, question: "What is a closure in JavaScript?", successRate: 48, totalAttempts: 25, correctAttempts: 12 },
-    ],
-    easiestQuestions: [
-      { questionId: "4" as any, question: "What does HTML stand for?", successRate: 96, totalAttempts: 25, correctAttempts: 24 },
-      { questionId: "5" as any, question: "What is 2 + 2?", successRate: 92, totalAttempts: 25, correctAttempts: 23 },
-      { questionId: "6" as any, question: "What is the capital of France?", successRate: 88, totalAttempts: 25, correctAttempts: 22 },
-    ],
-    sectionAnalysis: [
-      { sectionId: "1" as any, sectionTitle: "Programming Fundamentals", averageScore: 75, questionsCount: 10, completedBy: 20 },
-      { sectionId: "2" as any, sectionTitle: "Advanced Topics", averageScore: 68, questionsCount: 8, completedBy: 18 },
-    ],
-  };
-
-  const dummyResults = [
-    {
-      participantId: "1" as any,
-      participantName: "Alice Johnson",
-      participantImage: undefined,
-      attempts: [{ finishedAt: Date.now(), startedAt: Date.now() - 1200000 } as any],
-      totalScore: 85,
-      maxPossibleScore: 100,
-      percentage: 85,
-      isCompleted: true,
-    },
-    {
-      participantId: "2" as any,
-      participantName: "Bob Smith",
-      participantImage: undefined,
-      attempts: [{ finishedAt: Date.now(), startedAt: Date.now() - 1800000 } as any],
-      totalScore: 78,
-      maxPossibleScore: 100,
-      percentage: 78,
-      isCompleted: true,
-    },
-    {
-      participantId: "3" as any,
-      participantName: "Carol Davis",
-      participantImage: undefined,
-      attempts: [{ finishedAt: Date.now(), startedAt: Date.now() - 1500000 } as any],
-      totalScore: 92,
-      maxPossibleScore: 100,
-      percentage: 92,
-      isCompleted: true,
-    },
-  ];
-
-  const dummyProgress = {
-    workingInProgress: 5,
-    submissions: 20,
-    averageTime: 1500,
-    completitionRate: 80,
-  };
-
-  // Use dummy data if no real data and showDummyData is true
-  const hasRealData = resultsWithScores && resultsWithScores.length > 0;
-  const displayAnalytics = hasRealData ? analytics : (showDummyData ? dummyAnalytics : analytics);
-  const displayResults = hasRealData ? resultsWithScores : (showDummyData ? dummyResults : resultsWithScores);
-  const displayProgress = progress || (showDummyData ? dummyProgress : progress);
+  const questionProgress = useQuery(api.organizer.testMonitoring.getQuestionProgress, {
+    testId: testId as Id<"test">,
+  });
 
   // Filter and sort participants
   const filteredAndSortedParticipants = useMemo(() => {
-    if (!displayResults) return [];
+    if (!resultsWithScores) return [];
 
-    let result = [...displayResults];
+    let result = [...resultsWithScores];
 
     // Apply search filter
     if (searchQuery.trim()) {
@@ -186,7 +119,7 @@ export default function AnalyticsPage() {
     });
 
     return result;
-  }, [displayResults, searchQuery, sortBy]);
+  }, [resultsWithScores, searchQuery, sortBy]);
 
   // Calculate total time spent from attempts
   const calculateTotalTime = (attempts: any[]) => {
@@ -244,16 +177,16 @@ export default function AnalyticsPage() {
 
   // Prepare score distribution data for chart
   const scoreDistributionData = useMemo(() => {
-    if (!displayAnalytics?.scoreDistribution) return [];
+    if (!analytics?.scoreDistribution) return [];
 
     return [
-      { range: "0-20%", count: displayAnalytics.scoreDistribution["0-20"] || 0 },
-      { range: "20-40%", count: displayAnalytics.scoreDistribution["20-40"] || 0 },
-      { range: "40-60%", count: displayAnalytics.scoreDistribution["40-60"] || 0 },
-      { range: "60-80%", count: displayAnalytics.scoreDistribution["60-80"] || 0 },
-      { range: "80-100%", count: displayAnalytics.scoreDistribution["80-100"] || 0 },
+      { range: "0-20%", count: analytics.scoreDistribution["0-20"] || 0 },
+      { range: "20-40%", count: analytics.scoreDistribution["20-40"] || 0 },
+      { range: "40-60%", count: analytics.scoreDistribution["40-60"] || 0 },
+      { range: "60-80%", count: analytics.scoreDistribution["60-80"] || 0 },
+      { range: "80-100%", count: analytics.scoreDistribution["80-100"] || 0 },
     ];
-  }, [displayAnalytics]);
+  }, [analytics]);
 
   // Color for score distribution bars
   const getBarColor = (range: string) => {
@@ -263,6 +196,78 @@ export default function AnalyticsPage() {
     if (range === "60-80%") return "#84cc16"; // lime
     return "#22c55e"; // green
   };
+
+  // Filter and sort question progress grid
+  const filteredAndSortedProgressGrid = useMemo(() => {
+    if (!questionProgress || questionProgress.grid.length === 0) return null;
+
+    // Calculate stats for each participant
+    const gridWithStats = questionProgress.grid.map((participant) => {
+      let correctCount = 0;
+      let wrongCount = 0;
+      let unansweredCount = 0;
+
+      participant.sections.forEach((section) => {
+        section.questions.forEach((q) => {
+          if (q.status === "correct") correctCount++;
+          else if (q.status === "wrong") wrongCount++;
+          else unansweredCount++;
+        });
+      });
+
+      const totalQuestions = correctCount + wrongCount + unansweredCount;
+      const answeredCount = correctCount + wrongCount;
+
+      return {
+        ...participant,
+        stats: {
+          correct: correctCount,
+          wrong: wrongCount,
+          unanswered: unansweredCount,
+          total: totalQuestions,
+          answered: answeredCount,
+          accuracy: answeredCount > 0 ? (correctCount / answeredCount) * 100 : 0,
+          score: totalQuestions > 0 ? (correctCount / totalQuestions) * 100 : 0,
+        },
+      };
+    });
+
+    // Apply search filter
+    let filtered = [...gridWithStats];
+    if (progressSearch.trim()) {
+      const query = progressSearch.toLowerCase().trim();
+      filtered = filtered.filter(
+        (p) =>
+          p.participant.name.toLowerCase().includes(query) ||
+          p.participant.email.toLowerCase().includes(query)
+      );
+    }
+
+    // Apply sorting
+    filtered.sort((a, b) => {
+      switch (progressSort) {
+        case "name-asc":
+          return a.participant.name.localeCompare(b.participant.name);
+        case "name-desc":
+          return b.participant.name.localeCompare(a.participant.name);
+        case "score-desc":
+          return b.stats.score - a.stats.score;
+        case "score-asc":
+          return a.stats.score - b.stats.score;
+        case "correct-desc":
+          return b.stats.correct - a.stats.correct;
+        case "correct-asc":
+          return a.stats.correct - b.stats.correct;
+        default:
+          return 0;
+      }
+    });
+
+    return {
+      sections: questionProgress.sections,
+      grid: filtered,
+    };
+  }, [questionProgress, progressSearch, progressSort]);
 
   return (
     <div className="space-y-6">
@@ -274,21 +279,10 @@ export default function AnalyticsPage() {
             Comprehensive analytics and participant performance
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          {!hasRealData && (
-            <Button
-              onClick={() => setShowDummyData(!showDummyData)}
-              variant="outline"
-              size="sm"
-            >
-              {showDummyData ? "Hide" : "Show"} Preview
-            </Button>
-          )}
-          <Button onClick={handleExport} variant="outline" size="sm">
-            <Download className="size-4 mr-2" />
-            Export CSV
-          </Button>
-        </div>
+        <Button onClick={handleExport} variant="outline" size="sm">
+          <Download className="size-4 mr-2" />
+          Export CSV
+        </Button>
       </div>
 
       {/* Overview Stats Cards */}
@@ -299,9 +293,9 @@ export default function AnalyticsPage() {
             <Users className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{displayAnalytics?.overview.totalParticipants || 0}</div>
+            <div className="text-2xl font-bold">{analytics?.overview.totalParticipants || 0}</div>
             <p className="text-xs text-muted-foreground">
-              {displayProgress?.submissions || 0} completed
+              {progress?.submissions || 0} completed
             </p>
           </CardContent>
         </Card>
@@ -313,10 +307,10 @@ export default function AnalyticsPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {displayAnalytics?.overview.averageScore ? `${Math.round(displayAnalytics.overview.averageScore)}%` : "-"}
+              {analytics?.overview.averageScore ? `${Math.round(analytics.overview.averageScore)}%` : "-"}
             </div>
             <p className="text-xs text-muted-foreground">
-              Median: {displayAnalytics?.overview.medianScore ? `${Math.round(displayAnalytics.overview.medianScore)}%` : "-"}
+              Median: {analytics?.overview.medianScore ? `${Math.round(analytics.overview.medianScore)}%` : "-"}
             </p>
           </CardContent>
         </Card>
@@ -328,10 +322,10 @@ export default function AnalyticsPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {displayProgress?.completitionRate ? `${Math.round(displayProgress.completitionRate)}%` : "-"}
+              {progress?.completitionRate ? `${Math.round(progress.completitionRate)}%` : "-"}
             </div>
             <p className="text-xs text-muted-foreground">
-              {displayProgress?.submissions || 0} of {displayAnalytics?.overview.totalParticipants || 0}
+              {progress?.submissions || 0} of {analytics?.overview.totalParticipants || 0}
             </p>
           </CardContent>
         </Card>
@@ -342,7 +336,7 @@ export default function AnalyticsPage() {
             <Clock className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatTime(displayProgress?.averageTime)}</div>
+            <div className="text-2xl font-bold">{formatTime(progress?.averageTime)}</div>
             <p className="text-xs text-muted-foreground">Per participant</p>
           </CardContent>
         </Card>
@@ -390,10 +384,10 @@ export default function AnalyticsPage() {
         )}
 
       {/* Question Analysis */}
-      {displayAnalytics && (displayAnalytics.hardestQuestions.length > 0 || displayAnalytics.easiestQuestions.length > 0) && (
+      {analytics && (analytics.hardestQuestions.length > 0 || analytics.easiestQuestions.length > 0) && (
         <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
           {/* Hardest Questions */}
-          {displayAnalytics.hardestQuestions.length > 0 && (
+          {analytics.hardestQuestions.length > 0 && (
             <Card>
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
@@ -403,7 +397,7 @@ export default function AnalyticsPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {displayAnalytics.hardestQuestions.slice(0, 5).map((q, idx) => (
+                  {analytics.hardestQuestions.slice(0, 5).map((q, idx) => (
                     <div key={q.questionId} className="flex items-start gap-3">
                       <Badge variant="outline" className="shrink-0">
                         {idx + 1}
@@ -424,7 +418,7 @@ export default function AnalyticsPage() {
           )}
 
           {/* Easiest Questions */}
-          {displayAnalytics.easiestQuestions.length > 0 && (
+          {analytics.easiestQuestions.length > 0 && (
             <Card>
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
@@ -434,7 +428,7 @@ export default function AnalyticsPage() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-3">
-                  {displayAnalytics.easiestQuestions.slice(0, 5).map((q, idx) => (
+                  {analytics.easiestQuestions.slice(0, 5).map((q, idx) => (
                     <div key={q.questionId} className="flex items-start gap-3">
                       <Badge variant="outline" className="shrink-0">
                         {idx + 1}
@@ -457,14 +451,14 @@ export default function AnalyticsPage() {
       )}
 
       {/* Section Performance */}
-      {displayAnalytics && displayAnalytics.sectionAnalysis.length > 1 && (
+      {analytics && analytics.sectionAnalysis.length > 1 && (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Section Performance</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-3">
-              {displayAnalytics.sectionAnalysis.map((section) => (
+              {analytics.sectionAnalysis.map((section) => (
                 <div key={section.sectionId} className="flex items-center justify-between">
                   <div>
                     <p className="font-medium">{section.sectionTitle}</p>
@@ -517,7 +511,7 @@ export default function AnalyticsPage() {
         <CardContent className="p-0">
           {!filteredAndSortedParticipants || filteredAndSortedParticipants.length === 0 ? (
             <div className="p-8 text-center text-muted-foreground">
-              {displayResults?.length === 0
+              {resultsWithScores?.length === 0
                 ? "No results yet"
                 : "No participants match your search"}
             </div>
@@ -579,6 +573,277 @@ export default function AnalyticsPage() {
           )}
         </CardContent>
       </Card>
+
+      {/* Question Progress Grid */}
+      {filteredAndSortedProgressGrid && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Question-by-Question Progress</CardTitle>
+            <p className="text-sm text-muted-foreground">
+              Detailed breakdown of each participant's answers
+            </p>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* Search and Sort Controls */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search by name or email..."
+                  value={progressSearch}
+                  onChange={(e) => setProgressSearch(e.target.value)}
+                  className="pl-9"
+                />
+              </div>
+              <Select value={progressSort} onValueChange={setProgressSort}>
+                <SelectTrigger className="w-full sm:w-[200px]">
+                  <SelectValue placeholder="Sort by..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="score-desc">Highest Score</SelectItem>
+                  <SelectItem value="score-asc">Lowest Score</SelectItem>
+                  <SelectItem value="correct-desc">Most Correct</SelectItem>
+                  <SelectItem value="name-asc">Name (A-Z)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {filteredAndSortedProgressGrid.grid.length === 0 ? (
+              <div className="p-8 text-center text-muted-foreground">
+                No participants match your search
+              </div>
+            ) : (
+              <>
+                {/* Legend */}
+                <div className="flex items-center gap-4 text-sm">
+                  <div className="flex items-center gap-2">
+                    <div className="h-4 w-8 rounded border bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800" />
+                    <span className="text-muted-foreground">Correct</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="h-4 w-8 rounded border bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800" />
+                    <span className="text-muted-foreground">Wrong</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="h-4 w-8 rounded border bg-secondary border-secondary" />
+                    <span className="text-muted-foreground">Unanswered</span>
+                  </div>
+                </div>
+
+                {/* Grid */}
+                <div className="space-y-6">
+                  {filteredAndSortedProgressGrid.sections.map((section) => (
+                    <QuestionSection
+                      key={section.sectionId}
+                      section={section}
+                      grid={filteredAndSortedProgressGrid.grid}
+                      showSectionHeader={filteredAndSortedProgressGrid.sections.length > 1}
+                    />
+                  ))}
+                </div>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      )}
     </div>
+  );
+}
+
+// Question Section Component with Collapsible
+function QuestionSection({
+  section,
+  grid,
+  showSectionHeader,
+}: {
+  section: {
+    sectionId: string;
+    sectionTitle: string;
+    questions: { questionId: string; questionNumber: number }[];
+  };
+  grid: Array<{
+    participant: {
+      participantId: string;
+      name: string;
+      email: string;
+      image?: string;
+    };
+    sections: Array<{
+      sectionId: string;
+      questions: Array<{
+        questionId: string;
+        status: "correct" | "wrong" | "unanswered";
+      }>;
+    }>;
+    stats?: {
+      correct: number;
+      wrong: number;
+      unanswered: number;
+      total: number;
+      answered: number;
+      accuracy: number;
+      score: number;
+    };
+  }>;
+  showSectionHeader: boolean;
+}) {
+  const [isOpen, setIsOpen] = useState(true);
+
+  // Get questions for this section from grid
+  const sectionData = grid.map((participantData) => {
+    const sectionAnswers = participantData.sections.find(
+      (s) => s.sectionId === section.sectionId
+    );
+    return {
+      participant: participantData.participant,
+      questions: sectionAnswers?.questions || [],
+      stats: participantData.stats,
+    };
+  });
+
+  if (!showSectionHeader) {
+    // Single section - no collapsible
+    return (
+      <div className="space-y-3">
+        <div className="overflow-x-auto">
+          <div className="inline-block min-w-full align-middle">
+            <div className="grid gap-2" style={{ gridTemplateColumns: "auto 1fr" }}>
+              {/* Header Row */}
+              <div className="sticky left-0 bg-background z-10 font-medium text-sm py-2">
+                Participant
+              </div>
+              <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}>
+                {section.questions.map((q, idx) => (
+                  <div key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2">
+                    Q{idx + 1}
+                  </div>
+                ))}
+              </div>
+
+              {/* Participant Rows */}
+              {sectionData.map((data) => (
+                <>
+                  <div key={`${data.participant.participantId}-name`} className="sticky left-0 bg-background z-10 py-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Avatar className="size-6 shrink-0">
+                        <AvatarImage src={data.participant.image} />
+                        <AvatarFallback className="text-xs">
+                          {data.participant.name.charAt(0).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0">
+                        <div className="text-sm truncate">{data.participant.name}</div>
+                        {data.stats && (
+                          <div className="text-xs text-muted-foreground">
+                            {data.stats.correct}/{data.stats.total} ({Math.round(data.stats.score)}%)
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    key={`${data.participant.participantId}-grid`}
+                    className="grid gap-1"
+                    style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}
+                  >
+                    {data.questions.map((q) => (
+                      <div
+                        key={q.questionId}
+                        className={cn(
+                          "h-8 rounded border",
+                          q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
+                          q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
+                          q.status === "unanswered" && "bg-secondary border-secondary"
+                        )}
+                        title={q.status}
+                      />
+                    ))}
+                  </div>
+                </>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // Multiple sections - with collapsible
+  return (
+    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
+      <div className="flex items-center justify-between">
+        <CollapsibleTrigger asChild>
+          <Button variant="ghost" size="sm" className="gap-2 p-0 h-auto hover:bg-transparent">
+            {isOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+            <h3 className="font-semibold">{section.sectionTitle}</h3>
+            <span className="text-sm text-muted-foreground">
+              ({section.questions.length} {section.questions.length === 1 ? "question" : "questions"})
+            </span>
+          </Button>
+        </CollapsibleTrigger>
+      </div>
+
+      <CollapsibleContent className="mt-3">
+        <div className="overflow-x-auto">
+          <div className="inline-block min-w-full align-middle">
+            <div className="grid gap-2" style={{ gridTemplateColumns: "auto 1fr" }}>
+              {/* Header Row */}
+              <div className="sticky left-0 bg-background z-10 font-medium text-sm py-2">
+                Participant
+              </div>
+              <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}>
+                {section.questions.map((q, idx) => (
+                  <div key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2">
+                    Q{idx + 1}
+                  </div>
+                ))}
+              </div>
+
+              {/* Participant Rows */}
+              {sectionData.map((data) => (
+                <>
+                  <div key={`${data.participant.participantId}-name`} className="sticky left-0 bg-background z-10 py-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Avatar className="size-6 shrink-0">
+                        <AvatarImage src={data.participant.image} />
+                        <AvatarFallback className="text-xs">
+                          {data.participant.name.charAt(0).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="min-w-0">
+                        <div className="text-sm truncate">{data.participant.name}</div>
+                        {data.stats && (
+                          <div className="text-xs text-muted-foreground">
+                            {data.stats.correct}/{data.stats.total} ({Math.round(data.stats.score)}%)
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                  <div
+                    key={`${data.participant.participantId}-grid`}
+                    className="grid gap-1"
+                    style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}
+                  >
+                    {data.questions.map((q) => (
+                      <div
+                        key={q.questionId}
+                        className={cn(
+                          "h-8 rounded border",
+                          q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
+                          q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
+                          q.status === "unanswered" && "bg-secondary border-secondary"
+                        )}
+                        title={q.status}
+                      />
+                    ))}
+                  </div>
+                </>
+              ))}
+            </div>
+          </div>
+        </div>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }

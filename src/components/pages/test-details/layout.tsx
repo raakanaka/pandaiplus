@@ -177,7 +177,7 @@ export default function TestDetailsLayout() {
         },
         {
           path: "/analytics",
-          label: "Analytics",
+          label: "Results",
           icon: BarChart3,
           to: "/app/tests/$testId/analytics"
         }

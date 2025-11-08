@@ -12,6 +12,7 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
+  EmptyDescription,
   EmptyContent,
 } from "@/components/ui/empty";
 import {
@@ -24,7 +25,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Plus, Users, Trash2 } from "lucide-react";
+import { Users, Trash2 } from "lucide-react";
 import { useQuery } from "convex-helpers/react/cache";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
@@ -78,7 +79,6 @@ function RouteComponent() {
           </div>
           <Link to="/app/user-groups/create">
             <Button>
-              <Plus className="size-4" />
               Create Group
             </Button>
           </Link>
@@ -105,7 +105,6 @@ function RouteComponent() {
 
         <Link to="/app/user-groups/create">
           <Button>
-            <Plus className="size-4" />
             Create Group
           </Button>
         </Link>
@@ -152,12 +151,14 @@ function RouteComponent() {
             <EmptyMedia variant="icon">
               <Users />
             </EmptyMedia>
-            <EmptyTitle>No groups yet</EmptyTitle>
+            <EmptyTitle>No user groups yet</EmptyTitle>
+            <EmptyDescription>
+              Create groups to organize participants and assign them to tests more efficiently.
+            </EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Link to="/app/user-groups/create">
-              <Button>
-                <Plus className="size-4" />
+              <Button size="lg">
                 Create Your First Group
               </Button>
             </Link>

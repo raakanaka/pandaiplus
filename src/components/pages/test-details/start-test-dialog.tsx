@@ -38,7 +38,9 @@ export function StartTestDialog() {
   const [scheduleDialogOpen, setScheduleDialogOpen] = useState(false);
   const [noEndTime, setNoEndTime] = useState(false);
   const [endTimeDate, setEndTimeDate] = useState<Date | undefined>(undefined);
-  const [startDateTime, setStartDateTime] = useState<Date | undefined>(undefined);
+  const [startDateTime, setStartDateTime] = useState<Date | undefined>(
+    undefined
+  );
   const [endDateTime, setEndDateTime] = useState<Date | undefined>(undefined);
   const [isPublishing, setIsPublishing] = useState(false);
 
@@ -57,13 +59,23 @@ export function StartTestDialog() {
   });
 
   // Calculate derived values
-  const questionCount = sections?.reduce((sum, section) => sum + (section.numOfQuestions || 0), 0) || 0;
+  const questionCount =
+    sections?.reduce(
+      (sum, section) => sum + (section.numOfQuestions || 0),
+      0
+    ) || 0;
   const hasQuestions = questionCount > 0;
   const sectionCount = sections?.length || 0;
 
-  const hasSchedule = !!(accessSettings?.scheduledStartAt && accessSettings?.scheduledEndAt);
-  const scheduledStart = accessSettings?.scheduledStartAt ? new Date(accessSettings.scheduledStartAt) : undefined;
-  const scheduledEnd = accessSettings?.scheduledEndAt ? new Date(accessSettings.scheduledEndAt) : undefined;
+  const hasSchedule = !!(
+    accessSettings?.scheduledStartAt && accessSettings?.scheduledEndAt
+  );
+  const scheduledStart = accessSettings?.scheduledStartAt
+    ? new Date(accessSettings.scheduledStartAt)
+    : undefined;
+  const scheduledEnd = accessSettings?.scheduledEndAt
+    ? new Date(accessSettings.scheduledEndAt)
+    : undefined;
 
   const accessType = test?.access || "public";
   const hasPassword = !!accessSettings?.password;
@@ -82,15 +94,21 @@ export function StartTestDialog() {
   const warnings = [];
 
   if (!hasQuestions) {
-    errors.push("No questions added yet. Add questions before publishing the test.");
+    errors.push(
+      "No questions added yet. Add questions before publishing the test."
+    );
   }
 
   if (scheduleInPast) {
-    warnings.push("Your scheduled start time is in the past. Update the schedule or start now.");
+    warnings.push(
+      "Your scheduled start time is in the past. Update the schedule or start now."
+    );
   }
 
   if (isAlreadyPublished) {
-    warnings.push("This test is already published. Starting again will override current settings.");
+    warnings.push(
+      "This test is already published. Starting again will override current settings."
+    );
   }
 
   const hasErrors = errors.length > 0;
@@ -192,237 +210,267 @@ export function StartTestDialog() {
 
   return (
     <>
-    {/* Review Dialog */}
-    <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <Play className="size-4" />
-          Start Test
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="max-w-xl">
-        <DialogHeader>
-          <DialogTitle>Review & Publish Test</DialogTitle>
-          <DialogDescription>
-            Review your test configuration before making it available
-          </DialogDescription>
-        </DialogHeader>
+      {/* Review Dialog */}
+      <Dialog open={reviewOpen} onOpenChange={setReviewOpen}>
+        <DialogTrigger asChild>
+          <Button>Start Test</Button>
+        </DialogTrigger>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Review & Publish Test</DialogTitle>
+            <DialogDescription>
+              Review your test configuration before making it available
+            </DialogDescription>
+          </DialogHeader>
 
-        <div className="space-y-3">
-          {/* Errors */}
-          {errors.map((error, index) => (
-            <Alert key={index} variant="destructive" className="py-2">
-              <AlertCircle className="size-4" />
-              <AlertDescription className="text-sm">{error}</AlertDescription>
-            </Alert>
-          ))}
+          <div className="space-y-3">
+            {/* Errors */}
+            {errors.map((error, index) => (
+              <Alert key={index} variant="destructive" className="py-2">
+                <AlertCircle className="size-4" />
+                <AlertDescription className="text-sm">{error}</AlertDescription>
+              </Alert>
+            ))}
 
-          {/* Warnings */}
-          {warnings.map((warning, index) => (
-            <Alert key={index} className="py-2">
-              <AlertTriangle className="size-4" />
-              <AlertDescription className="text-sm">{warning}</AlertDescription>
-            </Alert>
-          ))}
+            {/* Warnings */}
+            {warnings.map((warning, index) => (
+              <Alert key={index} className="py-2">
+                <AlertTriangle className="size-4" />
+                <AlertDescription className="text-sm">
+                  {warning}
+                </AlertDescription>
+              </Alert>
+            ))}
 
-          {/* Test Summary */}
-          <div className="rounded-lg border p-3 space-y-1.5">
-            <div className="flex items-center gap-2">
-              <FileQuestion className="size-4 text-muted-foreground" />
-              <h3 className="font-medium text-sm">Test Content</h3>
-            </div>
-            <div className="text-sm text-muted-foreground pl-6">
-              {questionCount} {questionCount === 1 ? "question" : "questions"} across {sectionCount} {sectionCount === 1 ? "section" : "sections"}
-            </div>
-          </div>
-
-          {/* Schedule Summary */}
-          <div className="rounded-lg border p-3 space-y-1.5">
-            <div className="flex items-center justify-between">
+            {/* Test Summary */}
+            <div className="rounded-lg border p-3 space-y-1.5">
               <div className="flex items-center gap-2">
-                <Calendar className="size-4 text-muted-foreground" />
-                <h3 className="font-medium text-sm">Schedule</h3>
+                <FileQuestion className="size-4 text-muted-foreground" />
+                <h3 className="font-medium text-sm">Test Content</h3>
               </div>
-              <Link
-                to="/app/tests/$testId/settings"
-                params={{ testId }}
-                className="text-xs text-primary hover:underline flex items-center gap-1"
-                onClick={() => setReviewOpen(false)}
-              >
-                Edit
-                <ChevronRight className="size-3" />
-              </Link>
+              <div className="text-sm text-muted-foreground pl-6">
+                {questionCount} {questionCount === 1 ? "question" : "questions"}{" "}
+                across {sectionCount}{" "}
+                {sectionCount === 1 ? "section" : "sections"}
+              </div>
             </div>
-            {hasSchedule ? (
-              <div className="space-y-1 text-sm pl-6">
-                <div className="flex items-center gap-1.5 text-muted-foreground">
-                  <span>Starts:</span>
-                  <span className="text-foreground">{scheduledStart ? format(scheduledStart, "MMM dd, yyyy 'at' h:mm a") : "—"}</span>
+
+            {/* Schedule Summary */}
+            <div className="rounded-lg border p-3 space-y-1.5">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Calendar className="size-4 text-muted-foreground" />
+                  <h3 className="font-medium text-sm">Schedule</h3>
                 </div>
-                <div className="flex items-center gap-1.5 text-muted-foreground">
-                  <span>Ends:</span>
-                  <span className="text-foreground">{scheduledEnd ? format(scheduledEnd, "MMM dd, yyyy 'at' h:mm a") : "No end time"}</span>
+                <Link
+                  to="/app/tests/$testId/settings"
+                  params={{ testId }}
+                  className="text-xs text-primary hover:underline flex items-center gap-1"
+                  onClick={() => setReviewOpen(false)}
+                >
+                  Edit
+                  <ChevronRight className="size-3" />
+                </Link>
+              </div>
+              {hasSchedule ? (
+                <div className="space-y-1 text-sm pl-6">
+                  <div className="flex items-center gap-1.5 text-muted-foreground">
+                    <span>Starts:</span>
+                    <span className="text-foreground">
+                      {scheduledStart
+                        ? format(scheduledStart, "MMM dd, yyyy 'at' h:mm a")
+                        : "—"}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-muted-foreground">
+                    <span>Ends:</span>
+                    <span className="text-foreground">
+                      {scheduledEnd
+                        ? format(scheduledEnd, "MMM dd, yyyy 'at' h:mm a")
+                        : "No end time"}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-sm text-muted-foreground pl-6">
+                  No schedule configured
+                </p>
+              )}
+            </div>
+
+            {/* Access Summary */}
+            <div className="rounded-lg border p-3">
+              <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center gap-2">
+                  <Shield className="size-4 text-muted-foreground" />
+                  <h3 className="font-medium text-sm">Access Control</h3>
+                </div>
+                <Link
+                  to="/app/tests/$testId/access"
+                  params={{ testId }}
+                  className="text-xs text-primary hover:underline flex items-center gap-1"
+                  onClick={() => setReviewOpen(false)}
+                >
+                  Edit
+                  <ChevronRight className="size-3" />
+                </Link>
+              </div>
+              <div className="flex items-center gap-6 text-sm pl-6">
+                <div className="flex items-center gap-1.5">
+                  <span className="text-muted-foreground">Type:</span>
+                  <span className="capitalize">{accessType}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-muted-foreground">Password:</span>
+                  <span>{hasPassword ? "Required" : "None"}</span>
                 </div>
               </div>
-            ) : (
-              <p className="text-sm text-muted-foreground pl-6">No schedule configured</p>
-            )}
+            </div>
           </div>
 
-          {/* Access Summary */}
-          <div className="rounded-lg border p-3">
-            <div className="flex items-center justify-between mb-2">
-              <div className="flex items-center gap-2">
-                <Shield className="size-4 text-muted-foreground" />
-                <h3 className="font-medium text-sm">Access Control</h3>
-              </div>
-              <Link
-                to="/app/tests/$testId/access"
-                params={{ testId }}
-                className="text-xs text-primary hover:underline flex items-center gap-1"
-                onClick={() => setReviewOpen(false)}
-              >
-                Edit
-                <ChevronRight className="size-3" />
-              </Link>
-            </div>
-            <div className="flex items-center gap-6 text-sm pl-6">
-              <div className="flex items-center gap-1.5">
-                <span className="text-muted-foreground">Type:</span>
-                <span className="capitalize">{accessType}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-muted-foreground">Password:</span>
-                <span>{hasPassword ? "Required" : "None"}</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <DialogFooter>
-          <Button variant="outline" onClick={() => setReviewOpen(false)}>
-            Cancel
-          </Button>
-
-          {hasValidSchedule ? (
-            <Button onClick={handlePublishWithExistingSchedule} disabled={hasErrors || isPublishing}>
-              <Play className="size-4" />
-              {isPublishing ? "Publishing..." : "Publish Test"}
+          <DialogFooter className="flex flex-row justify-between">
+            <Button variant="outline" onClick={() => setReviewOpen(false)}>
+              Cancel
             </Button>
-          ) : (
-            <div className="flex gap-2">
-              <Button onClick={handleStartTest} disabled={hasErrors || isPublishing}>
-                <Play className="size-4" />
-                Start Now
-              </Button>
-              <Button onClick={handleStartWithSchedule} disabled={hasErrors || isPublishing} variant="outline">
-                <Calendar className="size-4" />
-                Schedule for Later
-              </Button>
-            </div>
-          )}
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
 
-    {/* End Time Dialog */}
-    <Dialog open={endTimeOpen} onOpenChange={setEndTimeOpen}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>When should the test end?</DialogTitle>
-          <DialogDescription>
-            Test will start immediately. Choose when it should end.
-          </DialogDescription>
-        </DialogHeader>
+            <div className="flex flex-row gap-2 flex-1 justify-end">
+              {hasValidSchedule ? (
+                <Button
+                  onClick={handlePublishWithExistingSchedule}
+                  disabled={hasErrors || isPublishing}
+                >
+                  {isPublishing ? "Publishing..." : "Publish Test"}
+                </Button>
+              ) : (
+                <div className="flex gap-2">
+                  <Button
+                    onClick={handleStartWithSchedule}
+                    disabled={hasErrors || isPublishing}
+                    variant="secondary"
+                  >
+                    Schedule for Later
+                  </Button>
 
-        <div className="space-y-4 py-4">
-          <DateTimePicker
-            label="End Date & Time"
-            value={endTimeDate}
-            onChange={(date) => {
-              setEndTimeDate(date);
-              setNoEndTime(false);
-            }}
-            minDate={new Date()}
-            disabled={noEndTime}
-          />
+                  <Button
+                    onClick={handleStartTest}
+                    disabled={hasErrors || isPublishing}
+                    variant="default"
+                  >
+                    Start Now
+                  </Button>
+                </div>
+              )}
+            </div>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t" />
+      {/* End Time Dialog */}
+      <Dialog open={endTimeOpen} onOpenChange={setEndTimeOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>When should the test end?</DialogTitle>
+            <DialogDescription>
+              Test will start immediately. Choose when it should end.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-4">
+            <DateTimePicker
+              label="End Date & Time"
+              value={endTimeDate}
+              onChange={(date) => {
+                setEndTimeDate(date);
+                setNoEndTime(false);
+              }}
+              minDate={new Date()}
+              disabled={noEndTime}
+            />
+
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t" />
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">
+                  Or
+                </span>
+              </div>
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">Or</span>
-            </div>
+
+            <Button
+              type="button"
+              variant={noEndTime ? "default" : "outline"}
+              className="w-full"
+              onClick={() => {
+                setNoEndTime(!noEndTime);
+                if (!noEndTime) {
+                  setEndTimeDate(undefined);
+                }
+              }}
+            >
+              <Infinity className="size-4" />
+              No end time (manual stop)
+            </Button>
           </div>
 
-          <Button
-            type="button"
-            variant={noEndTime ? "default" : "outline"}
-            className="w-full"
-            onClick={() => {
-              setNoEndTime(!noEndTime);
-              if (!noEndTime) {
-                setEndTimeDate(undefined);
-              }
-            }}
-          >
-            <Infinity className="size-4" />
-            No end time (manual stop)
-          </Button>
-        </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setEndTimeOpen(false)}
+              disabled={isPublishing}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handlePublishNow}
+              disabled={(!noEndTime && !endTimeDate) || isPublishing}
+            >
+              <Play className="size-4" />
+              {isPublishing ? "Starting..." : "Start Test"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={() => setEndTimeOpen(false)} disabled={isPublishing}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handlePublishNow}
-            disabled={(!noEndTime && !endTimeDate) || isPublishing}
-          >
-            <Play className="size-4" />
-            {isPublishing ? "Starting..." : "Start Test"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      {/* Schedule Dialog */}
+      <Dialog open={scheduleDialogOpen} onOpenChange={setScheduleDialogOpen}>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Set Test Schedule</DialogTitle>
+            <DialogDescription>
+              Configure when the test should start and end
+            </DialogDescription>
+          </DialogHeader>
 
-    {/* Schedule Dialog */}
-    <Dialog open={scheduleDialogOpen} onOpenChange={setScheduleDialogOpen}>
-      <DialogContent className="max-w-xl">
-        <DialogHeader>
-          <DialogTitle>Set Test Schedule</DialogTitle>
-          <DialogDescription>
-            Configure when the test should start and end
-          </DialogDescription>
-        </DialogHeader>
+          <div className="py-4">
+            <DateTimeRangePicker
+              label="Test Schedule"
+              startValue={startDateTime}
+              endValue={endDateTime}
+              onStartChange={setStartDateTime}
+              onEndChange={setEndDateTime}
+              minDate={new Date()}
+            />
+          </div>
 
-        <div className="py-4">
-          <DateTimeRangePicker
-            label="Test Schedule"
-            startValue={startDateTime}
-            endValue={endDateTime}
-            onStartChange={setStartDateTime}
-            onEndChange={setEndDateTime}
-            minDate={new Date()}
-          />
-        </div>
-
-        <DialogFooter>
-          <Button variant="outline" onClick={() => setScheduleDialogOpen(false)} disabled={isPublishing}>
-            Cancel
-          </Button>
-          <Button
-            onClick={handlePublishWithSchedule}
-            disabled={!startDateTime || !endDateTime || isPublishing}
-          >
-            <Play className="size-4" />
-            {isPublishing ? "Publishing..." : "Publish with Schedule"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  </>
+          <DialogFooter>
+            <Button
+              variant="secondary"
+              onClick={() => setScheduleDialogOpen(false)}
+              disabled={isPublishing}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handlePublishWithSchedule}
+              disabled={!startDateTime || !endDateTime || isPublishing}
+            >
+              {isPublishing ? "Publishing..." : "Publish with Schedule"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

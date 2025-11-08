@@ -9,11 +9,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyDescription,
+  EmptyContent,
+} from "@/components/ui/empty";
 import { api } from "@convex/_generated/api";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "convex-helpers/react/cache";
 import { useMemo } from "react";
-import { Search, ArrowUpDown } from "lucide-react";
+import { Search, ArrowUpDown, FileText, Filter } from "lucide-react";
 import DialogCreateTest from "@/components/shared/dialog-create-test";
 import { z } from "zod";
 
@@ -174,22 +182,37 @@ function RouteComponent() {
       ) : null}
 
       {data && data.length > 0 && filteredAndSortedTests?.length === 0 ? (
-        <div className="flex flex-col text-center justify-center border p-6 rounded-lg">
-          <h1 className="text-lg font-medium">No {activeTab} tests</h1>
-          <p className="text-muted-foreground mt-2">
-            No tests match the current filter.
-          </p>
-        </div>
+        <Empty className="border-2">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <Filter />
+            </EmptyMedia>
+            <EmptyTitle>No {activeTab === "all" ? "" : activeTab} tests found</EmptyTitle>
+            <EmptyDescription>
+              {searchQuery.trim()
+                ? "Try adjusting your search or filter criteria."
+                : `No tests match the ${activeTab} filter.`
+              }
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
       ) : null}
 
       {data?.length === 0 ? (
-        <div className="flex flex-col text-start justify-center border p-6 rounded-lg">
-          <h1 className="text-xl font-medium">No tests yet</h1>
-          <h2 className="max-w-md mt-2 text-muted-foreground mb-4">
-            Create a new test to get started
-          </h2>
-          <DialogCreateTest buttonSize="lg" buttonClassName="w-max" />
-        </div>
+        <Empty className="border-2">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <FileText />
+            </EmptyMedia>
+            <EmptyTitle>No tests yet</EmptyTitle>
+            <EmptyDescription>
+              Create your first test to start evaluating participants.
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <DialogCreateTest buttonSize="lg" />
+          </EmptyContent>
+        </Empty>
       ) : null}
 
       {/* Loading */}

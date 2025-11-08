@@ -11,21 +11,21 @@ export function NotFound({ children }: NotFoundProps) {
       <div className="text-center max-w-md space-y-6">
         {/* Main message */}
         <div>
-          <h1 className="text-7xl font-bold text-gray-900">404</h1>
-          <h2 className="text-xl font-medium text-gray-700 mt-2">
+          <h1 className="text-7xl font-bold text-foreground">404</h1>
+          <h2 className="text-xl font-medium text-muted-foreground mt-2">
             Page not found
           </h2>
         </div>
         
         {/* Description */}
-        <p className="text-gray-600">
+        <p className="text-muted-foreground">
           {children || "The page you are looking for doesn't exist or has been moved."}
         </p>
         
         {/* Action Buttons */}
         <div className="flex items-center justify-center gap-3">
           <Button 
-            variant="outline" 
+            variant="secondary" 
             onClick={() => window.history.back()}
           >
             Go back

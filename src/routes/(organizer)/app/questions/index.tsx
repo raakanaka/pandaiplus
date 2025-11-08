@@ -2,9 +2,16 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyDescription,
+  EmptyContent,
+} from "@/components/ui/empty";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
-  PlusCircle,
   WandSparkles,
   FolderOpen,
   Trash2,
@@ -97,7 +104,7 @@ function RouteComponent() {
               });
             }}
           >
-            <PlusCircle /> Create Library
+            Create Library
           </Button>
         </div>
       </div>
@@ -116,27 +123,32 @@ function RouteComponent() {
       </Tabs>
       <div className="mt-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {questionLibraries.length === 0 ? (
-          <Card className="col-span-full p-8 text-center">
-            <Package className="mx-auto h-12 w-12 text-muted-foreground/50 mb-4" />
-            <h3 className="text-lg font-medium mb-2">
-              No question libraries yet
-            </h3>
-            <p className="text-muted-foreground mb-4">
-              Create your first question library to organize and reuse
-              questions.
-            </p>
-            <Button
-              onClick={() => {
-                navigate({
-                  to: "/app/questions/template",
-                  search: { mode: "bank" },
-                });
-              }}
-            >
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Create Question Library
-            </Button>
-          </Card>
+          <div className="col-span-full">
+            <Empty className="border-2">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <Package />
+                </EmptyMedia>
+                <EmptyTitle>No question libraries yet</EmptyTitle>
+                <EmptyDescription>
+                  Create your first question library to organize and reuse questions across multiple tests.
+                </EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent>
+                <Button
+                  onClick={() => {
+                    navigate({
+                      to: "/app/questions/template",
+                      search: { mode: "bank" },
+                    });
+                  }}
+                  size="lg"
+                >
+                  Create Question Library
+                </Button>
+              </EmptyContent>
+            </Empty>
+          </div>
         ) : (
           questionLibraries.map((library) => {
             return (

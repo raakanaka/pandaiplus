@@ -14,6 +14,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils.ts";
 import type { ReactNode } from "react";
 import { Analytics } from "@vercel/analytics/react";
+import { ThemeProvider } from "@/components/theme-provider";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
@@ -89,10 +90,12 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
       <body
         className={cn("antialiased ", status.isLoading ? "animate-pulse" : "")}
       >
-        {children}
-        <Toaster position="top-center" />
-        <Analytics />
-        {/* <TanStackRouterDevtools /> */}
+        <ThemeProvider defaultTheme="system" storageKey="evaly-ui-theme">
+          {children}
+          <Toaster position="top-center" />
+          <Analytics />
+          {/* <TanStackRouterDevtools /> */}
+        </ThemeProvider>
         <Scripts />
       </body>
     </html>

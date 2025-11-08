@@ -5,6 +5,7 @@ import NameStep from './steps/name-step';
 import OrganizationNameStep from './steps/organization-name-step';
 import OrganizationTypeStep from './steps/organization-type-step';
 import SuccessStep from './steps/success-step';
+import { Button } from '@/components/ui/button';
 
 export interface FormData {
   fullName: string;
@@ -46,26 +47,33 @@ const OrganizerOnboarding = ({defaultFullname}:{defaultFullname?: string}) => {
   };
 
   return (
-    <div className="min-h-screen  flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md border border-foreground/10 rounded-lg shadow-2xl shadow-black/10 overflow-hidden"
+        className="w-full max-w-md"
       >
         {step <= 3 && (
-          <div className="p-6 pb-0">
+          <div className="mb-8">
             <div className="flex justify-between items-center mb-6">
-              <h1 className="text-2xl font-semibold text-gray-800">
-                {step === 1 && "Welcome"}
-                {step === 2 && "Your Organization"}
-                {step === 3 && "Organization Type"}
-              </h1>
+              <div>
+                <h1 className="text-3xl font-semibold text-foreground mb-2">
+                  {step === 1 && "Welcome"}
+                  {step === 2 && "Your Organization"}
+                  {step === 3 && "Organization Type"}
+                </h1>
+                <p className="text-muted-foreground text-base">
+                  {step === 1 && "Let's get to know you better."}
+                  {step === 2 && "Tell us about your organization."}
+                  {step === 3 && "What best describes your organization?"}
+                </p>
+              </div>
               <div className="flex space-x-1">
                 {[1, 2, 3].map((i) => (
                   <motion.div
                     key={i}
                     className={`h-2 rounded-full ${
-                      i <= step ? 'bg-primary' : 'bg-gray-200'
+                      i <= step ? 'bg-primary' : 'bg-muted'
                     }`}
                     initial={{ width: i === step ? 12 : 24 }}
                     animate={{ width: i === step ? 24 : 12 }}
@@ -74,11 +82,6 @@ const OrganizerOnboarding = ({defaultFullname}:{defaultFullname?: string}) => {
                 ))}
               </div>
             </div>
-            <p className="text-gray-500 mb-8">
-              {step === 1 && "Let's get to know you better."}
-              {step === 2 && "Tell us about your organization."}
-              {step === 3 && "What best describes your organization?"}
-            </p>
           </div>
         )}
 
@@ -89,7 +92,6 @@ const OrganizerOnboarding = ({defaultFullname}:{defaultFullname?: string}) => {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -20 }}
             transition={{ duration: 0.2 }}
-            className="p-6"
           >
             {step === 1 && (
               <NameStep
@@ -114,39 +116,38 @@ const OrganizerOnboarding = ({defaultFullname}:{defaultFullname?: string}) => {
         </AnimatePresence>
 
         {step < 4 && (
-          <div className="p-6 border-t border-gray-100 flex justify-between">
+          <div className="mt-8 flex justify-between gap-4">
             {step > 1 ? (
-              <button
+              <Button
                 onClick={prevStep}
-                className="flex items-center text-gray-500 hover:text-gray-700 px-4 py-2 rounded-lg transition-colors"
+                variant="ghost"
+                size="lg"
+                className="gap-1"
               >
-                <ChevronLeft size={18} className="mr-1" />
+                <ChevronLeft size={18} />
                 Back
-              </button>
+              </Button>
             ) : (
               <div /> // Empty div for flex spacing
             )}
 
-            <motion.button
+            <Button
               onClick={nextStep}
               disabled={!isStepValid()}
-              whileTap={{ scale: 0.98 }}
-              className={`flex items-center ${
-                isStepValid()
-                  ? 'bg-primary hover:bg-primary/90 text-white'
-                  : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-              } px-6 py-2 rounded-lg font-medium transition-colors`}
+              variant={isStepValid() ? 'default' : 'secondary'}
+              size="lg"
+              className="gap-1"
             >
               {step === 3 ? (
                 <>
-                  Complete <Check size={18} className="ml-1" />
+                  Complete <Check size={18} />
                 </>
               ) : (
                 <>
-                  Continue <ChevronRight size={18} className="ml-1" />
+                  Continue <ChevronRight size={18} />
                 </>
               )}
-            </motion.button>
+            </Button>
           </div>
         )}
       </motion.div>

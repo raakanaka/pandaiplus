@@ -265,7 +265,6 @@ export default function TestDetailsLayout() {
                   variant="destructive"
                   disabled={isStopping}
                 >
-                  <StopCircle className="size-4" />
                   Stop Test
                 </Button>
               </AlertDialogTrigger>

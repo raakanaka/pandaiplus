@@ -26,7 +26,23 @@ export const Route = createFileRoute("/(participant)/s/$testId/$attemptId")({
 });
 
 function RouteComponent() {
+  const { attemptId, testId } = Route.useParams();
+  const navigate = useNavigate();
   const user = useQuery(api.participant.profile.getProfile);
+  const finishTest = useMutation(api.participant.testAttempt.finish);
+
+  const handleTimeExpired = async () => {
+    try {
+      await finishTest({ id: attemptId as Id<"testAttempt"> });
+      // Navigate back to test lobby
+      navigate({
+        to: "/s/$testId",
+        params: { testId: testId },
+      });
+    } catch (error) {
+      console.error("Failed to auto-submit test:", error);
+    }
+  };
 
   if (user === undefined) {
     return <LoadingScreen />;
@@ -37,8 +53,8 @@ function RouteComponent() {
   }
 
   return (
-    <div className="pb-10">
-      <NavbarAttempt user={user} />
+    <div className="pb-10 min-h-screen">
+      <NavbarAttempt user={user} onTimeExpired={handleTimeExpired} />
       <ListQuestions />
       <FinishTestButton />
     </div>
@@ -65,14 +81,14 @@ const ListQuestions = () => {
 
   if (testAttempt.questions.length === 0) {
     return (
-      <div className="container mt-12 flex flex-col gap-12 max-w-[1000px] font-medium text-lg">
+      <div className="container mt-8 sm:mt-12 px-4 sm:px-6 flex flex-col gap-12 max-w-[1000px] font-medium text-base sm:text-lg">
         No questions found
       </div>
     );
   }
 
   return (
-    <div className="container mt-12 flex flex-col gap-12 max-w-[1000px]">
+    <div className="container mt-8 sm:mt-12 px-4 sm:px-6 flex flex-col gap-8 sm:gap-12 max-w-[1000px]">
       {testAttempt.questions.map((question) => {
         return (
           <CardQuestion
@@ -132,8 +148,8 @@ const FinishTestButton = () => {
   const isFinished = testAttempt?.finishedAt !== undefined;
 
   return (
-    <div className="container max-w-[1000px] mt-14 border-dashed flex flex-col gap-2 border border-primary/30 rounded-md bg-background shadow-xl shadow-primary/5 p-4">
-      <p className="text-sm text-muted-foreground">
+    <div className="container max-w-[1000px] mt-10 sm:mt-14 mx-4 sm:mx-auto border-dashed flex flex-col gap-3 border rounded-md bg-background shadow-xl shadow-black/5 p-4 sm:p-6">
+      <p className="text-xs sm:text-sm text-muted-foreground">
         {totalQuestions === answeredQuestions
           ? "You have answered all the questions"
           : "You have answered " +
@@ -151,16 +167,16 @@ const FinishTestButton = () => {
               params: { testId: testAttempt?.testId as string },
             })
           }
-          className="w-max"
+          className="w-full sm:w-max py-2.5 sm:py-2 text-sm sm:text-base touch-manipulation"
         >
-          <ArrowLeftIcon />
+          <ArrowLeftIcon className="h-4 w-4" />
           Back to test
         </Button>
       ) : (
         <Dialog>
           <DialogTrigger asChild>
             <Button
-              className="w-max px-4"
+              className="w-full sm:w-max px-4 py-2.5 sm:py-2 text-sm sm:text-base touch-manipulation"
               variant={
                 totalQuestions === answeredQuestions ? "default" : "outline"
               }
@@ -168,12 +184,12 @@ const FinishTestButton = () => {
               Submit
             </Button>
           </DialogTrigger>
-          <DialogContent>
+          <DialogContent className="w-[calc(100%-2rem)] sm:w-full max-w-md">
             <DialogHeader>
-              <DialogTitle>
+              <DialogTitle className="text-base sm:text-lg">
                 Are you sure you want to submit the test?
               </DialogTitle>
-              <DialogDescription>
+              <DialogDescription className="text-xs sm:text-sm">
                 {totalQuestions === answeredQuestions
                   ? "You have answered all the questions"
                   : "You have answered " +
@@ -183,11 +199,12 @@ const FinishTestButton = () => {
                     " questions"}
               </DialogDescription>
             </DialogHeader>
-            <DialogFooter>
+            <DialogFooter className="flex-col sm:flex-row gap-2">
               <DialogClose asChild>
-                <Button variant={"outline"}>Cancel</Button>
+                <Button variant={"outline"} className="w-full sm:w-auto text-sm touch-manipulation">Cancel</Button>
               </DialogClose>
               <Button
+                className="w-full sm:w-auto text-sm touch-manipulation"
                 onClick={() =>
                   finishTest({ id: attemptId as Id<"testAttempt"> }).finally(
                     () => {

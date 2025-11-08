@@ -14,12 +14,45 @@ export const setAnswer = mutation({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
-      throw new ConvexError("Unauthorized");
+      throw new ConvexError({ message: "Unauthorized" });
+    }
+
+    // Check if test attempt exists and belongs to user
+    const testAttempt = await ctx.db.get(args.testAttemptId);
+    if (!testAttempt) {
+      throw new ConvexError({ message: "Test attempt not found" });
+    }
+
+    if (testAttempt.participantId !== userId) {
+      throw new ConvexError({ message: "Unauthorized" });
+    }
+
+    // Check if attempt is already finished
+    if (testAttempt.finishedAt) {
+      throw new ConvexError({ message: "This test attempt has already been submitted" });
+    }
+
+    // Check if test is still accepting responses
+    const test = await ctx.db.get(args.testId);
+    if (!test) {
+      throw new ConvexError({ message: "Test not found" });
+    }
+
+    if (test.finishedAt) {
+      throw new ConvexError({
+        message: "This test has been stopped by the organizer and is no longer accepting responses."
+      });
+    }
+
+    if (test.scheduledEndAt && Date.now() > test.scheduledEndAt) {
+      throw new ConvexError({
+        message: "This test has ended and is no longer accepting responses."
+      });
     }
 
     const question = await ctx.db.get(args.questionId);
     if (!question) {
-      throw new ConvexError("Question not found");
+      throw new ConvexError({ message: "Question not found" });
     }
 
     const existingAnswer = await ctx.db

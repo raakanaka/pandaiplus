@@ -37,20 +37,20 @@ function ErrorPage({
       <div className="text-center max-w-md">
         {/* Icon */}
         <div className="mb-6">
-          <Icon className="w-20 h-20 mx-auto text-gray-400" />
+          <Icon className="w-20 h-20 mx-auto text-muted-foreground" />
         </div>
 
         {/* Title */}
-        <h1 className="text-2xl font-medium text-gray-900 mb-4">{title}</h1>
+        <h1 className="text-2xl font-medium text-foreground mb-4">{title}</h1>
 
         {/* Description */}
-        <p className="text-gray-600 mb-6">{description}</p>
+        <p className="text-muted-foreground/80 mb-6">{description}</p>
 
         {/* Suggestions */}
         {suggestions && suggestions.length > 0 && (
-          <div className="bg-gray-50 rounded-lg p-4 mb-6 text-left">
-            <p className="font-semibold text-sm text-gray-700 mb-2">Try these:</p>
-            <ul className="list-disc list-inside text-sm text-gray-600 space-y-1">
+          <div className="bg-secondary rounded-lg p-4 mb-6 text-left">
+            <p className="font-semibold text-sm text-secondary-foreground mb-2">Try these:</p>
+            <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1">
               {suggestions.map((suggestion, index) => (
                 <li key={index}>{suggestion}</li>
               ))}
@@ -68,7 +68,7 @@ function ErrorPage({
           )}
           {showBackButton && (
             <Button
-              variant="outline"
+              variant="secondary"
               onClick={() => window.history.back()}
               className="flex items-center gap-2"
             >
@@ -77,7 +77,7 @@ function ErrorPage({
             </Button>
           )}
           <Link to="/">
-            <Button variant="outline" className="flex items-center gap-2">
+            <Button variant="secondary" className="flex items-center gap-2">
               <Home className="w-4 h-4" />
               Homepage
             </Button>

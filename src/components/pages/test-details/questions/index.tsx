@@ -7,7 +7,7 @@ import type { Id } from "@convex/_generated/dataModel";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
-import { PlusIcon, AlertCircle } from "lucide-react";
+import { AlertCircle, FileQuestion } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import DialogAddQuestion from "@/components/shared/dialog-add-question";
@@ -16,6 +16,14 @@ import SectionDropdown from "./section-dropdown";
 import QuestionCard from "./question-card";
 import ManagementDialogs from "./management-dialogs";
 import { getErrorMessage } from "@/lib/utils";
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyDescription,
+  EmptyContent,
+} from "@/components/ui/empty";
 
 export default function QuestionsPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
@@ -243,13 +251,17 @@ export default function QuestionsPage() {
   // No sections state
   if (!sections || sections.length === 0) {
     return (
-      <div className="flex flex-col gap-4">
-        <div className="text-center py-12">
-          <p className="text-muted-foreground">
-            No sections found. Please create a section first.
-          </p>
-        </div>
-      </div>
+      <Empty>
+        <EmptyHeader>
+          <EmptyMedia variant="icon">
+            <FileQuestion />
+          </EmptyMedia>
+          <EmptyTitle>No sections found</EmptyTitle>
+          <EmptyDescription>
+            Create a section to start adding questions to your test.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
     );
   }
 
@@ -287,7 +299,7 @@ export default function QuestionsPage() {
               order={(questions?.length || 0) + 1}
               triggerButton={
                 <Button rounded={false} variant={"outline"}>
-                  <PlusIcon /> Add Question
+                  Add Question
                 </Button>
               }
               onSuccessCreateQuestion={(questionId) => {
@@ -308,37 +320,46 @@ export default function QuestionsPage() {
 
       {/* Empty state for no questions */}
       {questions.length === 0 && selectedSectionId && (
-        <div className="flex flex-col items-center justify-center py-12 text-center">
-          <p className="text-muted-foreground mb-4">
-            {isTestFinished
-              ? "This section has no questions."
-              : "No questions yet. Add your first question to get started."
-            }
-          </p>
+        <Empty className="mt-8">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <FileQuestion />
+            </EmptyMedia>
+            <EmptyTitle>
+              {isTestFinished ? "No questions" : "No questions yet"}
+            </EmptyTitle>
+            <EmptyDescription>
+              {isTestFinished
+                ? "This section doesn't have any questions."
+                : "Get started by adding your first question to this section."}
+            </EmptyDescription>
+          </EmptyHeader>
           {!isTestFinished && (
-            <DialogAddQuestion
-              testId={testId}
-              referenceId={selectedSectionId}
-              order={1}
-              triggerButton={
-                <Button rounded={false}>
-                  <PlusIcon /> Add Question
-                </Button>
-              }
-              onSuccessCreateQuestion={(questionId) => {
-                toast.success("Question added successfully");
-                navigate({
-                  to: "/app/questions/details",
-                  search: {
-                    questionId,
-                    selectedSectionId: selectedSectionId as string,
-                    testId: testId as Id<"test">,
-                  },
-                });
-              }}
-            />
+            <EmptyContent>
+              <DialogAddQuestion
+                testId={testId}
+                referenceId={selectedSectionId}
+                order={1}
+                triggerButton={
+                  <Button rounded={false} size="lg">
+                    Add Question
+                  </Button>
+                }
+                onSuccessCreateQuestion={(questionId) => {
+                  toast.success("Question added successfully");
+                  navigate({
+                    to: "/app/questions/details",
+                    search: {
+                      questionId,
+                      selectedSectionId: selectedSectionId as string,
+                      testId: testId as Id<"test">,
+                    },
+                  });
+                }}
+              />
+            </EmptyContent>
           )}
-        </div>
+        </Empty>
       )}
 
       {/* Questions list */}

@@ -12,8 +12,14 @@ import { TextShimmer } from "@/components/ui/text-shimmer";
 import type { DataModel } from "@convex/_generated/dataModel";
 import usePresence from "@/hooks/presence/use-presence";
 import { useEffect } from "react";
+import { CountdownTimer } from "@/components/shared/countdown-timer";
 
-const NavbarAttempt = ({user}: {user: DataModel["users"]["document"]}) => {
+interface NavbarAttemptProps {
+  user: DataModel["users"]["document"];
+  onTimeExpired?: () => void;
+}
+
+const NavbarAttempt = ({ user, onTimeExpired }: NavbarAttemptProps) => {
   const { attemptId, testId } = useParams({
     from: "/(participant)/s/$testId/$attemptId",
   });
@@ -22,6 +28,9 @@ const NavbarAttempt = ({user}: {user: DataModel["users"]["document"]}) => {
     id: attemptId as Id<"testAttempt">,
   });
 
+  const testSections = useQuery(api.participant.testSection.getByTestId, {
+    testId: testId as Id<"test">,
+  });
 
   const { updateData } = usePresence(testId as Id<"test">, user._id, {});
 
@@ -38,12 +47,25 @@ const NavbarAttempt = ({user}: {user: DataModel["users"]["document"]}) => {
     });
   }, [testAttempt]);
 
+  // Find current section's duration
+  const currentSection = testSections?.find(
+    (section) => section._id === testAttempt?.testSectionId
+  );
+  const hasDuration = currentSection?.duration && currentSection.duration > 0;
+
   return (
-    <div className="flex flex-row justify-between h-14 px-4 w-full">
-      <div className="flex flex-row items-start pt-2 gap-2">
+    <div className="flex flex-row justify-between items-center h-14 px-3 sm:px-4 w-full">
+      <div className="flex flex-row items-center gap-2">
         <TestSectionDropdown />
       </div>
-      <div className="flex flex-row items-center gap-2">
+      <div className="flex flex-row items-center gap-1.5 sm:gap-2">
+        {hasDuration && testAttempt && onTimeExpired && !testAttempt.finishedAt && (
+          <CountdownTimer
+            startedAt={testAttempt.startedAt}
+            durationMinutes={currentSection.duration!}
+            onTimeExpired={onTimeExpired}
+          />
+        )}
         <AccountDropdown user={user} />
       </div>
     </div>

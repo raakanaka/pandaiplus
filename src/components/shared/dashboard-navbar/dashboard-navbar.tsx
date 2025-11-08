@@ -17,6 +17,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { useState } from "react";
+import { ModeToggle } from "@/components/mode-toggle";
 
 const navItems = [
   {
@@ -128,6 +129,7 @@ const DashboardNavbar = ({ className }: { className?: string }) => {
         {/* Right side - Organization & User */}
         <div className="flex items-end gap-4">
           <NavOrganization />
+          <ModeToggle />
           <NavUser />
         </div>
       </div>

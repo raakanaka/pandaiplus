@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import { motion } from "motion/react";
-import { CheckCircle, ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import type { FormData } from "../index";
 import { api } from "@convex/_generated/api";
 import { useMutation } from "convex/react";
+import { Button } from "@/components/ui/button";
 
 interface SuccessStepProps {
   formData: FormData;
@@ -41,51 +42,54 @@ const SuccessStep: React.FC<SuccessStepProps> = ({ formData }) => {
     <motion.div
       initial={{ opacity: 0, scale: 0.95 }}
       animate={{ opacity: 1, scale: 1 }}
-      className="text-center py-8"
+      className="space-y-8"
     >
-      <motion.div
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-        className="mx-auto w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center mb-6"
-      >
-        <CheckCircle size={32} />
-      </motion.div>
-
-      <h2 className="text-2xl font-bold text-gray-800 mb-2">Welcome aboard!</h2>
-      <p className="text-gray-500 mb-8">
-        Your account has been successfully created.
-      </p>
-
-      <div className="bg-gray-50 rounded-xl p-4 mb-8 text-left">
-        <h3 className="font-medium text-gray-700 mb-3">Your information</h3>
-        <div className="space-y-2">
-          <div className="flex justify-between">
-            <span className="text-gray-500">Name:</span>
-            <span className="font-medium">{formData.fullName}</span>
+      <div>
+        <div className="flex items-center gap-3 mb-4">
+          <motion.div
+            initial={{ scale: 0, rotate: -180 }}
+            animate={{ scale: 1, rotate: 0 }}
+            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+            className="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center"
+          >
+            <Sparkles size={24} />
+          </motion.div>
+          <div>
+            <h1 className="text-3xl font-semibold text-foreground">All set!</h1>
           </div>
-          <div className="flex justify-between">
-            <span className="text-gray-500">Organization:</span>
-            <span className="font-medium">{formData.organizationName}</span>
-          </div>
-          <div className="flex justify-between">
-            <span className="text-gray-500">Type:</span>
-            <span className="font-medium">
-              {getOrgTypeLabel(formData.organizationType)}
-            </span>
+        </div>
+        <p className="text-muted-foreground text-base">
+          Your workspace is ready. Let's start creating amazing tests for{" "}
+          <span className="font-medium text-foreground">{formData.organizationName}</span>.
+        </p>
+      </div>
+
+      <div className="space-y-3 py-4">
+        <div className="flex items-center gap-3">
+          <div className="text-muted-foreground text-sm min-w-24">Name</div>
+          <div className="text-foreground font-medium">{formData.fullName}</div>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="text-muted-foreground text-sm min-w-24">Organization</div>
+          <div className="text-foreground font-medium">{formData.organizationName}</div>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="text-muted-foreground text-sm min-w-24">Type</div>
+          <div className="text-foreground font-medium">
+            {getOrgTypeLabel(formData.organizationType)}
           </div>
         </div>
       </div>
 
-      <motion.button
-        whileHover={{ scale: 1.03 }}
-        whileTap={{ scale: 0.97 }}
+      <Button
         disabled={isLoading}
-        className="w-full bg-primary text-white font-medium py-3 px-6 rounded-xl hover:bg-primary/90 transition-colors flex items-center justify-center"
+        loading={isLoading}
+        size="lg"
+        className="w-full gap-2"
         onClick={() => onComplete()}
       >
-        Continue to Dashboard <ArrowRight size={18} className="ml-2" />
-      </motion.button>
+        Continue to Dashboard <ArrowRight size={18} />
+      </Button>
     </motion.div>
   );
 };

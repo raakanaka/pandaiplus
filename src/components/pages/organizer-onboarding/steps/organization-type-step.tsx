@@ -70,10 +70,10 @@ const OrganizationTypeStep: React.FC<OrganizationTypeStepProps> = ({ value, onCh
           whileHover={{ scale: 1.02 }}
           whileTap={{ scale: 0.98 }}
           onClick={() => onChange(type.id)}
-          className={`relative  p-4 rounded-xl border-2 ${
+          className={`relative p-4 rounded-xl border-2 cursor-pointer transition-colors ${
             value === type.id
               ? 'border-primary bg-primary/10'
-              : 'border-gray-200 hover:border-gray-300'
+              : 'border-border hover:border-border/80'
           }`}
         >
           {value === type.id && (
@@ -82,14 +82,14 @@ const OrganizationTypeStep: React.FC<OrganizationTypeStepProps> = ({ value, onCh
               animate={{ scale: 1 }}
               className="absolute top-2 right-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center"
             >
-              <Check size={12} className="text-white" />
+              <Check size={12} className="text-primary-foreground" />
             </motion.div>
           )}
-          <div className={`mb-2 ${value === type.id ? 'text-primary' : 'text-gray-500'}`}>
+          <div className={`mb-2 ${value === type.id ? 'text-primary' : 'text-muted-foreground'}`}>
             {type.icon}
           </div>
-          <h3 className="font-medium text-gray-900">{type.label}</h3>
-          <p className="text-xs text-gray-500 mt-1">{type.description}</p>
+          <h3 className="font-medium text-foreground">{type.label}</h3>
+          <p className="text-xs text-muted-foreground mt-1">{type.description}</p>
         </motion.div>
       ))}
     </div>

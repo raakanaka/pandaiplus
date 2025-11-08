@@ -22,7 +22,38 @@ export const start = mutation({
 
     const test = await ctx.db.get(testSection.testId);
     if (!test) {
-      throw new ConvexError("Test not found");
+      throw new ConvexError({ message: "Test not found" });
+    }
+
+    // ===== TEST AVAILABILITY VALIDATION =====
+
+    // Check if test is scheduled and hasn't started yet
+    if (test.scheduledStartAt && Date.now() < test.scheduledStartAt) {
+      const startDate = new Date(test.scheduledStartAt).toLocaleString();
+      throw new ConvexError({
+        message: `This test is scheduled to start at ${startDate}. Please come back at the scheduled time.`
+      });
+    }
+
+    // Check if test is scheduled and has ended
+    if (test.scheduledEndAt && Date.now() > test.scheduledEndAt) {
+      throw new ConvexError({
+        message: "This test has ended and is no longer accepting responses."
+      });
+    }
+
+    // Check if test has been stopped by organizer
+    if (test.finishedAt) {
+      throw new ConvexError({
+        message: "This test has been stopped by the organizer and is no longer accepting responses."
+      });
+    }
+
+    // Check if test is published
+    if (!test.isPublished) {
+      throw new ConvexError({
+        message: "This test is not published yet."
+      });
     }
 
     // ===== ACCESS CONTROL VALIDATION =====

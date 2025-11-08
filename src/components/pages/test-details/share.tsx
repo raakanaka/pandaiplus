@@ -31,7 +31,7 @@ export default function SharePage() {
     : "https://evaly.app";
 
   // Generate test link
-  const testLink = `${baseUrl}/t/${testId}`;
+  const testLink = `${baseUrl}/s/${testId}`;
   const embedCode = `<iframe src="${baseUrl}/embed/${testId}" width="100%" height="600" frameborder="0"></iframe>`;
 
   const handleCopyLink = () => {

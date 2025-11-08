@@ -54,7 +54,7 @@ const DialogCreateTest = ({ buttonSize = "default", buttonClassName }: DialogCre
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant={"default"} size={buttonSize} className={buttonClassName || "w-full sm:w-max"}>
-          <PlusCircle /> Create Test
+           Create Test
         </Button>
       </DialogTrigger>
       <DialogContent>

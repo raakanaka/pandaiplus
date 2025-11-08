@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { query } from "../_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
+import { canShowResults } from "../common/autoGrading";
 
 // Get participant's own test results
 export const getMyResults = query({
@@ -48,7 +49,20 @@ export const getMyResults = query({
     let totalScore = 0;
     let maxPossibleScore = 0;
     let allCompleted = true;
+    let hasQuestionsNeedingReview = false;
     const sectionResults = [];
+
+    // Get all grades for this participant's test
+    const allGrades = await ctx.db
+      .query("questionGrade")
+      .withIndex("by_test_participant", (q) =>
+        q.eq("testId", args.testId).eq("participantId", userId)
+      )
+      .filter((q) => q.lte(q.field("deletedAt"), 0))
+      .collect();
+
+    // Check if any questions need review
+    hasQuestionsNeedingReview = !canShowResults(allGrades);
 
     // Calculate results for each section
     for (const attempt of myAttempts) {
@@ -77,15 +91,15 @@ export const getMyResults = query({
       const questionResults = [];
 
       for (const question of questions.sort((a, b) => a.order - b.order)) {
-        const questionScore = question.pointValue || 1;
-        sectionMaxScore += questionScore;
-
         const answer = answers.find(a => a.questionId === question._id);
-        const isCorrect = answer ? answer.isCorrect || false : false;
+        const grade = allGrades.find(g => g.questionId === question._id);
 
-        if (isCorrect) {
-          sectionScore += questionScore;
-        }
+        // Use grade data if available, fallback to isCorrect for backward compatibility
+        const finalScore = grade ? (grade.finalScore ?? 0) : (answer?.isCorrect ? (question.pointValue || 1) : 0);
+        const maxScore = grade ? grade.maxScore : (question.pointValue || 1);
+
+        sectionMaxScore += maxScore;
+        sectionScore += finalScore;
 
         questionResults.push({
           questionId: question._id,
@@ -96,9 +110,9 @@ export const getMyResults = query({
             answerText: answer.answerText,
             answerOptions: answer.answerOptions,
           } : null,
-          isCorrect,
-          pointValue: questionScore,
-          scoreEarned: isCorrect ? questionScore : 0,
+          isCorrect: answer ? answer.isCorrect || false : false, // Keep for UI compatibility
+          pointValue: maxScore,
+          scoreEarned: finalScore,
         });
       }
 
@@ -130,6 +144,9 @@ export const getMyResults = query({
       completedSectionsCount: myAttempts.filter(a => a.finishedAt).length,
       sections: sectionResults,
       grade: getLetterGrade(overallPercentage),
+      // Result visibility control
+      hasQuestionsNeedingReview,
+      canShowResults: !hasQuestionsNeedingReview,
       // Participant details
       participant: {
         name: participant?.name || "Anonymous",

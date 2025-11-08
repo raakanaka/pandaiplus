@@ -1,6 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "../_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
+import { calculateAutoScore, calculateIsCorrect } from "../common/autoGrading";
 
 export const start = mutation({
   args: {
@@ -256,6 +257,12 @@ export const finish = mutation({
 
     // Automatically calculate scores for completed attempts
     try {
+      // Get the test section to know scoring mode
+      const testSection = await ctx.db.get(testAttempt.testSectionId);
+      if (!testSection) {
+        throw new ConvexError({ message: "Test section not found" });
+      }
+
       // Get all questions for this test section
       const questions = await ctx.db
         .query("question")
@@ -270,82 +277,58 @@ export const finish = mutation({
         .filter((q) => q.lte(q.field("deletedAt"), 0))
         .collect();
 
-      // Calculate score for each question and update answer correctness
+      // Calculate score for each question and create grade records
       for (const question of questions) {
         const answer = answers.find(a => a.questionId === question._id);
         if (!answer) continue;
 
-        let isCorrect = false;
+        // Calculate auto-score using new scoring logic
+        const { autoScore, maxScore, needsReview } = calculateAutoScore(
+          question,
+          answer,
+          testSection
+        );
 
-        // Handle different question types
-        switch (question.type) {
-          case "multiple-choice":
-          case "yes-or-no":
-            if (question.options && answer.answerOptions) {
-              // Get correct option IDs
-              const correctOptionIds = question.options
-                .filter(opt => opt.isCorrect)
-                .map(opt => opt.id);
+        // Also calculate isCorrect for backward compatibility (will be removed later)
+        const isCorrect = calculateIsCorrect(question, answer);
 
-              // Check if answer matches exactly
-              if (!question.allowMultipleAnswers) {
-                // Single answer: exactly one correct option selected
-                isCorrect = correctOptionIds.length === 1 &&
-                           answer.answerOptions.length === 1 &&
-                           correctOptionIds[0] === answer.answerOptions[0];
-              } else {
-                // Multiple answers: all and only correct options selected
-                isCorrect = correctOptionIds.length === answer.answerOptions.length &&
-                           correctOptionIds.every(id => answer.answerOptions!.includes(id)) &&
-                           answer.answerOptions.every(id => correctOptionIds.includes(id));
-              }
-            }
-            break;
-
-          case "text-field":
-          case "fill-the-blank":
-            // For text questions, mark as manually graded for now
-            // Organizers will need to grade these manually
-            isCorrect = false;
-            break;
-
-          case "file-upload":
-          case "audio-response":
-          case "video-response":
-            // For media upload questions, mark as manually graded
-            // Organizers will need to grade these manually
-            isCorrect = false;
-            break;
-
-          case "dropdown":
-            // Dropdown works like single-choice multiple choice
-            if (question.options && answer.answerOptions) {
-              const correctOptionIds = question.options
-                .filter(opt => opt.isCorrect)
-                .map(opt => opt.id);
-              
-              isCorrect = correctOptionIds.length === 1 &&
-                         answer.answerOptions.length === 1 &&
-                         correctOptionIds[0] === answer.answerOptions[0];
-            }
-            break;
-
-          case "matching-pairs":
-          case "slider-scale":
-            // For complex question types, mark as manually graded for now
-            // Organizers will need to grade these manually
-            isCorrect = false;
-            break;
-
-          default:
-            // Unknown question type, needs manual grading
-            isCorrect = false;
-        }
-
-        // Update the answer with correctness
+        // Update the answer with correctness (for backward compatibility)
         await ctx.db.patch(answer._id, {
           isCorrect,
         });
+
+        // Check if grade record already exists
+        const existingGrade = await ctx.db
+          .query("questionGrade")
+          .withIndex("by_answer", (q) => q.eq("testAttemptAnswerId", answer._id))
+          .filter((q) => q.lte(q.field("deletedAt"), 0))
+          .first();
+
+        // Create or update grade record
+        const gradeData = {
+          questionId: question._id,
+          participantId: testAttempt.participantId,
+          testAttemptId: answer.testAttemptId,
+          testAttemptAnswerId: answer._id,
+          testId: answer.testId,
+          autoScore,
+          manualScore: needsReview ? null : undefined, // Null for questions needing review
+          finalScore: autoScore ?? 0, // Use autoScore unless manual score is provided
+          maxScore,
+          needsReview,
+          isOverridden: false,
+          gradedAt: Date.now(),
+        };
+
+        if (existingGrade) {
+          // Update existing grade (only if not manually overridden)
+          if (!existingGrade.isOverridden) {
+            await ctx.db.patch(existingGrade._id, gradeData);
+          }
+        } else {
+          // Create new grade record
+          await ctx.db.insert("questionGrade", gradeData);
+        }
       }
     } catch (error) {
       // Log error but don't fail the finish operation

@@ -110,6 +110,13 @@ export const update = mutation({
     data: v.object({
       title: v.string(),
       duration: v.optional(v.number()),
+      scoringMode: v.optional(
+        v.union(
+          v.literal("percentage"),
+          v.literal("point-based"),
+          v.literal("weighted")
+        )
+      ),
     }),
   },
   handler: async (ctx, args) => {

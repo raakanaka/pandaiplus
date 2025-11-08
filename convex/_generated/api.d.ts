@@ -9,6 +9,7 @@
  */
 
 import type * as auth from "../auth.js";
+import type * as common_autoGrading from "../common/autoGrading.js";
 import type * as common_email from "../common/email.js";
 import type * as common_permissions from "../common/permissions.js";
 import type * as common_storage from "../common/storage.js";
@@ -65,6 +66,7 @@ import type {
  */
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
+  "common/autoGrading": typeof common_autoGrading;
   "common/email": typeof common_email;
   "common/permissions": typeof common_permissions;
   "common/storage": typeof common_storage;

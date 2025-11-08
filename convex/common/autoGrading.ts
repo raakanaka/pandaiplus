@@ -1,0 +1,164 @@
+import { ConvexError } from "convex/values";
+import type { Doc } from "../_generated/dataModel";
+
+/**
+ * Question types that always require manual review
+ */
+const MANUAL_REVIEW_TYPES = [
+  "text-field",
+  "file-upload",
+  "audio-response",
+  "video-response",
+  "matching-pairs",  // Complex scoring, needs manual review for now
+  "slider-scale",    // Subjective, needs manual review
+] as const;
+
+/**
+ * Check if a question type requires manual review
+ */
+export function requiresManualReview(questionType: string): boolean {
+  return MANUAL_REVIEW_TYPES.includes(questionType as any);
+}
+
+/**
+ * Calculate if an answer is correct based on question type
+ */
+export function calculateIsCorrect(
+  question: Doc<"question">,
+  answer: Doc<"testAttemptAnswer">
+): boolean {
+  switch (question.type) {
+    case "multiple-choice":
+    case "yes-or-no":
+      if (question.options && answer.answerOptions) {
+        // Get correct option IDs
+        const correctOptionIds = question.options
+          .filter((opt) => opt.isCorrect)
+          .map((opt) => opt.id);
+
+        // Check if answer matches exactly
+        if (!question.allowMultipleAnswers) {
+          // Single answer: exactly one correct option selected
+          return (
+            correctOptionIds.length === 1 &&
+            answer.answerOptions.length === 1 &&
+            correctOptionIds[0] === answer.answerOptions[0]
+          );
+        } else {
+          // Multiple answers: all and only correct options selected
+          return (
+            correctOptionIds.length === answer.answerOptions.length &&
+            correctOptionIds.every((id) => answer.answerOptions!.includes(id)) &&
+            answer.answerOptions.every((id) => correctOptionIds.includes(id))
+          );
+        }
+      }
+      return false;
+
+    case "dropdown":
+      // Dropdown works like single-choice multiple choice
+      if (question.options && answer.answerOptions) {
+        const correctOptionIds = question.options
+          .filter((opt) => opt.isCorrect)
+          .map((opt) => opt.id);
+
+        return (
+          correctOptionIds.length === 1 &&
+          answer.answerOptions.length === 1 &&
+          correctOptionIds[0] === answer.answerOptions[0]
+        );
+      }
+      return false;
+
+    case "text-field":
+    case "fill-the-blank":
+    case "file-upload":
+    case "audio-response":
+    case "video-response":
+    case "matching-pairs":
+    case "slider-scale":
+      // These require manual review
+      return false;
+
+    default:
+      // Unknown question type, needs manual grading
+      return false;
+  }
+}
+
+/**
+ * Calculate auto-graded score for a question
+ * Returns null for questions that need manual review
+ */
+export function calculateAutoScore(
+  question: Doc<"question">,
+  answer: Doc<"testAttemptAnswer">,
+  section: Doc<"testSection">
+): {
+  autoScore: number | null;
+  maxScore: number;
+  needsReview: boolean;
+} {
+  // Check if question type requires manual review
+  if (requiresManualReview(question.type)) {
+    const maxScore = section.scoringMode === "point-based" && question.pointValue
+      ? question.pointValue
+      : 1;
+
+    return {
+      autoScore: null, // No auto-score for manual review questions
+      maxScore,
+      needsReview: true,
+    };
+  }
+
+  // Calculate if answer is correct
+  const isCorrect = calculateIsCorrect(question, answer);
+
+  // Determine scoring based on section mode
+  const scoringMode = section.scoringMode || "percentage"; // Default to percentage
+
+  if (scoringMode === "percentage") {
+    // Percentage mode: each question worth 1 point
+    return {
+      autoScore: isCorrect ? 1 : 0,
+      maxScore: 1,
+      needsReview: false,
+    };
+  }
+
+  if (scoringMode === "point-based") {
+    // Point-based mode: use question's point value
+    const maxScore = question.pointValue || 1;
+    return {
+      autoScore: isCorrect ? maxScore : 0,
+      maxScore,
+      needsReview: false,
+    };
+  }
+
+  if (scoringMode === "weighted") {
+    // Weighted mode: Future feature
+    // For now, treat as percentage mode
+    return {
+      autoScore: isCorrect ? 1 : 0,
+      maxScore: 1,
+      needsReview: false,
+    };
+  }
+
+  // Fallback to percentage mode
+  return {
+    autoScore: isCorrect ? 1 : 0,
+    maxScore: 1,
+    needsReview: false,
+  };
+}
+
+/**
+ * Check if test results can be shown to participant
+ * Results are blocked if ANY question needs review
+ */
+export function canShowResults(grades: Doc<"questionGrade">[]): boolean {
+  return !grades.some((g) => g.needsReview);
+}

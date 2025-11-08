@@ -141,7 +141,21 @@ export const gradeAnswer = mutation({
       throw new ConvexError({ message: "Question not found" });
     }
 
-    const maxScore = question.pointValue || 1;
+    // Get the test section to determine scoring mode
+    const testSection = await ctx.db
+      .query("testSection")
+      .filter((q) => q.eq(q.field("_id"), question.referenceId))
+      .first();
+
+    if (!testSection) {
+      throw new ConvexError({ message: "Test section not found" });
+    }
+
+    // Calculate max score based on scoring mode
+    const scoringMode = testSection.scoringMode || "percentage";
+    const maxScore = scoringMode === "point-based" && question.pointValue
+      ? question.pointValue
+      : 1;
 
     // Validate score
     if (args.manualScore < 0 || args.manualScore > maxScore) {

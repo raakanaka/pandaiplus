@@ -1,20 +1,384 @@
-# Grading System Refactor: From Binary to Point-Based
+# Grading System Refactor: From Binary to Flexible Scoring
 
-**Status**: Research Phase
+**Status**: Requirements Finalized → Ready for Implementation
 **Created**: 2025-11-09
+**Updated**: 2025-11-09 (Requirements Clarification)
 **Author**: Deep Research Analysis
 
 ---
 
 ## Table of Contents
-1. [Executive Summary](#executive-summary)
-2. [Current State Analysis](#current-state-analysis)
-3. [The Fundamental Problem](#the-fundamental-problem)
-4. [Edge Cases & Scenarios](#edge-cases--scenarios)
-5. [Design Philosophies & Trade-offs](#design-philosophies--trade-offs)
-6. [Proposed Solutions](#proposed-solutions)
-7. [Migration Strategy](#migration-strategy)
-8. [Implementation Roadmap](#implementation-roadmap)
+1. [**UPDATED REQUIREMENTS (START HERE)**](#updated-requirements-start-here) ⭐
+2. [Executive Summary](#executive-summary)
+3. [Current State Analysis](#current-state-analysis)
+4. [The Fundamental Problem](#the-fundamental-problem)
+5. [Edge Cases & Scenarios](#edge-cases--scenarios)
+6. [Design Philosophies & Trade-offs](#design-philosophies--trade-offs)
+7. [Proposed Solutions](#proposed-solutions)
+8. [Migration Strategy](#migration-strategy)
+9. [Implementation Roadmap](#implementation-roadmap)
+
+---
+
+## UPDATED REQUIREMENTS (START HERE)
+
+**Date**: 2025-11-09
+**Status**: ✅ Implementation Complete (Phase 1-2)
+**Last Updated**: 2025-11-09
+
+---
+
+## 📝 Implementation Summary
+
+### Files Changed
+
+**Backend (Convex):**
+1. ✅ `convex/schemas/testSection.ts` - Added `scoringMode` field
+2. ✅ `convex/common/autoGrading.ts` - NEW FILE - Auto-grading helper functions
+3. ✅ `convex/participant/testAttempt.ts` - Updated finish mutation with new grading logic
+4. ✅ `convex/participant/testResult.ts` - Updated getMyResults to check grades and needsReview
+5. ✅ `convex/organizer/grading.ts` - Updated manual grading to respect scoring mode
+6. ✅ `convex/organizer/testSection.ts` - Added scoringMode to update mutation
+
+**Frontend (React):**
+7. ✅ `src/components/shared/dialog-edit-section.tsx` - Added scoring mode selector UI
+8. ✅ `src/components/pages/question-details/index.tsx` - Conditional point value display
+9. ✅ `src/routes/(participant)/s.$testId.results.tsx` - Added result blocking UI
+
+### Key Features Delivered
+
+✅ **Percentage-based scoring** (default) - Equal weight for all questions
+✅ **Point-based scoring** (optional) - Custom points per question
+✅ **Section-level configuration** - Choose mode per section
+✅ **Result blocking** - Hide results until manual grading complete
+✅ **Backward compatibility** - Existing tests continue working
+
+---
+
+### Key Decisions Made
+
+After discussion with stakeholders, the actual requirements differ from the initial research. Here are the **CONFIRMED DECISIONS**:
+
+---
+
+#### **Decision 1: Default Scoring = Percentage-Based (Not Point-Based)**
+
+**Requirement:**
+- **By default**, all questions have **equal weight**
+- Show results as **percentage**: 10/14 = 71%
+- **NO point values needed** from organizers
+- Simpler, more general use case
+
+**Why:**
+- Most organizers don't need complex point systems
+- Percentage is universal and easy to understand
+- Reduces cognitive load when creating tests
+
+**Technical Implementation:**
+```typescript
+// Each question internally = 1 point
+// Display as percentage: correctAnswers / totalQuestions × 100
+```
+
+---
+
+#### **Decision 2: Section-Level Scoring Mode Toggle**
+
+**Requirement:**
+- Scoring mode configured at **SECTION level** (not test level, not question level)
+- All questions in a section use the same scoring method
+- Three modes:
+
+```typescript
+testSection {
+  scoringMode: "percentage" | "point-based" | "weighted"  // Default: "percentage"
+}
+```
+
+**Mode Definitions:**
+
+1. **Percentage (Default)**
+   - All questions equal weight
+   - No point values needed
+   - Shows: "10/14 = 71%"
+
+2. **Point-Based (Optional)**
+   - Organizer assigns custom points per question
+   - Different questions can be worth different amounts
+   - Example: Q1=5pts, Q2=10pts, Q3=5pts
+   - Shows: "15/20 = 75%"
+
+3. **Weighted (Future Feature)**
+   - Dynamic scoring based on participant performance
+   - Harder questions (lower success rate) worth more
+   - Calculated after test completion
+   - Example: Easy Q = 1pt, Hard Q = 3pts (auto-calculated)
+
+**UI Location:**
+```
+Section Settings:
+┌─────────────────────────────────────┐
+│ Section: "Math Problems"            │
+│                                     │
+│ Scoring Method:                     │
+│ ● Percentage-based (Equal weight)  │
+│ ○ Point-based (Custom points)      │
+│ ○ Weighted (Coming soon) 🔒        │
+└─────────────────────────────────────┘
+```
+
+---
+
+#### **Decision 3: Open-Ended Questions Block Results**
+
+**Requirement:**
+- Questions requiring manual review: `text-field`, `file-upload`, `audio-response`, `video-response`
+- These **ALWAYS** need organizer review before results shown
+- Results are **completely blocked** until ALL questions graded
+
+**Participant Experience:**
+```
+Before Review:
+┌─────────────────────────────────────┐
+│ ⏳ Your test is being reviewed      │
+│                                     │
+│ Some questions require manual       │
+│ grading. Results will be available  │
+│ once the review is complete.        │
+│                                     │
+│ You will be notified via email.    │
+└─────────────────────────────────────┘
+
+After Review:
+┌─────────────────────────────────────┐
+│ ✅ Your Score: 85/100 (85%)         │
+│                                     │
+│ [View detailed results]             │
+└─────────────────────────────────────┘
+```
+
+**Why Option A (Complete Block) not Option B (Partial Results):**
+- Avoids confusion
+- Clearer UX
+- Participants wait for complete results, not partial
+
+**Technical Implementation:**
+```typescript
+canShowResults(testAttemptId) {
+  const grades = getGradesForAttempt(testAttemptId);
+
+  // Block if ANY question needs review
+  return !grades.some(g => g.needsReview);
+}
+```
+
+---
+
+#### **Decision 4: Backward Compatibility**
+
+**Requirement:**
+- Existing tests continue working without changes
+- Migration: Default all existing sections to `scoringMode: "percentage"`
+- Preserve existing behavior exactly
+
+---
+
+### What This Means for Implementation
+
+#### **Schema Changes Required:**
+
+```typescript
+// Add to testSection table:
+testSection {
+  ...existingFields,
+  scoringMode: v.optional(
+    v.union(
+      v.literal("percentage"),
+      v.literal("point-based"),
+      v.literal("weighted")
+    )
+  ), // Defaults to "percentage"
+}
+
+// Modify question table (no change needed, but clarify usage):
+question {
+  ...existingFields,
+  pointValue: v.optional(v.number()),
+  // Only required when section.scoringMode = "point-based"
+}
+```
+
+#### **UI Changes Required:**
+
+1. **Section Settings Page:**
+   - Add radio buttons for scoring mode
+   - Show info tooltips explaining each mode
+
+2. **Question Editor:**
+   - Hide/show point value input based on section mode
+   - If `scoringMode = "percentage"`: hide point value completely
+   - If `scoringMode = "point-based"`: make point value required
+
+3. **Participant Results Page:**
+   - Check `canShowResults()` before displaying
+   - Show blocking message if any questions need review
+
+4. **Review Page (Organizer):**
+   - No changes to manual grading UI
+   - Already supports entering scores
+
+#### **Backend Logic Changes Required:**
+
+1. **Auto-Grading (`convex/organizer/grading.ts`):**
+   ```typescript
+   function calculateAutoScore(question, answer, section) {
+     // Open-ended types
+     if (isOpenEndedType(question.type)) {
+       return { autoScore: null, needsReview: true };
+     }
+
+     // Percentage mode
+     if (section.scoringMode === "percentage") {
+       return {
+         autoScore: isCorrect ? 1 : 0,
+         maxScore: 1,
+         needsReview: false
+       };
+     }
+
+     // Point-based mode
+     if (section.scoringMode === "point-based") {
+       return {
+         autoScore: isCorrect ? question.pointValue : 0,
+         maxScore: question.pointValue,
+         needsReview: false
+       };
+     }
+   }
+   ```
+
+2. **Score Calculation:**
+   ```typescript
+   function calculateFinalScore(testAttemptId) {
+     const grades = getGradesForAttempt(testAttemptId);
+     const sections = getSectionsForGrades(grades);
+
+     let totalScore = 0;
+     let totalMax = 0;
+
+     for (const section of sections) {
+       for (const grade of section.grades) {
+         totalScore += grade.finalScore || 0;
+         totalMax += grade.maxScore;
+       }
+     }
+
+     return {
+       score: totalScore,
+       maxScore: totalMax,
+       percentage: (totalScore / totalMax) * 100
+     };
+   }
+   ```
+
+---
+
+### What Changed from Original Document
+
+| Original Assumption | Actual Requirement |
+|---------------------|-------------------|
+| Point-based by default | ❌ → Percentage-based by default |
+| Partial credit always available | ❌ → Only in point-based mode |
+| Question-level configuration | ❌ → Section-level configuration |
+| Show partial results while reviewing | ❌ → Block all results until complete |
+| Remove `isCorrect` immediately | ✅ → Still valid, just different scoring modes |
+
+---
+
+### Implementation Priority & Status
+
+**Phase 1: Core Infrastructure** ✅ COMPLETE
+1. ✅ Add `scoringMode` to `testSection` schema - DONE
+   - Added union type: `"percentage" | "point-based" | "weighted"`
+   - Optional field with default to "percentage"
+2. ✅ Update auto-grading logic to respect scoring mode - DONE
+   - Created `convex/common/autoGrading.ts` helper
+   - Updated `convex/participant/testAttempt.ts` finish mutation
+   - Creates `questionGrade` records on test submission
+   - Respects section scoring mode
+3. ✅ Implement result blocking for open-ended questions - DONE
+   - `requiresManualReview()` function checks question types
+   - Sets `needsReview: true` for manual question types
+   - `canShowResults()` checks if any grades need review
+
+**Phase 2: UI Updates** ✅ COMPLETE
+4. ✅ Add section scoring mode selector - DONE
+   - Updated `src/components/shared/dialog-edit-section.tsx`
+   - Radio group with 3 options (percentage, point-based, weighted)
+   - Updated backend mutation to accept `scoringMode`
+5. ✅ Conditional point value input in question editor - DONE
+   - Updated `src/components/pages/question-details/index.tsx`
+   - Fetches section data to check scoring mode
+   - Shows/hides point value based on mode
+   - Required validation for point-based mode
+6. ✅ Update participant results page with blocking message - DONE
+   - Updated `convex/participant/testResult.ts` query
+   - Added `hasQuestionsNeedingReview` and `canShowResults` flags
+   - Updated `src/routes/(participant)/s.$testId.results.tsx`
+   - Shows blocking UI with clock icon and message
+
+**Phase 3: Migration & Testing** 🔄 IN PROGRESS
+7. ⏭️ Migrate existing sections to `percentage` mode - NOT NEEDED
+   - Schema field is optional with default behavior
+   - Existing sections automatically use percentage mode
+8. ⏭️ Test backward compatibility - PENDING
+   - Need to test with existing test data
+   - Verify both old and new grading systems work
+9. ⏭️ Update organizer dashboard displays - PENDING
+   - Review and analytics pages may need updates
+
+**Phase 4: Cleanup** ⏸️ DEFERRED
+10. ⏸️ Remove deprecated `isCorrect` field from `testAttemptAnswer` - DEFERRED
+    - Keeping for backward compatibility and UI display
+    - Can be removed in future once system is proven stable
+11. ⏸️ Update all references to use `questionGrade` table - PARTIAL
+    - Auto-grading now creates grades
+    - Result display uses grades
+    - Some legacy code still references isCorrect for UI
+12. ⏸️ Documentation and training materials - PENDING
+
+**Phase 5: Future** 📋 PLANNED
+13. 📋 Implement weighted scoring mode - FUTURE
+    - Dynamic difficulty-based weighting
+    - Calculated after test completion
+14. 📋 Advanced partial credit strategies - FUTURE
+    - Point-per-option for multiple choice
+    - Fuzzy matching for text questions
+
+---
+
+### Success Criteria
+
+✅ **Must Have:**
+- Percentage mode works out of the box (no configuration)
+- Section-level scoring mode toggle functional
+- Open-ended questions block results until reviewed
+- Existing tests continue working unchanged
+
+✅ **Should Have:**
+- Point-based mode allows custom weights
+- Clean UI for switching between modes
+- Clear messaging when results are blocked
+
+✅ **Nice to Have:**
+- Weighted mode (future)
+- Partial credit within point-based mode
+
+---
+
+## ⚠️ IMPORTANT: Read Updated Requirements First
+
+The sections below contain the original research and analysis. While valuable for understanding the problem space, they were based on initial assumptions. **Always refer to the "Updated Requirements" section above for the actual implementation plan.**
 
 ---
 

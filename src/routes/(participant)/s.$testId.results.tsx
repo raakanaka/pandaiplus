@@ -9,7 +9,8 @@ import {
   User,
   Calendar,
   Clock,
-  FileText
+  FileText,
+  AlertCircle
 } from "lucide-react";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
@@ -48,6 +49,47 @@ function RouteComponent() {
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to Test
             </Button>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
+  // Check if results are being reviewed
+  if (results.hasQuestionsNeedingReview || !results.canShowResults) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <Card className="max-w-lg p-8">
+          <div className="text-center space-y-4">
+            <div className="mx-auto w-16 h-16 bg-amber-100 dark:bg-amber-950 rounded-full flex items-center justify-center">
+              <Clock className="w-8 h-8 text-amber-600 dark:text-amber-400" />
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-2xl font-semibold text-foreground">Your test is being reviewed</h2>
+              <p className="text-muted-foreground">
+                Some questions require manual grading. Results will be available once the review is complete.
+              </p>
+            </div>
+            <div className="pt-4">
+              <div className="bg-muted rounded-lg p-4 space-y-2 text-left">
+                <div className="flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                  <p className="text-sm text-muted-foreground">
+                    Your instructor will review your open-ended responses. You will be notified via email once your results are ready.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="pt-2">
+              <Button
+                variant="outline"
+                onClick={() => navigate({ to: "/s/$testId", params: { testId } })}
+                className="w-full sm:w-auto"
+              >
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                Back to Test
+              </Button>
+            </div>
           </div>
         </Card>
       </div>

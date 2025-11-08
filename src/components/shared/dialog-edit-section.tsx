@@ -11,9 +11,10 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { PencilIcon } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { PencilIcon, Info } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, Controller } from "react-hook-form";
 import { TooltipMessage } from "@/components/ui/tooltip";
 import type { DataModel } from "@convex/_generated/dataModel";
 import { api } from "@convex/_generated/api";
@@ -31,6 +32,7 @@ const DialogEditSection = ({
     register,
     handleSubmit,
     reset,
+    control,
     formState: { isDirty },
   } = useForm<DataModel["testSection"]["document"]>();
 
@@ -45,6 +47,7 @@ const DialogEditSection = ({
       sectionId: testSection._id,
       data: {
         title: data.title,
+        scoringMode: data.scoringMode || "percentage",
       },
     });
     setOpen(false);
@@ -79,6 +82,61 @@ const DialogEditSection = ({
             <Input
               placeholder="Type section's title here..."
               {...register("title")}
+            />
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center gap-2">
+              <Label>Scoring Method</Label>
+              <TooltipMessage message="Choose how questions in this section will be scored">
+                <Info className="size-4 text-muted-foreground" />
+              </TooltipMessage>
+            </div>
+            <Controller
+              name="scoringMode"
+              control={control}
+              defaultValue="percentage"
+              render={({ field }) => (
+                <RadioGroup
+                  value={field.value || "percentage"}
+                  onValueChange={field.onChange}
+                  className="flex flex-col gap-3"
+                >
+                  <div className="flex items-start space-x-3 space-y-0">
+                    <RadioGroupItem value="percentage" id="percentage" />
+                    <div className="space-y-1">
+                      <Label htmlFor="percentage" className="font-normal cursor-pointer">
+                        Percentage-based (Recommended)
+                      </Label>
+                      <p className="text-sm text-muted-foreground">
+                        All questions have equal weight. Simpler to setup.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start space-x-3 space-y-0">
+                    <RadioGroupItem value="point-based" id="point-based" />
+                    <div className="space-y-1">
+                      <Label htmlFor="point-based" className="font-normal cursor-pointer">
+                        Point-based
+                      </Label>
+                      <p className="text-sm text-muted-foreground">
+                        Assign custom points to each question. Different questions can be worth different amounts.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-start space-x-3 space-y-0 opacity-50">
+                    <RadioGroupItem value="weighted" id="weighted" disabled />
+                    <div className="space-y-1">
+                      <Label htmlFor="weighted" className="font-normal">
+                        Weighted (Coming Soon)
+                      </Label>
+                      <p className="text-sm text-muted-foreground">
+                        Dynamic scoring based on question difficulty. Calculated automatically.
+                      </p>
+                    </div>
+                  </div>
+                </RadioGroup>
+              )}
             />
           </div>
 

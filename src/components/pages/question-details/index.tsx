@@ -85,12 +85,22 @@ const EditQuestion = () => {
     id: questionId as Id<"question">,
   });
 
+  // Get section data to check scoring mode (only for test questions, not question library)
+  const section = useQuery(
+    question && !bankId ? api.organizer.testSection.getById : undefined,
+    question && !bankId ? { id: question.referenceId as Id<"testSection"> } : "skip"
+  );
+
   // Check if test is finished (only when editing a test question, not a question library question)
   const test = useQuery(
     testId ? api.organizer.test.getTestById : undefined,
     testId ? { testId: testId as Id<"test"> } : "skip"
   );
   const isTestFinished = !!test?.finishedAt;
+
+  // Determine if point value should be shown based on section scoring mode
+  const scoringMode = section?.scoringMode || "percentage";
+  const showPointValue = scoringMode === "point-based" || bankId; // Always show for question library
 
   const isLoading = question === undefined;
 
@@ -360,76 +370,84 @@ const EditQuestion = () => {
               />
             )}
           />
-          <Controller
-            control={control}
-            name="pointValue"
-            rules={{
-              validate: (value) => {
-                if (typeof value === "number" && (value == 0 || value > 100)) {
-                  return "Point value must be between 0 and 100";
+          {showPointValue && (
+            <>
+              <Controller
+                control={control}
+                name="pointValue"
+                rules={{
+                  validate: (value) => {
+                    // Make required for point-based mode
+                    if (scoringMode === "point-based" && !value) {
+                      return "Point value is required for point-based scoring";
+                    }
+                    if (typeof value === "number" && (value == 0 || value > 100)) {
+                      return "Point value must be between 0 and 100";
+                    }
+                    return true;
+                  },
+                }}
+                render={({ field }) =>
+                  typeof field.value === "number" ? (
+                    <div className="flex flex-row gap-2 items-center relative">
+                      <Label className="absolute left-2.5 text-xs text-muted-foreground/80 pt-0.5">
+                        Point Value {scoringMode === "point-based" && "*"}
+                      </Label>
+                      <Input
+                        type="number"
+                        className={cn(
+                          "w-28 pl-12 h-7",
+                          errors.pointValue ? "border-destructive" : ""
+                        )}
+                        min={0}
+                        max={100}
+                        placeholder="0"
+                        value={field.value === 0 && !field.value ? "" : field.value}
+                        onChange={(e) => {
+                          if (isTestFinished) return;
+                          const value =
+                            e.target.value === "" ? 0 : Number(e.target.value);
+                          field.onChange(value);
+                        }}
+                        disabled={isTestFinished}
+                      />
+                      {!isTestFinished && (
+                        <Button
+                          variant={"ghost"}
+                          size={"icon-xs"}
+                          className="absolute right-1"
+                          onClick={() => {
+                            setValue("pointValue", undefined, {
+                              shouldDirty: true,
+                            });
+                          }}
+                        >
+                          <XIcon className="size-3" />
+                        </Button>
+                      )}
+                    </div>
+                  ) : (
+                    !isTestFinished && (
+                      <Button
+                        onClick={() => {
+                          field.onChange(5);
+                        }}
+                        variant={"secondary"}
+                        className="hidden"
+                      >
+                        <PlusIcon />
+                        Add Point
+                      </Button>
+                    )
+                  )
                 }
-                return true;
-              },
-            }}
-            render={({ field }) =>
-              typeof field.value === "number" ? (
-                <div className="flex flex-row gap-2 items-center relative">
-                  <Label className="absolute left-2.5 text-xs text-muted-foreground/80 pt-0.5">
-                    Point Value
-                  </Label>
-                  <Input
-                    type="number"
-                    className={cn(
-                      "w-28 pl-12 h-7",
-                      errors.pointValue ? "border-destructive" : ""
-                    )}
-                    min={0}
-                    max={100}
-                    placeholder="0"
-                    value={field.value === 0 && !field.value ? "" : field.value}
-                    onChange={(e) => {
-                      if (isTestFinished) return;
-                      const value =
-                        e.target.value === "" ? 0 : Number(e.target.value);
-                      field.onChange(value);
-                    }}
-                    disabled={isTestFinished}
-                  />
-                  {!isTestFinished && (
-                    <Button
-                      variant={"ghost"}
-                      size={"icon-xs"}
-                      className="absolute right-1"
-                      onClick={() => {
-                        setValue("pointValue", undefined, {
-                          shouldDirty: true,
-                        });
-                      }}
-                    >
-                      <XIcon className="size-3" />
-                    </Button>
-                  )}
-                </div>
-              ) : (
-                !isTestFinished && (
-                  <Button
-                    onClick={() => {
-                      field.onChange(5);
-                    }}
-                    variant={"secondary"}
-                    className="hidden"
-                  >
-                    <PlusIcon />
-                    Add Point
-                  </Button>
-                )
-              )
-            }
-          />
-          {errors.pointValue && (
-            <span className="text-xs text-destructive">
-              {errors.pointValue.message}
-            </span>
+              />
+              {errors.pointValue && (
+                <span className="text-xs text-destructive">
+                  {errors.pointValue.message}
+                </span>
+              )}
+            </>
           )}
         </div>
         {question ? (

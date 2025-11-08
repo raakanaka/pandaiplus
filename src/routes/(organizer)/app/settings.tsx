@@ -9,4 +9,15 @@ const settingsSearchSchema = z.object({
 export const Route = createFileRoute("/(organizer)/app/settings")({
   component: SettingsPage,
   validateSearch: settingsSearchSchema,
+  head: () => ({
+    meta: [
+      {
+        title: "Organization Settings | Evaly",
+      },
+      {
+        name: "description",
+        content: "Manage your organization settings and members",
+      },
+    ],
+  }),
 });

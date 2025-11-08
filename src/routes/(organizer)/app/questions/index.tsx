@@ -23,6 +23,17 @@ dayjs.extend(relativeTime);
 
 export const Route = createFileRoute("/(organizer)/app/questions/")({
   component: RouteComponent,
+  head: () => ({
+    meta: [
+      {
+        title: "Question Libraries | Evaly",
+      },
+      {
+        name: "description",
+        content: "Organize your questions into reusable libraries",
+      },
+    ],
+  }),
 });
 
 function RouteComponent() {

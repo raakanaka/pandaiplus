@@ -39,6 +39,7 @@ interface QuestionCardProps {
   onMoveUp: (index: number) => void;
   onMoveDown: (index: number) => void;
   onDelete: (questionId: Id<"question">) => void;
+  isDisabled?: boolean;
 }
 
 export default function QuestionCard({
@@ -50,6 +51,7 @@ export default function QuestionCard({
   onMoveUp,
   onMoveDown,
   onDelete,
+  isDisabled = false,
 }: QuestionCardProps) {
   const navigate = useNavigate();
 
@@ -75,7 +77,8 @@ export default function QuestionCard({
         y: { duration: 0.2 },
       }}
       className={cn(
-        "p-4 rounded-xs group border active:opacity-70 cursor-default transition-opacity text-start"
+        "p-4 rounded-xs group border cursor-default transition-opacity text-start",
+        isDisabled ? "opacity-60" : "active:opacity-70"
       )}
     >
       {/* Question Header */}
@@ -88,71 +91,77 @@ export default function QuestionCard({
             variant={"secondary"}
             className="opacity-0 mr-2 group-hover:opacity-100 transition-opacity duration-100"
           >
-            <SquareDashedMousePointer size={16} /> Click to see details
+            <SquareDashedMousePointer size={16} /> {isDisabled ? "Click to view" : "Click to see details"}
           </Badge>
-          <Button
-            onClick={(e) => {
-              e.stopPropagation();
-              onMoveUp(index);
-            }}
-            variant={"secondary"}
-            size={"icon-xs"}
-            rounded={false}
-            className={cn(
-              "opacity-0 group-hover:opacity-100 transition-opacity duration-100",
-              index === 0 && "hidden"
-            )}
-            disabled={index === 0}
-          >
-            <ArrowUp />
-          </Button>
-          <Button
-            onClick={(e) => {
-              e.stopPropagation();
-              onMoveDown(index);
-            }}
-            variant={"secondary"}
-            size={"icon-xs"}
-            rounded={false}
-            className={cn(
-              "opacity-0 group-hover:opacity-100 transition-opacity duration-100",
-              index === totalQuestions - 1 && "hidden"
-            )}
-            disabled={index === totalQuestions - 1}
-          >
-            <ArrowDown />
-          </Button>
-          <DropdownMenu modal={false}>
-            <DropdownMenuTrigger asChild>
-              <Button
-                size={"icon-xs"}
-                variant={"ghost"}
-                rounded={false}
-                onClick={(e) => e.stopPropagation()}
-              >
-                <MoreVertical />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-48" align="end">
-              <DropdownMenuItem
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleNavigateToDetails();
-                }}
-              >
-                Edit
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                variant="destructive"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDelete(question._id);
-                }}
-              >
-                Delete
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          {!isDisabled && (
+            <Button
+              onClick={(e) => {
+                e.stopPropagation();
+                onMoveUp(index);
+              }}
+              variant={"secondary"}
+              size={"icon-xs"}
+              rounded={false}
+              className={cn(
+                "opacity-0 group-hover:opacity-100 transition-opacity duration-100",
+                index === 0 && "hidden"
+              )}
+              disabled={index === 0}
+            >
+              <ArrowUp />
+            </Button>
+          )}
+          {!isDisabled && (
+            <Button
+              onClick={(e) => {
+                e.stopPropagation();
+                onMoveDown(index);
+              }}
+              variant={"secondary"}
+              size={"icon-xs"}
+              rounded={false}
+              className={cn(
+                "opacity-0 group-hover:opacity-100 transition-opacity duration-100",
+                index === totalQuestions - 1 && "hidden"
+              )}
+              disabled={index === totalQuestions - 1}
+            >
+              <ArrowDown />
+            </Button>
+          )}
+          {!isDisabled && (
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  size={"icon-xs"}
+                  variant={"ghost"}
+                  rounded={false}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <MoreVertical />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-48" align="end">
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleNavigateToDetails();
+                  }}
+                >
+                  Edit
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(question._id);
+                  }}
+                >
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
       </div>
 

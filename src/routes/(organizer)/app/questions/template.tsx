@@ -21,6 +21,17 @@ const searchSchema = z.object({
 export const Route = createFileRoute("/(organizer)/app/questions/template")({
   component: RouteComponent,
   validateSearch: (search) => searchSchema.parse(search),
+  head: () => ({
+    meta: [
+      {
+        title: "Create Question Library | Evaly",
+      },
+      {
+        name: "description",
+        content: "Create a reusable collection of questions",
+      },
+    ],
+  }),
 });
 
 type QuestionType = DataModel["question"]["document"]["type"];

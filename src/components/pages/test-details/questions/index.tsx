@@ -1,12 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, AlertCircle } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import DialogAddQuestion from "@/components/shared/dialog-add-question";
@@ -20,6 +21,14 @@ export default function QuestionsPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
   const navigate = useNavigate();
   const search = useSearch({ strict: false }) as { selectedSectionId?: string };
+
+  // Fetch test data
+  const test = useQuery(api.organizer.test.getTestById, {
+    testId: testId as Id<"test">,
+  });
+
+  // Check if test is finished
+  const isTestFinished = !!test?.finishedAt;
 
   // Fetch test sections with questions
   const sections = useQuery(api.organizer.testSection.getByTestId, {
@@ -246,22 +255,32 @@ export default function QuestionsPage() {
 
   return (
     <div>
+      {/* Finished test warning */}
+      {isTestFinished && (
+        <Alert className="mb-4 border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            This test has ended. Questions cannot be added, edited, or removed to preserve the integrity of submitted results.
+          </AlertDescription>
+        </Alert>
+      )}
+
       <div className="flex flex-row justify-between">
         <SectionDropdown
           sections={sections}
           selectedSectionId={selectedSectionId}
           isReorderingMode={isReorderingMode}
-          onAddSection={handleAddSection}
-          onEditSection={handleEditSection}
-          onDeleteSection={setSelectedSectionToDelete}
-          onMoveSectionUp={handleMoveSectionUp}
-          onMoveSectionDown={handleMoveSectionDown}
-          onToggleReorderMode={() => setIsReorderingMode(!isReorderingMode)}
+          onAddSection={isTestFinished ? undefined : handleAddSection}
+          onEditSection={isTestFinished ? undefined : handleEditSection}
+          onDeleteSection={isTestFinished ? undefined : setSelectedSectionToDelete}
+          onMoveSectionUp={isTestFinished ? undefined : handleMoveSectionUp}
+          onMoveSectionDown={isTestFinished ? undefined : handleMoveSectionDown}
+          onToggleReorderMode={isTestFinished ? undefined : () => setIsReorderingMode(!isReorderingMode)}
         />
 
         <div className="flex flex-row gap-2 flex-1 justify-end">
           <Input placeholder="Search" className="max-w-3xs"></Input>
-          {selectedSectionId && (
+          {selectedSectionId && !isTestFinished && (
             <DialogAddQuestion
               testId={testId}
               referenceId={selectedSectionId}
@@ -291,29 +310,34 @@ export default function QuestionsPage() {
       {questions.length === 0 && selectedSectionId && (
         <div className="flex flex-col items-center justify-center py-12 text-center">
           <p className="text-muted-foreground mb-4">
-            No questions yet. Add your first question to get started.
-          </p>
-          <DialogAddQuestion
-            testId={testId}
-            referenceId={selectedSectionId}
-            order={1}
-            triggerButton={
-              <Button rounded={false}>
-                <PlusIcon /> Add Question
-              </Button>
+            {isTestFinished
+              ? "This section has no questions."
+              : "No questions yet. Add your first question to get started."
             }
-            onSuccessCreateQuestion={(questionId) => {
-              toast.success("Question added successfully");
-              navigate({
-                to: "/app/questions/details",
-                search: {
-                  questionId,
-                  selectedSectionId: selectedSectionId as string,
-                  testId: testId as Id<"test">,
-                },
-              });
-            }}
-          />
+          </p>
+          {!isTestFinished && (
+            <DialogAddQuestion
+              testId={testId}
+              referenceId={selectedSectionId}
+              order={1}
+              triggerButton={
+                <Button rounded={false}>
+                  <PlusIcon /> Add Question
+                </Button>
+              }
+              onSuccessCreateQuestion={(questionId) => {
+                toast.success("Question added successfully");
+                navigate({
+                  to: "/app/questions/details",
+                  search: {
+                    questionId,
+                    selectedSectionId: selectedSectionId as string,
+                    testId: testId as Id<"test">,
+                  },
+                });
+              }}
+            />
+          )}
         </div>
       )}
 
@@ -332,6 +356,7 @@ export default function QuestionsPage() {
                 onMoveUp={handleMoveUp}
                 onMoveDown={handleMoveDown}
                 onDelete={setSelectedQuestionToDelete}
+                isDisabled={isTestFinished}
               />
             ))}
           </AnimatePresence>

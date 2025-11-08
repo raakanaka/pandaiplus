@@ -26,6 +26,17 @@ const searchSchema = z.object({
 export const Route = createFileRoute("/(organizer)/app/questions/library")({
   component: RouteComponent,
   validateSearch: (search) => searchSchema.parse(search),
+  head: () => ({
+    meta: [
+      {
+        title: "Question Library | Evaly",
+      },
+      {
+        name: "description",
+        content: "Manage questions in your library",
+      },
+    ],
+  }),
 });
 
 function RouteComponent() {

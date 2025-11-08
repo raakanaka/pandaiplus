@@ -9,6 +9,7 @@ import {
   PlusIcon,
   Trash2,
   XIcon,
+  AlertCircle,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -36,6 +37,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { DataModel, Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
@@ -82,6 +84,13 @@ const EditQuestion = () => {
   const question = useQuery(api.organizer.question.getById, {
     id: questionId as Id<"question">,
   });
+
+  // Check if test is finished (only when editing a test question, not a question library question)
+  const test = useQuery(
+    testId ? api.organizer.test.getTestById : undefined,
+    testId ? { testId: testId as Id<"test"> } : "skip"
+  );
+  const isTestFinished = !!test?.finishedAt;
 
   const isLoading = question === undefined;
 
@@ -271,6 +280,16 @@ const EditQuestion = () => {
 
   return (
     <div>
+      {/* Finished test warning */}
+      {isTestFinished && (
+        <Alert className="mb-4 border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription>
+            This test has ended. This question is read-only to preserve the integrity of submitted results.
+          </AlertDescription>
+        </Alert>
+      )}
+
       <div className="flex flex-row w-full justify-between items-center">
         <div className="flex flex-row gap-3 items-center">
           <Button variant={"secondary"} size={"icon-sm"} onClick={onBack}>
@@ -278,41 +297,43 @@ const EditQuestion = () => {
           </Button>
           <h1 className="">Question {question?.order}</h1>
         </div>
-        <div className="flex flex-row gap-3">
-          <Button
-            disabled={!isDirty}
-            variant={"outline"}
-            onClick={() => {
-              if (question) {
-                reset(question);
-              }
-            }}
-          >
-            Reset
-          </Button>
-          {isDirty && ((testId && selectedSectionId) || bankId) ? (
+        {!isTestFinished && (
+          <div className="flex flex-row gap-3">
             <Button
               disabled={!isDirty}
-              variant={isDirty ? "outline-solid" : "secondary"}
+              variant={"outline"}
+              onClick={() => {
+                if (question) {
+                  reset(question);
+                }
+              }}
+            >
+              Reset
+            </Button>
+            {isDirty && ((testId && selectedSectionId) || bankId) ? (
+              <Button
+                disabled={!isDirty}
+                variant={isDirty ? "outline-solid" : "secondary"}
+                onClick={handleSubmit((data) => {
+                  onSubmit(data).then(() => {
+                    onBack();
+                  });
+                })}
+              >
+                Save & Back
+              </Button>
+            ) : null}
+            <Button
+              disabled={!isDirty}
+              variant={isDirty ? "default" : "secondary"}
               onClick={handleSubmit((data) => {
-                onSubmit(data).then(() => {
-                  onBack();
-                });
+                onSubmit(data);
               })}
             >
-              Save & Back
+              Save
             </Button>
-          ) : null}
-          <Button
-            disabled={!isDirty}
-            variant={isDirty ? "default" : "secondary"}
-            onClick={handleSubmit((data) => {
-              onSubmit(data);
-            })}
-          >
-            Save
-          </Button>
-        </div>
+          </div>
+        )}
       </div>
 
       <div className="flex flex-row gap-2 justify-between items-center mt-8">
@@ -324,6 +345,7 @@ const EditQuestion = () => {
               <QuestionTypeSelection
                 value={field.value || undefined}
                 onValueChange={(value) => {
+                  if (isTestFinished) return;
                   field.onChange(value);
 
                   // if the question type is changed, then reset the options with the default options of the new question type
@@ -334,6 +356,7 @@ const EditQuestion = () => {
                     clearErrors();
                   }
                 }}
+                disabled={isTestFinished}
               />
             )}
           />
@@ -365,35 +388,41 @@ const EditQuestion = () => {
                     placeholder="0"
                     value={field.value === 0 && !field.value ? "" : field.value}
                     onChange={(e) => {
+                      if (isTestFinished) return;
                       const value =
                         e.target.value === "" ? 0 : Number(e.target.value);
                       field.onChange(value);
                     }}
+                    disabled={isTestFinished}
                   />
-                  <Button
-                    variant={"ghost"}
-                    size={"icon-xs"}
-                    className="absolute right-1"
-                    onClick={() => {
-                      setValue("pointValue", undefined, {
-                        shouldDirty: true,
-                      });
-                    }}
-                  >
-                    <XIcon className="size-3" />
-                  </Button>
+                  {!isTestFinished && (
+                    <Button
+                      variant={"ghost"}
+                      size={"icon-xs"}
+                      className="absolute right-1"
+                      onClick={() => {
+                        setValue("pointValue", undefined, {
+                          shouldDirty: true,
+                        });
+                      }}
+                    >
+                      <XIcon className="size-3" />
+                    </Button>
+                  )}
                 </div>
               ) : (
-                <Button
-                  onClick={() => {
-                    field.onChange(5);
-                  }}
-                  variant={"secondary"}
-                  className="hidden"
-                >
-                  <PlusIcon />
-                  Add Point
-                </Button>
+                !isTestFinished && (
+                  <Button
+                    onClick={() => {
+                      field.onChange(5);
+                    }}
+                    variant={"secondary"}
+                    className="hidden"
+                  >
+                    <PlusIcon />
+                    Add Point
+                  </Button>
+                )
               )
             }
           />
@@ -428,7 +457,7 @@ const EditQuestion = () => {
           render={({ field }) => (
             <div className="relative">
               <Editor
-                disabled={question === undefined}
+                disabled={question === undefined || isTestFinished}
                 onContentLengthChange={setQuestionTextLength}
                 value={field.value || ""}
                 onChange={field.onChange}
@@ -471,7 +500,9 @@ const EditQuestion = () => {
                 </Label>
                 <Switch
                   checked={allowMultipleAnswers === true}
+                  disabled={isTestFinished}
                   onCheckedChange={(value) => {
+                    if (isTestFinished) return;
                     if (
                       value === false &&
                       (options?.filter((option) => option.isCorrect).length ||
@@ -506,10 +537,12 @@ const EditQuestion = () => {
                 <Options
                   value={field.value || []}
                   onChange={(value) => {
+                    if (isTestFinished) return;
                     field.onChange(value);
                   }}
                   type={question?.type}
                   allowMultipleAnswers={allowMultipleAnswers === true}
+                  isDisabled={isTestFinished}
                 />
                 {errors.options && (
                   <span className="text-xs text-destructive mt-2">
@@ -553,11 +586,13 @@ const Options = ({
   onChange,
   allowMultipleAnswers,
   type,
+  isDisabled = false,
 }: {
   value: DataModel["question"]["document"]["options"];
   onChange: (options: DataModel["question"]["document"]["options"]) => void;
   allowMultipleAnswers: boolean;
   type: DataModel["question"]["document"]["type"];
+  isDisabled?: boolean;
 }) => {
   const onChangeOption = (
     option: NonNullable<DataModel["question"]["document"]["options"]>[number]
@@ -619,9 +654,11 @@ const Options = ({
               option={option}
               index={i}
               onChange={(option) => {
+                if (isDisabled) return;
                 onChangeOption(option);
               }}
               onClickCorrect={() => {
+                if (isDisabled) return;
                 if (!allowMultipleAnswers) {
                   onChange(
                     value.map((item) => ({
@@ -643,16 +680,18 @@ const Options = ({
               }}
               key={option.id}
               onDelete={() => {
+                if (isDisabled) return;
                 onChange(value.filter((item) => item.id !== option.id));
               }}
               isDuplicate={isDuplicate}
+              isDisabled={isDisabled}
             />
           );
         })}
       </Reorder.Group>
 
       {/* Add Option Button */}
-      {value && value.length < maxOptions && (
+      {!isDisabled && value && value.length < maxOptions && (
         <div className="mt-4 mx-auto">
           <Button
             variant="outline"
@@ -714,6 +753,7 @@ const OptionItem = ({
   onClickCorrect,
   onDelete,
   isDuplicate,
+  isDisabled = false,
 }: {
   option: NonNullable<DataModel["question"]["document"]["options"]>[number];
   index: number;
@@ -723,6 +763,7 @@ const OptionItem = ({
   onClickCorrect?: () => void;
   onDelete: () => void;
   isDuplicate?: boolean;
+  isDisabled?: boolean;
 }) => {
   const control = useDragControls();
   const isEmptyOption = !option.text || option.text.trim() === "";
@@ -741,6 +782,7 @@ const OptionItem = ({
             className="select-none mr-2"
             variant={option.isCorrect ? "success" : "secondary"}
             onClick={onClickCorrect}
+            disabled={isDisabled}
           >
             {option.isCorrect ? (
               <CheckCircle2 className="size-5" />
@@ -765,32 +807,36 @@ const OptionItem = ({
           )}
           value={option.text}
           onChange={(e) => {
+            if (isDisabled) return;
             onChange({ ...option, text: e.target.value });
           }}
+          disabled={isDisabled}
         />
       </div>
-      <div>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button
-              onPointerDown={(e) => control.start(e)}
-              variant={"ghost"}
-              size={"icon"}
-            >
-              <GripVertical className="text-muted-foreground" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Drag to reorder options</TooltipContent>
-        </Tooltip>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant={"ghost"} size={"icon"} onClick={onDelete}>
-              <Trash2 className="text-muted-foreground" />
-            </Button>
-          </TooltipTrigger>
-          <TooltipContent>Delete option</TooltipContent>
-        </Tooltip>
-      </div>
+      {!isDisabled && (
+        <div>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                onPointerDown={(e) => control.start(e)}
+                variant={"ghost"}
+                size={"icon"}
+              >
+                <GripVertical className="text-muted-foreground" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Drag to reorder options</TooltipContent>
+          </Tooltip>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant={"ghost"} size={"icon"} onClick={onDelete}>
+                <Trash2 className="text-muted-foreground" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Delete option</TooltipContent>
+          </Tooltip>
+        </div>
+      )}
     </Reorder.Item>
   );
 };

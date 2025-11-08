@@ -34,6 +34,17 @@ import { useState } from "react";
 
 export const Route = createFileRoute('/(organizer)/app/user-groups/')({
   component: RouteComponent,
+  head: () => ({
+    meta: [
+      {
+        title: "User Groups | Evaly",
+      },
+      {
+        name: "description",
+        content: "Create and manage reusable groups for your tests",
+      },
+    ],
+  }),
 })
 
 function RouteComponent() {

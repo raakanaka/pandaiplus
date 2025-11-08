@@ -9,4 +9,15 @@ const questionsSearchSchema = z.object({
 export const Route = createFileRoute("/(organizer)/app/tests/$testId/questions")({
   component: QuestionsPage,
   validateSearch: questionsSearchSchema,
+  head: () => ({
+    meta: [
+      {
+        title: "Questions | Evaly",
+      },
+      {
+        name: "description",
+        content: "Manage questions and sections for your test",
+      },
+    ],
+  }),
 });

@@ -16,6 +16,17 @@ import { MembersTable } from "@/components/pages/user-groups/members-table";
 
 export const Route = createFileRoute("/(organizer)/app/user-groups/$id")({
   component: RouteComponent,
+  head: () => ({
+    meta: [
+      {
+        title: "Edit User Group | Evaly",
+      },
+      {
+        name: "description",
+        content: "Manage members and settings for your user group",
+      },
+    ],
+  }),
 });
 
 function RouteComponent() {

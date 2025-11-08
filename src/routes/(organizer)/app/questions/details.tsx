@@ -13,6 +13,17 @@ export const Route = createFileRoute("/(organizer)/app/questions/details")({
   component: lazyRouteComponent(
     () => import("@/components/pages/question-details")
   ),
+  head: () => ({
+    meta: [
+      {
+        title: "Question Editor | Evaly",
+      },
+      {
+        name: "description",
+        content: "Create and edit questions for your tests",
+      },
+    ],
+  }),
   pendingComponent: LoadingScreen,
   validateSearch: (search) => searchSchema.parse(search),
 });

@@ -26,6 +26,17 @@ const testsSearchSchema = z.object({
 export const Route = createFileRoute("/(organizer)/app/tests/")({
   component: RouteComponent,
   validateSearch: testsSearchSchema,
+  head: () => ({
+    meta: [
+      {
+        title: "Tests | Evaly",
+      },
+      {
+        name: "description",
+        content: "Manage and monitor all your tests in one place",
+      },
+    ],
+  }),
 });
 
 function RouteComponent() {

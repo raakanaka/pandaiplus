@@ -25,6 +25,17 @@ import { toast } from "sonner";
 
 export const Route = createFileRoute('/(organizer)/app/user-groups/create')({
   component: RouteComponent,
+  head: () => ({
+    meta: [
+      {
+        title: "Create User Group | Evaly",
+      },
+      {
+        name: "description",
+        content: "Create a reusable group of participants for your tests",
+      },
+    ],
+  }),
 })
 
 type EmailValidation = {

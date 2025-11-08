@@ -2,25 +2,30 @@
 
 A comprehensive platform designed to help educators create, manage, and conduct online tests and exams. Evaly simplifies the assessment process with intuitive tools for test creation, real-time monitoring, and detailed analytics.
 
-![Evaly Platform](https://img.shields.io/badge/Built%20with-TanStack%20Start-brightgreen) ![Convex](https://img.shields.io/badge/Backend-Convex-blue) ![Tailwind](https://img.shields.io/badge/Styling-Tailwind%20CSS-38B2AC)
+![Evaly Platform](https://img.shields.io/badge/Built%20with-TanStack%20Start-brightgreen) ![Convex](https://img.shields.io/badge/Backend-Convex-blue) ![Tailwind](https://img.shields.io/badge/Styling-Tailwind%20CSS-38B2AC) ![Status](https://img.shields.io/badge/Status-Beta%20Ready-orange)
+
+> **Current Status**: Platform is ~85% complete and approaching Beta release! Most core features are fully implemented. See [docs/PROJECT_STATUS.md](docs/PROJECT_STATUS.md) for detailed progress.
 
 ## 🚀 Features
 
-### For Educators
-- **Test Creation & Management**: Create tests with multiple question types and formats
-- **Rich Question Editor**: Create questions with images, links, and formatting
-- **Live Monitoring**: Track participants in real-time during exams
-- **Detailed Analytics**: View test results, performance metrics, and progress reports
-- **Question Library**: Build and reuse question banks across multiple tests
-- **Flexible Scheduling**: Set time limits, access controls, and test availability
-- **Organization Management**: Manage multiple educators and student groups
+### For Educators ✅ Implemented
+- ✅ **Test Creation & Management**: Create tests with 10+ question types and formats
+- ✅ **Rich Question Editor**: Create questions with images, links, and rich formatting (TipTap)
+- ✅ **Live Monitoring**: Real-time participant presence tracking and progress monitoring
+- ✅ **Comprehensive Analytics**: Advanced performance metrics, score distribution, question difficulty analysis
+- ✅ **Question Library**: Build and reuse question banks with duplication to test sections
+- ✅ **Test Scheduling**: Automatic activation/deactivation at scheduled times with background jobs
+- ✅ **Access Control**: Password protection, email domain restrictions, IP whitelisting
+- ✅ **Manual Grading**: Complete grading system with feedback for subjective questions
+- ✅ **Participant Management**: Individual, bulk, and group-based participant organization
+- ✅ **Organization Management**: Multi-tenant support with team invitations
 
-### For Students
-- **Simple Test Interface**: Clean, distraction-free environment for taking tests
-- **Auto-save Progress**: Answers are automatically saved as students work
-- **Mobile Friendly**: Works on desktop, tablet, and mobile devices
-- **Instant Results**: Get immediate feedback and detailed score breakdowns
-- **Profile Management**: Maintain student profiles and test history
+### For Students ✅ Implemented
+- ✅ **Simple Test Interface**: Clean, distraction-free environment for taking tests
+- ✅ **Auto-save Progress**: Answers automatically saved as students work
+- ✅ **Section-based Navigation**: Tests organized into manageable sections
+- ✅ **Instant Results**: Immediate automatic scoring for objective questions
+- 🔜 **Guest Access**: Take tests without account creation (coming in Beta release)
 
 ## 🛠 Tech Stack
 
@@ -254,6 +259,13 @@ npx convex env set VARIABLE_NAME value
 
 ## 📚 Documentation
 
+### Project Documentation
+- [Project Status](docs/PROJECT_STATUS.md) - Current implementation status and roadmap
+- [Development Roadmap](docs/ROADMAP.md) - Phased release strategy and milestones
+- [Test Details Tabs](docs/test-details-tabs.md) - Feature documentation for test management interface
+- [CLAUDE.md](CLAUDE.md) - Development guidelines and architecture overview
+
+### External Documentation
 - [TanStack Start Documentation](https://tanstack.com/start)
 - [Convex Documentation](https://docs.convex.dev/)
 - [Tailwind CSS Documentation](https://tailwindcss.com/docs)

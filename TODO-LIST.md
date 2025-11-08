@@ -1,2 +1,0 @@
-- if there is only 1 testSection, they can directly set the endtime (we don't care about the duration on the testSection, and user can set schedule like what we have right now)
-- if there is multiple test section (the duration is optional, if setted it will treat as max duration per section, if there is no duration, then it will respect the schedule end of the test (either its manually stopped or scedhuled))

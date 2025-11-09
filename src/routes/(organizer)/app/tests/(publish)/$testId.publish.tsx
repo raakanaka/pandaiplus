@@ -259,201 +259,163 @@ function PublishTestPage() {
             <Separator />
 
             {/* Schedule & Duration - Display varies based on useSectionDurations */}
-            {test?.useSectionDurations ? (
-              // Mode 1: Section-based durations - show duration and schedule separately
+            {test?.useSectionDurations && totalSectionDuration > 0 && (
               <>
-                {totalSectionDuration > 0 && (
-                  <>
-                    <div className="flex items-start gap-3">
-                      <Clock className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                      <div className="flex-1 min-w-0 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <p className="text-sm font-medium">Test Duration</p>
-                          {sections && sections.length > 1 && (
-                            <button
-                              type="button"
-                              onClick={() => setShowSectionBreakdown(!showSectionBreakdown)}
-                              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
-                            >
-                              {showSectionBreakdown ? (
-                                <>
-                                  <ChevronDown className="h-3 w-3" />
-                                  Hide breakdown
-                                </>
-                              ) : (
-                                <>
-                                  <ChevronRight className="h-3 w-3" />
-                                  Show breakdown
-                                </>
-                              )}
-                            </button>
+                <div className="flex items-start gap-3">
+                  <Clock className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <div className="flex items-center justify-between">
+                      <p className="text-sm font-medium">Test Duration</p>
+                      {sections && sections.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => setShowSectionBreakdown(!showSectionBreakdown)}
+                          className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
+                        >
+                          {showSectionBreakdown ? (
+                            <>
+                              <ChevronDown className="h-3 w-3" />
+                              Hide breakdown
+                            </>
+                          ) : (
+                            <>
+                              <ChevronRight className="h-3 w-3" />
+                              Show breakdown
+                            </>
                           )}
-                        </div>
-                        <p className="text-sm text-muted-foreground font-medium">{totalSectionDuration} minutes total</p>
+                        </button>
+                      )}
+                    </div>
+                    <p className="text-sm text-muted-foreground font-medium">{totalSectionDuration} minutes total</p>
 
-                        {/* Section breakdown */}
-                        {showSectionBreakdown && sections && sections.length > 1 && (
-                          <div className="mt-3 pl-3 border-l-2 border-muted space-y-2">
-                            <div className="rounded-md border border-muted overflow-hidden">
-                              <table className="w-full text-xs">
-                                <thead className="bg-muted/50">
-                                  <tr>
-                                    <th className="text-left px-2 py-1.5 font-medium text-muted-foreground">Section</th>
-                                    <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">Duration</th>
-                                    {hasSchedule && scheduledStart && scheduledEnd && (
-                                      <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">% of Schedule</th>
+                    {/* Section breakdown */}
+                    {showSectionBreakdown && sections && sections.length > 1 && (
+                      <div className="mt-3 pl-3 border-l-2 border-muted space-y-2">
+                        <div className="rounded-md border border-muted overflow-hidden">
+                          <table className="w-full text-xs">
+                            <thead className="bg-muted/50">
+                              <tr>
+                                <th className="text-left px-2 py-1.5 font-medium text-muted-foreground">Section</th>
+                                <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">Duration</th>
+                                {hasSchedule && scheduledStart && scheduledEnd && (
+                                  <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">% of Schedule</th>
+                                )}
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {sections.map((section, index) => {
+                                const sectionDuration = section.duration || 0;
+                                const windowMinutes = hasSchedule && scheduledStart && scheduledEnd
+                                  ? Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))
+                                  : 0;
+                                const sectionPercentage = windowMinutes > 0
+                                  ? (sectionDuration / windowMinutes) * 100
+                                  : 0;
+
+                                return (
+                                  <tr key={section._id} className="border-t border-muted/50">
+                                    <td className="px-2 py-1.5 text-muted-foreground">
+                                      {index + 1}. {section.title || "Untitled"}
+                                    </td>
+                                    <td className="px-2 py-1.5 text-right text-muted-foreground font-medium tabular-nums">
+                                      {sectionDuration} min
+                                    </td>
+                                    {windowMinutes > 0 && (
+                                      <td className="px-2 py-1.5 text-right text-muted-foreground/70 tabular-nums">
+                                        {sectionPercentage.toFixed(0)}%
+                                      </td>
                                     )}
                                   </tr>
-                                </thead>
-                                <tbody>
-                                  {sections.map((section, index) => {
-                                    const sectionDuration = section.duration || 0;
-                                    const windowMinutes = hasSchedule && scheduledStart && scheduledEnd
-                                      ? Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))
-                                      : 0;
-                                    const sectionPercentage = windowMinutes > 0
-                                      ? (sectionDuration / windowMinutes) * 100
-                                      : 0;
-
-                                    return (
-                                      <tr key={section._id} className="border-t border-muted/50">
-                                        <td className="px-2 py-1.5 text-muted-foreground">
-                                          {index + 1}. {section.title || "Untitled"}
-                                        </td>
-                                        <td className="px-2 py-1.5 text-right text-muted-foreground font-medium tabular-nums">
-                                          {sectionDuration} min
-                                        </td>
-                                        {windowMinutes > 0 && (
-                                          <td className="px-2 py-1.5 text-right text-muted-foreground/70 tabular-nums">
-                                            {sectionPercentage.toFixed(0)}%
-                                          </td>
-                                        )}
-                                      </tr>
-                                    );
-                                  })}
-                                </tbody>
-                                {hasSchedule && scheduledStart && scheduledEnd && (
-                                  <tfoot className="bg-muted/30 border-t border-muted">
-                                    <tr>
-                                      <td className="px-2 py-1.5 font-medium text-muted-foreground">Total</td>
-                                      <td className="px-2 py-1.5 text-right font-medium text-muted-foreground tabular-nums">
-                                        {totalSectionDuration} min
-                                      </td>
-                                      <td className="px-2 py-1.5 text-right font-medium text-muted-foreground tabular-nums">
-                                        {((totalSectionDuration / Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))) * 100).toFixed(0)}%
-                                      </td>
-                                    </tr>
-                                  </tfoot>
-                                )}
-                              </table>
-                            </div>
-                            {hasSchedule && scheduledStart && scheduledEnd ? (
-                              <p className="text-[10px] text-muted-foreground/80 italic">
-                                Schedule: {Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))} min total • Participants can complete sections in any order
-                              </p>
-                            ) : (
-                              <p className="text-[10px] text-muted-foreground/80 italic">
-                                Set a test schedule in Access settings to see timing visualization
-                              </p>
+                                );
+                              })}
+                            </tbody>
+                            {hasSchedule && scheduledStart && scheduledEnd && (
+                              <tfoot className="bg-muted/30 border-t border-muted">
+                                <tr>
+                                  <td className="px-2 py-1.5 font-medium text-muted-foreground">Total</td>
+                                  <td className="px-2 py-1.5 text-right font-medium text-muted-foreground tabular-nums">
+                                    {totalSectionDuration} min
+                                  </td>
+                                  <td className="px-2 py-1.5 text-right font-medium text-muted-foreground tabular-nums">
+                                    {((totalSectionDuration / Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))) * 100).toFixed(0)}%
+                                  </td>
+                                </tr>
+                              </tfoot>
                             )}
-                          </div>
+                          </table>
+                        </div>
+                        {hasSchedule && scheduledStart && scheduledEnd ? (
+                          <p className="text-[10px] text-muted-foreground/80 italic">
+                            Schedule: {Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))} min total • Participants can complete sections in any order
+                          </p>
+                        ) : (
+                          <p className="text-[10px] text-muted-foreground/80 italic">
+                            Set a test schedule in Access settings to see timing visualization
+                          </p>
                         )}
                       </div>
-                      <Link
-                        to="/app/tests/$testId/questions"
-                        params={{ testId }}
-                        className="text-sm text-primary hover:underline shrink-0"
-                      >
-                        Edit
-                      </Link>
-                    </div>
-                    <Separator />
-                  </>
-                )}
+                    )}
+                  </div>
+                  <Link
+                    to="/app/tests/$testId/questions"
+                    params={{ testId }}
+                    className="text-sm text-primary hover:underline shrink-0"
+                  >
+                    Edit
+                  </Link>
+                </div>
+                <Separator />
+              </>
+            )}
 
-                {hasSchedule && scheduledStart && scheduledEnd ? (
-                  <div className="flex items-start gap-3">
-                    <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                    <div className="flex-1 min-w-0 space-y-2">
-                      <p className="text-sm font-medium">Test Schedule</p>
-                      <div className="space-y-1">
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-xs text-muted-foreground/70">Start:</span>
-                          <span className="text-sm text-muted-foreground font-medium">
-                            {format(scheduledStart, "EEE, MMM d, yyyy")} at {format(scheduledStart, "h:mm a")}
-                          </span>
-                        </div>
-                        <div className="flex items-baseline gap-2">
-                          <span className="text-xs text-muted-foreground/70">End:</span>
-                          <span className="text-sm text-muted-foreground font-medium">
-                            {format(scheduledEnd, "EEE, MMM d, yyyy")} at {format(scheduledEnd, "h:mm a")}
-                          </span>
-                        </div>
-                        <div className="flex items-baseline gap-2 pt-0.5">
-                          <span className="text-xs text-muted-foreground/70">Duration:</span>
-                          <span className="text-sm font-medium text-muted-foreground">
-                            {Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))} minutes
-                          </span>
-                        </div>
-                      </div>
+            {/* Schedule Section - Unified for both modes */}
+            {hasSchedule && scheduledStart && scheduledEnd ? (
+              <div className="flex items-start gap-3">
+                <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                <div className="flex-1 min-w-0 space-y-2">
+                  <p className="text-sm font-medium">Test Schedule</p>
+                  <div className="space-y-1">
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-xs text-muted-foreground/70">Start:</span>
+                      <span className="text-sm text-muted-foreground font-medium">
+                        {format(scheduledStart, "EEE, MMM d, yyyy")} at {format(scheduledStart, "h:mm a")}
+                      </span>
                     </div>
-                    <DialogScheduleLater testId={testId} showSaveOnly>
-                      <button className="text-sm text-primary hover:underline shrink-0">
-                        Edit
-                      </button>
-                    </DialogScheduleLater>
-                  </div>
-                ) : (
-                  <div className="flex items-start gap-3">
-                    <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">Test Schedule</p>
-                      <p className="text-sm text-muted-foreground">No schedule set - available immediately</p>
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-xs text-muted-foreground/70">End:</span>
+                      <span className="text-sm text-muted-foreground font-medium">
+                        {format(scheduledEnd, "EEE, MMM d, yyyy")} at {format(scheduledEnd, "h:mm a")}
+                      </span>
                     </div>
-                    <DialogScheduleLater testId={testId} showSaveOnly>
-                      <button className="text-sm text-primary hover:underline shrink-0">
-                        Add
-                      </button>
-                    </DialogScheduleLater>
+                    <div className="flex items-baseline gap-2 pt-0.5">
+                      <span className="text-xs text-muted-foreground/70">Duration:</span>
+                      <span className="text-sm font-medium text-muted-foreground">
+                        {Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))} minutes
+                      </span>
+                    </div>
                   </div>
-                )}
-              </>
+                </div>
+                <DialogScheduleLater testId={testId} showSaveOnly>
+                  <button className="text-sm text-primary hover:underline shrink-0">
+                    Edit
+                  </button>
+                </DialogScheduleLater>
+              </div>
             ) : (
-              // Mode 2: Schedule-based duration - merged display
-              <>
-                {hasSchedule && scheduledStart && scheduledEnd ? (
-                  <div className="flex items-start gap-3">
-                    <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">Schedule</p>
-                      <p className="text-sm text-muted-foreground">
-                        {format(scheduledStart, "MMM d, yyyy 'at' h:mm a")} to {format(scheduledEnd, "MMM d, yyyy 'at' h:mm a")}
-                      </p>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        Test duration: {Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))} minutes
-                      </p>
-                    </div>
-                    <DialogScheduleLater testId={testId} showSaveOnly>
-                      <button className="text-sm text-primary hover:underline shrink-0">
-                        Edit
-                      </button>
-                    </DialogScheduleLater>
-                  </div>
-                ) : (
-                  <div className="flex items-start gap-3">
-                    <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">Schedule</p>
-                      <p className="text-sm text-muted-foreground">No schedule set - starts immediately</p>
-                    </div>
-                    <DialogScheduleLater testId={testId} showSaveOnly>
-                      <button className="text-sm text-primary hover:underline shrink-0">
-                        Add
-                      </button>
-                    </DialogScheduleLater>
-                  </div>
-                )}
-              </>
+              <div className="flex items-start gap-3">
+                <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium">Test Schedule</p>
+                  <p className="text-sm text-muted-foreground">
+                    No schedule set - {test?.useSectionDurations ? "available immediately" : "starts immediately"}
+                  </p>
+                </div>
+                <DialogScheduleLater testId={testId} showSaveOnly>
+                  <button className="text-sm text-primary hover:underline shrink-0">
+                    Add
+                  </button>
+                </DialogScheduleLater>
+              </div>
             )}
 
             <Separator />

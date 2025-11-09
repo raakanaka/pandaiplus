@@ -118,7 +118,7 @@ export function useErrorHandler(options: ErrorHandlerOptions = {}) {
 
         // Handle redirects
         if (redirectTo) {
-          // await navigate({ to: redirectTo });
+          await navigate({ to: redirectTo });
         } else if (errorType === "UNAUTHORIZED" && !showToast) {
           await navigate({ to: "/" });
         }

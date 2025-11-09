@@ -14,7 +14,8 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
-import { Calendar, AlertTriangle } from "lucide-react";
+import { Calendar, AlertTriangle, CalendarIcon as CalendarDaysIcon, Clock } from "lucide-react";
+import { format } from "date-fns";
 import { useState, useMemo } from "react";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
@@ -132,7 +133,7 @@ export function DialogScheduleLater({ testId, children }: DialogScheduleLaterPro
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Calendar className="h-5 w-5" />
@@ -183,15 +184,37 @@ export function DialogScheduleLater({ testId, children }: DialogScheduleLaterPro
             </Alert>
           )}
 
-          {/* Info box */}
-          {isValid && (
-            <div className="rounded-lg border bg-muted/50 p-3">
-              <p className="text-sm font-medium mb-1">What happens next?</p>
-              <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
-                <li>Test will become available at the scheduled start time</li>
-                <li>Participants can access it using the test link</li>
-                <li>Test will automatically end at the scheduled end time</li>
-              </ul>
+          {/* Test Schedule Info */}
+          {startDateTime && endDateTime && (
+            <div className="rounded-lg border bg-muted/50 p-4 space-y-3">
+              <p className="text-sm font-medium">Test Schedule</p>
+
+              <div className="space-y-2">
+                {/* Start Time */}
+                <div className="flex items-start gap-2">
+                  <CalendarDaysIcon className="h-4 w-4 text-muted-foreground mt-0.5" />
+                  <div className="flex-1">
+                    <p className="text-xs text-muted-foreground">Starts</p>
+                    <p className="text-sm font-medium">
+                      {format(startDateTime, "EEE, MMM d, yyyy 'at' h:mm a")}
+                    </p>
+                  </div>
+                </div>
+
+                {/* End Time */}
+                <div className="flex items-start gap-2">
+                  <Clock className="h-4 w-4 text-muted-foreground mt-0.5" />
+                  <div className="flex-1">
+                    <p className="text-xs text-muted-foreground">Ends</p>
+                    <p className="text-sm font-medium">
+                      {format(endDateTime, "EEE, MMM d, yyyy 'at' h:mm a")}
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Duration: {Math.floor((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60))} minutes
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           )}
         </div>

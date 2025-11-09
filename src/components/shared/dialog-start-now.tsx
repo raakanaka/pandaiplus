@@ -16,7 +16,8 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
-import { Clock, PlayCircle, AlertCircle } from "lucide-react";
+import { Clock, PlayCircle, AlertCircle, Calendar as CalendarIcon } from "lucide-react";
+import { format } from "date-fns";
 import { useState } from "react";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
@@ -211,21 +212,50 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
             )}
           </div>
 
-          {/* Info box */}
-          <div className="rounded-lg border bg-muted/50 p-3">
-            <p className="text-sm text-muted-foreground">
-              {durationType === "manual" ? (
-                <>
-                  <Clock className="h-4 w-4 inline mr-1" />
-                  Test will run indefinitely until you manually stop it from the monitor page.
-                </>
-              ) : (
-                <>
-                  <Clock className="h-4 w-4 inline mr-1" />
-                  Test will automatically end after {durationType === "custom" ? (customDuration || "selected") : durationType} minute{durationType !== "1" && "s"}.
-                </>
-              )}
-            </p>
+          {/* Test Schedule Info */}
+          <div className="rounded-lg border bg-muted/50 p-4 space-y-3">
+            <p className="text-sm font-medium">Test Schedule</p>
+
+            <div className="space-y-2">
+              {/* Start Time */}
+              <div className="flex items-start gap-2">
+                <CalendarIcon className="h-4 w-4 text-muted-foreground mt-0.5" />
+                <div className="flex-1">
+                  <p className="text-xs text-muted-foreground">Starts</p>
+                  <p className="text-sm font-medium">Now ({format(new Date(), "MMM d, yyyy 'at' h:mm a")})</p>
+                </div>
+              </div>
+
+              {/* End Time */}
+              <div className="flex items-start gap-2">
+                <Clock className="h-4 w-4 text-muted-foreground mt-0.5" />
+                <div className="flex-1">
+                  <p className="text-xs text-muted-foreground">Ends</p>
+                  {durationType === "manual" ? (
+                    <p className="text-sm font-medium">Manual stop (no automatic end)</p>
+                  ) : (
+                    <>
+                      {(() => {
+                        const durationMinutes = durationType === "custom"
+                          ? parseInt(customDuration) || 0
+                          : parseInt(durationType);
+                        const endTime = new Date(Date.now() + durationMinutes * 60 * 1000);
+                        return (
+                          <>
+                            <p className="text-sm font-medium">
+                              {format(endTime, "MMM d, yyyy 'at' h:mm a")}
+                            </p>
+                            <p className="text-xs text-muted-foreground mt-0.5">
+                              Duration: {durationMinutes} minute{durationMinutes !== 1 ? "s" : ""}
+                            </p>
+                          </>
+                        );
+                      })()}
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
 

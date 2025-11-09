@@ -17,7 +17,7 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
-import { Pencil, PencilLine } from "lucide-react";
+import { PencilLine } from "lucide-react";
 
 interface EditSectionTitleDialogProps {
   sectionId: Id<"testSection">;

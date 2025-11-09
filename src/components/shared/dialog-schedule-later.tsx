@@ -16,7 +16,7 @@ import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
 import { Calendar, AlertTriangle, CalendarIcon as CalendarDaysIcon, Clock } from "lucide-react";
 import { format } from "date-fns";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
 import { DateTimeRangePicker } from "@/components/pages/test-details/access/components/date-time-range-picker";
@@ -52,6 +52,22 @@ export function DialogScheduleLater({
   const sections = useQuery(api.organizer.testSection.getByTestId, {
     testId: testId as Id<"test">,
   });
+
+  const accessSettings = useQuery(api.organizer.testAccess.getAccessSettings, {
+    testId: testId as Id<"test">,
+  });
+
+  // Load existing schedule when dialog opens or when accessSettings changes
+  useEffect(() => {
+    if (open && accessSettings) {
+      if (accessSettings.scheduledStartAt) {
+        setStartDateTime(new Date(accessSettings.scheduledStartAt));
+      }
+      if (accessSettings.scheduledEndAt) {
+        setEndDateTime(new Date(accessSettings.scheduledEndAt));
+      }
+    }
+  }, [open, accessSettings]);
 
   // Calculate values
   const totalSectionDuration = sections?.reduce((sum, s) => sum + (s.duration || 0), 0) || 0;

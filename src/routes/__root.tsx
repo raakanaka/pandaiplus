@@ -92,7 +92,9 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
       >
         <ThemeProvider defaultTheme="system" storageKey="evaly-ui-theme">
           {children}
-          <Toaster position="top-center" />
+          <Toaster position="top-center" style={{
+            backgroundColor: "var(--background)",
+          }}/>
           <Analytics />
           {/* <TanStackRouterDevtools /> */}
         </ThemeProvider>

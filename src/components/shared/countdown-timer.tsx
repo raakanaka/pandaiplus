@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Clock, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
@@ -17,12 +17,31 @@ export function CountdownTimer({
   className,
 }: CountdownTimerProps) {
   const [remainingMs, setRemainingMs] = useState(0);
-  const [hasWarned5Min, setHasWarned5Min] = useState(false);
-  const [hasWarned1Min, setHasWarned1Min] = useState(false);
-  const [hasWarned10Sec, setHasWarned10Sec] = useState(false);
-  const [hasExpired, setHasExpired] = useState(false);
+
+  // Use refs to track warnings to avoid triggering effect re-runs
+  const hasWarned5MinRef = useRef(false);
+  const hasWarned1MinRef = useRef(false);
+  const hasWarned10SecRef = useRef(false);
+  const hasExpiredRef = useRef(false);
+
+  // Track previous timer parameters to detect changes
+  const prevTimerParamsRef = useRef({ startedAt, durationMinutes });
 
   useEffect(() => {
+    // Check if timer parameters changed
+    const timerParamsChanged =
+      prevTimerParamsRef.current.startedAt !== startedAt ||
+      prevTimerParamsRef.current.durationMinutes !== durationMinutes;
+
+    if (timerParamsChanged) {
+      // Reset warning flags only when timer parameters change
+      prevTimerParamsRef.current = { startedAt, durationMinutes };
+      hasWarned5MinRef.current = false;
+      hasWarned1MinRef.current = false;
+      hasWarned10SecRef.current = false;
+      hasExpiredRef.current = false;
+    }
+
     const updateTimer = () => {
       const now = Date.now();
       const endTime = startedAt + durationMinutes * 60 * 1000;
@@ -31,8 +50,8 @@ export function CountdownTimer({
       setRemainingMs(remaining);
 
       // Time expired
-      if (remaining <= 0 && !hasExpired) {
-        setHasExpired(true);
+      if (remaining <= 0 && !hasExpiredRef.current) {
+        hasExpiredRef.current = true;
         toast.error("Time's up! Submitting your test...", {
           duration: 5000,
         });
@@ -41,29 +60,48 @@ export function CountdownTimer({
       }
 
       // Warning at 10 seconds
-      if (remaining <= 10 * 1000 && !hasWarned10Sec && remaining > 0) {
-        setHasWarned10Sec(true);
+      if (remaining <= 10 * 1000 && !hasWarned10SecRef.current && remaining > 0) {
+        hasWarned10SecRef.current = true;
         toast.warning("10 seconds remaining!", {
           duration: 3000,
         });
       }
 
       // Warning at 1 minute
-      if (remaining <= 60 * 1000 && !hasWarned1Min && remaining > 10 * 1000) {
-        setHasWarned1Min(true);
+      if (remaining <= 60 * 1000 && !hasWarned1MinRef.current && remaining > 10 * 1000) {
+        hasWarned1MinRef.current = true;
         toast.warning("1 minute remaining!", {
           duration: 4000,
         });
       }
 
       // Warning at 5 minutes
-      if (remaining <= 5 * 60 * 1000 && !hasWarned5Min && remaining > 60 * 1000) {
-        setHasWarned5Min(true);
+      if (remaining <= 5 * 60 * 1000 && !hasWarned5MinRef.current && remaining > 60 * 1000) {
+        hasWarned5MinRef.current = true;
         toast.warning("5 minutes remaining!", {
           duration: 4000,
         });
       }
     };
+
+    // Initialize warning flags based on current remaining time
+    // This prevents showing warnings for time thresholds we've already passed
+    if (timerParamsChanged) {
+      const now = Date.now();
+      const endTime = startedAt + durationMinutes * 60 * 1000;
+      const remaining = endTime - now;
+
+      // Mark warnings as already shown if we've passed those thresholds
+      if (remaining < 5 * 60 * 1000) {
+        hasWarned5MinRef.current = true;
+      }
+      if (remaining < 60 * 1000) {
+        hasWarned1MinRef.current = true;
+      }
+      if (remaining < 10 * 1000) {
+        hasWarned10SecRef.current = true;
+      }
+    }
 
     // Update immediately
     updateTimer();
@@ -72,15 +110,7 @@ export function CountdownTimer({
     const interval = setInterval(updateTimer, 1000);
 
     return () => clearInterval(interval);
-  }, [
-    startedAt,
-    durationMinutes,
-    onTimeExpired,
-    hasWarned5Min,
-    hasWarned1Min,
-    hasWarned10Sec,
-    hasExpired,
-  ]);
+  }, [startedAt, durationMinutes, onTimeExpired]);
 
   // Format time as HH:MM:SS or MM:SS
   const formatTime = (ms: number) => {

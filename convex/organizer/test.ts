@@ -4,6 +4,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { type Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 import { finishTestWithReason } from "../internal/test";
+import { validateSectionDurationsAgainstTestWindow } from "./testSection";
 
 export const createTest = mutation({
   args: {},
@@ -401,6 +402,28 @@ export const publishTest = mutation({
       throw new ConvexError({ message: "End time must be after start time" });
     }
 
+    // Validate that section durations fit within test schedule window (if both exist)
+    if (scheduledEndAt) {
+      // Temporarily calculate what the test window would be
+      const effectiveStartTime = startOption === "now" ? now : scheduledStartAt!;
+      const tempTestWindowMinutes = Math.floor((scheduledEndAt - effectiveStartTime) / (1000 * 60));
+
+      // Get all sections to check their durations
+      const allSections = await ctx.db
+        .query("testSection")
+        .withIndex("by_test_id", (q) => q.eq("testId", testId))
+        .filter((q) => q.lte(q.field("deletedAt"), 0))
+        .collect();
+
+      const totalSectionDuration = allSections.reduce((sum, s) => sum + (s.duration || 0), 0);
+
+      if (totalSectionDuration > 0 && totalSectionDuration > tempTestWindowMinutes) {
+        throw new ConvexError({
+          message: `Cannot publish: Total section duration (${totalSectionDuration} min) exceeds test window (${tempTestWindowMinutes} min). Please adjust section durations or extend the test schedule.`
+        });
+      }
+    }
+
     // Cancel existing scheduled jobs if they exist (for rescheduling)
     await cancelJobSafely(ctx, test.activationJobId);
     await cancelJobSafely(ctx, test.finishJobId);
@@ -474,6 +497,20 @@ export const updateTestSchedule = mutation({
     const now = Date.now();
     if (scheduledEndAt !== undefined && scheduledEndAt < now) {
       throw new ConvexError({ message: "Cannot schedule test to end in the past" });
+    }
+
+    // Validate that section durations fit within new test schedule window
+    if (scheduledEndAt && test.scheduledStartAt) {
+      const validation = await validateSectionDurationsAgainstTestWindow(ctx, testId);
+
+      // Manually check with the new end time since validation uses current DB state
+      const newTestWindowMinutes = Math.floor((scheduledEndAt - test.scheduledStartAt) / (1000 * 60));
+
+      if (validation.totalSectionDuration && validation.totalSectionDuration > newTestWindowMinutes) {
+        throw new ConvexError({
+          message: `Cannot update schedule: Total section duration (${validation.totalSectionDuration} min) exceeds new test window (${newTestWindowMinutes} min). Please adjust section durations or extend the end time.`
+        });
+      }
     }
 
     // Cancel existing finish job if it exists

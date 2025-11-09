@@ -1,6 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "../_generated/server";
 import { checkTestOwnership } from "./test";
+import { validateSectionDurationsAgainstTestWindow } from "./testSection";
 
 // ============================================================================
 // QUERIES
@@ -154,6 +155,29 @@ export const updateAccessSettings = mutation({
 
     if (args.scheduledEndAt !== undefined) {
       updates.scheduledEndAt = args.scheduledEndAt === null ? undefined : args.scheduledEndAt;
+    }
+
+    // Validate that section durations fit within new test schedule window (if both start and end times are set)
+    const finalStartAt = updates.scheduledStartAt !== undefined ? updates.scheduledStartAt : test.scheduledStartAt;
+    const finalEndAt = updates.scheduledEndAt !== undefined ? updates.scheduledEndAt : test.scheduledEndAt;
+
+    if (finalStartAt && finalEndAt) {
+      const testWindowMinutes = Math.floor((finalEndAt - finalStartAt) / (1000 * 60));
+
+      // Get all sections to check their durations
+      const allSections = await ctx.db
+        .query("testSection")
+        .withIndex("by_test_id", (q) => q.eq("testId", args.testId))
+        .filter((q) => q.lte(q.field("deletedAt"), 0))
+        .collect();
+
+      const totalSectionDuration = allSections.reduce((sum, s) => sum + (s.duration || 0), 0);
+
+      if (totalSectionDuration > 0 && totalSectionDuration > testWindowMinutes) {
+        throw new ConvexError({
+          message: `Cannot update schedule: Total section duration (${totalSectionDuration} min) exceeds test window (${testWindowMinutes} min). Please adjust section durations or extend the test schedule.`
+        });
+      }
     }
 
     await ctx.db.patch(args.testId, updates);

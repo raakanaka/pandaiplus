@@ -1,6 +1,7 @@
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "../_generated/server";
+import { mutation, query, type QueryCtx } from "../_generated/server";
 import { checkTestOwnership } from "./test";
+import type { Id } from "../_generated/dataModel";
 
 export const getByTestId = query({
   args: {
@@ -126,6 +127,12 @@ export const update = mutation({
       throw new ConvexError({ message: "Section not found" });
     }
 
+    // Get the test (needed for multiple validations)
+    const test = await ctx.db.get(section.testId);
+    if (!test) {
+      throw new ConvexError({ message: "Test not found" });
+    }
+
     // Block scoring mode changes if test has any attempts (active or completed)
     if (args.data.scoringMode !== undefined && args.data.scoringMode !== section.scoringMode) {
       // Check if there are any test attempts for this test
@@ -142,16 +149,33 @@ export const update = mutation({
       }
     }
 
+    // Block duration changes if test has started and has active attempts
+    if (args.data.duration !== undefined && args.data.duration !== section.duration) {
+      const now = Date.now();
+      const testHasStarted = test.isPublished && test.scheduledStartAt && test.scheduledStartAt <= now;
+
+      if (testHasStarted) {
+        // Check if there are any test attempts for this section
+        const existingAttempts = await ctx.db
+          .query("testAttempt")
+          .withIndex("by_test_section", (q) =>
+            q.eq("testId", section.testId).eq("testSectionId", args.sectionId)
+          )
+          .filter((q) => q.lte(q.field("deletedAt"), 0))
+          .first();
+
+        if (existingAttempts) {
+          throw new ConvexError({
+            message: "Cannot change duration - test has started and participants are active. This ensures all participants have a fair and consistent experience."
+          });
+        }
+      }
+    }
+
     // Validate duration if provided
     if (args.data.duration !== undefined) {
       if (args.data.duration < 0) {
         throw new ConvexError({ message: "Duration must be a positive number" });
-      }
-
-      // Get the test to validate against test window
-      const test = await ctx.db.get(section.testId);
-      if (!test) {
-        throw new ConvexError({ message: "Test not found" });
       }
 
       // If test has a scheduled time window, validate total duration
@@ -203,3 +227,51 @@ export const changeOrder = mutation({
     }
   },
 });
+
+/**
+ * Validation helper: Check if section durations fit within test schedule window
+ * Used by both section updates and test schedule updates to ensure consistency
+ */
+export async function validateSectionDurationsAgainstTestWindow(
+  ctx: QueryCtx,
+  testId: Id<"test">
+): Promise<{ valid: boolean; message?: string; totalSectionDuration?: number; testWindowMinutes?: number }> {
+  const test = await ctx.db.get(testId);
+  if (!test) {
+    return { valid: false, message: "Test not found" };
+  }
+
+  // If test doesn't have a scheduled window, no validation needed
+  if (!test.scheduledStartAt || !test.scheduledEndAt) {
+    return { valid: true };
+  }
+
+  const testWindowMinutes = Math.floor((test.scheduledEndAt - test.scheduledStartAt) / (1000 * 60));
+
+  // Get all sections for this test
+  const allSections = await ctx.db
+    .query("testSection")
+    .withIndex("by_test_id", (q) => q.eq("testId", testId))
+    .filter((q) => q.lte(q.field("deletedAt"), 0))
+    .collect();
+
+  // Calculate total duration of all timed sections
+  const totalSectionDuration = allSections.reduce((sum, s) => sum + (s.duration || 0), 0);
+
+  // If no sections have durations, validation passes
+  if (totalSectionDuration === 0) {
+    return { valid: true };
+  }
+
+  // Check if total section duration exceeds test window
+  if (totalSectionDuration > testWindowMinutes) {
+    return {
+      valid: false,
+      message: `Total section duration (${totalSectionDuration} min) exceeds test window (${testWindowMinutes} min). Please adjust section durations or extend the test schedule.`,
+      totalSectionDuration,
+      testWindowMinutes
+    };
+  }
+
+  return { valid: true, totalSectionDuration, testWindowMinutes };
+}

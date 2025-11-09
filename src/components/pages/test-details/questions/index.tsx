@@ -397,6 +397,8 @@ export default function QuestionsPage() {
           setEditingSectionTitle("");
           setEditingSectionDuration(undefined);
         }}
+        test={test}
+        sections={sections}
         selectedSectionToDelete={selectedSectionToDelete}
         onConfirmDeleteSection={handleDeleteSection}
         onCancelDeleteSection={() => setSelectedSectionToDelete(null)}

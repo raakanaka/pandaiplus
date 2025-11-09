@@ -19,7 +19,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import type { Id } from "@convex/_generated/dataModel";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AlertTriangle, Info } from "lucide-react";
+import type { Id, DataModel } from "@convex/_generated/dataModel";
 
 interface ManagementDialogsProps {
   // Edit Section Dialog
@@ -30,6 +32,10 @@ interface ManagementDialogsProps {
   onEditingSectionDurationChange: (duration: number | undefined) => void;
   onSaveSection: () => void;
   onCancelEditSection: () => void;
+
+  // Test data for validation warnings
+  test?: DataModel["test"]["document"] | null;
+  sections?: Array<{ _id: Id<"testSection">; duration?: number }>;
 
   // Delete Section Dialog
   selectedSectionToDelete: Id<"testSection"> | null;
@@ -51,6 +57,8 @@ export default function ManagementDialogs({
   onEditingSectionDurationChange,
   onSaveSection,
   onCancelEditSection,
+  test,
+  sections,
   selectedSectionToDelete,
   onConfirmDeleteSection,
   onCancelDeleteSection,
@@ -59,6 +67,30 @@ export default function ManagementDialogs({
   onConfirmDeleteQuestion,
   onCancelDeleteQuestion,
 }: ManagementDialogsProps) {
+  // Check if test has started and has active participants
+  const now = Date.now();
+  const testHasStarted = test?.isPublished && test?.scheduledStartAt && test.scheduledStartAt <= now;
+
+  // Calculate current section's initial duration
+  const currentSection = sections?.find(s => s._id === editingSectionId);
+  const initialDuration = currentSection?.duration;
+  const isDurationChanged = editingSectionDuration !== initialDuration;
+
+  // Check if changing duration would conflict with test window
+  const hasScheduleConflict = (() => {
+    if (!test?.scheduledStartAt || !test?.scheduledEndAt || !editingSectionDuration || !sections) {
+      return false;
+    }
+
+    const testWindowMinutes = Math.floor((test.scheduledEndAt - test.scheduledStartAt) / (1000 * 60));
+    const otherSectionsDuration = sections
+      .filter(s => s._id !== editingSectionId)
+      .reduce((sum, s) => sum + (s.duration || 0), 0);
+    const totalDuration = otherSectionsDuration + editingSectionDuration;
+
+    return totalDuration > testWindowMinutes;
+  })();
+
   return (
     <>
       {/* Edit Section Dialog */}
@@ -74,6 +106,26 @@ export default function ManagementDialogs({
             <DialogDescription>Update the section title and duration</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
+            {/* Warning if test has started */}
+            {testHasStarted && isDurationChanged && (
+              <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertDescription>
+                  Cannot change duration - test has started and may have active participants. This ensures all participants have a fair experience.
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {/* Info about schedule conflict */}
+            {!testHasStarted && hasScheduleConflict && (
+              <Alert>
+                <Info className="h-4 w-4" />
+                <AlertDescription>
+                  This duration exceeds the test's scheduled window. You'll need to extend the test schedule or reduce section durations.
+                </AlertDescription>
+              </Alert>
+            )}
+
             <div className="space-y-2">
               <Label htmlFor="section-title">Section Title</Label>
               <Input
@@ -82,7 +134,7 @@ export default function ManagementDialogs({
                 onChange={(e) => onEditingSectionTitleChange(e.target.value)}
                 placeholder="Enter section title"
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") {
+                  if (e.key === "Enter" && !testHasStarted) {
                     onSaveSection();
                   }
                 }}
@@ -110,14 +162,18 @@ export default function ManagementDialogs({
                   }
                 }}
                 placeholder="Leave empty for no time limit"
+                disabled={testHasStarted && isDurationChanged}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") {
+                  if (e.key === "Enter" && !testHasStarted) {
                     onSaveSection();
                   }
                 }}
               />
               <p className="text-xs text-muted-foreground">
-                Leave empty if you don't want to set a time limit for this section
+                {testHasStarted && isDurationChanged
+                  ? "Duration cannot be changed after test starts with participants"
+                  : "Leave empty if you don't want to set a time limit for this section"
+                }
               </p>
             </div>
           </div>

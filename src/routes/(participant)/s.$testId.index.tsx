@@ -289,6 +289,54 @@ const QuickInfo = ({ test }: { test: DataModel["test"]["document"] }) => {
     })
   );
 
+  // Calculate total duration from sections
+  const totalSectionDuration = testSections?.reduce(
+    (acc, section) => acc + (section.duration || 0),
+    0
+  );
+
+  // Calculate test duration from schedule (if scheduled)
+  const testDuration =
+    test.scheduledStartAt && test.scheduledEndAt
+      ? Math.floor((test.scheduledEndAt - test.scheduledStartAt) / (1000 * 60))
+      : null;
+
+  // Determine duration configuration type
+  const sectionsWithDuration = testSections?.filter(s => s.duration && s.duration > 0).length || 0;
+  const totalSections = testSections?.length || 0;
+  const hasPartialDuration = sectionsWithDuration > 0 && sectionsWithDuration < totalSections;
+  const hasAllSectionsDuration = sectionsWithDuration > 0 && sectionsWithDuration === totalSections;
+
+  // Priority: Section durations take precedence over test schedule duration
+  // This is because section durations are more specific than overall test schedule
+  const durationMinutes = totalSectionDuration || testDuration;
+
+  // Determine duration label and tooltip based on configuration
+  let durationLabel = "";
+  let showPartialIndicator = false;
+
+  if (hasPartialDuration) {
+    // Some sections timed, some not
+    durationLabel = `${sectionsWithDuration}/${totalSections} sections timed`;
+    showPartialIndicator = true;
+
+    // If test is also scheduled, clarify in tooltip
+    if (testDuration) {
+      durationLabel += ` • Test ends at ${new Date(test.scheduledEndAt!).toLocaleTimeString()}`;
+    }
+  } else if (hasAllSectionsDuration) {
+    // All sections have duration
+    durationLabel = "Total duration";
+
+    // If test is also scheduled, clarify
+    if (testDuration) {
+      durationLabel += " (sections) • Test scheduled";
+    }
+  } else if (testDuration) {
+    // Only test schedule, no section durations
+    durationLabel = "Test duration (scheduled)";
+  }
+
   return (
     <div className="flex flex-row flex-wrap gap-2">
       {test.finishedAt ? (
@@ -310,6 +358,17 @@ const QuickInfo = ({ test }: { test: DataModel["test"]["document"] }) => {
           Questions
         </span>
       </Badge>
+      {durationMinutes && durationMinutes > 0 ? (
+        <Badge variant={"secondary"} className="text-xs sm:text-sm" title={durationLabel}>
+          <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
+          <span>
+            {durationMinutes >= 60
+              ? `${Math.floor(durationMinutes / 60)}h ${durationMinutes % 60}m`
+              : `${durationMinutes}m`}
+            {showPartialIndicator ? " (partial)" : ""}
+          </span>
+        </Badge>
+      ) : null}
     </div>
   );
 };
@@ -444,10 +503,20 @@ const TestSections = ({ test }: { test: DataModel["test"]["document"] }) => {
                 <h1 className="font-medium text-sm sm:text-base">
                   {section.order}. {section.title || `Section ${section.order}`}
                 </h1>
-                <Badge variant={"outline"} className="text-xs w-fit">
-                  {section.numOfQuestions} Question
-                  {section.numOfQuestions <= 1 ? "" : "s"}
-                </Badge>
+                <div className="flex gap-2 flex-wrap">
+                  <Badge variant={"outline"} className="text-xs w-fit">
+                    {section.numOfQuestions} Question
+                    {section.numOfQuestions <= 1 ? "" : "s"}
+                  </Badge>
+                  {section.duration && section.duration > 0 ? (
+                    <Badge variant={"outline"} className="text-xs w-fit">
+                      <Clock className="h-3 w-3" />
+                      {section.duration >= 60
+                        ? `${Math.floor(section.duration / 60)}h ${section.duration % 60}m`
+                        : `${section.duration}m`}
+                    </Badge>
+                  ) : null}
+                </div>
               </div>
               <div className="flex">
                 {attemptFinished ? (

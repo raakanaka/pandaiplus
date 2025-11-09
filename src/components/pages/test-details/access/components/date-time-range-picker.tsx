@@ -110,17 +110,21 @@ export function DateTimeRangePicker({
   function handleStartTimeChange(e: React.ChangeEvent<HTMLInputElement>) {
     if (!startValue) return;
 
-    const [hours, minutes] = e.target.value.split(":");
+    const timeValue = e.target.value;
+    if (!timeValue) return; // Handle empty input
+
+    const [hoursStr, minutesStr] = timeValue.split(":");
+    const hours = parseInt(hoursStr, 10);
+    const minutes = parseInt(minutesStr, 10);
+
+    // Only update if we have valid numbers
+    if (isNaN(hours) || isNaN(minutes)) return;
+
     const newDate = new Date(startValue);
-    newDate.setHours(parseInt(hours, 10));
-    newDate.setMinutes(parseInt(minutes, 10));
+    newDate.setHours(hours);
+    newDate.setMinutes(minutes);
     newDate.setSeconds(0);
     newDate.setMilliseconds(0);
-
-    // Validate against minDate
-    if (minDate && newDate.getTime() < minDate.getTime()) {
-      return;
-    }
 
     onStartChange(newDate);
   }
@@ -128,17 +132,21 @@ export function DateTimeRangePicker({
   function handleEndTimeChange(e: React.ChangeEvent<HTMLInputElement>) {
     if (!endValue) return;
 
-    const [hours, minutes] = e.target.value.split(":");
+    const timeValue = e.target.value;
+    if (!timeValue) return; // Handle empty input
+
+    const [hoursStr, minutesStr] = timeValue.split(":");
+    const hours = parseInt(hoursStr, 10);
+    const minutes = parseInt(minutesStr, 10);
+
+    // Only update if we have valid numbers
+    if (isNaN(hours) || isNaN(minutes)) return;
+
     const newDate = new Date(endValue);
-    newDate.setHours(parseInt(hours, 10));
-    newDate.setMinutes(parseInt(minutes, 10));
+    newDate.setHours(hours);
+    newDate.setMinutes(minutes);
     newDate.setSeconds(0);
     newDate.setMilliseconds(0);
-
-    // Validate that end time is after start time
-    if (startValue && newDate.getTime() <= startValue.getTime()) {
-      return;
-    }
 
     onEndChange(newDate);
   }

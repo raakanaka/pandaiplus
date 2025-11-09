@@ -95,22 +95,6 @@ export function DateTimePicker({
         newDate.setSeconds(0);
         newDate.setMilliseconds(0);
 
-        // Check if time is valid based on minDate
-        if (minDate) {
-          const minDateOnly = new Date(minDate);
-          minDateOnly.setHours(0, 0, 0, 0);
-          const newDateOnly = new Date(newDate);
-          newDateOnly.setHours(0, 0, 0, 0);
-
-          // If same day as minDate, check time
-          if (newDateOnly.getTime() === minDateOnly.getTime()) {
-            if (newDate.getTime() < minDate.getTime()) {
-              // Time is before minDate, don't update
-              return;
-            }
-          }
-        }
-
         onChange(newDate);
       }
     }

@@ -272,7 +272,7 @@ export default function QuestionsPage() {
         <Alert className="mb-4 border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>
-            This test has ended. Questions cannot be added, edited, or removed to preserve the integrity of submitted results.
+            This test has ended. Questions cannot be added or removed to preserve the integrity of submitted results.
           </AlertDescription>
         </Alert>
       )}

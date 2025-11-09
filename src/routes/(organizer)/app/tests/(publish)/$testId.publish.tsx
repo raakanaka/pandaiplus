@@ -397,13 +397,11 @@ function PublishTestPage() {
                         </div>
                       </div>
                     </div>
-                    <Link
-                      to="/app/tests/$testId/settings"
-                      params={{ testId }}
-                      className="text-sm text-primary hover:underline shrink-0"
-                    >
-                      Edit
-                    </Link>
+                    <DialogScheduleLater testId={testId} showSaveOnly>
+                      <button className="text-sm text-primary hover:underline shrink-0">
+                        Edit
+                      </button>
+                    </DialogScheduleLater>
                   </div>
                 ) : (
                   <div className="flex items-start gap-3">
@@ -412,13 +410,11 @@ function PublishTestPage() {
                       <p className="text-sm font-medium">Test Schedule</p>
                       <p className="text-sm text-muted-foreground">No schedule set - available immediately</p>
                     </div>
-                    <Link
-                      to="/app/tests/$testId/settings"
-                      params={{ testId }}
-                      className="text-sm text-primary hover:underline shrink-0"
-                    >
-                      Add
-                    </Link>
+                    <DialogScheduleLater testId={testId} showSaveOnly>
+                      <button className="text-sm text-primary hover:underline shrink-0">
+                        Add
+                      </button>
+                    </DialogScheduleLater>
                   </div>
                 )}
               </>
@@ -437,13 +433,11 @@ function PublishTestPage() {
                         Test duration: {Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))} minutes
                       </p>
                     </div>
-                    <Link
-                      to="/app/tests/$testId/settings"
-                      params={{ testId }}
-                      className="text-sm text-primary hover:underline shrink-0"
-                    >
-                      Edit
-                    </Link>
+                    <DialogScheduleLater testId={testId} showSaveOnly>
+                      <button className="text-sm text-primary hover:underline shrink-0">
+                        Edit
+                      </button>
+                    </DialogScheduleLater>
                   </div>
                 ) : (
                   <div className="flex items-start gap-3">
@@ -452,13 +446,11 @@ function PublishTestPage() {
                       <p className="text-sm font-medium">Schedule</p>
                       <p className="text-sm text-muted-foreground">No schedule set - starts immediately</p>
                     </div>
-                    <Link
-                      to="/app/tests/$testId/settings"
-                      params={{ testId }}
-                      className="text-sm text-primary hover:underline shrink-0"
-                    >
-                      Add
-                    </Link>
+                    <DialogScheduleLater testId={testId} showSaveOnly>
+                      <button className="text-sm text-primary hover:underline shrink-0">
+                        Add
+                      </button>
+                    </DialogScheduleLater>
                   </div>
                 )}
               </>

@@ -25,9 +25,16 @@ import { useNavigate } from "@tanstack/react-router";
 type DialogScheduleLaterProps = {
   testId: string;
   children: React.ReactNode;
+  showSaveOnly?: boolean; // If true, show "Save" button instead of "Schedule & Publish"
+  onSaveSuccess?: () => void; // Callback after saving schedule
 };
 
-export function DialogScheduleLater({ testId, children }: DialogScheduleLaterProps) {
+export function DialogScheduleLater({
+  testId,
+  children,
+  showSaveOnly = false,
+  onSaveSuccess,
+}: DialogScheduleLaterProps) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [startDateTime, setStartDateTime] = useState<Date | undefined>(undefined);
@@ -35,6 +42,7 @@ export function DialogScheduleLater({ testId, children }: DialogScheduleLaterPro
   const [isPublishing, setIsPublishing] = useState(false);
 
   const publishTest = useMutation(api.organizer.test.publishTest);
+  const updateAccessSettings = useMutation(api.organizer.testAccess.updateAccessSettings);
 
   // Fetch test data
   const test = useQuery(api.organizer.test.getTestById, {
@@ -88,7 +96,7 @@ export function DialogScheduleLater({ testId, children }: DialogScheduleLaterPro
     return { valid: true, message: null };
   }, [startDateTime, endDateTime]);
 
-  const handlePublish = async () => {
+  const handleSave = async () => {
     if (!startDateTime || !endDateTime) {
       toast.error("Please select both start and end times");
       return;
@@ -109,20 +117,37 @@ export function DialogScheduleLater({ testId, children }: DialogScheduleLaterPro
     setIsPublishing(true);
 
     try {
-      await publishTest({
-        testId: testId as Id<"test">,
-        startOption: "schedule",
-        scheduledStartAt: startDateTime.getTime(),
-        scheduledEndAt: endDateTime.getTime(),
-      });
+      if (showSaveOnly) {
+        // Save schedule without publishing
+        await updateAccessSettings({
+          testId: testId as Id<"test">,
+          scheduledStartAt: startDateTime.getTime(),
+          scheduledEndAt: endDateTime.getTime(),
+        });
 
-      toast.success("Test scheduled successfully!");
-      setOpen(false);
-      navigate({ to: "/app/tests/$testId/monitor", params: { testId } });
+        toast.success("Schedule saved successfully!");
+        setOpen(false);
+        onSaveSuccess?.();
+      } else {
+        // Publish with schedule
+        await publishTest({
+          testId: testId as Id<"test">,
+          startOption: "schedule",
+          scheduledStartAt: startDateTime.getTime(),
+          scheduledEndAt: endDateTime.getTime(),
+        });
+
+        toast.success("Test scheduled successfully!");
+        setOpen(false);
+        navigate({ to: "/app/tests/$testId/monitor", params: { testId } });
+      }
     } catch (error) {
-      const errorMessage = getErrorMessage(error, "Failed to schedule test");
+      const errorMessage = getErrorMessage(
+        error,
+        showSaveOnly ? "Failed to save schedule" : "Failed to schedule test"
+      );
       toast.error(errorMessage);
-      console.error("Error scheduling test:", error);
+      console.error("Error saving/scheduling:", error);
     } finally {
       setIsPublishing(false);
     }
@@ -225,8 +250,14 @@ export function DialogScheduleLater({ testId, children }: DialogScheduleLaterPro
               Cancel
             </Button>
           </DialogClose>
-          <Button onClick={handlePublish} disabled={!isValid || isPublishing}>
-            {isPublishing ? "Scheduling..." : "Schedule & Publish"}
+          <Button onClick={handleSave} disabled={!isValid || isPublishing}>
+            {isPublishing
+              ? showSaveOnly
+                ? "Saving..."
+                : "Scheduling..."
+              : showSaveOnly
+              ? "Save Schedule"
+              : "Schedule & Publish"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -7,15 +7,15 @@ import type { Id } from "@convex/_generated/dataModel";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
-import { AlertCircle, FileQuestion, Pencil, Clock } from "lucide-react";
-import { useState, useEffect } from "react";
+import { AlertCircle, FileQuestion } from "lucide-react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 import DialogAddQuestion from "@/components/shared/dialog-add-question";
 import { AnimatePresence } from "motion/react";
 import SectionDropdown from "./section-dropdown";
 import QuestionCard from "./question-card";
-import ManagementDialogs from "./management-dialogs";
-import { getErrorMessage } from "@/lib/utils";
+import EditSectionTitleDialog from "./edit-section-title-dialog";
+import EditSectionDurationDialog from "./edit-section-duration-dialog";
 import {
   Empty,
   EmptyHeader,
@@ -71,178 +71,14 @@ export default function QuestionsPage() {
     sections?.find((s) => s._id === selectedSectionId)?.questions || [];
 
   // Mutations
-  const deleteQuestion = useMutation(api.organizer.question.deleteById);
-  const changeOrder = useMutation(api.organizer.question.changeOrder);
-  const createSection = useMutation(api.organizer.testSection.create);
-  const deleteSection = useMutation(api.organizer.testSection.remove);
-  const updateSection = useMutation(api.organizer.testSection.update);
-  const changeSectionOrder = useMutation(api.organizer.testSection.changeOrder);
-
-  // State
-  const [selectedQuestionToDelete, setSelectedQuestionToDelete] =
-    useState<Id<"question"> | null>(null);
-  const [selectedSectionToDelete, setSelectedSectionToDelete] =
-    useState<Id<"testSection"> | null>(null);
-  const [editingSectionId, setEditingSectionId] =
-    useState<Id<"testSection"> | null>(null);
-  const [editingSectionTitle, setEditingSectionTitle] = useState("");
-  const [editingDurationSectionId, setEditingDurationSectionId] =
-    useState<Id<"testSection"> | null>(null);
-  const [editingSectionDuration, setEditingSectionDuration] = useState<number | undefined>(undefined);
-  const [isReorderingMode, setIsReorderingMode] = useState(false);
-
-  // Section handlers
-  const handleAddSection = async () => {
-    try {
-      const newSectionId = await createSection({
-        testId: testId as Id<"test">,
-      });
-      toast.success("Section added successfully");
-      navigate({
-        from: "/app/tests/$testId/questions",
-        search: { selectedSectionId: newSectionId },
-      });
-    } catch (error) {
-      toast.error("Failed to add section");
-      console.error(error);
-    }
-  };
-
-  const handleDeleteSection = async () => {
-    if (!selectedSectionToDelete || !sections) return;
-
-    if (sections.length === 1) {
-      toast.error("Cannot delete the last section");
-      setSelectedSectionToDelete(null);
-      return;
-    }
-
-    const sectionToDelete = selectedSectionToDelete;
-    setSelectedSectionToDelete(null);
-
-    try {
-      await deleteSection({ sectionId: sectionToDelete });
-      toast.success("Section deleted successfully");
-    } catch (error) {
-      toast.error("Failed to delete section");
-      console.error(error);
-    }
-  };
-
-  const handleEditSection = (
-    sectionId: Id<"testSection">,
-    currentTitle: string,
-    currentDuration?: number
-  ) => {
-    setEditingSectionId(sectionId);
-    setEditingSectionTitle(currentTitle);
-  };
-
-  const handleEditSectionDuration = (
-    sectionId: Id<"testSection">,
-    currentDuration?: number
-  ) => {
-    setEditingDurationSectionId(sectionId);
-    setEditingSectionDuration(currentDuration);
-  };
-
-  const handleSaveSectionTitle = async () => {
-    if (!editingSectionId) return;
-
-    const section = sections?.find((s) => s._id === editingSectionId);
-    if (!section) return;
-
-    try {
-      await updateSection({
-        sectionId: editingSectionId,
-        data: {
-          title: editingSectionTitle,
-          duration: section.duration,
-        },
-      });
-      toast.success("Section title updated successfully");
-      setEditingSectionId(null);
-      setEditingSectionTitle("");
-    } catch (error) {
-      const errorMessage = getErrorMessage(error, "Failed to update section title");
-      toast.error(errorMessage);
-      console.error(error);
-    }
-  };
-
-  const handleSaveSectionDuration = async () => {
-    if (!editingDurationSectionId) return;
-
-    const section = sections?.find((s) => s._id === editingDurationSectionId);
-    if (!section) return;
-
-    try {
-      await updateSection({
-        sectionId: editingDurationSectionId,
-        data: {
-          title: section.title || "",
-          duration: editingSectionDuration,
-        },
-      });
-      toast.success("Section duration updated successfully");
-      setEditingDurationSectionId(null);
-      setEditingSectionDuration(undefined);
-    } catch (error) {
-      const errorMessage = getErrorMessage(error, "Failed to update section duration");
-      toast.error(errorMessage);
-      console.error(error);
-    }
-  };
-
-  const handleMoveSectionUp = (currentIndex: number) => {
-    if (!sections || currentIndex === 0) return;
-
-    const currentSection = sections[currentIndex];
-    const previousSection = sections[currentIndex - 1];
-
-    changeSectionOrder({
-      sectionIds: [
-        { sectionId: previousSection._id, order: previousSection.order + 1 },
-        { sectionId: currentSection._id, order: previousSection.order },
-      ],
-    });
-  };
-
-  const handleMoveSectionDown = (currentIndex: number) => {
-    if (!sections || currentIndex === sections.length - 1) return;
-
-    const currentSection = sections[currentIndex];
-    const nextSection = sections[currentIndex + 1];
-
-    changeSectionOrder({
-      sectionIds: [
-        { sectionId: nextSection._id, order: nextSection.order - 1 },
-        { sectionId: currentSection._id, order: nextSection.order },
-      ],
-    });
-  };
+  const changeQuestionOrder = useMutation(api.organizer.question.changeOrder);
 
   // Question handlers
-  const handleDeleteQuestion = async () => {
-    if (!selectedQuestionToDelete) return;
-
-    try {
-      await deleteQuestion({ id: selectedQuestionToDelete });
-      toast.success("Question deleted successfully");
-      setSelectedQuestionToDelete(null);
-    } catch (error) {
-      toast.error("Failed to delete question");
-      console.error(error);
-    }
-  };
-
-  const handleMoveUp = (currentIndex: number) => {
+  const handleMoveQuestionUp = (currentIndex: number) => {
     if (currentIndex === 0) return;
-
     const currentQuestion = questions[currentIndex];
     const previousQuestion = questions[currentIndex - 1];
-
-    changeOrder({
+    changeQuestionOrder({
       questionIds: [
         { questionId: previousQuestion._id, order: previousQuestion.order + 1 },
         { questionId: currentQuestion._id, order: previousQuestion.order },
@@ -250,13 +86,11 @@ export default function QuestionsPage() {
     });
   };
 
-  const handleMoveDown = (currentIndex: number) => {
+  const handleMoveQuestionDown = (currentIndex: number) => {
     if (currentIndex === questions.length - 1) return;
-
     const currentQuestion = questions[currentIndex];
     const nextQuestion = questions[currentIndex + 1];
-
-    changeOrder({
+    changeQuestionOrder({
       questionIds: [
         { questionId: nextQuestion._id, order: nextQuestion.order - 1 },
         { questionId: currentQuestion._id, order: nextQuestion.order },
@@ -317,53 +151,17 @@ export default function QuestionsPage() {
           <SectionDropdown
             sections={sections}
             selectedSectionId={selectedSectionId}
-            isReorderingMode={isReorderingMode}
-            onAddSection={handleAddSection}
-            onEditSection={handleEditSection}
-            onDeleteSection={setSelectedSectionToDelete}
-            onMoveSectionUp={handleMoveSectionUp}
-            onMoveSectionDown={handleMoveSectionDown}
-            onToggleReorderMode={() => setIsReorderingMode(!isReorderingMode)}
+            testId={testId as Id<"test">}
           />
           {sections.length > 1 && selectedSectionId && (
             <>
-              <Button
-                rounded={false}
-                variant="secondary"
-                size="icon"
-                onClick={() => {
-                  const currentSection = sections.find((s) => s._id === selectedSectionId);
-                  if (currentSection) {
-                    handleEditSection(
-                      currentSection._id,
-                      currentSection.title || ""
-                    );
-                  }
-                }}
-                disabled={isReorderingMode}
-              >
-                <Pencil />
-              </Button>
+              <EditSectionTitleDialog sectionId={selectedSectionId} />
               {test?.useSectionDurations && (
-                <Button
-                  rounded={false}
-                  variant="secondary"
-                  onClick={() => {
-                    const currentSection = sections.find((s) => s._id === selectedSectionId);
-                    if (currentSection) {
-                      handleEditSectionDuration(
-                        currentSection._id,
-                        currentSection.duration
-                      );
-                    }
-                  }}
-                  disabled={isReorderingMode}
-                >
-                  <Clock className="size-4" />
-                  {sections.find((s) => s._id === selectedSectionId)?.duration
-                    ? `${sections.find((s) => s._id === selectedSectionId)?.duration} Min`
-                    : "Set Duration"}
-                </Button>
+                <EditSectionDurationDialog
+                  sectionId={selectedSectionId}
+                  testId={testId as Id<"test">}
+                  disabled={false}
+                />
               )}
             </>
           )}
@@ -453,9 +251,8 @@ export default function QuestionsPage() {
                 totalQuestions={questions.length}
                 testId={testId as Id<"test">}
                 selectedSectionId={selectedSectionId!}
-                onMoveUp={handleMoveUp}
-                onMoveDown={handleMoveDown}
-                onDelete={setSelectedQuestionToDelete}
+                onMoveUp={() => handleMoveQuestionUp(index)}
+                onMoveDown={() => handleMoveQuestionDown(index)}
                 isDisabled={isTestFinished}
               />
             ))}
@@ -463,36 +260,6 @@ export default function QuestionsPage() {
         </div>
       )}
 
-      {/* Management Dialogs */}
-      <ManagementDialogs
-        editingSectionId={editingSectionId}
-        editingSectionTitle={editingSectionTitle}
-        onEditingSectionTitleChange={setEditingSectionTitle}
-        onSaveSectionTitle={handleSaveSectionTitle}
-        onCancelEditSectionTitle={() => {
-          setEditingSectionId(null);
-          setEditingSectionTitle("");
-        }}
-        editingDurationSectionId={editingDurationSectionId}
-        editingSectionDuration={editingSectionDuration}
-        onEditingSectionDurationChange={setEditingSectionDuration}
-        onSaveSectionDuration={handleSaveSectionDuration}
-        onCancelEditSectionDuration={() => {
-          setEditingDurationSectionId(null);
-          setEditingSectionDuration(undefined);
-        }}
-        test={test}
-        sections={sections}
-        selectedSectionToDelete={selectedSectionToDelete}
-        onConfirmDeleteSection={handleDeleteSection}
-        onCancelDeleteSection={() => setSelectedSectionToDelete(null)}
-        sectionToDeleteTitle={
-          sections.find((s) => s._id === selectedSectionToDelete)?.title || ""
-        }
-        selectedQuestionToDelete={selectedQuestionToDelete}
-        onConfirmDeleteQuestion={handleDeleteQuestion}
-        onCancelDeleteQuestion={() => setSelectedQuestionToDelete(null)}
-      />
     </div>
   );
 }

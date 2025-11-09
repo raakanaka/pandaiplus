@@ -16,6 +16,7 @@ import {
   SquareDashedMousePointer,
 } from "lucide-react";
 import { motion } from "motion/react";
+import DeleteQuestionDialog from "./delete-question-dialog";
 
 type QuestionOption = {
   id: string;
@@ -38,7 +39,6 @@ interface QuestionCardProps {
   selectedSectionId: Id<"testSection">;
   onMoveUp: (index: number) => void;
   onMoveDown: (index: number) => void;
-  onDelete: (questionId: Id<"question">) => void;
   isDisabled?: boolean;
 }
 
@@ -50,7 +50,6 @@ export default function QuestionCard({
   selectedSectionId,
   onMoveUp,
   onMoveDown,
-  onDelete,
   isDisabled = false,
 }: QuestionCardProps) {
   const navigate = useNavigate();
@@ -152,12 +151,12 @@ export default function QuestionCard({
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   variant="destructive"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDelete(question._id);
-                  }}
+                  onSelect={(e) => e.preventDefault()}
+                  asChild
                 >
-                  Delete
+                  <div>
+                    <DeleteQuestionDialog questionId={question._id} />
+                  </div>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

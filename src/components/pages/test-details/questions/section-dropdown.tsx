@@ -18,9 +18,13 @@ import {
   ChevronDown,
   PlusIcon,
   SaveIcon,
-  Trash2,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
+import { useState, useMemo } from "react";
+import { useMutation } from "convex/react";
+import { api } from "@convex/_generated/api";
+import { toast } from "sonner";
+import DeleteSectionDialog from "./delete-section-dialog";
 
 type Section = {
   _id: Id<"testSection">;
@@ -32,35 +36,126 @@ type Section = {
 interface SectionDropdownProps {
   sections: Section[];
   selectedSectionId: Id<"testSection"> | undefined;
-  isReorderingMode: boolean;
-  onAddSection: () => void;
-  onEditSection: (sectionId: Id<"testSection">, currentTitle: string, currentDuration?: number) => void;
-  onDeleteSection: (sectionId: Id<"testSection">) => void;
-  onMoveSectionUp: (index: number) => void;
-  onMoveSectionDown: (index: number) => void;
-  onToggleReorderMode: () => void;
+  testId: Id<"test">;
+}
+
+/**
+ * Utility: Get display text for section button
+ */
+function getSectionButtonText(sections: Section[], currentSection: Section | undefined): string {
+  if (sections.length === 1) return "Questions";
+
+  if (currentSection?.title) {
+    return `${currentSection.order}. ${currentSection.title}`;
+  }
+
+  return `${currentSection?.order}. Section ${currentSection?.order || 1}`;
+}
+
+/**
+ * Hook: Manage section reordering state and mutations
+ */
+function useSectionReordering() {
+  const [isReorderingMode, setIsReorderingMode] = useState(false);
+  const changeSectionOrder = useMutation(api.organizer.testSection.changeOrder);
+
+  const moveSectionUp = async (sections: Section[], currentIndex: number) => {
+    if (currentIndex === 0) return;
+
+    const currentSection = sections[currentIndex];
+    const previousSection = sections[currentIndex - 1];
+
+    await changeSectionOrder({
+      sectionIds: [
+        { sectionId: previousSection._id, order: previousSection.order + 1 },
+        { sectionId: currentSection._id, order: previousSection.order },
+      ],
+    });
+  };
+
+  const moveSectionDown = async (sections: Section[], currentIndex: number) => {
+    if (currentIndex === sections.length - 1) return;
+
+    const currentSection = sections[currentIndex];
+    const nextSection = sections[currentIndex + 1];
+
+    await changeSectionOrder({
+      sectionIds: [
+        { sectionId: nextSection._id, order: nextSection.order - 1 },
+        { sectionId: currentSection._id, order: nextSection.order },
+      ],
+    });
+  };
+
+  const toggleReorderMode = () => setIsReorderingMode(!isReorderingMode);
+
+  return {
+    isReorderingMode,
+    moveSectionUp,
+    moveSectionDown,
+    toggleReorderMode,
+  };
+}
+
+/**
+ * Hook: Manage section creation
+ */
+function useSectionCreation(testId: Id<"test">) {
+  const navigate = useNavigate();
+  const createSection = useMutation(api.organizer.testSection.create);
+
+  const addSection = async () => {
+    try {
+      const newSectionId = await createSection({ testId });
+      toast.success("Section added successfully");
+      navigate({
+        from: "/app/tests/$testId/questions",
+        search: { selectedSectionId: newSectionId },
+      });
+    } catch (error) {
+      toast.error("Failed to add section");
+      console.error(error);
+    }
+  };
+
+  return { addSection };
+}
+
+/**
+ * Hook: Manage section selection
+ */
+function useSectionSelection() {
+  const navigate = useNavigate();
+
+  const selectSection = (sectionId: Id<"testSection">) => {
+    navigate({
+      from: "/app/tests/$testId/questions",
+      search: { selectedSectionId: sectionId },
+    });
+  };
+
+  return { selectSection };
 }
 
 export default function SectionDropdown({
   sections,
   selectedSectionId,
-  isReorderingMode,
-  onAddSection,
-  onEditSection,
-  onDeleteSection,
-  onMoveSectionUp,
-  onMoveSectionDown,
-  onToggleReorderMode,
+  testId,
 }: SectionDropdownProps) {
-  const navigate = useNavigate();
+  const { isReorderingMode, moveSectionUp, moveSectionDown, toggleReorderMode } =
+    useSectionReordering();
+  const { addSection } = useSectionCreation(testId);
+  const { selectSection } = useSectionSelection();
 
-  const currentSection = sections.find((s) => s._id === selectedSectionId);
-  const buttonText =
-    sections.length === 1
-      ? "Questions"
-      : currentSection?.title
-      ? `${currentSection.order}. ${currentSection.title}`
-      : `${currentSection?.order}. Section ${currentSection?.order || 1}`;
+  const currentSection = useMemo(
+    () => sections.find((s) => s._id === selectedSectionId),
+    [sections, selectedSectionId]
+  );
+
+  const buttonText = useMemo(
+    () => getSectionButtonText(sections, currentSection),
+    [sections, currentSection]
+  );
 
   return (
     <DropdownMenu modal={false}>
@@ -73,7 +168,7 @@ export default function SectionDropdown({
         {sections.length === 1 ? (
           <DropdownMenuGroup>
             <DropdownMenuLabel>Add more sections?</DropdownMenuLabel>
-            <DropdownMenuItem variant="outline" onClick={onAddSection}>
+            <DropdownMenuItem variant="outline" onClick={addSection}>
               <PlusIcon /> Add Multi-section
             </DropdownMenuItem>
           </DropdownMenuGroup>
@@ -81,11 +176,7 @@ export default function SectionDropdown({
           <DropdownMenuGroup>
             <div className="flex items-center justify-between px-2 py-1.5">
               <DropdownMenuLabel className="p-0">Sections</DropdownMenuLabel>
-              <Button
-                variant="ghost"
-                size="icon-xs"
-                onClick={onToggleReorderMode}
-              >
+              <Button variant="ghost" size="icon-xs" onClick={toggleReorderMode}>
                 {isReorderingMode ? <SaveIcon /> : <ArrowUpDown />}
               </Button>
             </div>
@@ -97,10 +188,7 @@ export default function SectionDropdown({
                     key={section._id}
                     onClick={() => {
                       if (!isReorderingMode) {
-                        navigate({
-                          from: "/app/tests/$testId/questions",
-                          search: { selectedSectionId: section._id },
-                        });
+                        selectSection(section._id);
                       }
                     }}
                     className={cn(
@@ -144,7 +232,7 @@ export default function SectionDropdown({
                                 rounded={false}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  onMoveSectionUp(index);
+                                  moveSectionUp(sections, index);
                                 }}
                               >
                                 <ArrowUp />
@@ -158,7 +246,7 @@ export default function SectionDropdown({
                                 rounded={false}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  onMoveSectionDown(index);
+                                  moveSectionDown(sections, index);
                                 }}
                               >
                                 <ArrowDown />
@@ -166,16 +254,9 @@ export default function SectionDropdown({
                             )}
                           </>
                         ) : (
-                          <Button
-                            size="icon-xxs"
-                            variant={"destructive"}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              onDeleteSection(section._id);
-                            }}
-                          >
-                            <Trash2 className="size-3 text-destructive" />
-                          </Button>
+                          <div onClick={(e) => e.stopPropagation()}>
+                            <DeleteSectionDialog sectionId={section._id} testId={testId} />
+                          </div>
                         )}
                       </div>
                     </motion.div>
@@ -184,10 +265,7 @@ export default function SectionDropdown({
               })}
             </AnimatePresence>
             <DropdownMenuSeparator />
-            <DropdownMenuItem
-              onClick={onAddSection}
-              disabled={isReorderingMode}
-            >
+            <DropdownMenuItem onClick={addSection} disabled={isReorderingMode}>
               <PlusIcon /> Add Section
             </DropdownMenuItem>
           </DropdownMenuGroup>

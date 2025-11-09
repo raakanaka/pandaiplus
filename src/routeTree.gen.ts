@@ -38,6 +38,8 @@ import { Route as organizerAppTestsTestIdQuestionsRouteImport } from './routes/(
 import { Route as organizerAppTestsTestIdMonitorRouteImport } from './routes/(organizer)/app/tests/$testId/monitor'
 import { Route as organizerAppTestsTestIdAnalyticsRouteImport } from './routes/(organizer)/app/tests/$testId/analytics'
 import { Route as organizerAppTestsTestIdAccessRouteImport } from './routes/(organizer)/app/tests/$testId/access'
+import { Route as organizerAppTestspublishTestIdPublishWithVariantsRouteImport } from './routes/(organizer)/app/tests/(publish)/$testId.publish-with-variants'
+import { Route as organizerAppTestspublishTestIdPublishRouteImport } from './routes/(organizer)/app/tests/(publish)/$testId.publish'
 
 const UseCasesRoute = UseCasesRouteImport.update({
   id: '/use-cases',
@@ -201,6 +203,18 @@ const organizerAppTestsTestIdAccessRoute =
     path: '/access',
     getParentRoute: () => organizerAppTestsTestIdRouteRoute,
   } as any)
+const organizerAppTestspublishTestIdPublishWithVariantsRoute =
+  organizerAppTestspublishTestIdPublishWithVariantsRouteImport.update({
+    id: '/tests/(publish)/$testId/publish-with-variants',
+    path: '/tests/$testId/publish-with-variants',
+    getParentRoute: () => organizerAppRouteRoute,
+  } as any)
+const organizerAppTestspublishTestIdPublishRoute =
+  organizerAppTestspublishTestIdPublishRouteImport.update({
+    id: '/tests/(publish)/$testId/publish',
+    path: '/tests/$testId/publish',
+    getParentRoute: () => organizerAppRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -231,6 +245,8 @@ export interface FileRoutesByFullPath {
   '/app/tests/$testId/settings': typeof organizerAppTestsTestIdSettingsRoute
   '/app/tests/$testId/share': typeof organizerAppTestsTestIdShareRoute
   '/app/tests/$testId/': typeof organizerAppTestsTestIdIndexRoute
+  '/app/tests/$testId/publish': typeof organizerAppTestspublishTestIdPublishRoute
+  '/app/tests/$testId/publish-with-variants': typeof organizerAppTestspublishTestIdPublishWithVariantsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -259,6 +275,8 @@ export interface FileRoutesByTo {
   '/app/tests/$testId/settings': typeof organizerAppTestsTestIdSettingsRoute
   '/app/tests/$testId/share': typeof organizerAppTestsTestIdShareRoute
   '/app/tests/$testId': typeof organizerAppTestsTestIdIndexRoute
+  '/app/tests/$testId/publish': typeof organizerAppTestspublishTestIdPublishRoute
+  '/app/tests/$testId/publish-with-variants': typeof organizerAppTestspublishTestIdPublishWithVariantsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -291,6 +309,8 @@ export interface FileRoutesById {
   '/(organizer)/app/tests/$testId/settings': typeof organizerAppTestsTestIdSettingsRoute
   '/(organizer)/app/tests/$testId/share': typeof organizerAppTestsTestIdShareRoute
   '/(organizer)/app/tests/$testId/': typeof organizerAppTestsTestIdIndexRoute
+  '/(organizer)/app/tests/(publish)/$testId/publish': typeof organizerAppTestspublishTestIdPublishRoute
+  '/(organizer)/app/tests/(publish)/$testId/publish-with-variants': typeof organizerAppTestspublishTestIdPublishWithVariantsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -323,6 +343,8 @@ export interface FileRouteTypes {
     | '/app/tests/$testId/settings'
     | '/app/tests/$testId/share'
     | '/app/tests/$testId/'
+    | '/app/tests/$testId/publish'
+    | '/app/tests/$testId/publish-with-variants'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -351,6 +373,8 @@ export interface FileRouteTypes {
     | '/app/tests/$testId/settings'
     | '/app/tests/$testId/share'
     | '/app/tests/$testId'
+    | '/app/tests/$testId/publish'
+    | '/app/tests/$testId/publish-with-variants'
   id:
     | '__root__'
     | '/'
@@ -382,6 +406,8 @@ export interface FileRouteTypes {
     | '/(organizer)/app/tests/$testId/settings'
     | '/(organizer)/app/tests/$testId/share'
     | '/(organizer)/app/tests/$testId/'
+    | '/(organizer)/app/tests/(publish)/$testId/publish'
+    | '/(organizer)/app/tests/(publish)/$testId/publish-with-variants'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -598,6 +624,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof organizerAppTestsTestIdAccessRouteImport
       parentRoute: typeof organizerAppTestsTestIdRouteRoute
     }
+    '/(organizer)/app/tests/(publish)/$testId/publish-with-variants': {
+      id: '/(organizer)/app/tests/(publish)/$testId/publish-with-variants'
+      path: '/tests/$testId/publish-with-variants'
+      fullPath: '/app/tests/$testId/publish-with-variants'
+      preLoaderRoute: typeof organizerAppTestspublishTestIdPublishWithVariantsRouteImport
+      parentRoute: typeof organizerAppRouteRoute
+    }
+    '/(organizer)/app/tests/(publish)/$testId/publish': {
+      id: '/(organizer)/app/tests/(publish)/$testId/publish'
+      path: '/tests/$testId/publish'
+      fullPath: '/app/tests/$testId/publish'
+      preLoaderRoute: typeof organizerAppTestspublishTestIdPublishRouteImport
+      parentRoute: typeof organizerAppRouteRoute
+    }
   }
 }
 
@@ -659,6 +699,8 @@ interface organizerAppRouteRouteChildren {
   organizerAppQuestionsIndexRoute: typeof organizerAppQuestionsIndexRoute
   organizerAppTestsIndexRoute: typeof organizerAppTestsIndexRoute
   organizerAppUserGroupsIndexRoute: typeof organizerAppUserGroupsIndexRoute
+  organizerAppTestspublishTestIdPublishRoute: typeof organizerAppTestspublishTestIdPublishRoute
+  organizerAppTestspublishTestIdPublishWithVariantsRoute: typeof organizerAppTestspublishTestIdPublishWithVariantsRoute
 }
 
 const organizerAppRouteRouteChildren: organizerAppRouteRouteChildren = {
@@ -675,6 +717,10 @@ const organizerAppRouteRouteChildren: organizerAppRouteRouteChildren = {
   organizerAppQuestionsIndexRoute: organizerAppQuestionsIndexRoute,
   organizerAppTestsIndexRoute: organizerAppTestsIndexRoute,
   organizerAppUserGroupsIndexRoute: organizerAppUserGroupsIndexRoute,
+  organizerAppTestspublishTestIdPublishRoute:
+    organizerAppTestspublishTestIdPublishRoute,
+  organizerAppTestspublishTestIdPublishWithVariantsRoute:
+    organizerAppTestspublishTestIdPublishWithVariantsRoute,
 }
 
 const organizerAppRouteRouteWithChildren =

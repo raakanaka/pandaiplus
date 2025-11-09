@@ -31,7 +31,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { StartTestDialog } from "./start-test-dialog";
+import { Link } from "@tanstack/react-router";
+import { Rocket } from "lucide-react";
 import { TestStatusBadge } from "./test-status-badge";
 import { useMutation } from "convex/react";
 import { toast } from "sonner";
@@ -206,8 +207,18 @@ export default function TestDetailsLayout() {
 
         {/* Action Buttons */}
         <div className="flex gap-2">
-          {/* Draft State - Show Start Test Button */}
-          {isDraft && <StartTestDialog />}
+          {/* Draft State - Show Review & Publish Button */}
+          {isDraft && (
+            <Link
+              to="/app/tests/$testId/publish"
+              params={{ testId }}
+            >
+              <Button>
+                <Rocket className="size-4 mr-2" />
+                Review & Publish
+              </Button>
+            </Link>
+          )}
 
           {/* Scheduled State - Show Cancel Schedule Only */}
           {isScheduledFuture && (

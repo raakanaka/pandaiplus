@@ -28,18 +28,18 @@ export function DashboardNotFound() {
       <div className="max-w-lg w-full space-y-8">
         {/* Fun Header */}
         <div className="text-center">
-          <div className="text-8xl mb-4">🤷‍♀️</div>
-          <h1 className="text-2xl font-medium text-gray-900 mb-2">
+          <div className="text-8xl mb-4">🤷</div>
+          <h1 className="text-2xl font-medium text-foreground mb-2">
             {randomMessage}
           </h1>
-          <p className="text-gray-600">
+          <p className="text-muted-foreground">
             The page <Badge variant="secondary" className="mx-1  text-xs">{attemptedPath}</Badge> doesn't exist in your dashboard.
           </p>
         </div>
         
         {/* Suggestions Grid */}
         <div className="space-y-4">
-          <h3 className="text-sm font-medium text-gray-700 flex items-center gap-2">
+          <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
             <Search className="w-4 h-4" />
             Where would you like to go instead?
           </h3>
@@ -51,14 +51,14 @@ export function DashboardNotFound() {
                   <Card className="hover:shadow-md transition-shadow cursor-pointer group">
                     <CardContent className="p-4">
                       <div className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-blue-50 group-hover:bg-blue-100 transition-colors">
-                          <Icon className="w-4 h-4 text-blue-600" />
+                        <div className="p-2 rounded-lg bg-secondary group-hover:bg-secondary/80 transition-colors">
+                          <Icon className="w-4 h-4 text-secondary-foreground" />
                         </div>
                         <div className="flex-1">
-                          <div className="font-medium text-gray-900">{suggestion.label}</div>
-                          <div className="text-sm text-gray-500">{suggestion.description}</div>
+                          <div className="font-medium text-foreground">{suggestion.label}</div>
+                          <div className="text-sm text-muted-foreground">{suggestion.description}</div>
                         </div>
-                        <div className="text-gray-400 group-hover:text-gray-600">→</div>
+                        <div className="text-muted-foreground group-hover:text-foreground">→</div>
                       </div>
                     </CardContent>
                   </Card>
@@ -71,24 +71,21 @@ export function DashboardNotFound() {
         {/* Alternative Actions */}
         <div className="flex items-center justify-center gap-3 pt-4 border-t">
           <Button 
-            variant="ghost" 
-            size="sm"
             onClick={() => window.history.back()}
+            variant="secondary"
           >
-            ← Go back
+            Go back
           </Button>
-          <span className="text-gray-300">•</span>
           <Button 
-            variant="ghost" 
-            size="sm"
+            variant="secondary" 
             onClick={() => window.location.reload()}
           >
-            🔄 Refresh
+            Refresh
           </Button>
         </div>
         
         {/* Help Text */}
-        <p className="text-xs text-gray-400 text-center">
+          <p className="text-xs text-muted-foreground text-center">
           Still lost? The sidebar on the left has all your navigation options!
         </p>
       </div>

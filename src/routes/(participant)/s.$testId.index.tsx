@@ -67,6 +67,7 @@ function RouteComponent() {
   );
 
   const [passwordVerified, setPasswordVerified] = useState(false);
+  const [verifiedPassword, setVerifiedPassword] = useState<string>();
 
   if (test === undefined || user === undefined) {
     return <LoadingScreen />;
@@ -91,12 +92,22 @@ function RouteComponent() {
   }
 
   // State 2: Password required (show before anything else for security)
-  const requiresPassword = test.password && test.password.length > 0;
+  // Handle both new format (hasPassword) and old cached format (password field)
+  const testAny = test as any;
+  const requiresPassword = "hasPassword" in testAny
+    ? testAny.hasPassword === true
+    : Boolean(testAny.password && testAny.password.length > 0);
   if (requiresPassword && !passwordVerified) {
     return (
       <>
         <NavbarLobby user={user} />
-        <PasswordRequiredState test={test} onPasswordVerified={() => setPasswordVerified(true)} />
+        <PasswordRequiredState
+          test={test}
+          onPasswordVerified={(password) => {
+            setPasswordVerified(true);
+            setVerifiedPassword(password);
+          }}
+        />
       </>
     );
   }
@@ -135,7 +146,7 @@ function RouteComponent() {
         </h1>
 
         <QuickInfo test={test} />
-        <TestSections test={test} />
+        <TestSections test={test} verifiedPassword={verifiedPassword} />
         {test.description?.replace("<p></p>", "").length ? (
           <>
             <h1 className="mt-6 sm:mt-8 font-semibold text-base sm:text-lg">Description</h1>
@@ -156,24 +167,39 @@ const PasswordRequiredState = ({
   onPasswordVerified,
 }: {
   test: DataModel["test"]["document"];
-  onPasswordVerified: () => void;
+  onPasswordVerified: (password: string) => void;
 }) => {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
+  const verifyPassword = useMutation(api.participant.test.verifyTestPassword);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setIsVerifying(true);
 
-    // Verify password matches
-    if (password === test.password) {
+    try {
+      // Verify password with server
+      console.log("Verifying password for test:", test._id);
+      const isCorrect = await verifyPassword({
+        testId: test._id as Id<"test">,
+        password,
+      });
+
+      if (isCorrect) {
+        onPasswordVerified(password);
+      } else {
+        setError("Incorrect password. Please try again.");
+      }
+    } catch (error) {
+      console.error("Password verification error:", error);
+      const errorMessage = error instanceof ConvexError
+        ? error.data?.message || "Failed to verify password"
+        : "Failed to verify password. Please try again.";
+      setError(errorMessage);
+    } finally {
       setIsVerifying(false);
-      onPasswordVerified();
-    } else {
-      setIsVerifying(false);
-      setError("Incorrect password. Please try again.");
     }
   };
 
@@ -373,7 +399,13 @@ const QuickInfo = ({ test }: { test: DataModel["test"]["document"] }) => {
   );
 };
 
-const TestSections = ({ test }: { test: DataModel["test"]["document"] }) => {
+const TestSections = ({
+  test,
+  verifiedPassword,
+}: {
+  test: DataModel["test"]["document"];
+  verifiedPassword?: string;
+}) => {
   const navigate = useNavigate();
   const [startTestSectionId, setStartTestSectionId] = useState<Id<"testSection">>();
 
@@ -397,7 +429,7 @@ const TestSections = ({ test }: { test: DataModel["test"]["document"] }) => {
     try {
       const testAttempt = await startTestAttempt({
         testSectionId,
-        password: test.password || undefined
+        password: verifiedPassword,
       });
       navigate({
         to: "/s/$testId/$attemptId",

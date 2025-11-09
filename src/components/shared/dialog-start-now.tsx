@@ -31,7 +31,6 @@ type DialogStartNowProps = {
 export function DialogStartNow({ testId, children }: DialogStartNowProps) {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
-  const [durationType, setDurationType] = useState<string>("manual");
   const [customDuration, setCustomDuration] = useState<string>("");
   const [isPublishing, setIsPublishing] = useState(false);
 
@@ -50,6 +49,10 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
   const totalSectionDuration = sections?.reduce((sum, s) => sum + (s.duration || 0), 0) || 0;
   const useSectionDurations = test?.useSectionDurations || false;
 
+  // Set default duration type based on mode
+  const defaultDurationType = useSectionDurations ? "manual" : "60";
+  const [durationType, setDurationType] = useState<string>(defaultDurationType);
+
   // Duration options in minutes
   const durationOptions = [
     { value: "10", label: "10 minutes", minutes: 10 },
@@ -61,12 +64,20 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
     { value: "manual", label: "Manual stop (no end time)", minutes: 0 },
   ];
 
-  // Filter options based on section duration if needed
-  const filteredOptions = useSectionDurations && totalSectionDuration > 0
-    ? durationOptions.filter(
-        (opt) => opt.value === "manual" || opt.value === "custom" || opt.minutes >= totalSectionDuration
-      )
-    : durationOptions;
+  // Filter options based on mode and section duration
+  const filteredOptions = durationOptions.filter((opt) => {
+    // For schedule-based mode, manual stop is not allowed
+    if (!useSectionDurations && opt.value === "manual") {
+      return false;
+    }
+
+    // For section-based mode with durations set, filter by minimum duration
+    if (useSectionDurations && totalSectionDuration > 0) {
+      return opt.value === "manual" || opt.value === "custom" || opt.minutes >= totalSectionDuration;
+    }
+
+    return true;
+  });
 
   const handlePublish = async () => {
     setIsPublishing(true);
@@ -74,6 +85,13 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
     try {
       const now = Date.now();
       let scheduledEndAt: number | undefined = undefined;
+
+      // For schedule-based mode, manual stop is not allowed
+      if (!useSectionDurations && durationType === "manual") {
+        toast.error("Schedule-based tests require an end time. Please select a duration.");
+        setIsPublishing(false);
+        return;
+      }
 
       if (durationType === "custom") {
         const customMinutes = parseInt(customDuration);
@@ -98,11 +116,23 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
         scheduledEndAt = now + selectedMinutes * 60 * 1000;
       }
 
-      await publishTest({
+      // For schedule-based duration mode, we need to provide scheduledStartAt as well
+      const publishArgs: any = {
         testId: testId as Id<"test">,
         startOption: "now",
-        scheduledEndAt,
-      });
+      };
+
+      // If we have an end time, add it
+      if (scheduledEndAt !== undefined) {
+        publishArgs.scheduledEndAt = scheduledEndAt;
+
+        // For schedule-based mode (not section-based), also add scheduledStartAt
+        if (!useSectionDurations) {
+          publishArgs.scheduledStartAt = now;
+        }
+      }
+
+      await publishTest(publishArgs);
 
       toast.success("Test published successfully!");
       setOpen(false);

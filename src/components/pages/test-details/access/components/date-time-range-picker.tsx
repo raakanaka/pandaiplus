@@ -71,10 +71,10 @@ export function DateTimeRangePicker({
         newStartDate.setHours(startValue.getHours());
         newStartDate.setMinutes(startValue.getMinutes());
       } else {
-        // Default to current time
-        const now = new Date();
-        newStartDate.setHours(now.getHours());
-        newStartDate.setMinutes(now.getMinutes());
+        // Default to 10 minutes from now
+        const tenMinutesFromNow = new Date(Date.now() + 10 * 60 * 1000);
+        newStartDate.setHours(tenMinutesFromNow.getHours());
+        newStartDate.setMinutes(tenMinutesFromNow.getMinutes());
       }
       onStartChange(newStartDate);
     } else {
@@ -89,17 +89,24 @@ export function DateTimeRangePicker({
         newEndDate.setHours(endValue.getHours());
         newEndDate.setMinutes(endValue.getMinutes());
       } else {
-        // Default to end of day or start time + 1 hour
+        // Default to 1 hour from start time
+        // Start time is either the existing startValue or will be 10 minutes from now
+        let baseTime: Date;
         if (startValue) {
-          const defaultEndTime = new Date(startValue);
-          defaultEndTime.setHours(startValue.getHours() + 1);
-          newEndDate.setHours(defaultEndTime.getHours());
-          newEndDate.setMinutes(defaultEndTime.getMinutes());
+          baseTime = new Date(startValue);
+        } else if (range.from) {
+          // Use the newly set start date (10 minutes from now)
+          const tenMinutesFromNow = new Date(Date.now() + 10 * 60 * 1000);
+          baseTime = new Date(range.from);
+          baseTime.setHours(tenMinutesFromNow.getHours());
+          baseTime.setMinutes(tenMinutesFromNow.getMinutes());
         } else {
-          const now = new Date();
-          newEndDate.setHours(now.getHours() + 1);
-          newEndDate.setMinutes(now.getMinutes());
+          baseTime = new Date(Date.now() + 10 * 60 * 1000);
         }
+
+        const oneHourLater = new Date(baseTime.getTime() + 60 * 60 * 1000);
+        newEndDate.setHours(oneHourLater.getHours());
+        newEndDate.setMinutes(oneHourLater.getMinutes());
       }
       onEndChange(newEndDate);
     } else {

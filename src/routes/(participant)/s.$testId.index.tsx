@@ -2,8 +2,6 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import NavbarLobby from "./-components/navbar.lobby";
 import { api } from "@convex/_generated/api";
 import type { DataModel, Id } from "@convex/_generated/dataModel";
-import { convexQuery } from "@convex-dev/react-query";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import {
   CheckCircleIcon,
@@ -29,41 +27,16 @@ import { TestStateScreen } from "./-components/test-state-screen";
 
 export const Route = createFileRoute("/(participant)/s/$testId/")({
   component: RouteComponent,
-  async loader(ctx) {
-    const [, test] = await Promise.all([
-      ctx.context.queryClient.ensureQueryData(
-        convexQuery(api.participant.testSection.getByTestId, {
-          testId: ctx.params.testId as Id<"test">,
-        })
-      ),
-      ctx.context.queryClient.ensureQueryData(
-        convexQuery(api.participant.test.getById, {
-          id: ctx.params.testId as Id<"test">,
-        })
-      ),
-    ]);
-
-    return test;
-  },
-  head(ctx) {
-    return {
-      meta: [
-        {
-          title: ctx.loaderData?.title || "Untitled Test" + " - Evaly",
-          description: ctx.loaderData?.description,
-        },
-      ],
-    };
-  },
 });
 
 function RouteComponent() {
   const user = useQuery(api.participant.profile.getProfile);
   const { testId } = Route.useParams();
-  const { data: test } = useSuspenseQuery(
-    convexQuery(api.participant.test.getById, {
-      id: testId,
-    })
+  const test = useQuery(
+    api.participant.test.getById,
+    {
+      id: testId as Id<"test">,
+    }
   );
 
   const [passwordVerified, setPasswordVerified] = useState(false);
@@ -309,10 +282,11 @@ const TestUnavailableState = ({
 };
 
 const QuickInfo = ({ test }: { test: DataModel["test"]["document"] }) => {
-  const { data: testSections } = useSuspenseQuery(
-    convexQuery(api.participant.testSection.getByTestId, {
+  const testSections = useQuery(
+    api.participant.testSection.getByTestId,
+    {
       testId: test._id,
-    })
+    }
   );
 
   // Calculate total duration from sections
@@ -409,10 +383,11 @@ const TestSections = ({
   const navigate = useNavigate();
   const [startTestSectionId, setStartTestSectionId] = useState<Id<"testSection">>();
 
-  const { data: testSections } = useSuspenseQuery(
-    convexQuery(api.participant.testSection.getByTestId, {
+  const testSections = useQuery(
+    api.participant.testSection.getByTestId,
+    {
       testId: test._id,
-    })
+    }
   );
 
   const testAttempts = useQuery(

@@ -4,16 +4,21 @@
 **Created**: 2025-11-09
 **Last Updated**: 2025-11-09
 
+> **⚡ Latest Update:** Implemented **Reactive Grading System** - grades are now created instantly when participants submit answers, not just on test finish. See [🔄 Reactive Grading System](#-reactive-grading-system) section below for complete implementation details.
+
 ---
 
 ## 🎯 Quick Reference
 
 **What we built:**
+- **Reactive Grading** - Grades created instantly when answers submitted (not just on test finish)
 - Percentage-based scoring (default) - all questions equal weight
 - Point-based scoring (optional) - custom points per question
 - Section-level scoring mode configuration
 - Automatic result blocking for manual-review questions
 - Clean grading architecture using `questionGrade` table
+
+**🔥 NEW: Reactive Grading System** - See [Reactive Grading](#-reactive-grading-system) section for details
 
 **For implementation details:** See [Implementation Summary](#-implementation-summary) below
 
@@ -25,7 +30,8 @@
 1. [📝 Implementation Summary](#-implementation-summary) - Current system overview
 2. [🎯 Key Decisions](#key-decisions-made) - Requirements and design choices
 3. [🚀 Implementation Details](#implementation-priority--status) - What was built
-4. [📚 Historical Research & Analysis](#-historical-research--analysis) - Background and alternatives
+4. [🔄 Reactive Grading System](#-reactive-grading-system) - **NEW: Real-time grading implementation**
+5. [📚 Historical Research & Analysis](#-historical-research--analysis) - Background and alternatives
 
 ---
 
@@ -392,6 +398,23 @@ question {
 **Status**: ✅ Implementation Complete
 **Created**: 2025-11-09
 **Last Updated**: 2025-11-09
+
+### TL;DR
+
+**What changed:** Grades (`questionGrade` records) are now created **immediately** when participants submit/change answers, not waiting until test finish.
+
+**Key files:**
+- `convex/common/grading.ts` (NEW) - Recalculation helpers
+- `convex/participant/testAttemptAnswer.ts` - Reactive trigger
+- `convex/organizer/question.ts` - Regrade confirmation system
+- `src/components/pages/question-details/index.tsx` - Confirmation dialog UI
+
+**Key features:**
+- ✅ Real-time grading as answers submitted
+- ✅ Regrade confirmation dialog when organizer edits questions
+- ✅ Protects manual grades from being overwritten
+- ✅ Blocks scoring mode changes if attempts exist
+- ✅ Removed read-only restrictions on finished tests
 
 ### Overview
 

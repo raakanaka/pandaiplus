@@ -20,7 +20,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Trash2 } from "lucide-react";
+import { Trash2, Plus } from "lucide-react";
 import { getErrorMessage } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -46,6 +46,10 @@ export default function SettingsPage() {
     testId: testId as Id<"test">,
   });
 
+  const sections = useQuery(api.organizer.testSection.getByTestId, {
+    testId: testId as Id<"test">,
+  });
+
   const updateTest = useMutation(
     api.organizer.test.updateTest
   ).withOptimisticUpdate((localStore, args) => {
@@ -64,6 +68,11 @@ export default function SettingsPage() {
   });
 
   const deleteTest = useMutation(api.organizer.test.deleteTest);
+  const toggleUseSectionDurations = useMutation(api.organizer.test.toggleUseSectionDurations);
+  const updateSection = useMutation(api.organizer.testSection.update);
+
+  // Track local duration changes
+  const [localDurations, setLocalDurations] = useState<Record<string, number | undefined>>({});
 
   // Separate form for Basic Information
   const basicInfoForm = useForm<Pick<DataModel["test"]["document"], "title" | "description">>({
@@ -162,6 +171,59 @@ export default function SettingsPage() {
       console.error("Error deleting test:", error);
     }
   };
+
+  const handleToggleDurationMode = async (enabled: boolean) => {
+    if (!test?._id) return;
+
+    try {
+      await toggleUseSectionDurations({
+        testId: test._id,
+        useSectionDurations: enabled,
+      });
+      setLocalDurations({}); // Clear local changes when toggling
+      toast.success(
+        enabled
+          ? "Per-section durations enabled"
+          : "Per-section durations disabled"
+      );
+    } catch (error) {
+      const errorMessage = getErrorMessage(error, "Failed to update duration mode");
+      toast.error(errorMessage);
+      console.error("Error updating duration mode:", error);
+    }
+  };
+
+  const handleSaveDurations = async () => {
+    if (!sections) return;
+
+    try {
+      // Update all sections with local changes
+      await Promise.all(
+        Object.entries(localDurations).map(([sectionId, duration]) => {
+          const section = sections.find((s) => s._id === sectionId);
+          if (!section) return Promise.resolve();
+
+          return updateSection({
+            sectionId: sectionId as Id<"testSection">,
+            data: {
+              title: section.title || "",
+              duration,
+            },
+          });
+        })
+      );
+
+      setLocalDurations({}); // Clear local changes after save
+      toast.success("Section durations saved");
+    } catch (error) {
+      const errorMessage = getErrorMessage(error, "Failed to save section durations");
+      toast.error(errorMessage);
+      console.error("Error saving section durations:", error);
+    }
+  };
+
+  // Check if there are unsaved changes
+  const hasUnsavedDurations = Object.keys(localDurations).length > 0;
 
   // Loading state
   if (test === undefined) {
@@ -310,6 +372,82 @@ export default function SettingsPage() {
             initialEndAt={accessSettings.scheduledEndAt}
             isPublished={test?.isPublished ?? false}
           />
+        )}
+
+        {/* Duration Settings - Only show for multiple sections */}
+        {sections && sections.length > 1 && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Duration Settings</CardTitle>
+              <CardDescription>
+                Set time limits for each section or use schedule window
+              </CardDescription>
+            </CardHeader>
+            {test?.useSectionDurations && (
+              <CardContent className="space-y-3">
+                {sections.map((section, index) => {
+                  const currentValue = localDurations[section._id] !== undefined
+                    ? localDurations[section._id]
+                    : section.duration;
+
+                  return (
+                    <div key={section._id} className="flex items-center gap-3">
+                      <Label className="text-sm min-w-[120px]">
+                        {section.title || `Section ${index + 1}`}
+                      </Label>
+                      <Input
+                        type="number"
+                        min="1"
+                        placeholder="Minutes"
+                        value={currentValue ?? ""}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          if (value === "") {
+                            setLocalDurations((prev) => ({ ...prev, [section._id]: undefined }));
+                          } else {
+                            const numValue = parseInt(value);
+                            if (!isNaN(numValue) && numValue >= 0) {
+                              setLocalDurations((prev) => ({ ...prev, [section._id]: numValue }));
+                            }
+                          }
+                        }}
+                        className="max-w-[120px]"
+                      />
+                      <span className="text-sm text-muted-foreground">minutes</span>
+                    </div>
+                  );
+                })}
+              </CardContent>
+            )}
+            <CardFooter className="px-6 py-4 flex justify-end gap-2">
+              {test?.useSectionDurations ? (
+                <>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => handleToggleDurationMode(false)}
+                  >
+                    Disable
+                  </Button>
+                  <Button
+                    type="button"
+                    onClick={handleSaveDurations}
+                    disabled={!hasUnsavedDurations}
+                  >
+                    Save Durations
+                  </Button>
+                </>
+              ) : (
+                <Button
+                  type="button"
+                  onClick={() => handleToggleDurationMode(true)}
+                >
+                  <Plus className="size-4 mr-1" />
+                  Enable
+                </Button>
+              )}
+            </CardFooter>
+          </Card>
         )}
 
         {/* Danger Zone */}

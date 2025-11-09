@@ -24,14 +24,19 @@ import { AlertTriangle, Info } from "lucide-react";
 import type { Id, DataModel } from "@convex/_generated/dataModel";
 
 interface ManagementDialogsProps {
-  // Edit Section Dialog
+  // Edit Section Title Dialog
   editingSectionId: Id<"testSection"> | null;
   editingSectionTitle: string;
-  editingSectionDuration: number | undefined;
   onEditingSectionTitleChange: (title: string) => void;
+  onSaveSectionTitle: () => void;
+  onCancelEditSectionTitle: () => void;
+
+  // Edit Section Duration Dialog
+  editingDurationSectionId: Id<"testSection"> | null;
+  editingSectionDuration: number | undefined;
   onEditingSectionDurationChange: (duration: number | undefined) => void;
-  onSaveSection: () => void;
-  onCancelEditSection: () => void;
+  onSaveSectionDuration: () => void;
+  onCancelEditSectionDuration: () => void;
 
   // Test data for validation warnings
   test?: DataModel["test"]["document"] | null;
@@ -52,11 +57,14 @@ interface ManagementDialogsProps {
 export default function ManagementDialogs({
   editingSectionId,
   editingSectionTitle,
-  editingSectionDuration,
   onEditingSectionTitleChange,
+  onSaveSectionTitle,
+  onCancelEditSectionTitle,
+  editingDurationSectionId,
+  editingSectionDuration,
   onEditingSectionDurationChange,
-  onSaveSection,
-  onCancelEditSection,
+  onSaveSectionDuration,
+  onCancelEditSectionDuration,
   test,
   sections,
   selectedSectionToDelete,
@@ -71,20 +79,20 @@ export default function ManagementDialogs({
   const now = Date.now();
   const testHasStarted = Boolean(test?.isPublished && test?.scheduledStartAt && test.scheduledStartAt <= now);
 
-  // Calculate current section's initial duration
-  const currentSection = sections?.find(s => s._id === editingSectionId);
-  const initialDuration = currentSection?.duration;
+  // Calculate current section's initial duration for duration dialog
+  const currentDurationSection = sections?.find(s => s._id === editingDurationSectionId);
+  const initialDuration = currentDurationSection?.duration;
   const isDurationChanged = editingSectionDuration !== initialDuration;
 
   // Check if changing duration would conflict with test window
   const hasScheduleConflict = (() => {
-    if (!test?.scheduledStartAt || !test?.scheduledEndAt || !editingSectionDuration || !sections) {
+    if (!test?.scheduledStartAt || !test?.scheduledEndAt || !editingSectionDuration || !sections || !editingDurationSectionId) {
       return false;
     }
 
     const testWindowMinutes = Math.floor((test.scheduledEndAt - test.scheduledStartAt) / (1000 * 60));
     const otherSectionsDuration = sections
-      .filter(s => s._id !== editingSectionId)
+      .filter(s => s._id !== editingDurationSectionId)
       .reduce((sum, s) => sum + (s.duration || 0), 0);
     const totalDuration = otherSectionsDuration + editingSectionDuration;
 
@@ -93,17 +101,58 @@ export default function ManagementDialogs({
 
   return (
     <>
-      {/* Edit Section Dialog */}
+      {/* Edit Section Title Dialog */}
       <Dialog
         open={editingSectionId !== null}
         onOpenChange={(open) => {
-          if (!open) onCancelEditSection();
+          if (!open) onCancelEditSectionTitle();
         }}
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Edit Section</DialogTitle>
-            <DialogDescription>Update the section title and duration</DialogDescription>
+            <DialogTitle>Edit Section Title</DialogTitle>
+            <DialogDescription>
+              Update the section title
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="section-title">Section Title</Label>
+              <Input
+                id="section-title"
+                value={editingSectionTitle}
+                onChange={(e) => onEditingSectionTitleChange(e.target.value)}
+                placeholder="Enter section title"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    onSaveSectionTitle();
+                  }
+                }}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={onCancelEditSectionTitle}>
+              Cancel
+            </Button>
+            <Button onClick={onSaveSectionTitle}>Save Changes</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Section Duration Dialog */}
+      <Dialog
+        open={editingDurationSectionId !== null}
+        onOpenChange={(open) => {
+          if (!open) onCancelEditSectionDuration();
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Section Duration</DialogTitle>
+            <DialogDescription>
+              Update the time limit for this section
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
             {/* Warning if test has started */}
@@ -127,28 +176,14 @@ export default function ManagementDialogs({
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="section-title">Section Title</Label>
-              <Input
-                id="section-title"
-                value={editingSectionTitle}
-                onChange={(e) => onEditingSectionTitleChange(e.target.value)}
-                placeholder="Enter section title"
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !testHasStarted) {
-                    onSaveSection();
-                  }
-                }}
-              />
-            </div>
-            <div className="space-y-2">
               <Label htmlFor="section-duration">
                 Duration (minutes)
-                <span className="text-xs text-muted-foreground ml-2">Optional - Max time limit for this section</span>
+                <span className="text-xs text-muted-foreground ml-2">Required - Time limit for this section</span>
               </Label>
               <Input
                 id="section-duration"
                 type="number"
-                min="0"
+                min="1"
                 value={editingSectionDuration ?? ""}
                 onChange={(e) => {
                   const value = e.target.value;
@@ -161,27 +196,32 @@ export default function ManagementDialogs({
                     }
                   }
                 }}
-                placeholder="Leave empty for no time limit"
+                placeholder="Enter duration in minutes"
                 disabled={testHasStarted && isDurationChanged}
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && !testHasStarted) {
-                    onSaveSection();
+                  if (e.key === "Enter" && !(testHasStarted && isDurationChanged)) {
+                    onSaveSectionDuration();
                   }
                 }}
               />
               <p className="text-xs text-muted-foreground">
                 {testHasStarted && isDurationChanged
                   ? "Duration cannot be changed after test starts with participants"
-                  : "Leave empty if you don't want to set a time limit for this section"
+                  : "Set the time limit for participants to complete this section"
                 }
               </p>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={onCancelEditSection}>
+            <Button variant="outline" onClick={onCancelEditSectionDuration}>
               Cancel
             </Button>
-            <Button onClick={onSaveSection}>Save Changes</Button>
+            <Button
+              onClick={onSaveSectionDuration}
+              disabled={testHasStarted && isDurationChanged}
+            >
+              Save Changes
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

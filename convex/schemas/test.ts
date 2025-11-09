@@ -25,6 +25,9 @@ export const test = defineTable({
   // Stop/Cancel reason
   stoppedReason: v.optional(v.string()),
 
+  // Duration mode
+  useSectionDurations: v.optional(v.boolean()),
+
   // Access control fields
   password: v.optional(v.string()),
   allowedEmailDomains: v.optional(v.array(v.string())),

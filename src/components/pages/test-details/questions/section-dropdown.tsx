@@ -16,7 +16,6 @@ import {
   ArrowUp,
   ArrowUpDown,
   ChevronDown,
-  Pencil,
   PlusIcon,
   SaveIcon,
   Trash2,
@@ -167,32 +166,16 @@ export default function SectionDropdown({
                             )}
                           </>
                         ) : (
-                          <>
-                            <Button
-                              size="icon-xxs"
-                              variant={"outline"}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onEditSection(
-                                  section._id,
-                                  section.title || "",
-                                  section.duration
-                                );
-                              }}
-                            >
-                              <Pencil className="size-3" />
-                            </Button>
-                            <Button
-                              size="icon-xxs"
-                              variant={"destructive"}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onDeleteSection(section._id);
-                              }}
-                            >
-                              <Trash2 className="size-3 text-destructive" />
-                            </Button>
-                          </>
+                          <Button
+                            size="icon-xxs"
+                            variant={"destructive"}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onDeleteSection(section._id);
+                            }}
+                          >
+                            <Trash2 className="size-3 text-destructive" />
+                          </Button>
                         )}
                       </div>
                     </motion.div>

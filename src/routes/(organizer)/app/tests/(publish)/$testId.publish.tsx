@@ -94,16 +94,34 @@ function PublishTestPage() {
     errors.push("Add at least one question before publishing");
   }
 
-  // Check schedule conflict
-  if (hasSchedule && scheduledStart && scheduledEnd && totalSectionDuration > 0) {
+  // Validation for section-based duration mode
+  if (test?.useSectionDurations && sections && sections.length > 0) {
+    // Check that all sections have durations set
+    const sectionsWithoutDuration = sections.filter((s) => !s.duration || s.duration <= 0);
+    if (sectionsWithoutDuration.length > 0) {
+      errors.push(
+        `All sections must have a duration set. ${sectionsWithoutDuration.length} section${sectionsWithoutDuration.length > 1 ? 's' : ''} ${sectionsWithoutDuration.length > 1 ? 'are' : 'is'} missing duration. Please set durations in Questions page.`
+      );
+    }
+  }
+
+  // Check schedule conflict only when using section-based durations
+  if (test?.useSectionDurations && hasSchedule && scheduledStart && scheduledEnd && totalSectionDuration > 0) {
     const testWindowMinutes = Math.floor(
       (scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60)
     );
     if (totalSectionDuration > testWindowMinutes) {
       errors.push(
-        `Your section durations (${totalSectionDuration} min) are longer than your test schedule (${testWindowMinutes} min). Please fix this in Questions or Access settings.`
+        `Section durations (${totalSectionDuration} min) exceed availability window (${testWindowMinutes} min). Please adjust section durations or extend the availability window in Access settings.`
       );
     }
+  }
+
+  // Validation for schedule-based duration mode
+  if (!test?.useSectionDurations && !hasSchedule) {
+    errors.push(
+      "Please set a schedule in Access settings. The schedule determines how long participants have to complete the test."
+    );
   }
 
   if (accessType === "private" && participantCount === 0) {
@@ -213,54 +231,106 @@ function PublishTestPage() {
 
             <Separator />
 
-            {/* Duration */}
-            {totalSectionDuration > 0 && (
-              <div className="flex items-start gap-3">
-                <Clock className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium">Duration</p>
-                  <p className="text-sm text-muted-foreground">{totalSectionDuration} minutes total</p>
-                </div>
-              </div>
-            )}
+            {/* Schedule & Duration - Display varies based on useSectionDurations */}
+            {test?.useSectionDurations ? (
+              // Mode 1: Section-based durations - show duration and schedule separately
+              <>
+                {totalSectionDuration > 0 && (
+                  <>
+                    <div className="flex items-start gap-3">
+                      <Clock className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium">Test Duration</p>
+                        <p className="text-sm text-muted-foreground">{totalSectionDuration} minutes total</p>
+                      </div>
+                      <Link
+                        to="/app/tests/$testId/questions"
+                        params={{ testId }}
+                        className="text-sm text-primary hover:underline shrink-0"
+                      >
+                        Edit
+                      </Link>
+                    </div>
+                    <Separator />
+                  </>
+                )}
 
-            {totalSectionDuration > 0 && <Separator />}
-
-            {/* Schedule */}
-            {hasSchedule && scheduledStart && scheduledEnd ? (
-              <div className="flex items-start gap-3">
-                <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium">Schedule</p>
-                  <p className="text-sm text-muted-foreground">
-                    {format(scheduledStart, "MMM d, yyyy 'at' h:mm a")}
-                    <br />
-                    to {format(scheduledEnd, "MMM d, yyyy 'at' h:mm a")}
-                  </p>
-                </div>
-                <Link
-                  to="/app/tests/$testId/access"
-                  params={{ testId }}
-                  className="text-sm text-primary hover:underline shrink-0"
-                >
-                  Edit
-                </Link>
-              </div>
+                {hasSchedule && scheduledStart && scheduledEnd ? (
+                  <div className="flex items-start gap-3">
+                    <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium">Availability Window</p>
+                      <p className="text-sm text-muted-foreground">
+                        {format(scheduledStart, "MMM d, yyyy 'at' h:mm a")}
+                        <br />
+                        to {format(scheduledEnd, "MMM d, yyyy 'at' h:mm a")}
+                      </p>
+                    </div>
+                    <Link
+                      to="/app/tests/$testId/access"
+                      params={{ testId }}
+                      className="text-sm text-primary hover:underline shrink-0"
+                    >
+                      Edit
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="flex items-start gap-3">
+                    <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium">Availability Window</p>
+                      <p className="text-sm text-muted-foreground">No window set - available immediately</p>
+                    </div>
+                    <Link
+                      to="/app/tests/$testId/access"
+                      params={{ testId }}
+                      className="text-sm text-primary hover:underline shrink-0"
+                    >
+                      Add
+                    </Link>
+                  </div>
+                )}
+              </>
             ) : (
-              <div className="flex items-start gap-3">
-                <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium">Schedule</p>
-                  <p className="text-sm text-muted-foreground">No schedule set - starts immediately</p>
-                </div>
-                <Link
-                  to="/app/tests/$testId/access"
-                  params={{ testId }}
-                  className="text-sm text-primary hover:underline shrink-0"
-                >
-                  Add
-                </Link>
-              </div>
+              // Mode 2: Schedule-based duration - merged display
+              <>
+                {hasSchedule && scheduledStart && scheduledEnd ? (
+                  <div className="flex items-start gap-3">
+                    <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium">Schedule</p>
+                      <p className="text-sm text-muted-foreground">
+                        {format(scheduledStart, "MMM d, yyyy 'at' h:mm a")} to {format(scheduledEnd, "MMM d, yyyy 'at' h:mm a")}
+                      </p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        Test duration: {Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))} minutes
+                      </p>
+                    </div>
+                    <Link
+                      to="/app/tests/$testId/access"
+                      params={{ testId }}
+                      className="text-sm text-primary hover:underline shrink-0"
+                    >
+                      Edit
+                    </Link>
+                  </div>
+                ) : (
+                  <div className="flex items-start gap-3">
+                    <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium">Schedule</p>
+                      <p className="text-sm text-muted-foreground">No schedule set - starts immediately</p>
+                    </div>
+                    <Link
+                      to="/app/tests/$testId/access"
+                      params={{ testId }}
+                      className="text-sm text-primary hover:underline shrink-0"
+                    >
+                      Add
+                    </Link>
+                  </div>
+                )}
+              </>
             )}
 
             <Separator />

@@ -7,7 +7,7 @@ import type { Id } from "@convex/_generated/dataModel";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
-import { AlertCircle, FileQuestion } from "lucide-react";
+import { AlertCircle, FileQuestion, Pencil, Clock } from "lucide-react";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import DialogAddQuestion from "@/components/shared/dialog-add-question";
@@ -86,6 +86,8 @@ export default function QuestionsPage() {
   const [editingSectionId, setEditingSectionId] =
     useState<Id<"testSection"> | null>(null);
   const [editingSectionTitle, setEditingSectionTitle] = useState("");
+  const [editingDurationSectionId, setEditingDurationSectionId] =
+    useState<Id<"testSection"> | null>(null);
   const [editingSectionDuration, setEditingSectionDuration] = useState<number | undefined>(undefined);
   const [isReorderingMode, setIsReorderingMode] = useState(false);
 
@@ -134,26 +136,59 @@ export default function QuestionsPage() {
   ) => {
     setEditingSectionId(sectionId);
     setEditingSectionTitle(currentTitle);
+  };
+
+  const handleEditSectionDuration = (
+    sectionId: Id<"testSection">,
+    currentDuration?: number
+  ) => {
+    setEditingDurationSectionId(sectionId);
     setEditingSectionDuration(currentDuration);
   };
 
-  const handleSaveSection = async () => {
+  const handleSaveSectionTitle = async () => {
     if (!editingSectionId) return;
+
+    const section = sections?.find((s) => s._id === editingSectionId);
+    if (!section) return;
 
     try {
       await updateSection({
         sectionId: editingSectionId,
         data: {
           title: editingSectionTitle,
-          duration: editingSectionDuration
+          duration: section.duration,
         },
       });
-      toast.success("Section updated successfully");
+      toast.success("Section title updated successfully");
       setEditingSectionId(null);
       setEditingSectionTitle("");
+    } catch (error) {
+      const errorMessage = getErrorMessage(error, "Failed to update section title");
+      toast.error(errorMessage);
+      console.error(error);
+    }
+  };
+
+  const handleSaveSectionDuration = async () => {
+    if (!editingDurationSectionId) return;
+
+    const section = sections?.find((s) => s._id === editingDurationSectionId);
+    if (!section) return;
+
+    try {
+      await updateSection({
+        sectionId: editingDurationSectionId,
+        data: {
+          title: section.title || "",
+          duration: editingSectionDuration,
+        },
+      });
+      toast.success("Section duration updated successfully");
+      setEditingDurationSectionId(null);
       setEditingSectionDuration(undefined);
     } catch (error) {
-      const errorMessage = getErrorMessage(error, "Failed to update section");
+      const errorMessage = getErrorMessage(error, "Failed to update section duration");
       toast.error(errorMessage);
       console.error(error);
     }
@@ -278,17 +313,61 @@ export default function QuestionsPage() {
       )}
 
       <div className="flex flex-row justify-between">
-        <SectionDropdown
-          sections={sections}
-          selectedSectionId={selectedSectionId}
-          isReorderingMode={isReorderingMode}
-          onAddSection={handleAddSection}
-          onEditSection={handleEditSection}
-          onDeleteSection={setSelectedSectionToDelete}
-          onMoveSectionUp={handleMoveSectionUp}
-          onMoveSectionDown={handleMoveSectionDown}
-          onToggleReorderMode={() => setIsReorderingMode(!isReorderingMode)}
-        />
+        <div className="flex flex-row gap-2">
+          <SectionDropdown
+            sections={sections}
+            selectedSectionId={selectedSectionId}
+            isReorderingMode={isReorderingMode}
+            onAddSection={handleAddSection}
+            onEditSection={handleEditSection}
+            onDeleteSection={setSelectedSectionToDelete}
+            onMoveSectionUp={handleMoveSectionUp}
+            onMoveSectionDown={handleMoveSectionDown}
+            onToggleReorderMode={() => setIsReorderingMode(!isReorderingMode)}
+          />
+          {sections.length > 1 && selectedSectionId && (
+            <>
+              <Button
+                rounded={false}
+                variant="secondary"
+                size="icon"
+                onClick={() => {
+                  const currentSection = sections.find((s) => s._id === selectedSectionId);
+                  if (currentSection) {
+                    handleEditSection(
+                      currentSection._id,
+                      currentSection.title || ""
+                    );
+                  }
+                }}
+                disabled={isReorderingMode}
+              >
+                <Pencil />
+              </Button>
+              {test?.useSectionDurations && (
+                <Button
+                  rounded={false}
+                  variant="secondary"
+                  onClick={() => {
+                    const currentSection = sections.find((s) => s._id === selectedSectionId);
+                    if (currentSection) {
+                      handleEditSectionDuration(
+                        currentSection._id,
+                        currentSection.duration
+                      );
+                    }
+                  }}
+                  disabled={isReorderingMode}
+                >
+                  <Clock className="size-4" />
+                  {sections.find((s) => s._id === selectedSectionId)?.duration
+                    ? `${sections.find((s) => s._id === selectedSectionId)?.duration} Min`
+                    : "Set Duration"}
+                </Button>
+              )}
+            </>
+          )}
+        </div>
 
         <div className="flex flex-row gap-2 flex-1 justify-end">
           <Input placeholder="Search" className="max-w-3xs"></Input>
@@ -388,13 +467,18 @@ export default function QuestionsPage() {
       <ManagementDialogs
         editingSectionId={editingSectionId}
         editingSectionTitle={editingSectionTitle}
-        editingSectionDuration={editingSectionDuration}
         onEditingSectionTitleChange={setEditingSectionTitle}
-        onEditingSectionDurationChange={setEditingSectionDuration}
-        onSaveSection={handleSaveSection}
-        onCancelEditSection={() => {
+        onSaveSectionTitle={handleSaveSectionTitle}
+        onCancelEditSectionTitle={() => {
           setEditingSectionId(null);
           setEditingSectionTitle("");
+        }}
+        editingDurationSectionId={editingDurationSectionId}
+        editingSectionDuration={editingSectionDuration}
+        onEditingSectionDurationChange={setEditingSectionDuration}
+        onSaveSectionDuration={handleSaveSectionDuration}
+        onCancelEditSectionDuration={() => {
+          setEditingDurationSectionId(null);
           setEditingSectionDuration(undefined);
         }}
         test={test}

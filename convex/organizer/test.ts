@@ -220,6 +220,44 @@ export const updateTest = mutation({
   },
 });
 
+/**
+ * Toggle duration mode between schedule-based and section-based
+ */
+export const toggleUseSectionDurations = mutation({
+  args: {
+    testId: v.id("test"),
+    useSectionDurations: v.boolean(),
+  },
+  handler: async (ctx, args) => {
+    const { isOwner, test } = await checkTestOwnership(ctx, args.testId);
+    if (!isOwner || !test) {
+      throw new ConvexError({ message: "You are not allowed to update this test" });
+    }
+
+    // When turning OFF section durations, clear all section duration values
+    if (!args.useSectionDurations) {
+      const sections = await ctx.db
+        .query("testSection")
+        .withIndex("by_test_id", (q) => q.eq("testId", args.testId))
+        .filter((q) => q.lte(q.field("deletedAt"), 0))
+        .collect();
+
+      // Clear duration for all sections
+      await Promise.all(
+        sections.map((section) =>
+          ctx.db.patch(section._id, { duration: undefined })
+        )
+      );
+    }
+
+    await ctx.db.patch(args.testId, {
+      useSectionDurations: args.useSectionDurations,
+    });
+
+    return { success: true };
+  },
+});
+
 export const duplicateTest = mutation({
   args: {
     testId: v.id("test"),
@@ -384,13 +422,58 @@ export const publishTest = mutation({
 
     const now = Date.now();
 
-    // IMPORTANT: First check if test already has a schedule set (via access settings path)
-    // This handles the case where user sets schedule in settings, then clicks publish
-    if (test.scheduledStartAt && test.scheduledEndAt && !scheduledStartAt && !scheduledEndAt) {
-      const existingValidation = await validateSectionDurationsAgainstTestWindow(ctx, testId);
-      if (!existingValidation.valid) {
+    // Get all sections for validation
+    const allSections = await ctx.db
+      .query("testSection")
+      .withIndex("by_test_id", (q) => q.eq("testId", testId))
+      .filter((q) => q.lte(q.field("deletedAt"), 0))
+      .collect();
+
+    // Validation for section-based duration mode
+    if (test.useSectionDurations) {
+      // Check that all sections have durations set
+      const sectionsWithoutDuration = allSections.filter((s) => !s.duration || s.duration <= 0);
+      if (sectionsWithoutDuration.length > 0) {
         throw new ConvexError({
-          message: `Cannot publish test:\n\nTotal section duration: ${existingValidation.totalSectionDuration} min\nTest window: ${existingValidation.testWindowMinutes} min\n\nPlease adjust section durations or extend the test schedule.`
+          message: `All sections must have a duration when using section-based durations. ${sectionsWithoutDuration.length} section(s) missing duration. Please set durations in Questions page.`
+        });
+      }
+
+      // IMPORTANT: First check if test already has a schedule set (via access settings path)
+      // This handles the case where user sets schedule in settings, then clicks publish
+      if (test.scheduledStartAt && test.scheduledEndAt && !scheduledStartAt && !scheduledEndAt) {
+        const existingValidation = await validateSectionDurationsAgainstTestWindow(ctx, testId);
+        if (!existingValidation.valid) {
+          throw new ConvexError({
+            message: `Cannot publish test:\n\nTotal section duration: ${existingValidation.totalSectionDuration} min\nAvailability window: ${existingValidation.testWindowMinutes} min\n\nPlease adjust section durations or extend the availability window.`
+          });
+        }
+      }
+
+      // Validate that section durations fit within test schedule window (if both exist)
+      // This handles the publish dialog path where schedule is set inline
+      if (scheduledEndAt) {
+        // Temporarily calculate what the test window would be
+        const effectiveStartTime = startOption === "now" ? now : scheduledStartAt!;
+        const tempTestWindowMinutes = Math.floor((scheduledEndAt - effectiveStartTime) / (1000 * 60));
+
+        const totalSectionDuration = allSections.reduce((sum, s) => sum + (s.duration || 0), 0);
+
+        if (totalSectionDuration > 0 && totalSectionDuration > tempTestWindowMinutes) {
+          throw new ConvexError({
+            message: `Cannot publish test:\n\nTotal section duration: ${totalSectionDuration} min\nAvailability window: ${tempTestWindowMinutes} min\n\nPlease adjust section durations or extend the availability window.`
+          });
+        }
+      }
+    } else {
+      // Validation for schedule-based duration mode
+      // Schedule is required when not using section durations
+      const hasExistingSchedule = test.scheduledStartAt && test.scheduledEndAt;
+      const hasNewSchedule = scheduledStartAt && scheduledEndAt;
+
+      if (!hasExistingSchedule && !hasNewSchedule) {
+        throw new ConvexError({
+          message: "Schedule is required when not using section-based durations. The schedule determines how long participants have to complete the test. Please set a schedule in Access settings."
         });
       }
     }
@@ -411,29 +494,6 @@ export const publishTest = mutation({
 
     if (scheduledStartAt && scheduledEndAt && scheduledEndAt <= scheduledStartAt) {
       throw new ConvexError({ message: "End time must be after start time" });
-    }
-
-    // Validate that section durations fit within test schedule window (if both exist)
-    // This handles the publish dialog path where schedule is set inline
-    if (scheduledEndAt) {
-      // Temporarily calculate what the test window would be
-      const effectiveStartTime = startOption === "now" ? now : scheduledStartAt!;
-      const tempTestWindowMinutes = Math.floor((scheduledEndAt - effectiveStartTime) / (1000 * 60));
-
-      // Get all sections to check their durations
-      const allSections = await ctx.db
-        .query("testSection")
-        .withIndex("by_test_id", (q) => q.eq("testId", testId))
-        .filter((q) => q.lte(q.field("deletedAt"), 0))
-        .collect();
-
-      const totalSectionDuration = allSections.reduce((sum, s) => sum + (s.duration || 0), 0);
-
-      if (totalSectionDuration > 0 && totalSectionDuration > tempTestWindowMinutes) {
-        throw new ConvexError({
-          message: `Cannot publish test:\n\nTotal section duration: ${totalSectionDuration} min\nTest window: ${tempTestWindowMinutes} min\n\nPlease adjust section durations or extend the test schedule.`
-        });
-      }
     }
 
     // Cancel existing scheduled jobs if they exist (for rescheduling)

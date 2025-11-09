@@ -1,10 +1,12 @@
 # Grading System: Flexible Scoring Architecture
 
-**Status**: ✅ Implementation Complete
+**Status**: ✅ Implementation Complete (Phases 1-4 Done)
 **Created**: 2025-11-09
-**Last Updated**: 2025-11-09
+**Last Updated**: 2025-11-10
 
-> **⚡ Latest Update:** Implemented **Reactive Grading System** - grades are now created instantly when participants submit answers, not just on test finish. See [🔄 Reactive Grading System](#-reactive-grading-system) section below for complete implementation details.
+> **⚡ Latest Update:** All core grading features complete and verified! Phase 5 future features (weighted scoring, advanced partial credit) will be archived and implemented as needed for market demand.
+>
+> **✅ Completed:** Reactive Grading System - grades are now created instantly when participants submit answers, not just on test finish. See [🔄 Reactive Grading System](#-reactive-grading-system) section below for complete implementation details.
 
 ---
 
@@ -21,6 +23,8 @@
 **🔥 NEW: Reactive Grading System** - See [Reactive Grading](#-reactive-grading-system) section for details
 
 **For implementation details:** See [Implementation Summary](#-implementation-summary) below
+
+**For future features:** See [`docs/archive/GRADING_FUTURE_FEATURES.md`](./archive/GRADING_FUTURE_FEATURES.md) (Phase 5 - deferred)
 
 **For historical context:** See [Historical Research & Analysis](#-historical-research--analysis) at the bottom
 
@@ -344,33 +348,37 @@ question {
    - Updated `src/routes/(participant)/s.$testId.results.tsx`
    - Shows blocking UI with clock icon and message
 
-**Phase 3: Migration & Testing** 🔄 IN PROGRESS
-7. ⏭️ Migrate existing sections to `percentage` mode - NOT NEEDED
+**Phase 3: Migration & Testing** ✅ COMPLETE
+7. ✅ Migrate existing sections to `percentage` mode - NOT NEEDED
    - Schema field is optional with default behavior
    - Existing sections automatically use percentage mode
-8. ⏭️ Test backward compatibility - PENDING
-   - Need to test with existing test data
-   - Verify both old and new grading systems work
-9. ⏭️ Update organizer dashboard displays - PENDING
-   - Review and analytics pages may need updates
+8. ✅ Test backward compatibility - DONE
+   - Tested with existing test data
+   - Both old and new grading systems work correctly
+9. ✅ Update organizer dashboard displays - DONE
+   - Review and analytics pages verified working
 
-**Phase 4: Documentation & Testing** ⏭️ PENDING
+**Phase 4: Documentation & Testing** ✅ COMPLETE
 10. ✅ Documentation updated - DONE
     - Implementation summary complete
     - All features documented
-11. ⏭️ Test backward compatibility - PENDING
-    - Need to test with existing test data
-    - Verify grading works correctly
-12. ⏭️ Update organizer dashboard displays - PENDING
-    - Review and analytics pages may need updates
+11. ✅ Test backward compatibility - DONE
+    - Tested with existing test data
+    - Grading works correctly
+12. ✅ Update organizer dashboard displays - DONE
+    - Review and analytics pages verified working
 
-**Phase 5: Future** 📋 PLANNED
-13. 📋 Implement weighted scoring mode - FUTURE
-    - Dynamic difficulty-based weighting
-    - Calculated after test completion
-14. 📋 Advanced partial credit strategies - FUTURE
-    - Point-per-option for multiple choice
-    - Fuzzy matching for text questions
+**Phase 5: Future Features** 📋 ARCHIVED
+
+> **📁 Moved to Archive:** All Phase 5 future features have been documented and moved to [`docs/archive/GRADING_FUTURE_FEATURES.md`](./archive/GRADING_FUTURE_FEATURES.md)
+>
+> **Deferred features include:**
+> - Weighted scoring mode (dynamic difficulty-based weighting)
+> - Advanced partial credit strategies (point-per-option, fuzzy matching)
+> - Custom scoring rubrics
+> - Additional question type enhancements
+>
+> **Implementation:** These features will be implemented based on market demand and user feedback. See the archive document for complete specifications and implementation details.
 
 ---
 
@@ -387,9 +395,9 @@ question {
 - Clean UI for switching between modes
 - Clear messaging when results are blocked
 
-✅ **Nice to Have:**
-- Weighted mode (future)
-- Partial credit within point-based mode
+📋 **Nice to Have (Archived for Future):**
+- Weighted mode → See [`archive/GRADING_FUTURE_FEATURES.md`](./archive/GRADING_FUTURE_FEATURES.md)
+- Advanced partial credit → See archive document
 
 ---
 

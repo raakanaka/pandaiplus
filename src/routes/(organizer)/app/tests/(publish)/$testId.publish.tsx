@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
 import { useState } from "react";
 import { format } from "date-fns";
+import { ChevronDown, ChevronRight } from "lucide-react";
 
 export const Route = createFileRoute("/(organizer)/app/tests/(publish)/$testId/publish")({
   component: PublishTestPage,
@@ -40,6 +41,7 @@ function PublishTestPage() {
   const { testId } = Route.useParams();
   const navigate = useNavigate();
   const [isPublishing, setIsPublishing] = useState(false);
+  const [showSectionBreakdown, setShowSectionBreakdown] = useState(false);
 
   // Fetch test data
   const test = useQuery(api.organizer.test.getTestById, {
@@ -239,9 +241,46 @@ function PublishTestPage() {
                   <>
                     <div className="flex items-start gap-3">
                       <Clock className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium">Test Duration</p>
-                        <p className="text-sm text-muted-foreground">{totalSectionDuration} minutes total</p>
+                      <div className="flex-1 min-w-0 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <p className="text-sm font-medium">Test Duration</p>
+                          {sections && sections.length > 1 && (
+                            <button
+                              type="button"
+                              onClick={() => setShowSectionBreakdown(!showSectionBreakdown)}
+                              className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
+                            >
+                              {showSectionBreakdown ? (
+                                <>
+                                  <ChevronDown className="h-3 w-3" />
+                                  Hide breakdown
+                                </>
+                              ) : (
+                                <>
+                                  <ChevronRight className="h-3 w-3" />
+                                  Show breakdown
+                                </>
+                              )}
+                            </button>
+                          )}
+                        </div>
+                        <p className="text-sm text-muted-foreground font-medium">{totalSectionDuration} minutes total</p>
+
+                        {/* Section breakdown */}
+                        {showSectionBreakdown && sections && sections.length > 1 && (
+                          <div className="mt-3 space-y-2 pl-3 border-l-2 border-muted">
+                            {sections.map((section, index) => (
+                              <div key={section._id} className="flex items-center justify-between text-xs">
+                                <span className="text-muted-foreground">
+                                  Section {index + 1}: {section.title || "Untitled"}
+                                </span>
+                                <span className="text-muted-foreground font-medium">
+                                  {section.duration || 0} min
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                       <Link
                         to="/app/tests/$testId/questions"
@@ -258,13 +297,35 @@ function PublishTestPage() {
                 {hasSchedule && scheduledStart && scheduledEnd ? (
                   <div className="flex items-start gap-3">
                     <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                    <div className="flex-1 min-w-0">
+                    <div className="flex-1 min-w-0 space-y-2">
                       <p className="text-sm font-medium">Availability Window</p>
                       <p className="text-sm text-muted-foreground">
                         {format(scheduledStart, "MMM d, yyyy 'at' h:mm a")}
                         <br />
                         to {format(scheduledEnd, "MMM d, yyyy 'at' h:mm a")}
                       </p>
+                      {totalSectionDuration > 0 && (
+                        <div className="flex items-center gap-2 pt-1">
+                          <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${
+                                totalSectionDuration > Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))
+                                  ? "bg-destructive"
+                                  : "bg-primary"
+                              }`}
+                              style={{
+                                width: `${Math.min(
+                                  100,
+                                  (totalSectionDuration / Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))) * 100
+                                )}%`,
+                              }}
+                            />
+                          </div>
+                          <span className="text-xs text-muted-foreground whitespace-nowrap">
+                            {Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))} min window
+                          </span>
+                        </div>
+                      )}
                     </div>
                     <Link
                       to="/app/tests/$testId/access"

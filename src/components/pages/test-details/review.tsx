@@ -415,14 +415,18 @@ export default function ReviewPage() {
                       )}
 
                     {/* Auto-graded indicator */}
-                    {currentQuestion.answer.isCorrect !== undefined && (
+                    {currentQuestion.grade?.autoScore !== undefined && (
                       <div className="mt-3 pt-3 border-t">
                         <Badge
                           variant={
-                            currentQuestion.answer.isCorrect ? "success" : "destructive"
+                            currentQuestion.grade.finalScore === currentQuestion.grade.maxScore
+                              ? "success"
+                              : "destructive"
                           }
                         >
-                          {currentQuestion.answer.isCorrect ? "Correct" : "Incorrect"}
+                          {currentQuestion.grade.finalScore === currentQuestion.grade.maxScore
+                            ? "Correct"
+                            : "Incorrect"}
                         </Badge>
                       </div>
                     )}

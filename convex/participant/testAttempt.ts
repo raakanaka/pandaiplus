@@ -1,7 +1,7 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "../_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { calculateAutoScore, calculateIsCorrect } from "../common/autoGrading";
+import { internal } from "../_generated/api";
 
 export const start = mutation({
   args: {
@@ -255,21 +255,9 @@ export const finish = mutation({
       finishedAt: Date.now(),
     });
 
-    // Automatically calculate scores for completed attempts
+    // Fill in any missing grades as a safety net
+    // Most grades should already exist due to reactive grading
     try {
-      // Get the test section to know scoring mode
-      const testSection = await ctx.db.get(testAttempt.testSectionId);
-      if (!testSection) {
-        throw new ConvexError({ message: "Test section not found" });
-      }
-
-      // Get all questions for this test section
-      const questions = await ctx.db
-        .query("question")
-        .withIndex("by_reference_id", (q) => q.eq("referenceId", testAttempt.testSectionId))
-        .filter((q) => q.lte(q.field("deletedAt"), 0))
-        .collect();
-
       // Get all answers for this test attempt
       const answers = await ctx.db
         .query("testAttemptAnswer")
@@ -277,62 +265,28 @@ export const finish = mutation({
         .filter((q) => q.lte(q.field("deletedAt"), 0))
         .collect();
 
-      // Calculate score for each question and create grade records
-      for (const question of questions) {
-        const answer = answers.find(a => a.questionId === question._id);
-        if (!answer) continue;
-
-        // Calculate auto-score using new scoring logic
-        const { autoScore, maxScore, needsReview } = calculateAutoScore(
-          question,
-          answer,
-          testSection
-        );
-
-        // Also calculate isCorrect for backward compatibility (will be removed later)
-        const isCorrect = calculateIsCorrect(question, answer);
-
-        // Update the answer with correctness (for backward compatibility)
-        await ctx.db.patch(answer._id, {
-          isCorrect,
-        });
-
-        // Check if grade record already exists
+      // Check each answer and trigger grading if missing
+      for (const answer of answers) {
         const existingGrade = await ctx.db
           .query("questionGrade")
           .withIndex("by_answer", (q) => q.eq("testAttemptAnswerId", answer._id))
           .filter((q) => q.lte(q.field("deletedAt"), 0))
           .first();
 
-        // Create or update grade record
-        const gradeData = {
-          questionId: question._id,
-          participantId: testAttempt.participantId,
-          testAttemptId: answer.testAttemptId,
-          testAttemptAnswerId: answer._id,
-          testId: answer.testId,
-          autoScore,
-          manualScore: needsReview ? null : undefined, // Null for questions needing review
-          finalScore: autoScore ?? 0, // Use autoScore unless manual score is provided
-          maxScore,
-          needsReview,
-          isOverridden: false,
-          gradedAt: Date.now(),
-        };
-
-        if (existingGrade) {
-          // Update existing grade (only if not manually overridden)
-          if (!existingGrade.isOverridden) {
-            await ctx.db.patch(existingGrade._id, gradeData);
-          }
-        } else {
-          // Create new grade record
-          await ctx.db.insert("questionGrade", gradeData);
+        // Only create grade if it doesn't exist (safety net for edge cases)
+        if (!existingGrade) {
+          await ctx.scheduler.runAfter(
+            0,
+            internal.common.grading.recalculateGrade,
+            {
+              testAttemptAnswerId: answer._id,
+            }
+          );
         }
       }
     } catch (error) {
       // Log error but don't fail the finish operation
-      console.error("Failed to calculate scores:", error);
+      console.error("Failed to fill in missing grades:", error);
     }
 
     return args.id;

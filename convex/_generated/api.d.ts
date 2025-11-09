@@ -11,6 +11,7 @@
 import type * as auth from "../auth.js";
 import type * as common_autoGrading from "../common/autoGrading.js";
 import type * as common_email from "../common/email.js";
+import type * as common_grading from "../common/grading.js";
 import type * as common_permissions from "../common/permissions.js";
 import type * as common_storage from "../common/storage.js";
 import type * as http from "../http.js";
@@ -68,6 +69,7 @@ declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   "common/autoGrading": typeof common_autoGrading;
   "common/email": typeof common_email;
+  "common/grading": typeof common_grading;
   "common/permissions": typeof common_permissions;
   "common/storage": typeof common_storage;
   http: typeof http;

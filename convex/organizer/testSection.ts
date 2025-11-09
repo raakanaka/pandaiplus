@@ -120,18 +120,35 @@ export const update = mutation({
     }),
   },
   handler: async (ctx, args) => {
+    // Get the section first (needed for validation)
+    const section = await ctx.db.get(args.sectionId);
+    if (!section) {
+      throw new ConvexError({ message: "Section not found" });
+    }
+
+    // Block scoring mode changes if test has any attempts (active or completed)
+    if (args.data.scoringMode !== undefined && args.data.scoringMode !== section.scoringMode) {
+      // Check if there are any test attempts for this test
+      const existingAttempts = await ctx.db
+        .query("testAttempt")
+        .withIndex("by_test", (q) => q.eq("testId", section.testId))
+        .filter((q) => q.lte(q.field("deletedAt"), 0))
+        .first();
+
+      if (existingAttempts) {
+        throw new ConvexError({
+          message: "Cannot change scoring mode while test has active or completed attempts. This ensures all participants are graded consistently."
+        });
+      }
+    }
+
     // Validate duration if provided
     if (args.data.duration !== undefined) {
       if (args.data.duration < 0) {
         throw new ConvexError({ message: "Duration must be a positive number" });
       }
 
-      // Get the section and test to validate against test window
-      const section = await ctx.db.get(args.sectionId);
-      if (!section) {
-        throw new ConvexError({ message: "Section not found" });
-      }
-
+      // Get the test to validate against test window
       const test = await ctx.db.get(section.testId);
       if (!test) {
         throw new ConvexError({ message: "Test not found" });

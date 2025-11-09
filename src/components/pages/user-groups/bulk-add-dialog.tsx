@@ -7,7 +7,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Plus, Mail } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useState, memo } from "react";
 import type { EmailValidation } from "./types";
 import { EmailInputArea } from "./email-input-area";

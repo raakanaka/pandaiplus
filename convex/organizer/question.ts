@@ -3,6 +3,7 @@ import { mutation, query, type QueryCtx } from "../_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { nanoid } from "nanoid";
 import { type Id } from "../_generated/dataModel";
+import { internal } from "../_generated/api";
 
 export const create = mutation({
   args: {
@@ -282,13 +283,55 @@ export const update = mutation({
         )
       ),
     }),
+    forceRegrade: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    const isOwner = await checkQuestionOwnership(ctx, args.id);
+    const {isOwner} = await checkQuestionOwnership(ctx, args.id);
     if (!isOwner) {
       throw new ConvexError({ message: "Unauthorized" });
     }
+
+    // Check if options are being changed (correct answers, etc.)
+    const isChangingOptions = args.data.options !== undefined;
+
+    if (isChangingOptions && !args.forceRegrade) {
+      // Check if there are existing grades that will be affected
+      const existingGrades = await ctx.db
+        .query("questionGrade")
+        .withIndex("by_question", (q) => q.eq("questionId", args.id))
+        .filter((q) => q.lte(q.field("deletedAt"), 0))
+        .first();
+
+      if (existingGrades) {
+        // Count all affected grades
+        const allGrades = await ctx.db
+          .query("questionGrade")
+          .withIndex("by_question", (q) => q.eq("questionId", args.id))
+          .filter((q) => q.lte(q.field("deletedAt"), 0))
+          .collect();
+
+        throw new ConvexError({
+          message: `REGRADE_REQUIRED`,
+          data: {
+            affectedGradesCount: allGrades.length,
+          },
+        });
+      }
+    }
+
+    // Update the question
     await ctx.db.patch(args.id, args.data);
+
+    // Trigger regrading if forceRegrade is true and options changed
+    if (isChangingOptions && args.forceRegrade) {
+      await ctx.scheduler.runAfter(
+        0,
+        internal.common.grading.regradeAllForQuestion,
+        {
+          questionId: args.id,
+        }
+      );
+    }
   },
 });
 
@@ -306,6 +349,27 @@ export const getById = query({
       return undefined;
     }
     return question;
+  },
+});
+
+export const getAffectedGradesCount = query({
+  args: {
+    questionId: v.id("question"),
+  },
+  handler: async (ctx, args) => {
+    const {isOwner} = await checkQuestionOwnership(ctx, args.questionId);
+    if (!isOwner) {
+      throw new ConvexError({ message: "Unauthorized" });
+    }
+
+    // Count existing grades for this question
+    const grades = await ctx.db
+      .query("questionGrade")
+      .withIndex("by_question", (q) => q.eq("questionId", args.questionId))
+      .filter((q) => q.lte(q.field("deletedAt"), 0))
+      .collect();
+
+    return grades.length;
   },
 });
 

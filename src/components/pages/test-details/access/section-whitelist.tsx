@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Mail, Users, Trash2, Plus, UserPlus } from "lucide-react";
+import { Mail, Users, Trash2, Plus } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";

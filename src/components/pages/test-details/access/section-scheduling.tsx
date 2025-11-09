@@ -44,7 +44,6 @@ export function SchedulingSection({
     handleSubmit,
     reset,
     watch,
-    setValue,
     formState: { isDirty, isValid },
   } = useForm<SchedulingFormValues>({
     defaultValues: {

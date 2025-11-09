@@ -282,12 +282,12 @@ export default function QuestionsPage() {
           sections={sections}
           selectedSectionId={selectedSectionId}
           isReorderingMode={isReorderingMode}
-          onAddSection={isTestFinished ? undefined : handleAddSection}
-          onEditSection={isTestFinished ? undefined : handleEditSection}
-          onDeleteSection={isTestFinished ? undefined : setSelectedSectionToDelete}
-          onMoveSectionUp={isTestFinished ? undefined : handleMoveSectionUp}
-          onMoveSectionDown={isTestFinished ? undefined : handleMoveSectionDown}
-          onToggleReorderMode={isTestFinished ? undefined : () => setIsReorderingMode(!isReorderingMode)}
+          onAddSection={handleAddSection}
+          onEditSection={handleEditSection}
+          onDeleteSection={setSelectedSectionToDelete}
+          onMoveSectionUp={handleMoveSectionUp}
+          onMoveSectionDown={handleMoveSectionDown}
+          onToggleReorderMode={() => setIsReorderingMode(!isReorderingMode)}
         />
 
         <div className="flex flex-row gap-2 flex-1 justify-end">

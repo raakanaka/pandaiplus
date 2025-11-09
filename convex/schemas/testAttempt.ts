@@ -28,7 +28,6 @@ export const testAttemptAnswer = defineTable({
       name: v.string(),
     })
   ),
-  isCorrect: v.optional(v.boolean()),
   deletedAt: v.optional(v.number()),
 })
   .index("by_attempt_and_question", ["testAttemptId", "questionId"])

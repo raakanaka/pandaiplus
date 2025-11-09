@@ -1,4 +1,3 @@
-import { ConvexError } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 
 /**
@@ -88,14 +87,14 @@ export function calculateIsCorrect(
 
 /**
  * Calculate auto-graded score for a question
- * Returns null for questions that need manual review
+ * Returns undefined for questions that need manual review
  */
 export function calculateAutoScore(
   question: Doc<"question">,
   answer: Doc<"testAttemptAnswer">,
   section: Doc<"testSection">
 ): {
-  autoScore: number | null;
+  autoScore: number | undefined;
   maxScore: number;
   needsReview: boolean;
 } {
@@ -106,7 +105,7 @@ export function calculateAutoScore(
       : 1;
 
     return {
-      autoScore: null, // No auto-score for manual review questions
+      autoScore: undefined, // No auto-score for manual review questions
       maxScore,
       needsReview: true,
     };

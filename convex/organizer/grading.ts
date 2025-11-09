@@ -184,7 +184,7 @@ export const gradeAnswer = mutation({
       testAttemptAnswerId: args.testAttemptAnswerId,
       testId: answer.testId,
       manualScore: args.manualScore,
-      autoScore: answer.isCorrect ? maxScore : 0,
+      autoScore: existingGrade?.autoScore, // Preserve existing auto-score
       finalScore: args.manualScore, // Manual score overrides auto score
       maxScore,
       feedback: args.feedback,
@@ -221,13 +221,6 @@ export const getGradingProgress = query({
     if (!isOwner) {
       return null;
     }
-
-    // Get all attempts
-    const attempts = await ctx.db
-      .query("testAttempt")
-      .withIndex("by_test", (q) => q.eq("testId", args.testId))
-      .filter((q) => q.lte(q.field("deletedAt"), 0))
-      .collect();
 
     // Get all answers
     const answers = await ctx.db

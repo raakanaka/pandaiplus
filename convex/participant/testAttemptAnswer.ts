@@ -1,6 +1,8 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "../_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
+import { internal } from "../_generated/api";
+import { type Id } from "../_generated/dataModel";
 
 export const setAnswer = mutation({
   args: {
@@ -55,6 +57,11 @@ export const setAnswer = mutation({
       throw new ConvexError({ message: "Question not found" });
     }
 
+    // Validate question is not deleted
+    if (question.deletedAt && question.deletedAt > 0) {
+      throw new ConvexError({ message: "This question has been removed" });
+    }
+
     const existingAnswer = await ctx.db
       .query("testAttemptAnswer")
       .withIndex("by_attempt_and_question", (q) =>
@@ -64,13 +71,18 @@ export const setAnswer = mutation({
       )
       .first();
 
+    let answerId: Id<"testAttemptAnswer">;
+
     if (existingAnswer) {
+      // Update existing answer
       await ctx.db.patch(existingAnswer._id, {
         answerOptions: args.answerOptions,
         answerText: args.answerText,
       });
+      answerId = existingAnswer._id;
     } else {
-      await ctx.db.insert("testAttemptAnswer", {
+      // Create new answer
+      answerId = await ctx.db.insert("testAttemptAnswer", {
         testId: args.testId,
         testAttemptId: args.testAttemptId,
         questionId: args.questionId,
@@ -79,6 +91,13 @@ export const setAnswer = mutation({
         answerText: args.answerText,
       });
     }
+
+    // REACTIVE GRADING: Calculate grade immediately when answer is submitted/changed
+    await ctx.scheduler.runAfter(0, internal.common.grading.recalculateGrade, {
+      testAttemptAnswerId: answerId,
+    });
+
+    return { answerId };
   },
 });
 

@@ -298,34 +298,33 @@ export const getQuestionProgress = query({
       attemptToParticipant.set(attempt._id, attempt.participantId);
     }
 
-    // Get all answers for this test
-    const allAnswers = await ctx.db
-      .query("testAttemptAnswer")
-      .withIndex("by_test", (q) => q.eq("testId", args.testId))
+    // Get all grades for this test
+    const allGrades = await ctx.db
+      .query("questionGrade")
+      .withIndex("by_test_participant", (q) => q.eq("testId", args.testId))
       .filter((q) => q.lte(q.field("deletedAt"), 0))
       .collect();
 
     // Build answer map: participantId -> questionId -> answer status
     const answerMap = new Map<string, Map<string, "correct" | "wrong" | "unanswered">>();
 
-    for (const answer of allAnswers) {
-      const participantId = attemptToParticipant.get(answer.testAttemptId);
-      if (!participantId) continue;
+    for (const grade of allGrades) {
+      const participantId = grade.participantId;
 
       if (!answerMap.has(participantId)) {
         answerMap.set(participantId, new Map());
       }
       const participantAnswers = answerMap.get(participantId)!;
 
-      // Determine status based on isCorrect field
+      // Determine status based on grade score
       let status: "correct" | "wrong" | "unanswered" = "unanswered";
-      if (answer.isCorrect === true) {
+      if (grade.finalScore === grade.maxScore) {
         status = "correct";
-      } else if (answer.isCorrect === false) {
+      } else if (grade.finalScore !== undefined) {
         status = "wrong";
       }
 
-      participantAnswers.set(answer.questionId, status);
+      participantAnswers.set(grade.questionId, status);
     }
 
     // Build the grid data

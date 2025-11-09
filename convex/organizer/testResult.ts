@@ -1,5 +1,5 @@
-import { ConvexError, v } from "convex/values";
-import { query, mutation } from "../_generated/server";
+import { v } from "convex/values";
+import { query } from "../_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { checkTestOwnership } from "./test";
 import type { DataModel, Id } from "../_generated/dataModel";
@@ -92,93 +92,6 @@ export const getProgress = query({
   },
 });
 
-// Calculate and store score for a test attempt
-export const calculateAndStoreScore = mutation({
-  args: {
-    testAttemptId: v.id("testAttempt"),
-  },
-  async handler(ctx, args) {
-    const user = await getAuthUserId(ctx);
-    if (!user) {
-      throw new ConvexError({ message: "Unauthorized" });
-    }
-
-    const testAttempt = await ctx.db.get(args.testAttemptId);
-    if (!testAttempt) {
-      throw new ConvexError({ message: "Test attempt not found" });
-    }
-
-    // Check if user owns the test
-    const { isOwner } = await checkTestOwnership(ctx, testAttempt.testId);
-    if (!isOwner) {
-      throw new ConvexError({ message: "Unauthorized" });
-    }
-
-    // Get all questions for this test section
-    const questions = await ctx.db
-      .query("question")
-      .withIndex("by_reference_id", (q) => q.eq("referenceId", testAttempt.testSectionId))
-      .filter((q) => q.lte(q.field("deletedAt"), 0))
-      .collect();
-
-    // Get all answers for this test attempt
-    const answers = await ctx.db
-      .query("testAttemptAnswer")
-      .withIndex("by_attempt", (q) => q.eq("testAttemptId", args.testAttemptId))
-      .filter((q) => q.lte(q.field("deletedAt"), 0))
-      .collect();
-
-    let totalScore = 0;
-    let maxPossibleScore = 0;
-
-    // Calculate score for each question
-    for (const question of questions) {
-      const questionScore = question.pointValue || 1;
-      maxPossibleScore += questionScore;
-
-      const answer = answers.find(a => a.questionId === question._id);
-      if (!answer) continue;
-
-      let isCorrect = false;
-
-      // Handle different question types
-      if (question.type === "multiple-choice" || question.type === "yes-or-no") {
-        if (question.options && answer.answerOptions) {
-          // Get correct option IDs
-          const correctOptionIds = question.options
-            .filter(opt => opt.isCorrect)
-            .map(opt => opt.id);
-
-          // Check if answer matches exactly (for single-answer questions)
-          if (!question.allowMultipleAnswers) {
-            isCorrect = correctOptionIds.length === answer.answerOptions.length &&
-                       correctOptionIds.every(id => answer.answerOptions!.includes(id));
-          } else {
-            // For multiple-answer questions, require all correct answers selected
-            isCorrect = correctOptionIds.length === answer.answerOptions.length &&
-                       correctOptionIds.every(id => answer.answerOptions!.includes(id)) &&
-                       answer.answerOptions.every(id => correctOptionIds.includes(id));
-          }
-        }
-      }
-
-      // Update the answer with correctness
-      await ctx.db.patch(answer._id, {
-        isCorrect,
-      });
-
-      if (isCorrect) {
-        totalScore += questionScore;
-      }
-    }
-
-    return {
-      totalScore,
-      maxPossibleScore,
-      percentage: maxPossibleScore > 0 ? Math.round((totalScore / maxPossibleScore) * 100) : 0
-    };
-  },
-});
 
 // Get results with calculated scores for all participants
 export const getResultsWithScores = query({
@@ -263,29 +176,17 @@ export const getResultsWithScores = query({
           latestCompletedAt = attempt.finishedAt;
         }
 
-        // Get questions for this section
-        const questions = await ctx.db
-          .query("question")
-          .withIndex("by_reference_id", (q) => q.eq("referenceId", attempt.testSectionId))
+        // Get grades for this attempt
+        const grades = await ctx.db
+          .query("questionGrade")
+          .withIndex("by_test_attempt", (q) => q.eq("testAttemptId", attempt._id))
           .filter((q) => q.lte(q.field("deletedAt"), 0))
           .collect();
 
-        // Get answers for this attempt
-        const answers = await ctx.db
-          .query("testAttemptAnswer")
-          .withIndex("by_attempt", (q) => q.eq("testAttemptId", attempt._id))
-          .filter((q) => q.lte(q.field("deletedAt"), 0))
-          .collect();
-
-        // Calculate section score
-        for (const question of questions) {
-          const questionScore = question.pointValue || 1;
-          maxPossibleScore += questionScore;
-
-          const answer = answers.find(a => a.questionId === question._id);
-          if (answer && answer.isCorrect) {
-            totalScore += questionScore;
-          }
+        // Calculate section score from grades
+        for (const grade of grades) {
+          maxPossibleScore += grade.maxScore;
+          totalScore += grade.finalScore ?? 0;
         }
       }
 
@@ -452,10 +353,10 @@ export const getComprehensiveAnalytics = query({
         if (attempt.finishedAt) {
           totalTime += attempt.finishedAt - attempt.startedAt;
 
-          // Get answers for this attempt
-          const answers = await ctx.db
-            .query("testAttemptAnswer")
-            .withIndex("by_attempt", (q) => q.eq("testAttemptId", attempt._id))
+          // Get grades for this attempt
+          const grades = await ctx.db
+            .query("questionGrade")
+            .withIndex("by_test_attempt", (q) => q.eq("testAttemptId", attempt._id))
             .filter((q) => q.lte(q.field("deletedAt"), 0))
             .collect();
 
@@ -463,20 +364,21 @@ export const getComprehensiveAnalytics = query({
           const sectionData = allQuestions.find(q => q.sectionId === attempt.testSectionId);
           if (sectionData) {
             for (const question of sectionData.questions) {
-              const pointValue = question.pointValue || 1;
-              maxPossibleScore += pointValue;
+              const grade = grades.find(g => g.questionId === question._id);
+              if (!grade) continue;
 
-              const answer = answers.find(a => a.questionId === question._id);
-              
-              // Track question difficulty
+              maxPossibleScore += grade.maxScore;
+              totalScore += grade.finalScore ?? 0;
+
+              // Track question difficulty based on score
               const difficulty = questionDifficulty.get(question._id) || { correct: 0, total: 0 };
               difficulty.total++;
-              
-              if (answer?.isCorrect) {
-                totalScore += pointValue;
+
+              // Consider a question "correct" if they got full score
+              if (grade.finalScore === grade.maxScore) {
                 difficulty.correct++;
               }
-              
+
               questionDifficulty.set(question._id, difficulty);
             }
           }
@@ -552,22 +454,20 @@ export const getComprehensiveAnalytics = query({
         let sectionParticipants = 0;
 
         for (const attempt of sectionAttempts) {
-          const answers = await ctx.db
-            .query("testAttemptAnswer")
-            .withIndex("by_attempt", (q) => q.eq("testAttemptId", attempt._id))
+          const grades = await ctx.db
+            .query("questionGrade")
+            .withIndex("by_test_attempt", (q) => q.eq("testAttemptId", attempt._id))
             .filter((q) => q.lte(q.field("deletedAt"), 0))
             .collect();
 
           if (sectionData) {
             sectionParticipants++;
             for (const question of sectionData.questions) {
-              const pointValue = question.pointValue || 1;
-              sectionMaxScore += pointValue;
-              
-              const answer = answers.find(a => a.questionId === question._id);
-              if (answer?.isCorrect) {
-                sectionTotalScore += pointValue;
-              }
+              const grade = grades.find(g => g.questionId === question._id);
+              if (!grade) continue;
+
+              sectionMaxScore += grade.maxScore;
+              sectionTotalScore += grade.finalScore ?? 0;
             }
           }
         }

@@ -87,13 +87,13 @@ const EditQuestion = () => {
 
   // Get section data to check scoring mode (only for test questions, not question library)
   const section = useQuery(
-    question && !bankId ? api.organizer.testSection.getById : undefined,
-    question && !bankId ? { id: question.referenceId as Id<"testSection"> } : "skip"
+    api.organizer.testSection.getById,
+    question && !bankId ? { sectionId: question.referenceId as Id<"testSection"> } : "skip"
   );
 
   // Check if test is finished (only when editing a test question, not a question library question)
   const test = useQuery(
-    testId ? api.organizer.test.getTestById : undefined,
+    api.organizer.test.getTestById,
     testId ? { testId: testId as Id<"test"> } : "skip"
   );
   const isTestFinished = !!test?.finishedAt;
@@ -183,6 +183,12 @@ const EditQuestion = () => {
   const [showNavigationWarning, setShowNavigationWarning] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<(() => void) | null>(null);
 
+  // Regrade confirmation state
+  const [showRegradeConfirmation, setShowRegradeConfirmation] = useState(false);
+  const [affectedGradesCount, setAffectedGradesCount] = useState(0);
+  const [pendingQuestionData, setPendingQuestionData] = useState<DataModel["question"]["document"] | null>(null);
+  const [shouldNavigateAfterSave, setShouldNavigateAfterSave] = useState(false);
+
   useBlocker({
     condition: isDirty,
     blockerFn: () => {
@@ -206,22 +212,43 @@ const EditQuestion = () => {
     setPendingNavigation(null);
   };
 
-  const onSubmit = async (data: DataModel["question"]["document"]) => {
-    if (!question?._id) return;
+  const handleConfirmRegrade = async () => {
+    if (!pendingQuestionData) return;
+    setShowRegradeConfirmation(false);
+    const success = await onSubmit(pendingQuestionData, true);
+    setPendingQuestionData(null);
+    setAffectedGradesCount(0);
+
+    // Navigate if "Save & Back" was clicked
+    if (success && shouldNavigateAfterSave) {
+      setShouldNavigateAfterSave(false);
+      onBack();
+    }
+  };
+
+  const handleCancelRegrade = () => {
+    setShowRegradeConfirmation(false);
+    setPendingQuestionData(null);
+    setAffectedGradesCount(0);
+    setShouldNavigateAfterSave(false);
+  };
+
+  const onSubmit = async (data: DataModel["question"]["document"], forceRegrade = false): Promise<boolean> => {
+    if (!question?._id) return false;
 
     // Validate options
     if (isOptionsType && data.options) {
       // Check if there are at least 2 options for multiple-choice questions
       if (data.options.length < 2) {
         alert("At least 2 options are required");
-        return;
+        return false;
       }
 
       // Check if at least one option is marked as correct
       const correctOptions = data.options.filter((option) => option.isCorrect);
       if (correctOptions.length === 0) {
         alert("At least one option must be marked as correct");
-        return;
+        return false;
       }
 
       // For multiple-choice with allowMultipleAnswers, not all options should be correct
@@ -232,7 +259,7 @@ const EditQuestion = () => {
         alert(
           "Not all options can be marked as correct in multiple-choice questions"
         );
-        return;
+        return false;
       }
 
       // Check if all options have text content
@@ -241,7 +268,7 @@ const EditQuestion = () => {
       );
       if (emptyOptions.length > 0) {
         alert("All options must have text content");
-        return;
+        return false;
       }
 
       // Check for duplicate option values
@@ -251,17 +278,34 @@ const EditQuestion = () => {
       const uniqueOptionTexts = new Set(optionTexts.filter((text) => text)); // Filter out empty strings
       if (uniqueOptionTexts.size < optionTexts.filter((text) => text).length) {
         alert("All options must have unique values");
-        return;
+        return false;
       }
     }
 
-    await updateQuestion({
-      id: question._id,
-      data: {
-        question: data.question,
-        options: data.options,
-      },
-    });
+    try {
+      await updateQuestion({
+        id: question._id,
+        data: {
+          question: data.question,
+          options: data.options,
+        },
+        forceRegrade,
+      });
+      return true; // Success!
+    } catch (error: any) {
+      // Check if this is a REGRADE_REQUIRED error
+      // Convex errors come through as error.data when using ConvexError
+      const errorData = error?.data;
+      if (errorData?.message === "REGRADE_REQUIRED" || error?.message?.includes("REGRADE_REQUIRED")) {
+        // Store the pending data and show confirmation dialog
+        setPendingQuestionData(data);
+        setAffectedGradesCount(errorData?.data?.affectedGradesCount || errorData?.affectedGradesCount || 0);
+        setShowRegradeConfirmation(true);
+        return false; // Don't navigate, showing dialog
+      }
+      // Re-throw other errors
+      throw error;
+    }
   };
 
   const onBack = () => {
@@ -295,7 +339,7 @@ const EditQuestion = () => {
         <Alert className="mb-4 border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>
-            This test has ended. This question is read-only to preserve the integrity of submitted results.
+            This test has ended. Any changes to question options or correct answers will trigger a regrade confirmation to ensure fairness.
           </AlertDescription>
         </Alert>
       )}
@@ -307,43 +351,45 @@ const EditQuestion = () => {
           </Button>
           <h1 className="">Question {question?.order}</h1>
         </div>
-        {!isTestFinished && (
-          <div className="flex flex-row gap-3">
+        <div className="flex flex-row gap-3">
+          <Button
+            disabled={!isDirty}
+            variant={"outline"}
+            onClick={() => {
+              if (question) {
+                reset(question);
+              }
+            }}
+          >
+            Reset
+          </Button>
+          {isDirty && ((testId && selectedSectionId) || bankId) ? (
             <Button
               disabled={!isDirty}
-              variant={"outline"}
-              onClick={() => {
-                if (question) {
-                  reset(question);
+              variant={isDirty ? "outline-solid" : "secondary"}
+              onClick={handleSubmit(async (data) => {
+                setShouldNavigateAfterSave(true);
+                const success = await onSubmit(data);
+                if (success) {
+                  setShouldNavigateAfterSave(false);
+                  onBack();
                 }
-              }}
-            >
-              Reset
-            </Button>
-            {isDirty && ((testId && selectedSectionId) || bankId) ? (
-              <Button
-                disabled={!isDirty}
-                variant={isDirty ? "outline-solid" : "secondary"}
-                onClick={handleSubmit((data) => {
-                  onSubmit(data).then(() => {
-                    onBack();
-                  });
-                })}
-              >
-                Save & Back
-              </Button>
-            ) : null}
-            <Button
-              disabled={!isDirty}
-              variant={isDirty ? "default" : "secondary"}
-              onClick={handleSubmit((data) => {
-                onSubmit(data);
+                // If not success, shouldNavigateAfterSave stays true for the regrade dialog
               })}
             >
-              Save
+              Save & Back
             </Button>
-          </div>
-        )}
+          ) : null}
+          <Button
+            disabled={!isDirty}
+            variant={isDirty ? "default" : "secondary"}
+            onClick={handleSubmit((data) => {
+              onSubmit(data);
+            })}
+          >
+            Save
+          </Button>
+        </div>
       </div>
 
       <div className="flex flex-row gap-2 justify-between items-center mt-8">
@@ -366,7 +412,6 @@ const EditQuestion = () => {
                     clearErrors();
                   }
                 }}
-                disabled={isTestFinished}
               />
             )}
           />
@@ -387,31 +432,29 @@ const EditQuestion = () => {
                     return true;
                   },
                 }}
-                render={({ field }) =>
-                  typeof field.value === "number" ? (
-                    <div className="flex flex-row gap-2 items-center relative">
-                      <Label className="absolute left-2.5 text-xs text-muted-foreground/80 pt-0.5">
-                        Point Value {scoringMode === "point-based" && "*"}
-                      </Label>
-                      <Input
-                        type="number"
-                        className={cn(
-                          "w-28 pl-12 h-7",
-                          errors.pointValue ? "border-destructive" : ""
-                        )}
-                        min={0}
-                        max={100}
-                        placeholder="0"
-                        value={field.value === 0 && !field.value ? "" : field.value}
-                        onChange={(e) => {
-                          if (isTestFinished) return;
-                          const value =
-                            e.target.value === "" ? 0 : Number(e.target.value);
-                          field.onChange(value);
-                        }}
-                        disabled={isTestFinished}
-                      />
-                      {!isTestFinished && (
+                render={({ field }) => (
+                  <>
+                    {typeof field.value === "number" ? (
+                      <div className="flex flex-row gap-2 items-center relative">
+                        <Label className="absolute left-2.5 text-xs text-muted-foreground/80 pt-0.5">
+                          Point Value {scoringMode === "point-based" && "*"}
+                        </Label>
+                        <Input
+                          type="number"
+                          className={cn(
+                            "w-28 pl-12 h-7",
+                            errors.pointValue ? "border-destructive" : ""
+                          )}
+                          min={0}
+                          max={100}
+                          placeholder="0"
+                          value={field.value === 0 && !field.value ? "" : field.value}
+                          onChange={(e) => {
+                            const value =
+                              e.target.value === "" ? 0 : Number(e.target.value);
+                            field.onChange(value);
+                          }}
+                        />
                         <Button
                           variant={"ghost"}
                           size={"icon-xs"}
@@ -424,10 +467,8 @@ const EditQuestion = () => {
                         >
                           <XIcon className="size-3" />
                         </Button>
-                      )}
-                    </div>
-                  ) : (
-                    !isTestFinished && (
+                      </div>
+                    ) : (
                       <Button
                         onClick={() => {
                           field.onChange(5);
@@ -438,9 +479,9 @@ const EditQuestion = () => {
                         <PlusIcon />
                         Add Point
                       </Button>
-                    )
-                  )
-                }
+                    )}
+                  </>
+                )}
               />
               {errors.pointValue && (
                 <span className="text-xs text-destructive">
@@ -475,7 +516,7 @@ const EditQuestion = () => {
           render={({ field }) => (
             <div className="relative">
               <Editor
-                disabled={question === undefined || isTestFinished}
+                disabled={question === undefined}
                 onContentLengthChange={setQuestionTextLength}
                 value={field.value || ""}
                 onChange={field.onChange}
@@ -518,9 +559,7 @@ const EditQuestion = () => {
                 </Label>
                 <Switch
                   checked={allowMultipleAnswers === true}
-                  disabled={isTestFinished}
                   onCheckedChange={(value) => {
-                    if (isTestFinished) return;
                     if (
                       value === false &&
                       (options?.filter((option) => option.isCorrect).length ||
@@ -555,12 +594,11 @@ const EditQuestion = () => {
                 <Options
                   value={field.value || []}
                   onChange={(value) => {
-                    if (isTestFinished) return;
                     field.onChange(value);
                   }}
                   type={question?.type}
                   allowMultipleAnswers={allowMultipleAnswers === true}
-                  isDisabled={isTestFinished}
+                  isDisabled={false}
                 />
                 {errors.options && (
                   <span className="text-xs text-destructive mt-2">
@@ -591,6 +629,31 @@ const EditQuestion = () => {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Leave Without Saving
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Regrade confirmation dialog */}
+      <AlertDialog open={showRegradeConfirmation} onOpenChange={setShowRegradeConfirmation}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Regrade Existing Answers?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This question has already been answered by participants and graded. Changing the correct answer or options will affect <strong>{affectedGradesCount} existing grade{affectedGradesCount !== 1 ? 's' : ''}</strong>.
+              <br /><br />
+              Would you like to automatically regrade all affected answers based on the new correct answer?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={handleCancelRegrade}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleConfirmRegrade}
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
+            >
+              Regrade All Answers
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

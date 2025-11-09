@@ -94,9 +94,9 @@ export const getMyResults = query({
         const answer = answers.find(a => a.questionId === question._id);
         const grade = allGrades.find(g => g.questionId === question._id);
 
-        // Use grade data if available, fallback to isCorrect for backward compatibility
-        const finalScore = grade ? (grade.finalScore ?? 0) : (answer?.isCorrect ? (question.pointValue || 1) : 0);
-        const maxScore = grade ? grade.maxScore : (question.pointValue || 1);
+        // Use grade data (should always exist after test is finished)
+        const finalScore = grade?.finalScore ?? 0;
+        const maxScore = grade?.maxScore ?? 1;
 
         sectionMaxScore += maxScore;
         sectionScore += finalScore;
@@ -110,7 +110,7 @@ export const getMyResults = query({
             answerText: answer.answerText,
             answerOptions: answer.answerOptions,
           } : null,
-          isCorrect: answer ? answer.isCorrect || false : false, // Keep for UI compatibility
+          isCorrect: grade ? grade.finalScore === grade.maxScore : false, // Derived from score
           pointValue: maxScore,
           scoreEarned: finalScore,
         });
@@ -223,26 +223,15 @@ export const getMyResultsSummary = query({
     let maxPossibleScore = 0;
 
     for (const attempt of completedAttempts) {
-      const answers = await ctx.db
-        .query("testAttemptAnswer")
-        .withIndex("by_attempt", (q) => q.eq("testAttemptId", attempt._id))
+      const grades = await ctx.db
+        .query("questionGrade")
+        .withIndex("by_test_attempt", (q) => q.eq("testAttemptId", attempt._id))
         .filter((q) => q.lte(q.field("deletedAt"), 0))
         .collect();
 
-      const questions = await ctx.db
-        .query("question")
-        .withIndex("by_reference_id", (q) => q.eq("referenceId", attempt.testSectionId))
-        .filter((q) => q.lte(q.field("deletedAt"), 0))
-        .collect();
-
-      for (const question of questions) {
-        const questionScore = question.pointValue || 1;
-        maxPossibleScore += questionScore;
-
-        const answer = answers.find(a => a.questionId === question._id);
-        if (answer && answer.isCorrect) {
-          totalScore += questionScore;
-        }
+      for (const grade of grades) {
+        maxPossibleScore += grade.maxScore;
+        totalScore += grade.finalScore ?? 0;
       }
     }
 

@@ -21,6 +21,8 @@ import { getErrorMessage } from "@/lib/utils";
 import { useState } from "react";
 import { format } from "date-fns";
 import { ChevronDown, ChevronRight } from "lucide-react";
+import { DialogStartNow } from "@/components/shared/dialog-start-now";
+import { DialogScheduleLater } from "@/components/shared/dialog-schedule-later";
 
 export const Route = createFileRoute("/(organizer)/app/tests/(publish)/$testId/publish")({
   component: PublishTestPage,
@@ -88,6 +90,34 @@ function PublishTestPage() {
   const hasPassword = !!accessSettings?.password;
   const isAlreadyPublished = !!test?.heldAt;
 
+  // Schedule validation helper
+  const isScheduleValid = () => {
+    if (!hasSchedule || !scheduledStart || !scheduledEnd) {
+      return false;
+    }
+
+    const now = Date.now();
+
+    // Check if start time is in the past
+    if (scheduledStart.getTime() < now) {
+      return false;
+    }
+
+    // Check if end time is in the past
+    if (scheduledEnd.getTime() < now) {
+      return false;
+    }
+
+    // Check if end time is after start time
+    if (scheduledEnd.getTime() <= scheduledStart.getTime()) {
+      return false;
+    }
+
+    return true;
+  };
+
+  const scheduleIsValid = isScheduleValid();
+
   // Validation
   const errors = [];
   const warnings = [];
@@ -114,17 +144,12 @@ function PublishTestPage() {
     );
     if (totalSectionDuration > testWindowMinutes) {
       errors.push(
-        `Section durations (${totalSectionDuration} min) exceed availability window (${testWindowMinutes} min). Please adjust section durations or extend the availability window in Access settings.`
+        `Section durations (${totalSectionDuration} min) exceed test schedule (${testWindowMinutes} min). Please adjust section durations or extend the test schedule in Access settings.`
       );
     }
   }
 
-  // Validation for schedule-based duration mode
-  if (!test?.useSectionDurations && !hasSchedule) {
-    errors.push(
-      "Please set a schedule in Access settings. The schedule determines how long participants have to complete the test."
-    );
-  }
+  // Schedule is now optional - tests can run with unlimited duration
 
   if (accessType === "private" && participantCount === 0) {
     warnings.push("No participants assigned yet. You can add them later in Access settings.");
@@ -169,7 +194,7 @@ function PublishTestPage() {
   };
 
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-8">
+    <div className="w-full max-w-2xl mx-auto space-y-8 pb-24">
       {/* Header */}
       <div className="space-y-4">
         <Button
@@ -268,17 +293,69 @@ function PublishTestPage() {
 
                         {/* Section breakdown */}
                         {showSectionBreakdown && sections && sections.length > 1 && (
-                          <div className="mt-3 space-y-2 pl-3 border-l-2 border-muted">
-                            {sections.map((section, index) => (
-                              <div key={section._id} className="flex items-center justify-between text-xs">
-                                <span className="text-muted-foreground">
-                                  Section {index + 1}: {section.title || "Untitled"}
-                                </span>
-                                <span className="text-muted-foreground font-medium">
-                                  {section.duration || 0} min
-                                </span>
-                              </div>
-                            ))}
+                          <div className="mt-3 pl-3 border-l-2 border-muted space-y-2">
+                            <div className="rounded-md border border-muted overflow-hidden">
+                              <table className="w-full text-xs">
+                                <thead className="bg-muted/50">
+                                  <tr>
+                                    <th className="text-left px-2 py-1.5 font-medium text-muted-foreground">Section</th>
+                                    <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">Duration</th>
+                                    {hasSchedule && scheduledStart && scheduledEnd && (
+                                      <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">% of Schedule</th>
+                                    )}
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {sections.map((section, index) => {
+                                    const sectionDuration = section.duration || 0;
+                                    const windowMinutes = hasSchedule && scheduledStart && scheduledEnd
+                                      ? Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))
+                                      : 0;
+                                    const sectionPercentage = windowMinutes > 0
+                                      ? (sectionDuration / windowMinutes) * 100
+                                      : 0;
+
+                                    return (
+                                      <tr key={section._id} className="border-t border-muted/50">
+                                        <td className="px-2 py-1.5 text-muted-foreground">
+                                          {index + 1}. {section.title || "Untitled"}
+                                        </td>
+                                        <td className="px-2 py-1.5 text-right text-muted-foreground font-medium tabular-nums">
+                                          {sectionDuration} min
+                                        </td>
+                                        {windowMinutes > 0 && (
+                                          <td className="px-2 py-1.5 text-right text-muted-foreground/70 tabular-nums">
+                                            {sectionPercentage.toFixed(0)}%
+                                          </td>
+                                        )}
+                                      </tr>
+                                    );
+                                  })}
+                                </tbody>
+                                {hasSchedule && scheduledStart && scheduledEnd && (
+                                  <tfoot className="bg-muted/30 border-t border-muted">
+                                    <tr>
+                                      <td className="px-2 py-1.5 font-medium text-muted-foreground">Total</td>
+                                      <td className="px-2 py-1.5 text-right font-medium text-muted-foreground tabular-nums">
+                                        {totalSectionDuration} min
+                                      </td>
+                                      <td className="px-2 py-1.5 text-right font-medium text-muted-foreground tabular-nums">
+                                        {((totalSectionDuration / Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))) * 100).toFixed(0)}%
+                                      </td>
+                                    </tr>
+                                  </tfoot>
+                                )}
+                              </table>
+                            </div>
+                            {hasSchedule && scheduledStart && scheduledEnd ? (
+                              <p className="text-[10px] text-muted-foreground/80 italic">
+                                Schedule: {Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))} min total • Participants can complete sections in any order
+                              </p>
+                            ) : (
+                              <p className="text-[10px] text-muted-foreground/80 italic">
+                                Set a test schedule in Access settings to see timing visualization
+                              </p>
+                            )}
                           </div>
                         )}
                       </div>
@@ -298,37 +375,30 @@ function PublishTestPage() {
                   <div className="flex items-start gap-3">
                     <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
                     <div className="flex-1 min-w-0 space-y-2">
-                      <p className="text-sm font-medium">Availability Window</p>
-                      <p className="text-sm text-muted-foreground">
-                        {format(scheduledStart, "MMM d, yyyy 'at' h:mm a")}
-                        <br />
-                        to {format(scheduledEnd, "MMM d, yyyy 'at' h:mm a")}
-                      </p>
-                      {totalSectionDuration > 0 && (
-                        <div className="flex items-center gap-2 pt-1">
-                          <div className="flex-1 h-2 bg-muted rounded-full overflow-hidden">
-                            <div
-                              className={`h-full rounded-full ${
-                                totalSectionDuration > Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))
-                                  ? "bg-destructive"
-                                  : "bg-primary"
-                              }`}
-                              style={{
-                                width: `${Math.min(
-                                  100,
-                                  (totalSectionDuration / Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))) * 100
-                                )}%`,
-                              }}
-                            />
-                          </div>
-                          <span className="text-xs text-muted-foreground whitespace-nowrap">
-                            {Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))} min window
+                      <p className="text-sm font-medium">Test Schedule</p>
+                      <div className="space-y-1">
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-xs text-muted-foreground/70">Start:</span>
+                          <span className="text-sm text-muted-foreground font-medium">
+                            {format(scheduledStart, "EEE, MMM d, yyyy")} at {format(scheduledStart, "h:mm a")}
                           </span>
                         </div>
-                      )}
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-xs text-muted-foreground/70">End:</span>
+                          <span className="text-sm text-muted-foreground font-medium">
+                            {format(scheduledEnd, "EEE, MMM d, yyyy")} at {format(scheduledEnd, "h:mm a")}
+                          </span>
+                        </div>
+                        <div className="flex items-baseline gap-2 pt-0.5">
+                          <span className="text-xs text-muted-foreground/70">Duration:</span>
+                          <span className="text-sm font-medium text-muted-foreground">
+                            {Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))} minutes
+                          </span>
+                        </div>
+                      </div>
                     </div>
                     <Link
-                      to="/app/tests/$testId/access"
+                      to="/app/tests/$testId/settings"
                       params={{ testId }}
                       className="text-sm text-primary hover:underline shrink-0"
                     >
@@ -339,11 +409,11 @@ function PublishTestPage() {
                   <div className="flex items-start gap-3">
                     <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium">Availability Window</p>
-                      <p className="text-sm text-muted-foreground">No window set - available immediately</p>
+                      <p className="text-sm font-medium">Test Schedule</p>
+                      <p className="text-sm text-muted-foreground">No schedule set - available immediately</p>
                     </div>
                     <Link
-                      to="/app/tests/$testId/access"
+                      to="/app/tests/$testId/settings"
                       params={{ testId }}
                       className="text-sm text-primary hover:underline shrink-0"
                     >
@@ -368,7 +438,7 @@ function PublishTestPage() {
                       </p>
                     </div>
                     <Link
-                      to="/app/tests/$testId/access"
+                      to="/app/tests/$testId/settings"
                       params={{ testId }}
                       className="text-sm text-primary hover:underline shrink-0"
                     >
@@ -383,7 +453,7 @@ function PublishTestPage() {
                       <p className="text-sm text-muted-foreground">No schedule set - starts immediately</p>
                     </div>
                     <Link
-                      to="/app/tests/$testId/access"
+                      to="/app/tests/$testId/settings"
                       params={{ testId }}
                       className="text-sm text-primary hover:underline shrink-0"
                     >
@@ -460,19 +530,41 @@ function PublishTestPage() {
         )}
       </div>
 
-      {/* Actions */}
-      <div className="flex items-center justify-between gap-4 pt-4 border-t">
-        <Button
-          variant="outline"
-          onClick={() => navigate({ to: "/app/tests/$testId/questions", params: { testId } })}
-          disabled={isPublishing}
-        >
-          Cancel
-        </Button>
+      {/* Actions - Sticky at bottom */}
+      <div className="fixed bottom-0 left-0 right-0 bg-background border-t shadow-lg">
+        <div className="w-full max-w-2xl mx-auto flex items-center justify-between gap-4 p-4">
+          <Button
+            variant="secondary"
+            size={"lg"}
+            onClick={() => navigate({ to: "/app/tests/$testId/questions", params: { testId } })}
+            disabled={isPublishing}
+          >
+            Cancel
+          </Button>
 
-        <Button onClick={handlePublish} disabled={hasErrors || isPublishing}>
-          {isPublishing ? "Publishing..." : "Publish Test"}
-        </Button>
+          {/* Conditional button rendering based on schedule validity */}
+          {scheduleIsValid ? (
+            // Scenario 1: Valid schedule exists - show single publish button
+            <Button size={"lg"} onClick={handlePublish} disabled={hasErrors || isPublishing}>
+              {isPublishing ? "Publishing..." : "Publish Test"}
+            </Button>
+          ) : (
+            // Scenario 2 & 3: No schedule or invalid schedule - show two buttons
+            <div className="flex gap-2">
+              <DialogStartNow testId={testId}>
+                <Button size={"lg"} variant="outline" disabled={hasErrors}>
+                  Start Now
+                </Button>
+              </DialogStartNow>
+
+              <DialogScheduleLater testId={testId}>
+                <Button size={"lg"} disabled={hasErrors}>
+                  Schedule For Later
+                </Button>
+              </DialogScheduleLater>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

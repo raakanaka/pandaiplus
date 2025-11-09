@@ -1,0 +1,212 @@
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { api } from "@convex/_generated/api";
+import type { Id } from "@convex/_generated/dataModel";
+import { useMutation } from "convex/react";
+import { useQuery } from "convex-helpers/react/cache";
+import { Calendar, AlertTriangle } from "lucide-react";
+import { useState, useMemo } from "react";
+import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/utils";
+import { DateTimeRangePicker } from "@/components/pages/test-details/access/components/date-time-range-picker";
+import { useNavigate } from "@tanstack/react-router";
+
+type DialogScheduleLaterProps = {
+  testId: string;
+  children: React.ReactNode;
+};
+
+export function DialogScheduleLater({ testId, children }: DialogScheduleLaterProps) {
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [startDateTime, setStartDateTime] = useState<Date | undefined>(undefined);
+  const [endDateTime, setEndDateTime] = useState<Date | undefined>(undefined);
+  const [isPublishing, setIsPublishing] = useState(false);
+
+  const publishTest = useMutation(api.organizer.test.publishTest);
+
+  // Fetch test data
+  const test = useQuery(api.organizer.test.getTestById, {
+    testId: testId as Id<"test">,
+  });
+
+  const sections = useQuery(api.organizer.testSection.getByTestId, {
+    testId: testId as Id<"test">,
+  });
+
+  // Calculate values
+  const totalSectionDuration = sections?.reduce((sum, s) => sum + (s.duration || 0), 0) || 0;
+  const useSectionDurations = test?.useSectionDurations || false;
+
+  // Validate schedule against section durations
+  const validationWarning = useMemo(() => {
+    if (!startDateTime || !endDateTime || !useSectionDurations || totalSectionDuration === 0) {
+      return null;
+    }
+
+    const testWindowMinutes = Math.floor(
+      (endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60)
+    );
+
+    if (totalSectionDuration > testWindowMinutes) {
+      return {
+        totalSectionDuration,
+        testWindowMinutes,
+      };
+    }
+
+    return null;
+  }, [startDateTime, endDateTime, totalSectionDuration, useSectionDurations]);
+
+  // Validate times
+  const timeValidation = useMemo(() => {
+    const now = Date.now();
+
+    if (startDateTime && startDateTime.getTime() < now) {
+      return { valid: false, message: "Start time cannot be in the past" };
+    }
+
+    if (endDateTime && endDateTime.getTime() < now) {
+      return { valid: false, message: "End time cannot be in the past" };
+    }
+
+    if (startDateTime && endDateTime && endDateTime.getTime() <= startDateTime.getTime()) {
+      return { valid: false, message: "End time must be after start time" };
+    }
+
+    return { valid: true, message: null };
+  }, [startDateTime, endDateTime]);
+
+  const handlePublish = async () => {
+    if (!startDateTime || !endDateTime) {
+      toast.error("Please select both start and end times");
+      return;
+    }
+
+    if (!timeValidation.valid) {
+      toast.error(timeValidation.message || "Invalid schedule");
+      return;
+    }
+
+    if (validationWarning) {
+      toast.error(
+        `Schedule is too short. Need at least ${totalSectionDuration} minutes for all sections.`
+      );
+      return;
+    }
+
+    setIsPublishing(true);
+
+    try {
+      await publishTest({
+        testId: testId as Id<"test">,
+        startOption: "schedule",
+        scheduledStartAt: startDateTime.getTime(),
+        scheduledEndAt: endDateTime.getTime(),
+      });
+
+      toast.success("Test scheduled successfully!");
+      setOpen(false);
+      navigate({ to: "/app/tests/$testId/monitor", params: { testId } });
+    } catch (error) {
+      const errorMessage = getErrorMessage(error, "Failed to schedule test");
+      toast.error(errorMessage);
+      console.error("Error scheduling test:", error);
+    } finally {
+      setIsPublishing(false);
+    }
+  };
+
+  const isValid = startDateTime && endDateTime && timeValidation.valid && !validationWarning;
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Calendar className="h-5 w-5" />
+            Schedule Test
+          </DialogTitle>
+          <DialogDescription>
+            Set when the test should start and end. The test will automatically begin and end at the scheduled times.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="space-y-4">
+          {/* Date Time Range Picker */}
+          <DateTimeRangePicker
+            label="Test Schedule"
+            startValue={startDateTime}
+            endValue={endDateTime}
+            onStartChange={setStartDateTime}
+            onEndChange={setEndDateTime}
+            minDate={new Date()}
+          />
+
+          {/* Time validation error */}
+          {!timeValidation.valid && timeValidation.message && (
+            <Alert variant="destructive">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription>{timeValidation.message}</AlertDescription>
+            </Alert>
+          )}
+
+          {/* Section duration validation warning */}
+          {validationWarning && (
+            <Alert variant="destructive">
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription>
+                <div className="space-y-1">
+                  <p className="font-medium">Schedule conflict detected</p>
+                  <p className="text-sm">
+                    Total section duration: <strong>{validationWarning.totalSectionDuration} min</strong>
+                  </p>
+                  <p className="text-sm">
+                    Test window: <strong>{validationWarning.testWindowMinutes} min</strong>
+                  </p>
+                  <p className="text-sm mt-2">
+                    Please extend the test schedule or reduce section durations in the Questions tab.
+                  </p>
+                </div>
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {/* Info box */}
+          {isValid && (
+            <div className="rounded-lg border bg-muted/50 p-3">
+              <p className="text-sm font-medium mb-1">What happens next?</p>
+              <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
+                <li>Test will become available at the scheduled start time</li>
+                <li>Participants can access it using the test link</li>
+                <li>Test will automatically end at the scheduled end time</li>
+              </ul>
+            </div>
+          )}
+        </div>
+
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="outline" disabled={isPublishing}>
+              Cancel
+            </Button>
+          </DialogClose>
+          <Button onClick={handlePublish} disabled={!isValid || isPublishing}>
+            {isPublishing ? "Scheduling..." : "Schedule & Publish"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

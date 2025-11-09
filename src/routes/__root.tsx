@@ -86,6 +86,7 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
     <html>
       <head>
         <HeadContent />
+        <script defer src="https://umami.evaly.io/script.js" data-website-id="f35337cc-40da-4197-a7fc-192227b8d98b"></script>
       </head>
       <body
         className={cn("antialiased ", status.isLoading ? "animate-pulse" : "")}

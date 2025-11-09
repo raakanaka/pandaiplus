@@ -17,7 +17,7 @@ import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
-import { DateTimeRangePicker } from "./components/date-time-range-picker";
+import { DateTimeRangePicker } from "../access/components/date-time-range-picker";
 import { getErrorMessage } from "@/lib/utils";
 
 type SchedulingSectionProps = {
@@ -39,7 +39,9 @@ export function SchedulingSection({
   isPublished = false,
 }: SchedulingSectionProps) {
   const [enabled, setEnabled] = useState(!!(initialStartAt && initialEndAt));
-  const updateAccessSettings = useMutation(api.organizer.testAccess.updateAccessSettings);
+  const updateAccessSettings = useMutation(
+    api.organizer.testAccess.updateAccessSettings
+  );
 
   // Fetch sections to calculate total duration
   const sections = useQuery(api.organizer.testSection.getByTestId, {
@@ -151,7 +153,10 @@ export function SchedulingSection({
         });
         toast.success("Scheduling disabled");
       } catch (error) {
-        const errorMessage = getErrorMessage(error, "Failed to disable scheduling");
+        const errorMessage = getErrorMessage(
+          error,
+          "Failed to disable scheduling"
+        );
         toast.error(errorMessage);
         console.error("Error disabling scheduling:", error);
         setEnabled(true); // Revert on error
@@ -162,14 +167,52 @@ export function SchedulingSection({
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
       <Card>
-        <CardHeader>
-          <CardTitle>Test Scheduling</CardTitle>
-          <CardDescription>
-            {isPublished
-              ? "Cannot change schedule while test is published. Cancel or stop the test first."
-              : "Set when the test should be available"
-            }
-          </CardDescription>
+        <CardHeader className="flex flex-row justify-between items-center">
+          <div>
+            <CardTitle>Test Scheduling</CardTitle>
+            <CardDescription>
+              {isPublished
+                ? "Cannot change schedule while test is published. Cancel or stop the test first."
+                : "Set when the test should be available"}
+            </CardDescription>
+          </div>
+
+          <div className="flex flex-row gap-2">
+            {enabled ? (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => handleToggle(false)}
+                  disabled={isPublished}
+                >
+                  Disable
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={
+                    !startDateTime ||
+                    !endDateTime ||
+                    !isDirty ||
+                    !isValid ||
+                    isPublished ||
+                    !!validationWarning
+                  }
+                >
+                  Save Schedule
+                </Button>
+              </>
+            ) : (
+              <Button
+                type="button"
+                onClick={() => handleToggle(true)}
+                disabled={isPublished}
+              >
+                <Plus className="size-4 mr-1" />
+                Enable
+              </Button>
+            )}
+          </div>
         </CardHeader>
         <AnimatePresence>
           {enabled && (
@@ -218,15 +261,24 @@ export function SchedulingSection({
                     <AlertTriangle className="h-4 w-4" />
                     <AlertDescription>
                       <div className="space-y-1">
-                        <p className="font-medium">Schedule conflict detected</p>
-                        <p className="text-sm">
-                          Total section duration: <strong>{validationWarning.totalSectionDuration} min</strong>
+                        <p className="font-medium">
+                          Schedule conflict detected
                         </p>
                         <p className="text-sm">
-                          Test window: <strong>{validationWarning.testWindowMinutes} min</strong>
+                          Total section duration:{" "}
+                          <strong>
+                            {validationWarning.totalSectionDuration} min
+                          </strong>
+                        </p>
+                        <p className="text-sm">
+                          Test window:{" "}
+                          <strong>
+                            {validationWarning.testWindowMinutes} min
+                          </strong>
                         </p>
                         <p className="text-sm mt-2">
-                          Please extend the test schedule or reduce section durations in the Questions tab.
+                          Please extend the test schedule or reduce section
+                          durations in the Questions tab.
                         </p>
                       </div>
                     </AlertDescription>
@@ -236,35 +288,6 @@ export function SchedulingSection({
             </motion.div>
           )}
         </AnimatePresence>
-        <CardFooter className="px-6 py-4 flex justify-end gap-2">
-          {enabled ? (
-            <>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => handleToggle(false)}
-                disabled={isPublished}
-              >
-                Disable
-              </Button>
-              <Button
-                type="submit"
-                disabled={!startDateTime || !endDateTime || !isDirty || !isValid || isPublished || !!validationWarning}
-              >
-                Save Schedule
-              </Button>
-            </>
-          ) : (
-            <Button
-              type="button"
-              onClick={() => handleToggle(true)}
-              disabled={isPublished}
-            >
-              <Plus className="size-4 mr-1" />
-              Enable
-            </Button>
-          )}
-        </CardFooter>
       </Card>
     </form>
   );

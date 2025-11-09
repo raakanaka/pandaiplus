@@ -17,7 +17,7 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
-import { Pencil } from "lucide-react";
+import { Pencil, PencilLine } from "lucide-react";
 
 interface EditSectionTitleDialogProps {
   sectionId: Id<"testSection">;
@@ -104,7 +104,7 @@ export default function EditSectionTitleDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button rounded={false} variant="ghost" size="icon" disabled={disabled}>
-          <Pencil />
+          <PencilLine />
         </Button>
       </DialogTrigger>
       <DialogContent>

@@ -69,7 +69,7 @@ export default function ManagementDialogs({
 }: ManagementDialogsProps) {
   // Check if test has started and has active participants
   const now = Date.now();
-  const testHasStarted = test?.isPublished && test?.scheduledStartAt && test.scheduledStartAt <= now;
+  const testHasStarted = Boolean(test?.isPublished && test?.scheduledStartAt && test.scheduledStartAt <= now);
 
   // Calculate current section's initial duration
   const currentSection = sections?.find(s => s._id === editingSectionId);

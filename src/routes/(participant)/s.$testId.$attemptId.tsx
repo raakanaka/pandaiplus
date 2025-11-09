@@ -7,7 +7,7 @@ import { useQuery } from "convex-helpers/react/cache";
 import NavbarAttempt from "./-components/navbar.attempt";
 import CardQuestion from "./-components/card.question";
 import { Button } from "@/components/ui/button";
-import { ArrowLeftIcon, CheckCircle2, CheckCircleIcon } from "lucide-react";
+import { ArrowLeftIcon, CheckCircleIcon } from "lucide-react";
 import { NotFound } from "@/components/pages/not-found";
 import { TestStateScreen } from "./-components/test-state-screen";
 import {

@@ -1,7 +1,6 @@
 import { ConvexError, v } from "convex/values";
 import { mutation, query } from "../_generated/server";
 import { checkTestOwnership } from "./test";
-import { validateSectionDurationsAgainstTestWindow } from "./testSection";
 
 // ============================================================================
 // QUERIES
@@ -175,7 +174,7 @@ export const updateAccessSettings = mutation({
 
       if (totalSectionDuration > 0 && totalSectionDuration > testWindowMinutes) {
         throw new ConvexError({
-          message: `Cannot update schedule: Total section duration (${totalSectionDuration} min) exceeds test window (${testWindowMinutes} min). Please adjust section durations or extend the test schedule.`
+          message: `Cannot update schedule:\n\nTotal section duration: ${totalSectionDuration} min\nTest window: ${testWindowMinutes} min\n\nPlease adjust section durations or extend the test schedule.`
         });
       }
     }

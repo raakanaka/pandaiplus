@@ -384,6 +384,17 @@ export const publishTest = mutation({
 
     const now = Date.now();
 
+    // IMPORTANT: First check if test already has a schedule set (via access settings path)
+    // This handles the case where user sets schedule in settings, then clicks publish
+    if (test.scheduledStartAt && test.scheduledEndAt && !scheduledStartAt && !scheduledEndAt) {
+      const existingValidation = await validateSectionDurationsAgainstTestWindow(ctx, testId);
+      if (!existingValidation.valid) {
+        throw new ConvexError({
+          message: `Cannot publish test:\n\nTotal section duration: ${existingValidation.totalSectionDuration} min\nTest window: ${existingValidation.testWindowMinutes} min\n\nPlease adjust section durations or extend the test schedule.`
+        });
+      }
+    }
+
     // Validate timestamps - don't allow scheduling in the past
     if (startOption === "schedule") {
       if (!scheduledStartAt) {
@@ -403,6 +414,7 @@ export const publishTest = mutation({
     }
 
     // Validate that section durations fit within test schedule window (if both exist)
+    // This handles the publish dialog path where schedule is set inline
     if (scheduledEndAt) {
       // Temporarily calculate what the test window would be
       const effectiveStartTime = startOption === "now" ? now : scheduledStartAt!;
@@ -419,7 +431,7 @@ export const publishTest = mutation({
 
       if (totalSectionDuration > 0 && totalSectionDuration > tempTestWindowMinutes) {
         throw new ConvexError({
-          message: `Cannot publish: Total section duration (${totalSectionDuration} min) exceeds test window (${tempTestWindowMinutes} min). Please adjust section durations or extend the test schedule.`
+          message: `Cannot publish test:\n\nTotal section duration: ${totalSectionDuration} min\nTest window: ${tempTestWindowMinutes} min\n\nPlease adjust section durations or extend the test schedule.`
         });
       }
     }

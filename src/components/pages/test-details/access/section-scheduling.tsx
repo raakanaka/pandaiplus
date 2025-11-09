@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,9 +9,11 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Plus } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Plus, AlertTriangle } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMutation } from "convex/react";
+import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
@@ -39,6 +41,11 @@ export function SchedulingSection({
   const [enabled, setEnabled] = useState(!!(initialStartAt && initialEndAt));
   const updateAccessSettings = useMutation(api.organizer.testAccess.updateAccessSettings);
 
+  // Fetch sections to calculate total duration
+  const sections = useQuery(api.organizer.testSection.getByTestId, {
+    testId: testId as Id<"test">,
+  });
+
   const {
     control,
     handleSubmit,
@@ -55,6 +62,29 @@ export function SchedulingSection({
 
   const startDateTime = watch("startDateTime");
   const endDateTime = watch("endDateTime");
+
+  // Calculate validation warning
+  const validationWarning = useMemo(() => {
+    if (!startDateTime || !endDateTime || !sections) return null;
+
+    const testWindowMinutes = Math.floor(
+      (endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60)
+    );
+
+    const totalSectionDuration = sections.reduce(
+      (sum, s) => sum + (s.duration || 0),
+      0
+    );
+
+    if (totalSectionDuration > 0 && totalSectionDuration > testWindowMinutes) {
+      return {
+        totalSectionDuration,
+        testWindowMinutes,
+      };
+    }
+
+    return null;
+  }, [startDateTime, endDateTime, sections]);
 
   useEffect(() => {
     if (initialStartAt && initialEndAt) {
@@ -182,6 +212,26 @@ export function SchedulingSection({
                     />
                   )}
                 />
+
+                {validationWarning && (
+                  <Alert variant="destructive">
+                    <AlertTriangle className="h-4 w-4" />
+                    <AlertDescription>
+                      <div className="space-y-1">
+                        <p className="font-medium">Schedule conflict detected</p>
+                        <p className="text-sm">
+                          Total section duration: <strong>{validationWarning.totalSectionDuration} min</strong>
+                        </p>
+                        <p className="text-sm">
+                          Test window: <strong>{validationWarning.testWindowMinutes} min</strong>
+                        </p>
+                        <p className="text-sm mt-2">
+                          Please extend the test schedule or reduce section durations in the Questions tab.
+                        </p>
+                      </div>
+                    </AlertDescription>
+                  </Alert>
+                )}
               </CardContent>
             </motion.div>
           )}
@@ -199,7 +249,7 @@ export function SchedulingSection({
               </Button>
               <Button
                 type="submit"
-                disabled={!startDateTime || !endDateTime || !isDirty || !isValid || isPublished}
+                disabled={!startDateTime || !endDateTime || !isDirty || !isValid || isPublished || !!validationWarning}
               >
                 Save Schedule
               </Button>

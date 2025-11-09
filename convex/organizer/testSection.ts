@@ -158,10 +158,13 @@ export const update = mutation({
         // Check if there are any test attempts for this section
         const existingAttempts = await ctx.db
           .query("testAttempt")
-          .withIndex("by_test_section", (q) =>
-            q.eq("testId", section.testId).eq("testSectionId", args.sectionId)
+          .withIndex("by_test", (q) => q.eq("testId", section.testId))
+          .filter((q) =>
+            q.and(
+              q.eq(q.field("testSectionId"), args.sectionId),
+              q.lte(q.field("deletedAt"), 0)
+            )
           )
-          .filter((q) => q.lte(q.field("deletedAt"), 0))
           .first();
 
         if (existingAttempts) {
@@ -200,7 +203,7 @@ export const update = mutation({
 
         if (totalDuration > testWindowMinutes) {
           throw new ConvexError({
-            message: `Total section duration (${totalDuration} min) exceeds test window (${testWindowMinutes} min). Please adjust the duration or test schedule.`
+            message: `Cannot update section duration:\n\nTotal section duration: ${totalDuration} min\nTest window: ${testWindowMinutes} min\n\nPlease adjust the duration or test schedule.`
           });
         }
       }

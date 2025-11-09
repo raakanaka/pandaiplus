@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import {
   Dialog,
   DialogContent,
@@ -11,7 +11,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
-  Play,
   Calendar,
   Shield,
   AlertCircle,
@@ -84,6 +83,29 @@ export function StartTestDialog() {
 
   // Mutations
   const publishTest = useMutation(api.organizer.test.publishTest);
+
+  // Calculate schedule validation warning for the schedule dialog
+  const scheduleValidationWarning = useMemo(() => {
+    if (!startDateTime || !endDateTime || !sections) return null;
+
+    const testWindowMinutes = Math.floor(
+      (endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60)
+    );
+
+    const totalSectionDuration = sections.reduce(
+      (sum, s) => sum + (s.duration || 0),
+      0
+    );
+
+    if (totalSectionDuration > 0 && totalSectionDuration > testWindowMinutes) {
+      return {
+        totalSectionDuration,
+        testWindowMinutes,
+      };
+    }
+
+    return null;
+  }, [startDateTime, endDateTime, sections]);
 
   // Calculate warnings
   const now = new Date();
@@ -442,7 +464,7 @@ export function StartTestDialog() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="py-4">
+          <div className="py-4 space-y-4">
             <DateTimeRangePicker
               label="Test Schedule"
               startValue={startDateTime}
@@ -451,6 +473,26 @@ export function StartTestDialog() {
               onEndChange={setEndDateTime}
               minDate={new Date()}
             />
+
+            {scheduleValidationWarning && (
+              <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertDescription>
+                  <div className="space-y-1">
+                    <p className="font-medium">Schedule conflict detected</p>
+                    <p className="text-sm">
+                      Total section duration: <strong>{scheduleValidationWarning.totalSectionDuration} min</strong>
+                    </p>
+                    <p className="text-sm">
+                      Test window: <strong>{scheduleValidationWarning.testWindowMinutes} min</strong>
+                    </p>
+                    <p className="text-sm mt-2">
+                      Please extend the test schedule or reduce section durations in the Questions tab.
+                    </p>
+                  </div>
+                </AlertDescription>
+              </Alert>
+            )}
           </div>
 
           <DialogFooter>
@@ -463,7 +505,7 @@ export function StartTestDialog() {
             </Button>
             <Button
               onClick={handlePublishWithSchedule}
-              disabled={!startDateTime || !endDateTime || isPublishing}
+              disabled={!startDateTime || !endDateTime || isPublishing || !!scheduleValidationWarning}
             >
               {isPublishing ? "Publishing..." : "Publish with Schedule"}
             </Button>

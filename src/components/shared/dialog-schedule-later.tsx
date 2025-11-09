@@ -226,38 +226,42 @@ export function DialogScheduleLater({
           )}
 
           {/* Test Schedule Info */}
-          {startDateTime && endDateTime && (
-            <div className="rounded-lg border bg-muted/50 p-4 space-y-3">
-              <p className="text-sm font-medium">Test Schedule</p>
+          <div className="rounded-lg border bg-muted/50 p-4 space-y-3">
+            <p className="text-sm font-medium">Test Schedule</p>
 
-              <div className="space-y-2">
-                {/* Start Time */}
-                <div className="flex items-start gap-2">
-                  <CalendarDaysIcon className="h-4 w-4 text-muted-foreground mt-0.5" />
-                  <div className="flex-1">
-                    <p className="text-xs text-muted-foreground">Starts</p>
-                    <p className="text-sm font-medium">
-                      {format(startDateTime, "EEE, MMM d, yyyy 'at' h:mm a")}
-                    </p>
-                  </div>
+            <div className="space-y-2">
+              {/* Start Time */}
+              <div className="flex items-start gap-2">
+                <CalendarDaysIcon className="h-4 w-4 text-muted-foreground mt-0.5" />
+                <div className="flex-1">
+                  <p className="text-xs text-muted-foreground">Starts</p>
+                  <p className="text-sm font-medium">
+                    {startDateTime ? format(startDateTime, "EEE, MMM d, yyyy 'at' h:mm a") : "–"}
+                  </p>
                 </div>
+              </div>
 
-                {/* End Time */}
-                <div className="flex items-start gap-2">
-                  <Clock className="h-4 w-4 text-muted-foreground mt-0.5" />
-                  <div className="flex-1">
-                    <p className="text-xs text-muted-foreground">Ends</p>
-                    <p className="text-sm font-medium">
-                      {format(endDateTime, "EEE, MMM d, yyyy 'at' h:mm a")}
-                    </p>
+              {/* End Time */}
+              <div className="flex items-start gap-2">
+                <Clock className="h-4 w-4 text-muted-foreground mt-0.5" />
+                <div className="flex-1">
+                  <p className="text-xs text-muted-foreground">Ends</p>
+                  <p className="text-sm font-medium">
+                    {endDateTime ? format(endDateTime, "EEE, MMM d, yyyy 'at' h:mm a") : "–"}
+                  </p>
+                  {startDateTime && endDateTime ? (
                     <p className="text-xs text-muted-foreground mt-0.5">
                       Duration: {Math.floor((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60))} minutes
                     </p>
-                  </div>
+                  ): (
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Duration: -
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
-          )}
+          </div>
         </div>
 
         <DialogFooter>

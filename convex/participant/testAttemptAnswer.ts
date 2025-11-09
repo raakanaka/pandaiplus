@@ -34,6 +34,18 @@ export const setAnswer = mutation({
       throw new ConvexError({ message: "This test attempt has already been submitted" });
     }
 
+    // Check if section duration has expired
+    const testSection = await ctx.db.get(testAttempt.testSectionId);
+    if (testSection?.duration) {
+      const durationMs = testSection.duration * 60 * 1000; // Convert minutes to milliseconds
+      const expiresAt = testAttempt.startedAt + durationMs;
+      if (Date.now() > expiresAt) {
+        throw new ConvexError({
+          message: "Time expired. This section's duration has ended and is no longer accepting responses."
+        });
+      }
+    }
+
     // Check if test is still accepting responses
     const test = await ctx.db.get(args.testId);
     if (!test) {

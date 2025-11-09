@@ -23,7 +23,7 @@ export default function SharePage() {
 
   // State for UI controls
   const [copiedLink, setCopiedLink] = useState(false);
-  const [copiedEmbed, setCopiedEmbed] = useState(false);
+  // const [copiedEmbed, setCopiedEmbed] = useState(false);
 
   // Get base URL from environment or window location
   const baseUrl = typeof window !== "undefined"
@@ -32,7 +32,7 @@ export default function SharePage() {
 
   // Generate test link
   const testLink = `${baseUrl}/s/${testId}`;
-  const embedCode = `<iframe src="${baseUrl}/embed/${testId}" width="100%" height="600" frameborder="0"></iframe>`;
+  // const embedCode = `<iframe src="${baseUrl}/embed/${testId}" width="100%" height="600" frameborder="0"></iframe>`;
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(testLink);
@@ -40,11 +40,11 @@ export default function SharePage() {
     setTimeout(() => setCopiedLink(false), 2000);
   };
 
-  const handleCopyEmbed = () => {
-    navigator.clipboard.writeText(embedCode);
-    setCopiedEmbed(true);
-    setTimeout(() => setCopiedEmbed(false), 2000);
-  };
+  // const handleCopyEmbed = () => {
+  //   navigator.clipboard.writeText(embedCode);
+  //   setCopiedEmbed(true);
+  //   setTimeout(() => setCopiedEmbed(false), 2000);
+  // };
 
   const handleDownloadQR = (format: "png" | "svg") => {
     const svg = qrCodeRef.current?.querySelector("svg");
@@ -139,7 +139,7 @@ export default function SharePage() {
               </div>
             </div>
 
-            {/* Test Link and Embed - Right Side */}
+            {/* Test Link - Right Side */}
             <div className="flex-1 space-y-3 min-w-0 max-w-md">
               {/* Test Link */}
               <div className="space-y-1.5">
@@ -168,8 +168,8 @@ export default function SharePage() {
                 </div>
               </div>
 
-              {/* Embed Code */}
-              <div className="space-y-1.5">
+              {/* Embed Code - Commented out until embed route is implemented */}
+              {/* <div className="space-y-1.5">
                 <h3 className="text-xs font-medium text-muted-foreground">Embed Code</h3>
                 <div className="relative">
                   <pre className="p-2 bg-muted rounded-lg overflow-x-auto text-[10px] font-mono leading-tight">
@@ -198,7 +198,7 @@ export default function SharePage() {
                     className="text-xs h-7"
                   />
                 </div>
-              </div>
+              </div> */}
             </div>
           </div>
         </CardContent>

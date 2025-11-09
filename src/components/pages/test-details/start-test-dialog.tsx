@@ -426,7 +426,6 @@ export function StartTestDialog() {
               onClick={handlePublishNow}
               disabled={(!noEndTime && !endTimeDate) || isPublishing}
             >
-              <Play className="size-4" />
               {isPublishing ? "Starting..." : "Start Test"}
             </Button>
           </DialogFooter>

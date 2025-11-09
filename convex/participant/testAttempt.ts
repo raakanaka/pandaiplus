@@ -200,6 +200,15 @@ export const getById = query({
       return null;
     }
 
+    // Check if section duration has expired
+    const testSection = await ctx.db.get(testAttempt.testSectionId);
+    let isDurationExpired = false;
+    if (testSection?.duration && !testAttempt.finishedAt) {
+      const durationMs = testSection.duration * 60 * 1000; // Convert minutes to milliseconds
+      const expiresAt = testAttempt.startedAt + durationMs;
+      isDurationExpired = Date.now() > expiresAt;
+    }
+
     const questions = await ctx.db
       .query("question")
       .withIndex("by_reference_id", (q) =>
@@ -227,6 +236,7 @@ export const getById = query({
     return {
       ...testAttempt,
       questions: orderedQuestions,
+      isDurationExpired,
     };
   },
 });

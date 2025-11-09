@@ -7,8 +7,9 @@ import { useQuery } from "convex-helpers/react/cache";
 import NavbarAttempt from "./-components/navbar.attempt";
 import CardQuestion from "./-components/card.question";
 import { Button } from "@/components/ui/button";
-import { ArrowLeftIcon } from "lucide-react";
+import { ArrowLeftIcon, CheckCircle2, CheckCircleIcon } from "lucide-react";
 import { NotFound } from "@/components/pages/not-found";
+import { TestStateScreen } from "./-components/test-state-screen";
 import {
   Dialog,
   DialogClose,
@@ -30,6 +31,9 @@ function RouteComponent() {
   const navigate = useNavigate();
   const user = useQuery(api.participant.profile.getProfile);
   const finishTest = useMutation(api.participant.testAttempt.finish);
+  const testAttempt = useQuery(api.participant.testAttempt.getById, {
+    id: attemptId as Id<"testAttempt">,
+  });
 
   const handleTimeExpired = async () => {
     try {
@@ -44,12 +48,36 @@ function RouteComponent() {
     }
   };
 
-  if (user === undefined) {
+  if (user === undefined || testAttempt === undefined) {
     return <LoadingScreen />;
   }
 
-  if (user === null) {
+  if (user === null || testAttempt === null) {
     return notFound();
+  }
+
+  // Show completed state if test is finished
+  if (testAttempt.finishedAt) {
+    return (
+      <TestStateScreen
+        icon={CheckCircleIcon}
+        title="Results Submitted!"
+        description="Your results have been recorded successfully."
+        action={
+          <Button
+            variant={"secondary"}
+            onClick={() =>
+              navigate({
+                to: "/s/$testId",
+                params: { testId },
+              })
+            }
+          >
+            Back to Test
+          </Button>
+        }
+      />
+    );
   }
 
   return (

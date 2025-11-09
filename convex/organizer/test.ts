@@ -3,6 +3,7 @@ import { mutation, query, type QueryCtx } from "../_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { type Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
+import { finishTestWithReason } from "../internal/test";
 
 export const createTest = mutation({
   args: {},
@@ -520,20 +521,22 @@ export const stopTest = mutation({
     const now = Date.now();
     const hasStarted = test.scheduledStartAt && test.scheduledStartAt <= now;
 
-    // Only set finishedAt if the test has actually started
-    // If it's just scheduled for the future, we're cancelling, not finishing
+    // Update test to unpublished state and clear schedules
     await ctx.db.patch(args.testId, {
       isPublished: false,
-      finishedAt: hasStarted ? now : undefined,
       // Clear scheduler job IDs since we canceled them
       activationJobId: undefined,
       finishJobId: undefined,
       // Clear schedule times
       scheduledStartAt: undefined,
       scheduledEndAt: undefined,
-      // Save the reason if provided
-      stoppedReason: args.reason,
     });
+
+    // If test has started, finish it with reason
+    // If it's just scheduled for the future, we're only cancelling (not finishing)
+    if (hasStarted) {
+      await finishTestWithReason(ctx, args.testId, args.reason);
+    }
 
     return { success: true };
   },

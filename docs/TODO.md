@@ -1,0 +1,5 @@
+- Test Not Started UI need to be improved. (Show Preview Test and countdown)
+- Dashboard UI look awful
+- Hardest Questions And Easiest questions need to have prose
+- Export CSV need to be work
+- Need more strict validation for questions. all questions sections need at least 1 quiestion. currently only 1 question per test, but its not enoguh because some section can have empty question.

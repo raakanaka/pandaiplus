@@ -23,6 +23,7 @@ import { format } from "date-fns";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { DialogStartNow } from "@/components/shared/dialog-start-now";
 import { DialogScheduleLater } from "@/components/shared/dialog-schedule-later";
+import { DurationSection } from "@/components/pages/test-details/settings/section-duration";
 
 export const Route = createFileRoute("/(organizer)/app/tests/(publish)/$testId/publish")({
   component: PublishTestPage,
@@ -460,6 +461,12 @@ function PublishTestPage() {
             )}
           </div>
         </div>
+
+        {/* Duration Settings Section */}
+        <DurationSection
+          testId={testId}
+          useSectionDurations={test?.useSectionDurations ?? false}
+        />
 
         {/* What Happens Next */}
         {!hasErrors && (

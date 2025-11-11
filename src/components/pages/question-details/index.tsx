@@ -880,7 +880,7 @@ const OptionItem = ({
         <Input
           placeholder={`Option ${index + 1}`}
           className={cn(
-            "bg-card h-9",
+            "h-9",
             isEmptyOption ? "border-destructive" : "",
             isDuplicate ? "border-amber-500 bg-warning" : ""
           )}

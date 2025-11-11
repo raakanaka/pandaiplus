@@ -1,10 +1,14 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
-import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
+import { ArrowUpIcon } from "@phosphor-icons/react/dist/csr/ArrowUp";
+import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
+import { DotsThreeVerticalIcon } from "@phosphor-icons/react/dist/csr/DotsThreeVertical";
+import { CursorIcon } from "@phosphor-icons/react/dist/csr/Cursor";
+import { PencilIcon } from "@phosphor-icons/react/dist/csr/Pencil";
+import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
@@ -20,6 +24,25 @@ import {
   EmptyContent,
 } from "@/components/ui/empty";
 import { PackageIcon } from "@phosphor-icons/react/dist/csr/Package";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+import { motion, AnimatePresence } from "motion/react";
+import { toast } from "sonner";
+import DialogAddQuestion from "@/components/shared/dialog-add-question";
 
 export const Route = createFileRoute("/(organizer)/app/questions/$id")({
   component: RouteComponent,
@@ -48,28 +71,42 @@ function RouteComponent() {
     questionLibraryId: id as Id<"questionLibrary">,
   });
 
-  const addQuestion = useMutation(api.organizer.questionLibrary.addQuestion);
+  const updateQuestionLibrary = useMutation(api.organizer.questionLibrary.update);
   const deleteQuestion = useMutation(api.organizer.question.deleteById);
+  const changeQuestionOrder = useMutation(api.organizer.question.changeOrder);
 
-  const [deletingQuestionId, setDeletingQuestionId] = useState<string | null>(
-    null
-  );
+  const [deletingQuestionId, setDeletingQuestionId] = useState<string | null>(null);
+  const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [isUpdating, setIsUpdating] = useState(false);
 
-  const handleAddQuestion = async (type: any) => {
+  const handleEditBank = () => {
+    setEditTitle(questionLibrary?.title || "");
+    setEditDescription(questionLibrary?.description || "");
+    setIsEditDialogOpen(true);
+  };
+
+  const handleUpdateBank = async () => {
+    if (!editTitle.trim()) {
+      alert("Please enter a title for your question bank.");
+      return;
+    }
+
     try {
-      const questionId = await addQuestion({
-        questionLibraryId: id as Id<"questionLibrary">,
-        type,
+      setIsUpdating(true);
+      await updateQuestionLibrary({
+        id: id as Id<"questionLibrary">,
+        title: editTitle,
+        description: editDescription || undefined,
       });
-
-      // Navigate to question editor
-      navigate({
-        to: "/app/questions/details",
-        search: { questionId, bankId: id },
-      });
+      toast.success("Question bank updated successfully");
+      setIsEditDialogOpen(false);
     } catch (error) {
-      console.error("Failed to add question:", error);
-      alert("Failed to add question. Please try again.");
+      console.error("Failed to update question bank:", error);
+      alert("Failed to update question bank. Please try again.");
+    } finally {
+      setIsUpdating(false);
     }
   };
 
@@ -79,6 +116,7 @@ function RouteComponent() {
     try {
       setDeletingQuestionId(questionId);
       await deleteQuestion({ id: questionId as Id<"question"> });
+      toast.success("Question deleted successfully");
     } catch (error) {
       console.error("Failed to delete question:", error);
       alert("Failed to delete question. Please try again.");
@@ -87,31 +125,28 @@ function RouteComponent() {
     }
   };
 
-  const getQuestionTypeLabel = (type: string) => {
-    switch (type) {
-      case "multiple-choice":
-        return "Multiple Choice";
-      case "yes-or-no":
-        return "Yes/No";
-      case "text-field":
-        return "Text Field";
-      case "file-upload":
-        return "File Upload";
-      case "fill-the-blank":
-        return "Fill the Blank";
-      case "audio-response":
-        return "Audio Response";
-      case "video-response":
-        return "Video Response";
-      case "dropdown":
-        return "Dropdown";
-      case "matching-pairs":
-        return "Matching Pairs";
-      case "slider-scale":
-        return "Slider Scale";
-      default:
-        return type;
-    }
+  const handleMoveQuestionUp = (currentIndex: number) => {
+    if (currentIndex === 0 || !questions) return;
+    const currentQuestion = questions[currentIndex];
+    const previousQuestion = questions[currentIndex - 1];
+    changeQuestionOrder({
+      questionIds: [
+        { questionId: previousQuestion._id, order: previousQuestion.order + 1 },
+        { questionId: currentQuestion._id, order: previousQuestion.order },
+      ],
+    });
+  };
+
+  const handleMoveQuestionDown = (currentIndex: number) => {
+    if (!questions || currentIndex === questions.length - 1) return;
+    const currentQuestion = questions[currentIndex];
+    const nextQuestion = questions[currentIndex + 1];
+    changeQuestionOrder({
+      questionIds: [
+        { questionId: nextQuestion._id, order: nextQuestion.order - 1 },
+        { questionId: currentQuestion._id, order: nextQuestion.order },
+      ],
+    });
   };
 
   const extractTextFromHtml = (htmlString: string) => {
@@ -152,35 +187,57 @@ function RouteComponent() {
   }
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div>
-        <Link to="/app/questions">
-          <Button variant="ghost" size="sm" className="-ml-3 mb-2">
-            <ArrowLeftIcon className="size-4" />
-            Back
-          </Button>
-        </Link>
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-2xl font-medium tracking-tight">
-              {questionLibrary.title}
-            </h1>
-            {questionLibrary.description && (
-              <p className="mt-1 text-muted-foreground">
-                {questionLibrary.description}
-              </p>
-            )}
+    <>
+      <div className="space-y-6">
+        {/* Header */}
+        <div>
+          <Link to="/app/questions">
+            <Button variant="ghost" size="sm" className="-ml-3 mb-2">
+              <ArrowLeftIcon className="size-4" />
+              Back
+            </Button>
+          </Link>
+          <div className="flex items-center justify-between">
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-medium tracking-tight">
+                  {questionLibrary.title}
+                </h1>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={handleEditBank}
+                >
+                  <PencilIcon className="h-4 w-4" />
+                </Button>
+              </div>
+              {questionLibrary.description && (
+                <p className="mt-1 text-muted-foreground">
+                  {questionLibrary.description}
+                </p>
+              )}
+            </div>
+            <DialogAddQuestion
+              referenceId={id as Id<"questionLibrary">}
+              order={(questions?.length || 0) + 1}
+              triggerButton={
+                <Button>
+                  <PlusIcon className="mr-2 h-4 w-4" />
+                  Add Question
+                </Button>
+              }
+              onSuccessCreateQuestion={(questionId) => {
+                toast.success("Question added successfully");
+                navigate({
+                  to: "/app/questions/details",
+                  search: { questionId, bankId: id },
+                });
+              }}
+            />
           </div>
-          <Button onClick={() => handleAddQuestion("multiple-choice")}>
-            <PlusIcon className="mr-2 h-4 w-4" />
-            Add Question
-          </Button>
         </div>
-      </div>
 
-      {/* Questions List */}
-      <div className="space-y-3">
+        {/* Questions List */}
         {questions.length === 0 ? (
           <Empty className="border-2">
             <EmptyHeader>
@@ -193,67 +250,218 @@ function RouteComponent() {
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <Button onClick={() => handleAddQuestion("multiple-choice")}>
-                <PlusIcon className="mr-2 h-4 w-4" />
-                Add First Question
-              </Button>
+              <DialogAddQuestion
+                referenceId={id as Id<"questionLibrary">}
+                order={1}
+                triggerButton={
+                  <Button size="lg">
+                    <PlusIcon className="mr-2 h-4 w-4" />
+                    Add First Question
+                  </Button>
+                }
+                onSuccessCreateQuestion={(questionId) => {
+                  toast.success("Question added successfully");
+                  navigate({
+                    to: "/app/questions/details",
+                    search: { questionId, bankId: id },
+                  });
+                }}
+              />
             </EmptyContent>
           </Empty>
         ) : (
-          questions.map((question, index) => {
-            const questionText = extractTextFromHtml(question.question);
-            const preview =
-              questionText.length > 120
-                ? questionText.substring(0, 120) + "..."
-                : questionText || "No question text";
+          <div className="flex flex-col gap-4">
+            <AnimatePresence mode="popLayout">
+              {questions.map((question, index) => {
+                const questionText = extractTextFromHtml(question.question);
 
-            return (
-              <Link
-                key={question._id}
-                to="/app/questions/details"
-                search={{ questionId: question._id, bankId: id }}
-              >
-                <Card className="group hover:border-primary/30 cursor-pointer">
-                  <CardContent className="p-4">
-                    <div className="flex justify-between items-start gap-4">
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-2">
-                          <span className="text-sm font-medium text-muted-foreground">
-                            Q{index + 1}
-                          </span>
-                          <Badge variant="secondary" className="text-xs">
-                            {getQuestionTypeLabel(question.type)}
-                          </Badge>
-                        </div>
-                        <h3 className="font-medium mb-1 truncate">
-                          {questionText || "Untitled Question"}
-                        </h3>
-                        <p className="text-sm text-muted-foreground line-clamp-2">
-                          {preview}
-                        </p>
-                      </div>
-                      <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            handleDeleteQuestion(question._id);
-                          }}
-                          disabled={deletingQuestionId === question._id}
+                return (
+                  <motion.div
+                    key={question._id}
+                    layout
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{
+                      layout: { duration: 0.3, ease: "easeInOut" },
+                      opacity: { duration: 0.2 },
+                      y: { duration: 0.2 },
+                    }}
+                    onClick={() =>
+                      navigate({
+                        to: "/app/questions/details",
+                        search: { questionId: question._id, bankId: id },
+                      })
+                    }
+                    className="p-4 rounded-xs group border cursor-default active:opacity-70 transition-opacity text-start"
+                  >
+                    {/* Question Header */}
+                    <div className="flex flex-row gap-2 items-center justify-between">
+                      <Button variant="secondary" size="xs" rounded={false}>
+                        Question {question.order}
+                      </Button>
+                      <div className="flex flex-row gap-2 items-center justify-end">
+                        <Badge
+                          variant="secondary"
+                          className="opacity-0 mr-2 group-hover:opacity-100 transition-opacity duration-100"
                         >
-                          <TrashIcon className="h-4 w-4 text-destructive" />
+                          <CursorIcon size={16} /> Click to edit
+                        </Badge>
+                        <Button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleMoveQuestionUp(index);
+                          }}
+                          variant="secondary"
+                          size="icon-xs"
+                          rounded={false}
+                          className={cn(
+                            "opacity-0 group-hover:opacity-100 transition-opacity duration-100",
+                            index === 0 && "hidden"
+                          )}
+                          disabled={index === 0}
+                        >
+                          <ArrowUpIcon />
                         </Button>
+                        <Button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleMoveQuestionDown(index);
+                          }}
+                          variant="secondary"
+                          size="icon-xs"
+                          rounded={false}
+                          className={cn(
+                            "opacity-0 group-hover:opacity-100 transition-opacity duration-100",
+                            index === questions.length - 1 && "hidden"
+                          )}
+                          disabled={index === questions.length - 1}
+                        >
+                          <ArrowDownIcon />
+                        </Button>
+                        <DropdownMenu modal={false}>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              size="icon-xs"
+                              variant="ghost"
+                              rounded={false}
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <DotsThreeVerticalIcon />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent className="w-48" align="end">
+                            <DropdownMenuItem
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                navigate({
+                                  to: "/app/questions/details",
+                                  search: { questionId: question._id, bankId: id },
+                                });
+                              }}
+                            >
+                              Edit
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              variant="destructive"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteQuestion(question._id);
+                              }}
+                              disabled={deletingQuestionId === question._id}
+                            >
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
-              </Link>
-            );
-          })
+
+                    {/* Question Text */}
+                    <div
+                      className="mt-2 line-clamp-4 custom-prose max-w-none"
+                      dangerouslySetInnerHTML={{ __html: question.question }}
+                    />
+
+                    {/* Question options */}
+                    {question.options && question.options.length > 0 && (
+                      <div className="flex flex-col gap-1 mt-4">
+                        {question.options.map((option, optionIndex) => (
+                          <div
+                            key={option.id}
+                            className={cn(
+                              "flex flex-row gap-2",
+                              option.isCorrect
+                                ? "text-primary"
+                                : "text-muted-foreground"
+                            )}
+                          >
+                            <p
+                              className={cn(
+                                "text-muted-foreground",
+                                option.isCorrect
+                                  ? "text-primary font-medium"
+                                  : "text-muted-foreground"
+                              )}
+                            >
+                              {String.fromCharCode(65 + optionIndex).toLocaleLowerCase()}.
+                            </p>
+                            <p className="line-clamp-1">{option.text}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
+          </div>
         )}
       </div>
-    </div>
+
+      {/* Edit Dialog */}
+      <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Question Bank</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="edit-title">Title</Label>
+              <Input
+                id="edit-title"
+                placeholder="e.g., Mathematics Quiz Bank"
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                autoFocus
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit-description">Description (Optional)</Label>
+              <Textarea
+                id="edit-description"
+                placeholder="Add a description for your question bank..."
+                value={editDescription}
+                onChange={(e) => setEditDescription(e.target.value)}
+                rows={3}
+              />
+            </div>
+            <div className="flex gap-2 justify-end">
+              <Button
+                variant="outline"
+                onClick={() => setIsEditDialogOpen(false)}
+                disabled={isUpdating}
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleUpdateBank}
+                disabled={isUpdating || !editTitle.trim()}
+              >
+                {isUpdating ? "Updating..." : "Update"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

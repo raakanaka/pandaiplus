@@ -239,9 +239,6 @@ export default function MonitorPage() {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-medium tracking-tight">Test Monitor</h2>
-          <p className="text-muted-foreground mt-1">
-            Real-time monitoring of participants
-          </p>
         </div>
         {activeTab === "overview" && (
           <Button onClick={handleExport} variant="outline" size="sm">

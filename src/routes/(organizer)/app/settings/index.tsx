@@ -6,8 +6,8 @@ const settingsSearchSchema = z.object({
   tab: z.enum(["general", "members"]).default("general"),
 });
 
-export const Route = createFileRoute("/(organizer)/app/settings")({
-  component: SettingsPage,
+export const Route = createFileRoute('/(organizer)/app/settings/')({
+  component: ()=> <div className="container max-w-screen-md"><SettingsPage /></div>,
   validateSearch: settingsSearchSchema,
   head: () => ({
     meta: [
@@ -20,4 +20,4 @@ export const Route = createFileRoute("/(organizer)/app/settings")({
       },
     ],
   }),
-});
+})

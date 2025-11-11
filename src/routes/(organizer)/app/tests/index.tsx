@@ -123,14 +123,9 @@ function RouteComponent() {
   }, [data, activeTab, searchQuery, sortBy]);
 
   return (
-    <div>
+    <>
       <div className="flex flex-row items-start justify-between">
-        <div>
           <h1 className="text-2xl font-medium tracking-tight">Tests</h1>
-          <p className="text-muted-foreground mt-1">
-            Manage and monitor all your tests in one place.
-          </p>
-        </div>
         {data && data.length > 0 ? (
           <DialogCreateTest />
         ) : null}
@@ -225,6 +220,6 @@ function RouteComponent() {
           <Skeleton className="h-20 w-full" />
         </div>
       ) : null}
-    </div>
+    </>
   );
 }

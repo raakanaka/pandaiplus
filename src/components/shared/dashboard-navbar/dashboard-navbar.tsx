@@ -16,7 +16,7 @@ import {
   SheetContent,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ModeToggle } from "@/components/mode-toggle";
 
 const navItems = [
@@ -56,7 +56,7 @@ const DashboardNavbar = ({ className }: { className?: string }) => {
   });
 
   // Determine active item based on current pathname
-  const getActiveItem = () => {
+  const activeItem = useMemo(() => {
     // Exact match first
     if (pathname === "/app") return "/app";
 
@@ -66,9 +66,7 @@ const DashboardNavbar = ({ className }: { className?: string }) => {
       .sort((a, b) => b.href.length - a.href.length)[0];
 
     return matchingItem?.href || "/app";
-  };
-
-  const activeItem = getActiveItem();
+  }, [pathname]);
 
   return (
     <nav

@@ -1,5 +1,3 @@
-;
-
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -22,12 +20,18 @@ import { Image } from "@/components/ui/image";
 
 export const NavOrganization = () => {
   const user = useQuery(api.organizer.profile.getProfile);
-  const organizations = useQuery(api.organizer.organization.getUserOrganizations);
-  const switchOrganization = useMutation(api.organizer.organization.switchOrganization);
+  const organizations = useQuery(
+    api.organizer.organization.getUserOrganizations
+  );
+  const switchOrganization = useMutation(
+    api.organizer.organization.switchOrganization
+  );
 
   const currentOrg = user?.organization;
 
-  const handleSwitchOrganization = async (organizationId: Id<"organization">) => {
+  const handleSwitchOrganization = async (
+    organizationId: Id<"organization">
+  ) => {
     if (organizationId === user?.selectedOrganizationId) {
       return; // Already selected
     }
@@ -54,7 +58,12 @@ export const NavOrganization = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" rounded={false} className="pl-1.5">
+        <Button
+          variant="ghost"
+          rounded={false}
+          size={'sm'}
+          className="px-1.5 justify-start w-max"
+        >
           <Avatar className="size-5 rounded-sm">
             {currentOrg?.image ? (
               <AvatarImage src={currentOrg?.image} alt="Organization" asChild>
@@ -72,8 +81,8 @@ export const NavOrganization = () => {
               </AvatarFallback>
             )}
           </Avatar>
-          <span className="text-xs truncate flex-1">
-            {currentOrg?.name || "N/A"}
+          <span className="text-xs truncate text-star max-w-32">
+            {currentOrg?.name || "N/A"} 
           </span>
           <ChevronsUpDownIcon className="size-4 text-muted-foreground" />
         </Button>

@@ -75,7 +75,6 @@ const DialogCreateTest = ({ buttonSize = "default", buttonClassName }: DialogCre
           >
             {isPending ? <Loader2 size={16} className="animate-spin" /> : null}
             Continue
-            {!isPending ? <ArrowRight size={16} /> : null}
           </Button>
         </DialogFooter>
       </DialogContent>

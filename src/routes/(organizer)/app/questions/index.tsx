@@ -37,7 +37,6 @@ export const Route = createFileRoute("/(organizer)/app/questions/")({
       },
       {
         name: "description",
-        content: "Organize your questions into reusable libraries",
       },
     ],
   }),
@@ -87,10 +86,6 @@ function RouteComponent() {
           <h1 className="text-2xl font-medium tracking-tight">
             Question Libraries
           </h1>
-          <p className="text-muted-foreground mt-1">
-            Organize your questions into reusable libraries (
-            {questionLibraries.length})
-          </p>
         </div>
         <div className="flex flex-row gap-2">
           <Button variant={"outline"} disabled>

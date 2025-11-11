@@ -1,6 +1,5 @@
 import LoginOrganizerPage from "@/components/pages/login-organizer";
 import OrganizerOnboarding from "@/components/pages/organizer-onboarding";
-import DashboardNavbar from "@/components/shared/dashboard-navbar/dashboard-navbar";
 import LoadingScreen from "@/components/shared/loading-screen";
 import { DashboardNotFound } from "@/components/pages/dashboard-not-found";
 import { api } from "@convex/_generated/api";
@@ -11,6 +10,8 @@ import {
   Authenticated,
   useQuery,
 } from "convex/react";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import DashboardSidebar from "@/components/shared/dashboard-sidebar";
 
 export const Route = createFileRoute("/(organizer)/app")({
   component: App,
@@ -42,12 +43,15 @@ function App() {
         {user && !user?.selectedOrganizationId ? (
           <OrganizerOnboarding defaultFullname={user?.name} />
         ) : (
-          <div className="flex flex-col min-h-screen">
-            <DashboardNavbar />
-            <main className="container flex-1 py-10">
-              <Outlet />
-            </main>
-          </div>
+          <SidebarProvider>
+            {/* <DashboardNavbar /> */}
+            <DashboardSidebar />
+            <SidebarInset className="py-6 md:px-8">
+              <main className="container">
+                <Outlet />
+              </main>
+            </SidebarInset>
+          </SidebarProvider>
         )}
       </Authenticated>
     </>

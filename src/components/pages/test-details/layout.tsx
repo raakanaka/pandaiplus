@@ -166,7 +166,7 @@ export default function TestDetailsLayout() {
           <Skeleton className="h-8 w-64" />
         </div>
         <div className="flex flex-row gap-12">
-          <aside className="flex flex-col gap-4 w-56">
+          <aside className="flex flex-col gap-4 w-40">
             <Skeleton className="h-32 w-full" />
             <Skeleton className="h-32 w-full" />
             <Skeleton className="h-32 w-full" />
@@ -337,7 +337,7 @@ export default function TestDetailsLayout() {
 
       <div className="flex flex-row gap-12">
         {/* Sidebar */}
-        <aside className="flex flex-col gap-4 w-56  sticky top-16 self-start">
+        <aside className="flex flex-col gap-4 w-40  sticky top-16 self-start">
           {navSections.map((section) => (
             <div key={section.title} className="flex flex-col">
               <div className="py-1.5 text-xs font-medium text-muted-foreground">

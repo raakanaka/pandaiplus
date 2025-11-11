@@ -250,7 +250,7 @@ export default function MonitorPage() {
 
       {/* Stats Cards */}
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
+        <Card className="bg-secondary border-none">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Active Now</CardTitle>
             <ChartLineIcon className="size-4 text-muted-foreground" />
@@ -263,7 +263,7 @@ export default function MonitorPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-secondary border-none">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Completed</CardTitle>
             <CheckCircleIcon className="size-4 text-muted-foreground" />
@@ -276,7 +276,7 @@ export default function MonitorPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-secondary border-none">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Avg Progress</CardTitle>
             <TrendUpIcon className="size-4 text-muted-foreground" />
@@ -289,7 +289,7 @@ export default function MonitorPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="bg-secondary border-none">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Avg Time</CardTitle>
             <UsersIcon className="size-4 text-muted-foreground" />

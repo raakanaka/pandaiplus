@@ -134,7 +134,7 @@ export default function ReviewPage() {
             Manually grade and provide feedback for participant submissions
           </p>
         </div>
-        <Card>
+        <Card className="bg-secondary border-none">
           <CardContent className="py-8">
             <p className="text-sm text-muted-foreground text-center">Loading...</p>
           </CardContent>
@@ -155,7 +155,7 @@ export default function ReviewPage() {
 
       {/* Stats Overview */}
       <div className="grid grid-cols-3 gap-4">
-        <Card>
+        <Card className="bg-secondary border-none">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Total Submissions
@@ -165,7 +165,7 @@ export default function ReviewPage() {
             <div className="text-2xl font-semibold">{results.length}</div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="bg-secondary border-none">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Completed
@@ -177,7 +177,7 @@ export default function ReviewPage() {
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="bg-secondary border-none">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">
               Avg Score

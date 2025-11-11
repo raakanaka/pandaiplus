@@ -5,6 +5,9 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -24,12 +27,18 @@ import { SignOutIcon } from "@phosphor-icons/react/dist/csr/SignOut";
 import { GearSixIcon } from "@phosphor-icons/react/dist/csr/GearSix";
 import { HouseIcon } from "@phosphor-icons/react/dist/csr/House";
 import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
+import { MoonIcon } from "@phosphor-icons/react/dist/csr/Moon";
+import { SunIcon } from "@phosphor-icons/react/dist/csr/Sun";
+import { MonitorIcon } from "@phosphor-icons/react/dist/csr/Monitor";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { useTheme } from "@/components/theme-provider";
 
 export const SidebarUser = () => {
   const user = useQuery(api.organizer.profile.getProfile);
   const { signOut } = useAuthActions();
   const navigate = useNavigate();
   const { isMobile } = useSidebar();
+  const { theme, setTheme } = useTheme();
 
   if (!user) {
     return (
@@ -128,6 +137,30 @@ export const SidebarUser = () => {
               <GearSixIcon className="size-4" />
               Account Settings
             </DropdownMenuItem>
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger>
+                <SunIcon className="size-4 scale-100 dark:scale-0" />
+                <MoonIcon className="absolute size-4 scale-0 dark:scale-100" />
+                Theme
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent>
+                <DropdownMenuItem onClick={() => setTheme("light")}>
+                  <SunIcon className="size-4" />
+                  Light
+                  {theme === "light" && <CheckIcon className="ml-auto size-4" />}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setTheme("dark")}>
+                  <MoonIcon className="size-4" />
+                  Dark
+                  {theme === "dark" && <CheckIcon className="ml-auto size-4" />}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setTheme("system")}>
+                  <MonitorIcon className="size-4" />
+                  System
+                  {theme === "system" && <CheckIcon className="ml-auto size-4" />}
+                </DropdownMenuItem>
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
             <DropdownMenuSeparator />
             <DropdownMenuItem disabled className="opacity-100">
               <SparkleIcon className="size-4" />

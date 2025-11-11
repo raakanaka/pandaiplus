@@ -21,14 +21,6 @@ export function SidebarThemeToggle() {
   const { theme, setTheme } = useTheme();
   const { isMobile } = useSidebar();
 
-  const themeIcon = {
-    light: SunIcon,
-    dark: MoonIcon,
-    system: MonitorIcon,
-  }[theme || "system"];
-
-  const Icon = themeIcon;
-
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -39,14 +31,10 @@ export function SidebarThemeToggle() {
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-                <Icon className="size-4" weight="duotone" />
+                <SunIcon className="size-4 scale-100 transition-all dark:scale-0" weight="duotone" />
+                <MoonIcon className="absolute size-4 scale-0 transition-all dark:scale-100" weight="duotone" />
               </div>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-semibold">Theme</span>
-                <span className="truncate text-xs capitalize text-muted-foreground">
-                  {theme}
-                </span>
-              </div>
+              <span className="truncate">Theme</span>
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent

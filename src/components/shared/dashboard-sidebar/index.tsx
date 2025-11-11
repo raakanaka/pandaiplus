@@ -12,11 +12,9 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarSeparator,
 } from "../../ui/sidebar";
 import { NavOrganization } from "./nav-organization";
 import { SidebarUser } from "./sidebar-user";
-import { SidebarThemeToggle } from "./sidebar-theme-toggle";
 import { useMemo } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 
@@ -91,7 +89,9 @@ const DashboardSidebar = () => {
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter></SidebarFooter>
+      <SidebarFooter>
+        <SidebarUser />
+      </SidebarFooter>
     </Sidebar>
   );
 };

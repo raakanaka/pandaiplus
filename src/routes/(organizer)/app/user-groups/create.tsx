@@ -135,13 +135,13 @@ function RouteComponent() {
   };
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-6 w-full max-w-2xl mx-auto">
       {/* Header */}
       <div>
         <Link to="/app/user-groups">
           <Button variant="ghost" size="sm" className="-ml-3 mb-2">
             <ArrowLeftIcon className="size-4" />
-            Back to Groups
+            Back
           </Button>
         </Link>
         <h1 className="text-2xl font-medium tracking-tight">Create User Group</h1>

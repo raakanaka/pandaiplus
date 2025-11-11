@@ -155,13 +155,13 @@ function RouteComponent() {
   // Loading state
   if (group === undefined) {
     return (
-      <div className="space-y-6 w-full">
+      <div className="space-y-6 w-full max-w-2xl mx-auto">
         <div className="flex items-start justify-between">
           <div>
             <Link to="/app/user-groups">
               <Button variant="ghost" size="sm" className="-ml-3 mb-2">
                 <ArrowLeftIcon className="size-4" />
-                Back to Groups
+                Back
               </Button>
             </Link>
             <h1 className="text-2xl font-medium tracking-tight">Edit Group</h1>
@@ -176,7 +176,7 @@ function RouteComponent() {
   // Group not found
   if (group === null) {
     return (
-      <div className="flex flex-col items-center justify-center py-12">
+      <div className="flex flex-col items-center justify-center py-12 max-w-2xl mx-auto">
         <h2 className="text-lg font-medium">Group not found</h2>
         <p className="text-muted-foreground mt-2">
           This group doesn't exist or has been deleted.
@@ -184,7 +184,7 @@ function RouteComponent() {
         <Link to="/app/user-groups">
           <Button className="mt-4" variant="outline">
             <ArrowLeftIcon className="size-4" />
-            Back to Groups
+            Back
           </Button>
         </Link>
       </div>
@@ -194,20 +194,17 @@ function RouteComponent() {
   const members = group.members || [];
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="space-y-6 w-full max-w-2xl mx-auto">
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
           <Link to="/app/user-groups">
             <Button variant="ghost" size="sm" className="-ml-3 mb-2">
               <ArrowLeftIcon className="size-4" />
-              Back to Groups
+              Back
             </Button>
           </Link>
           <h1 className="text-2xl font-medium tracking-tight">Edit Group</h1>
-          <p className="text-muted-foreground mt-1">
-            Update group information and manage members
-          </p>
         </div>
       </div>
 

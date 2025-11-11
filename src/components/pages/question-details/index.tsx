@@ -315,8 +315,8 @@ const EditQuestion = () => {
       });
     } else if (bankId) {
       navigate({
-        to: "/app/questions/library",
-        search: { bankId },
+        to: "/app/questions/$id",
+        params: { id: bankId },
       });
     } else {
       // Check if there's browser history to go back to

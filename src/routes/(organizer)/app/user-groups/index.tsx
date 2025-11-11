@@ -74,9 +74,6 @@ function RouteComponent() {
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-medium tracking-tight">User Groups</h1>
-            <p className="text-muted-foreground mt-1">
-              Create and manage reusable groups for your tests
-            </p>
           </div>
           <Link to="/app/user-groups/create">
             <Button>
@@ -99,9 +96,6 @@ function RouteComponent() {
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-2xl font-medium tracking-tight">User Groups</h1>
-          <p className="text-muted-foreground mt-1">
-            Create and manage reusable groups for your tests
-          </p>
         </div>
 
         <Link to="/app/user-groups/create">

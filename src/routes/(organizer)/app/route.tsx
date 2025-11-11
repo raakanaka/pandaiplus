@@ -46,7 +46,7 @@ function App() {
           <SidebarProvider>
             {/* <DashboardNavbar /> */}
             <DashboardSidebar />
-            <SidebarInset className="py-6 md:px-8">
+            <SidebarInset className="pt-6 px-4 md:px-8 pb-20">
               <main className="container">
                 <Outlet />
               </main>

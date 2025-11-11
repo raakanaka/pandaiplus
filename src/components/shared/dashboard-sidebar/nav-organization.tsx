@@ -63,7 +63,6 @@ export const NavOrganization = () => {
         <Button
           variant="ghost"
           rounded={false}
-          size={'sm'}
           className="px-1.5 justify-start w-max"
         >
           <Avatar className="size-5 rounded-sm">

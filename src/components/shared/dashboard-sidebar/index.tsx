@@ -3,6 +3,7 @@ import { FireIcon } from "@phosphor-icons/react/dist/csr/Fire";
 import { FolderUserIcon } from "@phosphor-icons/react/dist/csr/FolderUser";
 import { GearSixIcon } from "@phosphor-icons/react/dist/csr/GearSix";
 import { HouseIcon } from "@phosphor-icons/react/dist/csr/House";
+import { BookOpenIcon } from "@phosphor-icons/react/dist/csr/BookOpen";
 import {
   Sidebar,
   SidebarContent,
@@ -12,11 +13,13 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  SidebarRail,
 } from "../../ui/sidebar";
 import { NavOrganization } from "./nav-organization";
 import { SidebarUser } from "./sidebar-user";
 import { useMemo } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
+import { HeadsetIcon } from "@phosphor-icons/react/dist/csr/Headset";
 
 const DashboardSidebar = () => {
   const navItems = [
@@ -90,8 +93,23 @@ const DashboardSidebar = () => {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
+        <SidebarMenu className="gap-1">
+          <SidebarMenuItem>
+            <SidebarMenuButton variant={"muted"} onClick={() => window.open("https://docs.evaly.app", "_blank")}>
+              <BookOpenIcon className="size-4" />
+              <span>Documentation</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton variant={"muted"} onClick={() => window.open("https://feedback.evaly.app", "_blank")}>
+              <HeadsetIcon className="size-4" />
+              <span>Support</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
         <SidebarUser />
       </SidebarFooter>
+      <SidebarRail />
     </Sidebar>
   );
 };

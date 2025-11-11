@@ -163,7 +163,7 @@ export default function TestDetailsLayout() {
         <div className="flex flex-row justify-between items-start mb-10">
           <Skeleton className="h-8 w-64" />
         </div>
-        <div className="flex flex-row gap-12">
+        <div className="flex flex-row gap-10">
           <aside className="flex flex-col gap-4 w-40">
             <Skeleton className="h-32 w-full" />
             <Skeleton className="h-32 w-full" />
@@ -333,7 +333,7 @@ export default function TestDetailsLayout() {
         </div>
       </div>
 
-      <div className="flex flex-row gap-12">
+      <div className="flex flex-row gap-10">
         {/* Sidebar */}
         <aside className="flex flex-col gap-4 w-40  sticky top-16 self-start">
           {navSections.map((section) => (

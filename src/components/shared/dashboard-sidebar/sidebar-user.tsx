@@ -25,7 +25,6 @@ import { Image } from "@/components/ui/image";
 import { CaretUpDownIcon } from "@phosphor-icons/react/dist/csr/CaretUpDown";
 import { SignOutIcon } from "@phosphor-icons/react/dist/csr/SignOut";
 import { GearSixIcon } from "@phosphor-icons/react/dist/csr/GearSix";
-import { HouseIcon } from "@phosphor-icons/react/dist/csr/House";
 import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { MoonIcon } from "@phosphor-icons/react/dist/csr/Moon";
 import { SunIcon } from "@phosphor-icons/react/dist/csr/Sun";
@@ -129,10 +128,6 @@ export const SidebarUser = () => {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => navigate({ to: "/app" })}>
-              <HouseIcon className="size-4" />
-              Dashboard
-            </DropdownMenuItem>
             <DropdownMenuItem onClick={() => navigate({ to: "/app/account" })}>
               <GearSixIcon className="size-4" />
               Account Settings

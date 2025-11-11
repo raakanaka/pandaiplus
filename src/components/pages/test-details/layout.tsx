@@ -36,6 +36,7 @@ import { Rocket } from "lucide-react";
 import { TestStatusBadge } from "./test-status-badge";
 import { useMutation } from "convex/react";
 import { toast } from "sonner";
+import { EditTitleDialog } from "./edit-title-dialog";
 
 type NavItem = {
   path: string;
@@ -188,9 +189,12 @@ export default function TestDetailsLayout() {
       {/* Header */}
       <div className="flex flex-row justify-between items-start mb-10">
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-medium tracking-tight">
-            {test.title || "Untitled Test"}
-          </h1>
+          <div className="flex items-center group">
+            <h1 className="text-2xl font-medium tracking-tight">
+              {test.title || "Untitled Test"}
+            </h1>
+            <EditTitleDialog testId={test._id} />
+          </div>
           {/* Status Badge */}
           <TestStatusBadge
             status={

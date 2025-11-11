@@ -310,24 +310,6 @@ export default function MonitorPage() {
         </Card>
       </div>
 
-      {/* Section Distribution - Only show when multiple sections */}
-      {overview && overview.sectionDistribution.length > 1 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Section Distribution</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-wrap gap-2">
-              {overview.sectionDistribution.map((section) => (
-                <Badge key={section.sectionId} variant="secondary" className="text-sm">
-                  {section.sectionTitle}: {section.participantCount}
-                </Badge>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>

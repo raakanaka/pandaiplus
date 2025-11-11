@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { Link } from "@tanstack/react-router";
 
@@ -100,7 +100,7 @@ const GoogleLogin = () => {
       disabled={isLoading}
     >
       {isLoading ? (
-        <Loader2 size={16} className="animate-spin" />
+        <CircleNotchIcon size={16} className="animate-spin" />
       ) : (
         <>
           <GoogleIcon />

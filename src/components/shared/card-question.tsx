@@ -4,12 +4,10 @@ import { Card } from "@/components/ui/card";
 import { questionTypes } from "@/lib/question-type";
 import { cn } from "@/lib/utils";
 import type { DataModel } from "@convex/_generated/dataModel";
-import {
-  ArrowDown,
-  ArrowUp,
-  CheckIcon,
-  SquareDashedMousePointer,
-} from "lucide-react";
+import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
+import { ArrowUpIcon } from "@phosphor-icons/react/dist/csr/ArrowUp";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { CursorIcon } from "@phosphor-icons/react/dist/csr/Cursor";
 import DialogDeleteQuestion from "./dialog-delete-question";
 
 const CardQuestion = ({
@@ -65,7 +63,7 @@ const CardQuestion = ({
               size={"xs"}
               variant={"secondary"}
             >
-              <SquareDashedMousePointer className="size-4" />
+              <CursorIcon className="size-4" />
               Click to edit
             </Button>
 
@@ -79,7 +77,7 @@ const CardQuestion = ({
                 size={"icon-xs"}
                 variant={"secondary"}
               >
-                <ArrowUp className="text-muted-foreground" />
+                <ArrowUpIcon className="text-muted-foreground" />
               </Button>
             ) : null}
 
@@ -93,7 +91,7 @@ const CardQuestion = ({
                 size={"icon-xs"}
                 variant={"secondary"}
               >
-                <ArrowDown className="text-muted-foreground" />
+                <ArrowDownIcon className="text-muted-foreground" />
               </Button>
             ) : null}
 

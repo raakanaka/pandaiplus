@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@convex/_generated/api";
 import { toast } from "sonner";
-import { Copy } from "lucide-react";
+import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
 
 type UserProfile = FunctionReturnType<typeof api.organizer.profile.getProfile>;
 
@@ -32,7 +32,7 @@ export const UserIdCard = ({ user }: UserIdCardProps) => {
         <div className="flex items-center gap-3">
           <Input value={user._id} readOnly className="font-mono text-sm" />
           <Button variant="outline" size="icon" onClick={handleCopy}>
-            <Copy className="size-4" />
+            <CopyIcon className="size-4" />
           </Button>
         </div>
       </CardContent>

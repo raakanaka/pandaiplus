@@ -1,7 +1,7 @@
 ;
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Mail } from "lucide-react";
+import { EnvelopeIcon } from "@phosphor-icons/react/dist/csr/Envelope";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@convex/_generated/api";
 
@@ -20,7 +20,7 @@ export const EmailCard = ({ user }: EmailCardProps) => {
       </CardHeader>
       <CardContent>
         <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg border">
-          <Mail className="size-5 text-muted-foreground" />
+          <EnvelopeIcon className="size-5 text-muted-foreground" />
           <div className="flex-1">
             <p className="text-sm font-medium">{user.email || "No email"}</p>
             <p className="text-xs text-muted-foreground mt-0.5">

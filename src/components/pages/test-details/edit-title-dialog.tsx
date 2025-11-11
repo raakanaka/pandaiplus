@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Pencil } from "lucide-react";
+import { PencilIcon } from "@phosphor-icons/react/dist/csr/Pencil";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
@@ -109,7 +109,7 @@ export function EditTitleDialog({ testId }: EditTitleDialogProps) {
           className="ml-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
           title="Edit test title"
         >
-          <Pencil className="h-4 w-4" />
+          <PencilIcon className="h-4 w-4" />
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">

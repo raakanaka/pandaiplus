@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Plus, XCircle } from "lucide-react";
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
+import { XCircleIcon } from "@phosphor-icons/react/dist/csr/XCircle";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
@@ -155,7 +156,7 @@ export function RestrictionsSection({
                           }}
                         />
                         <Button type="button" onClick={handleAddDomain} disabled={!domainInput.trim()}>
-                          <Plus className="size-4" />
+                          <PlusIcon className="size-4" />
                           Add
                         </Button>
                       </div>
@@ -170,7 +171,7 @@ export function RestrictionsSection({
                               onClick={() => handleRemoveDomain(domain)}
                               className="ml-1 hover:text-destructive"
                             >
-                              <XCircle className="size-3" />
+                              <XCircleIcon className="size-3" />
                             </button>
                           </Badge>
                         ))}
@@ -211,7 +212,7 @@ export function RestrictionsSection({
                           }}
                         />
                         <Button type="button" onClick={handleAddIP} disabled={!ipInput.trim()}>
-                          <Plus className="size-4" />
+                          <PlusIcon className="size-4" />
                           Add
                         </Button>
                       </div>
@@ -226,7 +227,7 @@ export function RestrictionsSection({
                               onClick={() => handleRemoveIP(ip)}
                               className="ml-1 hover:text-destructive"
                             >
-                              <XCircle className="size-3" />
+                              <XCircleIcon className="size-3" />
                             </button>
                           </Badge>
                         ))}

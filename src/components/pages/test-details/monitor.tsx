@@ -29,17 +29,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Activity,
-  Users,
-  CheckCircle2,
-  TrendingUp,
-  Search,
-  Download,
-  Circle,
-  ChevronDown,
-  ChevronRight,
-} from "lucide-react";
+import { ChartLineIcon } from "@phosphor-icons/react/dist/csr/ChartLine";
+import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { TrendUpIcon } from "@phosphor-icons/react/dist/csr/TrendUp";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
+import { CircleIcon } from "@phosphor-icons/react/dist/csr/Circle";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -247,7 +245,7 @@ export default function MonitorPage() {
         </div>
         {activeTab === "overview" && (
           <Button onClick={handleExport} variant="outline" size="sm">
-            <Download className="size-4 mr-2" />
+            <DownloadIcon className="size-4 mr-2" />
             Export CSV
           </Button>
         )}
@@ -258,7 +256,7 @@ export default function MonitorPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Active Now</CardTitle>
-            <Activity className="size-4 text-muted-foreground" />
+            <ChartLineIcon className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{overview?.activeCount || 0}</div>
@@ -271,7 +269,7 @@ export default function MonitorPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Completed</CardTitle>
-            <CheckCircle2 className="size-4 text-muted-foreground" />
+            <CheckCircleIcon className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{overview?.completedCount || 0}</div>
@@ -284,7 +282,7 @@ export default function MonitorPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Avg Progress</CardTitle>
-            <TrendingUp className="size-4 text-muted-foreground" />
+            <TrendUpIcon className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{overview?.averageProgress || 0}%</div>
@@ -297,7 +295,7 @@ export default function MonitorPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Avg Time</CardTitle>
-            <Users className="size-4 text-muted-foreground" />
+            <UsersIcon className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
@@ -319,12 +317,12 @@ export default function MonitorPage() {
 
         {/* Overview Tab */}
         <TabsContent value="overview" className="space-y-4 mt-4">
-          {/* Filters and Search */}
+          {/* Filters and MagnifyingGlassIcon */}
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+              <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
-                placeholder="Search by name or email..."
+                placeholder="MagnifyingGlass by name or email..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9"
@@ -389,7 +387,7 @@ export default function MonitorPage() {
                                 </AvatarFallback>
                               </Avatar>
                               {participant.isOnline && (
-                                <Circle
+                                <CircleIcon
                                   className="absolute -bottom-0.5 -right-0.5 size-3 fill-green-500 stroke-background"
                                   strokeWidth={2}
                                 />
@@ -457,12 +455,12 @@ export default function MonitorPage() {
 
           {filteredAndSortedProgressGrid && (
             <>
-              {/* Search and Sort Controls */}
+              {/* MagnifyingGlassIcon and Sort Controls */}
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                  <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                   <Input
-                    placeholder="Search by name or email..."
+                    placeholder="MagnifyingGlass by name or email..."
                     value={progressSearch}
                     onChange={(e) => setProgressSearch(e.target.value)}
                     className="pl-9"
@@ -671,7 +669,7 @@ function QuestionSection({
       <div className="flex items-center justify-between">
         <CollapsibleTrigger asChild>
           <Button variant="ghost" size="sm" className="gap-2 p-0 h-auto hover:bg-transparent">
-            {isOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+            {isOpen ? <CaretDownIcon className="size-4" /> : <CaretRightIcon className="size-4" />}
             <h3 className="font-semibold">{section.sectionTitle}</h3>
             <span className="text-sm text-muted-foreground">
               ({section.questions.length} {section.questions.length === 1 ? "question" : "questions"})

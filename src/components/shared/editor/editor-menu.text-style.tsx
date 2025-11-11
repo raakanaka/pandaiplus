@@ -6,7 +6,7 @@ import {
 } from "@/components/ui/popover";
 import { Editor } from "@tiptap/core";
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
 
 const EditorMenuTextStyle = ({ editor }: { editor: Editor }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -22,7 +22,7 @@ const EditorMenuTextStyle = ({ editor }: { editor: Editor }) => {
           {editor.getAttributes("heading").level
             ? `Heading`
             : "Text"}
-          <ChevronDown size={16} />
+          <CaretDownIcon size={16} />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="p-2 flex flex-col w-32" align="start">

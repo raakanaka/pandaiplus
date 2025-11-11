@@ -1,16 +1,14 @@
 import { Outlet, useParams, useNavigate, useLocation } from "@tanstack/react-router";
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Settings as SettingsIcon,
-  Shield,
-  Activity,
-  FileText,
-  BarChart3,
-  type LucideIcon,
-  FolderTree,
-  Share2,
-  StopCircle
-} from "lucide-react";
+import { GearIcon } from "@phosphor-icons/react/dist/csr/Gear";
+import { ShieldIcon } from "@phosphor-icons/react/dist/csr/Shield";
+import { ChartLineIcon } from "@phosphor-icons/react/dist/csr/ChartLine";
+import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
+import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar";
+import type { Icon } from "@phosphor-icons/react";
+import { TreeIcon } from "@phosphor-icons/react/dist/csr/Tree";
+import { ShareNetworkIcon } from "@phosphor-icons/react/dist/csr/ShareNetwork";
+import { StopCircleIcon } from "@phosphor-icons/react/dist/csr/StopCircle";
 import { useMemo, useState } from "react";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { api } from "@convex/_generated/api";
@@ -32,7 +30,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@tanstack/react-router";
-import { Rocket } from "lucide-react";
+import { RocketIcon } from "@phosphor-icons/react/dist/csr/Rocket";
 import { TestStatusBadge } from "./test-status-badge";
 import { useMutation } from "convex/react";
 import { toast } from "sonner";
@@ -41,7 +39,7 @@ import { EditTitleDialog } from "./edit-title-dialog";
 type NavItem = {
   path: string;
   label: string;
-  icon: LucideIcon;
+  icon: Icon;
   to: string;
 };
 
@@ -108,25 +106,25 @@ export default function TestDetailsLayout() {
         {
           path: "/questions",
           label: "Questions",
-          icon: FolderTree,
+          icon: TreeIcon,
           to: "/app/tests/$testId/questions"
         },
         {
           path: "/settings",
           label: "Settings",
-          icon: SettingsIcon,
+          icon: GearIcon,
           to: "/app/tests/$testId/settings"
         },
         {
           path: "/access",
           label: "Access",
-          icon: Shield,
+          icon: ShieldIcon,
           to: "/app/tests/$testId/access"
         },
         {
           path: "/share",
           label: "Share",
-          icon: Share2,
+          icon: ShareNetworkIcon,
           to: "/app/tests/$testId/share"
         }
       ]
@@ -137,19 +135,19 @@ export default function TestDetailsLayout() {
         {
           path: "/monitor",
           label: "Monitor",
-          icon: Activity,
+          icon: ChartLineIcon,
           to: "/app/tests/$testId/monitor"
         },
         {
           path: "/review",
           label: "Review",
-          icon: FileText,
+          icon: FileTextIcon,
           to: "/app/tests/$testId/review"
         },
         {
           path: "/analytics",
           label: "Results",
-          icon: BarChart3,
+          icon: ChartBarIcon,
           to: "/app/tests/$testId/analytics"
         }
       ]
@@ -218,7 +216,7 @@ export default function TestDetailsLayout() {
               params={{ testId }}
             >
               <Button>
-                <Rocket className="size-4 mr-2" />
+                <RocketIcon className="size-4 mr-2" />
                 Review & Publish
               </Button>
             </Link>
@@ -232,7 +230,7 @@ export default function TestDetailsLayout() {
                   variant="destructive"
                   disabled={isStopping}
                 >
-                  <StopCircle className="size-4" />
+                  <StopCircleIcon className="size-4" />
                   Cancel Schedule
                 </Button>
               </AlertDialogTrigger>
@@ -328,7 +326,7 @@ export default function TestDetailsLayout() {
                 params: { testId }
               })}
             >
-              <Share2 className="size-4" />
+              <ShareNetworkIcon className="size-4" />
               Share
             </Button>
           )}

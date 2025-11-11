@@ -1,10 +1,8 @@
-import {
-  BooksIcon,
-  FireIcon,
-  FolderUserIcon,
-  GearSixIcon,
-  HouseIcon,
-} from "@phosphor-icons/react";
+import { BooksIcon } from "@phosphor-icons/react/dist/csr/Books";
+import { FireIcon } from "@phosphor-icons/react/dist/csr/Fire";
+import { FolderUserIcon } from "@phosphor-icons/react/dist/csr/FolderUser";
+import { GearSixIcon } from "@phosphor-icons/react/dist/csr/GearSix";
+import { HouseIcon } from "@phosphor-icons/react/dist/csr/House";
 import {
   Sidebar,
   SidebarContent,

@@ -14,7 +14,9 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
-import { Calendar, AlertTriangle, CalendarIcon as CalendarDaysIcon, Clock } from "lucide-react";
+import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
+import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { format } from "date-fns";
 import { useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
@@ -177,7 +179,7 @@ export function DialogScheduleLater({
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Calendar className="h-5 w-5" />
+            <CalendarIcon className="h-5 w-5" />
             Schedule Test
           </DialogTitle>
           <DialogDescription>
@@ -199,7 +201,7 @@ export function DialogScheduleLater({
           {/* Time validation error */}
           {!timeValidation.valid && timeValidation.message && (
             <Alert variant="destructive">
-              <AlertTriangle className="h-4 w-4" />
+              <WarningIcon className="h-4 w-4" />
               <AlertDescription>{timeValidation.message}</AlertDescription>
             </Alert>
           )}
@@ -207,7 +209,7 @@ export function DialogScheduleLater({
           {/* Section duration validation warning */}
           {validationWarning && (
             <Alert variant="destructive">
-              <AlertTriangle className="h-4 w-4" />
+              <WarningIcon className="h-4 w-4" />
               <AlertDescription>
                 <div className="space-y-1">
                   <p className="font-medium">Schedule conflict detected</p>
@@ -232,7 +234,7 @@ export function DialogScheduleLater({
             <div className="space-y-2">
               {/* Start Time */}
               <div className="flex items-start gap-2">
-                <CalendarDaysIcon className="h-4 w-4 text-muted-foreground mt-0.5" />
+                <CalendarIcon className="h-4 w-4 text-muted-foreground mt-0.5" />
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">Starts</p>
                   <p className="text-sm font-medium">
@@ -243,7 +245,7 @@ export function DialogScheduleLater({
 
               {/* End Time */}
               <div className="flex items-start gap-2">
-                <Clock className="h-4 w-4 text-muted-foreground mt-0.5" />
+                <ClockIcon className="h-4 w-4 text-muted-foreground mt-0.5" />
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">Ends</p>
                   <p className="text-sm font-medium">

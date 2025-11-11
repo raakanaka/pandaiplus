@@ -5,7 +5,7 @@ import * as TooltipPrimitive from "@radix-ui/react-tooltip";
 
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
-import { InfoIcon } from "lucide-react";
+import { InfoIcon } from "@phosphor-icons/react/dist/csr/Info";
 
 function TooltipProvider({
   delayDuration = 0,

@@ -9,12 +9,10 @@ import {
 import { cn } from "@/lib/utils";
 import type { Id } from "@convex/_generated/dataModel";
 import { useNavigate } from "@tanstack/react-router";
-import {
-  ArrowDown,
-  ArrowUp,
-  MoreVertical,
-  SquareDashedMousePointer,
-} from "lucide-react";
+import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
+import { ArrowUpIcon } from "@phosphor-icons/react/dist/csr/ArrowUp";
+import { DotsThreeVerticalIcon } from "@phosphor-icons/react/dist/csr/DotsThreeVertical";
+import { CursorIcon } from "@phosphor-icons/react/dist/csr/Cursor";
 import { motion } from "motion/react";
 import DeleteQuestionDialog from "./delete-question-dialog";
 
@@ -90,7 +88,7 @@ export default function QuestionCard({
             variant={"secondary"}
             className="opacity-0 mr-2 group-hover:opacity-100 transition-opacity duration-100"
           >
-            <SquareDashedMousePointer size={16} /> {isDisabled ? "Click to view" : "Click to see details"}
+            <CursorIcon size={16} /> {isDisabled ? "Click to view" : "Click to see details"}
           </Badge>
           {!isDisabled && (
             <Button
@@ -107,7 +105,7 @@ export default function QuestionCard({
               )}
               disabled={index === 0}
             >
-              <ArrowUp />
+              <ArrowUpIcon />
             </Button>
           )}
           {!isDisabled && (
@@ -125,7 +123,7 @@ export default function QuestionCard({
               )}
               disabled={index === totalQuestions - 1}
             >
-              <ArrowDown />
+              <ArrowDownIcon />
             </Button>
           )}
           {!isDisabled && (
@@ -137,7 +135,7 @@ export default function QuestionCard({
                   rounded={false}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <MoreVertical />
+                  <DotsThreeVerticalIcon />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-48" align="end">

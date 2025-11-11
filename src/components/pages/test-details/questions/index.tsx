@@ -7,7 +7,8 @@ import type { Id } from "@convex/_generated/dataModel";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
-import { AlertCircle, FileQuestion } from "lucide-react";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { QuestionIcon } from "@phosphor-icons/react/dist/csr/Question";
 import { useEffect } from "react";
 import { toast } from "sonner";
 import DialogAddQuestion from "@/components/shared/dialog-add-question";
@@ -73,7 +74,7 @@ export default function QuestionsPage() {
   // Mutations
   const changeQuestionOrder = useMutation(api.organizer.question.changeOrder);
 
-  // Question handlers
+  // QuestionIcon handlers
   const handleMoveQuestionUp = (currentIndex: number) => {
     if (currentIndex === 0) return;
     const currentQuestion = questions[currentIndex];
@@ -123,7 +124,7 @@ export default function QuestionsPage() {
       <Empty>
         <EmptyHeader>
           <EmptyMedia variant="icon">
-            <FileQuestion />
+            <QuestionIcon />
           </EmptyMedia>
           <EmptyTitle>No sections found</EmptyTitle>
           <EmptyDescription>
@@ -139,7 +140,7 @@ export default function QuestionsPage() {
       {/* Finished test warning */}
       {isTestFinished && (
         <Alert className="mb-4 border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-          <AlertCircle className="h-4 w-4" />
+          <WarningCircleIcon className="h-4 w-4" />
           <AlertDescription>
             This test has ended. Questions cannot be added or removed to preserve the integrity of submitted results.
           </AlertDescription>
@@ -176,7 +177,7 @@ export default function QuestionsPage() {
               order={(questions?.length || 0) + 1}
               triggerButton={
                 <Button rounded={false} variant={"outline"}>
-                  Add Question
+                  Add QuestionIcon
                 </Button>
               }
               onSuccessCreateQuestion={(questionId) => {
@@ -200,7 +201,7 @@ export default function QuestionsPage() {
         <Empty className="mt-8">
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <FileQuestion />
+              <QuestionIcon />
             </EmptyMedia>
             <EmptyTitle>
               {isTestFinished ? "No questions" : "No questions yet"}

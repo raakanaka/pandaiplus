@@ -11,7 +11,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { Trash2Icon } from "lucide-react";
+import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { useState } from "react";
 import { toast } from "sonner";
 import { useMutation } from "convex/react";
@@ -62,7 +62,7 @@ const DialogDeleteTest = ({
             setOpen(true);
           }}
         >
-          <Trash2Icon />
+          <TrashIcon />
         </Button>
       </DialogTrigger>
       <DialogContent

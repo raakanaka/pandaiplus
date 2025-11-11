@@ -21,7 +21,11 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { FileEdit, ChevronLeft, ChevronRight, Check, X } from "lucide-react";
+import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
+import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { X as XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { useState, useEffect } from "react";
 import {
   Dialog,
@@ -281,7 +285,7 @@ export default function ReviewPage() {
                         disabled={!result.isCompleted}
                         onClick={() => setSelectedParticipantId(result.participantId)}
                       >
-                        <FileEdit className="size-4" />
+                        <FileTextIcon className="size-4" />
                         Review
                       </Button>
                     </TableCell>
@@ -316,7 +320,7 @@ export default function ReviewPage() {
                   onClick={() => setCurrentQuestionIndex(Math.max(0, currentQuestionIndex - 1))}
                   disabled={currentQuestionIndex === 0}
                 >
-                  <ChevronLeft className="size-4" />
+                  <CaretLeftIcon className="size-4" />
                   Previous
                 </Button>
 
@@ -331,7 +335,7 @@ export default function ReviewPage() {
                   disabled={currentQuestionIndex === allQuestions.length - 1}
                 >
                   Next
-                  <ChevronRight className="size-4" />
+                  <CaretRightIcon className="size-4" />
                 </Button>
               </div>
 
@@ -358,7 +362,7 @@ export default function ReviewPage() {
                         .filter((opt) => opt.isCorrect)
                         .map((opt) => (
                           <div key={opt.id} className="flex items-center gap-2 text-sm">
-                            <Check className="size-3 text-green-600" />
+                            <CheckIcon className="size-3 text-green-600" />
                             <div dangerouslySetInnerHTML={{ __html: opt.text }} />
                           </div>
                         ))}
@@ -394,9 +398,9 @@ export default function ReviewPage() {
                                 className="flex items-center gap-2 text-sm"
                               >
                                 {isCorrect ? (
-                                  <Check className="size-4 text-green-600" />
+                                  <CheckIcon className="size-4 text-green-600" />
                                 ) : (
-                                  <X className="size-4 text-red-600" />
+                                  <XIcon className="size-4 text-red-600" />
                                 )}
                                 <div dangerouslySetInnerHTML={{ __html: option.text }} />
                               </div>

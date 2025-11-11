@@ -1,4 +1,4 @@
-import { Loader2Icon } from "lucide-react";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { cn } from "@/lib/utils";
 
 interface LoadingScreenProps {
@@ -28,7 +28,7 @@ const LoadingScreen = ({
         className
       )}
     >
-      <Loader2Icon className={cn("animate-spin", sizeClasses[size])} />
+      <CircleNotchIcon className={cn("animate-spin", sizeClasses[size])} />
       {message && (
         <p className="text-sm text-muted-foreground animate-pulse">{message}</p>
       )}
@@ -53,7 +53,7 @@ export function LoadingSpinner({
   };
 
   return (
-    <Loader2Icon 
+    <CircleNotchIcon 
       className={cn(
         "animate-spin",
         sizeClasses[size],

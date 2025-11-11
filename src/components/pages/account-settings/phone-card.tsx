@@ -9,7 +9,8 @@ import { api } from "@convex/_generated/api";
 import type { FunctionReturnType } from "convex/server";
 import { toast } from "sonner";
 import { useState } from "react";
-import { Loader2, Phone } from "lucide-react";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { PhoneIcon } from "@phosphor-icons/react/dist/csr/Phone";
 
 type UserProfile = FunctionReturnType<typeof api.organizer.profile.getProfile>;
 
@@ -44,14 +45,14 @@ export const PhoneCard = ({ user }: PhoneCardProps) => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Phone Number</CardTitle>
+        <CardTitle>PhoneIcon Number</CardTitle>
         <CardDescription>Optional phone number for account recovery</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="phone">Phone</Label>
+          <Label htmlFor="phone">PhoneIcon</Label>
           <div className="relative">
-            <Phone className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+            <PhoneIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
               id="phone"
               type="tel"
@@ -66,7 +67,7 @@ export const PhoneCard = ({ user }: PhoneCardProps) => {
         {hasChanges && (
           <div className="flex gap-3">
             <Button onClick={handleSave} disabled={isUpdating} className="gap-2">
-              {isUpdating && <Loader2 className="size-4 animate-spin" />}
+              {isUpdating && <CircleNotchIcon className="size-4 animate-spin" />}
               Save Changes
             </Button>
             <Button variant="outline" onClick={handleCancel} disabled={isUpdating}>

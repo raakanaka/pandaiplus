@@ -1,4 +1,5 @@
-import { CheckIcon, AlertCircle } from "lucide-react";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { memo } from "react";
 import type { EmailValidation } from "./types";
 
@@ -27,10 +28,10 @@ export const EmailPreviewList = memo(function EmailPreviewList({
               <CheckIcon className="size-4 text-green-600 shrink-0" />
             )}
             {validated.status === "invalid" && (
-              <AlertCircle className="size-4 text-red-600 shrink-0" />
+              <WarningCircleIcon className="size-4 text-red-600 shrink-0" />
             )}
             {validated.status === "duplicate" && (
-              <AlertCircle className="size-4 text-yellow-600 shrink-0" />
+              <WarningCircleIcon className="size-4 text-yellow-600 shrink-0" />
             )}
             <span className="flex-1 font-mono break-all">
               {validated.email}

@@ -11,12 +11,10 @@ import {
   EmptyContent,
 } from "@/components/ui/empty";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import {
-  WandSparkles,
-  FolderOpen,
-  Trash2,
-  Package,
-} from "lucide-react";
+import { MagicWandIcon } from "@phosphor-icons/react/dist/csr/MagicWand";
+import { FolderOpenIcon } from "@phosphor-icons/react/dist/csr/FolderOpen";
+import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
+import { PackageIcon } from "@phosphor-icons/react/dist/csr/Package";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
@@ -89,7 +87,7 @@ function RouteComponent() {
         </div>
         <div className="flex flex-row gap-2">
           <Button variant={"outline"} disabled>
-            <WandSparkles /> Generate with AI
+            <MagicWandIcon /> Generate with AI
           </Button>
           <Button
             onClick={() => {
@@ -122,7 +120,7 @@ function RouteComponent() {
             <Empty className="border-2">
               <EmptyHeader>
                 <EmptyMedia variant="icon">
-                  <Package />
+                  <PackageIcon />
                 </EmptyMedia>
                 <EmptyTitle>No question libraries yet</EmptyTitle>
                 <EmptyDescription>
@@ -161,7 +159,7 @@ function RouteComponent() {
                   <div className="flex justify-between items-start">
                     <div className="flex-1">
                       <CardTitle className="text-lg flex items-center gap-2">
-                        <FolderOpen className="h-5 w-5 text-primary" />
+                        <FolderOpenIcon className="h-5 w-5 text-primary" />
                         {library.title}
                       </CardTitle>
                       {library.description && (
@@ -183,7 +181,7 @@ function RouteComponent() {
                         }}
                         disabled={deletingLibraryId === library._id}
                       >
-                        <Trash2 className="h-4 w-4 text-destructive" />
+                        <TrashIcon className="h-4 w-4 text-destructive" />
                       </Button>
                     </div>
                   </div>

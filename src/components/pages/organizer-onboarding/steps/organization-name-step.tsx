@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { Building } from 'lucide-react';
+import { BuildingsIcon } from "@phosphor-icons/react/dist/csr/Buildings";
 import { Input } from '@/components/ui/input';
 
 interface OrganizationNameStepProps {
@@ -21,7 +21,7 @@ const OrganizationNameStep: React.FC<OrganizationNameStepProps> = ({ value, onCh
     <div className="space-y-6">
       <div className="relative">
         <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground z-10">
-          <Building size={20} />
+          <BuildingsIcon size={20} />
         </div>
         <Input
           ref={inputRef}

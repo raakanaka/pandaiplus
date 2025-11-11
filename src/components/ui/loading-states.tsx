@@ -1,4 +1,5 @@
-import { Loader2, RefreshCw } from "lucide-react";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
@@ -76,7 +77,7 @@ export function LoadingButton({
     >
       {loading ? (
         <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          <CircleNotchIcon className="mr-2 h-4 w-4 animate-spin" />
           {loadingText}
         </>
       ) : (
@@ -108,7 +109,7 @@ export function RefreshButton({
       className={className}
       {...props}
     >
-      <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
+      <ArrowClockwiseIcon className={cn("h-4 w-4", loading && "animate-spin")} />
     </Button>
   );
 }
@@ -125,7 +126,7 @@ export function ContentPlaceholder({
 }) {
   return (
     <div className={cn("flex flex-col items-center justify-center p-8 text-center", className)}>
-      <Loader2 className="h-8 w-8 animate-spin mb-4 text-gray-400" />
+      <CircleNotchIcon className="h-8 w-8 animate-spin mb-4 text-gray-400" />
       <h3 className="font-medium text-gray-900 mb-1">{title}</h3>
       {description && (
         <p className="text-sm text-gray-500">{description}</p>
@@ -140,7 +141,7 @@ export function TableLoadingRow({ columns = 4 }: { columns?: number }) {
     <tr>
       <td colSpan={columns} className="p-4">
         <div className="flex items-center justify-center">
-          <Loader2 className="h-5 w-5 animate-spin mr-2" />
+          <CircleNotchIcon className="h-5 w-5 animate-spin mr-2" />
           <span className="text-sm text-gray-500">Loading...</span>
         </div>
       </td>
@@ -153,7 +154,7 @@ export function LoadingCard({ className }: { className?: string }) {
   return (
     <div className={cn("border rounded-lg p-4 animate-pulse", className)}>
       <div className="flex items-center justify-center h-32">
-        <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+        <CircleNotchIcon className="h-8 w-8 animate-spin text-gray-400" />
       </div>
     </div>
   );
@@ -204,7 +205,7 @@ export function SectionLoadingOverlay({
       className
     )}>
       <div className="flex flex-col items-center gap-3">
-        <Loader2 className="h-8 w-8 animate-spin" />
+        <CircleNotchIcon className="h-8 w-8 animate-spin" />
         <p className="text-sm text-gray-600">{message}</p>
       </div>
     </div>

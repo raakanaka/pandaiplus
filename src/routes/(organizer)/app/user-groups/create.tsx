@@ -17,7 +17,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Plus, Mail, Trash2, CheckIcon, AlertCircle, ArrowLeft } from "lucide-react";
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
+import { EnvelopeIcon } from "@phosphor-icons/react/dist/csr/Envelope";
+import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
@@ -135,7 +140,7 @@ function RouteComponent() {
       <div>
         <Link to="/app/user-groups">
           <Button variant="ghost" size="sm" className="-ml-3 mb-2">
-            <ArrowLeft className="size-4" />
+            <ArrowLeftIcon className="size-4" />
             Back to Groups
           </Button>
         </Link>
@@ -187,7 +192,7 @@ function RouteComponent() {
                 }}
               />
               <Button onClick={handleAddMember} variant="outline">
-                <Plus className="size-4" />
+                <PlusIcon className="size-4" />
                 Add
               </Button>
             </div>
@@ -205,7 +210,7 @@ function RouteComponent() {
             >
               <DialogTrigger asChild>
                 <Button variant="outline">
-                  <Mail className="size-4" />
+                  <EnvelopeIcon className="size-4" />
                   Bulk Add
                 </Button>
               </DialogTrigger>
@@ -278,10 +283,10 @@ function RouteComponent() {
                                 <CheckIcon className="size-4 text-green-600 shrink-0" />
                               )}
                               {validated.status === "invalid" && (
-                                <AlertCircle className="size-4 text-red-600 shrink-0" />
+                                <WarningCircleIcon className="size-4 text-red-600 shrink-0" />
                               )}
                               {validated.status === "duplicate" && (
-                                <AlertCircle className="size-4 text-yellow-600 shrink-0" />
+                                <WarningCircleIcon className="size-4 text-yellow-600 shrink-0" />
                               )}
                               <span className="flex-1 font-mono break-all">{validated.email}</span>
                               <span className="text-xs text-muted-foreground capitalize shrink-0">
@@ -300,7 +305,7 @@ function RouteComponent() {
                     className="w-full"
                     disabled={validatedEmails.filter(v => v.status === "valid").length === 0}
                   >
-                    <Plus className="size-4" />
+                    <PlusIcon className="size-4" />
                     Add {validatedEmails.filter(v => v.status === "valid").length} Valid Email{validatedEmails.filter(v => v.status === "valid").length !== 1 ? 's' : ''}
                   </Button>
                 </div>
@@ -314,14 +319,14 @@ function RouteComponent() {
               <div className="divide-y">
                 {members.map((email, idx) => (
                   <div key={idx} className="flex items-center gap-2 p-2 text-sm">
-                    <Mail className="size-4 text-muted-foreground shrink-0" />
+                    <EnvelopeIcon className="size-4 text-muted-foreground shrink-0" />
                     <span className="flex-1 font-mono break-all">{email}</span>
                     <Button
                       variant="ghost"
                       size="icon-sm"
                       onClick={() => handleRemoveMember(email)}
                     >
-                      <Trash2 className="size-4" />
+                      <TrashIcon className="size-4" />
                     </Button>
                   </div>
                 ))}
@@ -329,7 +334,7 @@ function RouteComponent() {
             </div>
           ) : (
             <div className="text-center py-8 text-muted-foreground border border-dashed rounded-md">
-              <Mail className="size-6 mx-auto mb-2 opacity-50" />
+              <EnvelopeIcon className="size-6 mx-auto mb-2 opacity-50" />
               <p className="text-sm">No members added yet</p>
             </div>
           )}

@@ -16,7 +16,7 @@ import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
-import { LogOut } from "lucide-react";
+import { SignOutIcon } from "@phosphor-icons/react/dist/csr/SignOut";
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { ConvexError } from "convex/values";
@@ -61,7 +61,7 @@ export const LeaveOrganization = ({
     <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
       <AlertDialogTrigger asChild>
         <Button variant="destructive" className="gap-2">
-          <LogOut className="size-4" />
+          <SignOutIcon className="size-4" />
           Leave Organization
         </Button>
       </AlertDialogTrigger>

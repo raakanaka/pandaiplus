@@ -7,7 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { ArrowLeft, Trash2, Plus, Settings } from "lucide-react";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
+import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
+import { GearIcon } from "@phosphor-icons/react/dist/csr/Gear";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
@@ -151,7 +154,7 @@ function RouteComponent() {
           The question library you're looking for doesn't exist or you don't have access to it.
         </p>
         <Button onClick={() => navigate({ to: "/app/questions" })}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
+          <ArrowLeftIcon className="mr-2 h-4 w-4" />
           Back to Question Libraries
         </Button>
       </div>
@@ -166,7 +169,7 @@ function RouteComponent() {
           size="icon-sm" 
           onClick={() => navigate({ to: "/app/questions" })}
         >
-          <ArrowLeft />
+          <ArrowLeftIcon />
         </Button>
         <div className="flex-1">
           {isEditing ? (
@@ -212,14 +215,14 @@ function RouteComponent() {
                 setIsEditing(true);
               }}
             >
-              <Settings className="mr-2 h-4 w-4" />
+              <GearIcon className="mr-2 h-4 w-4" />
               Edit Library
             </Button>
             <Button 
               onClick={() => handleAddQuestion("multiple-choice")}
               className="w-full sm:w-auto"
             >
-              <Plus className="mr-2 h-4 w-4" />
+              <PlusIcon className="mr-2 h-4 w-4" />
               Add Question
             </Button>
           </div>
@@ -266,13 +269,13 @@ function RouteComponent() {
         <div className="lg:col-span-3 space-y-3">
           {questions.length === 0 ? (
             <Card className="p-8 text-center">
-              <Plus className="mx-auto h-12 w-12 text-muted-foreground/50 mb-4" />
+              <PlusIcon className="mx-auto h-12 w-12 text-muted-foreground/50 mb-4" />
               <h3 className="text-lg font-medium mb-2">No questions yet</h3>
               <p className="text-muted-foreground mb-4">
                 Start building your question library by adding your first question.
               </p>
               <Button onClick={() => handleAddQuestion("multiple-choice")}>
-                <Plus className="mr-2 h-4 w-4" />
+                <PlusIcon className="mr-2 h-4 w-4" />
                 Add First Question
               </Button>
             </Card>
@@ -316,7 +319,7 @@ function RouteComponent() {
                           }}
                           disabled={deletingQuestionId === question._id}
                         >
-                          <Trash2 className="h-4 w-4 text-destructive" />
+                          <TrashIcon className="h-4 w-4 text-destructive" />
                         </Button>
                       </div>
                     </div>

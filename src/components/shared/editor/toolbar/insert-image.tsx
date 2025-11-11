@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Editor } from "@tiptap/core";
-import { ImagePlus } from "lucide-react";
+import { ImageSquareIcon } from "@phosphor-icons/react/dist/csr/ImageSquare";
 import { uploadFn } from "../editor.image-upload";
 
 interface Props {
@@ -33,7 +33,7 @@ const InsertImage = ({ editor, loading }: Props) => {
         variant={editor.isActive("link") ? "secondary" : "ghost"}
         onClick={handleClick}
       >
-        <ImagePlus size={16} />
+        <ImageSquareIcon size={16} />
       </Button>
     </div>
   );

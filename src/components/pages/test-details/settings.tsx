@@ -19,7 +19,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Trash2 } from "lucide-react";
+import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { getErrorMessage } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -339,7 +339,7 @@ export default function SettingsPage() {
                 variant="destructive"
                 onClick={() => setShowDeleteDialog(true)}
               >
-                <Trash2 className="size-4" />
+                <TrashIcon className="size-4" />
                 Delete Test
               </Button>
             </div>

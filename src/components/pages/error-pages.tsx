@@ -1,15 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
-import { 
-  AlertCircle, 
-  Lock, 
-  ServerCrash, 
-  WifiOff, 
-  Clock,
-  Home,
-  RefreshCw,
-  ArrowLeft
-} from "lucide-react";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { LockIcon } from "@phosphor-icons/react/dist/csr/Lock";
+import { CloudSlashIcon } from "@phosphor-icons/react/dist/csr/CloudSlash";
+import { WifiSlashIcon } from "@phosphor-icons/react/dist/csr/WifiSlash";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { HouseIcon } from "@phosphor-icons/react/dist/csr/House";
+import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 
 interface ErrorPageProps {
   onRetry?: () => void;
@@ -62,7 +60,7 @@ function ErrorPage({
         <div className="flex items-center justify-center gap-3 flex-wrap">
           {onRetry && (
             <Button onClick={onRetry} className="flex items-center gap-2">
-              <RefreshCw className="w-4 h-4" />
+              <ArrowClockwiseIcon className="w-4 h-4" />
               Try Again
             </Button>
           )}
@@ -72,13 +70,13 @@ function ErrorPage({
               onClick={() => window.history.back()}
               className="flex items-center gap-2"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeftIcon className="w-4 h-4" />
               Go Back
             </Button>
           )}
           <Link to="/">
             <Button variant="secondary" className="flex items-center gap-2">
-              <Home className="w-4 h-4" />
+              <HouseIcon className="w-4 h-4" />
               Homepage
             </Button>
           </Link>
@@ -92,7 +90,7 @@ function ErrorPage({
 export function UnauthorizedError({ onRetry, showBackButton }: ErrorPageProps) {
   return (
     <ErrorPage
-      icon={Lock}
+      icon={LockIcon}
       title="401 - Unauthorized"
       description="You need to be logged in to access this page."
       suggestions={[
@@ -110,7 +108,7 @@ export function UnauthorizedError({ onRetry, showBackButton }: ErrorPageProps) {
 export function ForbiddenError({ onRetry, showBackButton }: ErrorPageProps) {
   return (
     <ErrorPage
-      icon={Lock}
+      icon={LockIcon}
       title="403 - Access Denied"
       description="You don't have permission to access this resource."
       suggestions={[
@@ -128,7 +126,7 @@ export function ForbiddenError({ onRetry, showBackButton }: ErrorPageProps) {
 export function ServerError({ onRetry, showBackButton }: ErrorPageProps) {
   return (
     <ErrorPage
-      icon={ServerCrash}
+      icon={CloudSlashIcon}
       title="500 - Server Error"
       description="Something went wrong on our end. We're working to fix it."
       suggestions={[
@@ -146,7 +144,7 @@ export function ServerError({ onRetry, showBackButton }: ErrorPageProps) {
 export function ServiceUnavailableError({ onRetry, showBackButton }: ErrorPageProps) {
   return (
     <ErrorPage
-      icon={Clock}
+      icon={ClockIcon}
       title="503 - Service Unavailable"
       description="The service is temporarily unavailable. Please try again later."
       suggestions={[
@@ -164,7 +162,7 @@ export function ServiceUnavailableError({ onRetry, showBackButton }: ErrorPagePr
 export function NetworkError({ onRetry, showBackButton }: ErrorPageProps) {
   return (
     <ErrorPage
-      icon={WifiOff}
+      icon={WifiSlashIcon}
       title="Network Error"
       description="Unable to connect to the server. Please check your internet connection."
       suggestions={[
@@ -188,7 +186,7 @@ export function GenericError({
 }: ErrorPageProps & { title?: string; description?: string }) {
   return (
     <ErrorPage
-      icon={AlertCircle}
+      icon={WarningCircleIcon}
       title={title}
       description={description}
       suggestions={[

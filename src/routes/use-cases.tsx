@@ -6,16 +6,14 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
-import {
-  GraduationCap,
-  Building,
-  Users,
-  BookOpen,
-  ArrowRight,
-  CheckCircle,
-  ChevronDown,
-  Star
-} from "lucide-react";
+import { GraduationCapIcon } from "@phosphor-icons/react/dist/csr/GraduationCap";
+import { BuildingsIcon } from "@phosphor-icons/react/dist/csr/Buildings";
+import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
+import { BookOpenIcon } from "@phosphor-icons/react/dist/csr/BookOpen";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { StarIcon } from "@phosphor-icons/react/dist/csr/Star";
 import { fetchGitHubStars } from "@/lib/github";
 import { useLoaderData } from "@tanstack/react-router";
 
@@ -56,7 +54,7 @@ function UseCasesPage() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="sm" >
                     Use cases
-                    <ChevronDown className="h-3 w-3 ml-1" />
+                    <CaretDownIcon className="h-3 w-3 ml-1" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
@@ -96,8 +94,8 @@ function UseCasesPage() {
               
               <a href="https://github.com/fahreziadh/evaly" target="_blank" rel="noopener noreferrer">
                 <Button variant="outline"  >
-                  <Star className="h-4 w-4 mr-2" />
-                  Star {stars > 0 && `${stars.toLocaleString()}`}
+                  <StarIcon className="h-4 w-4 mr-2" />
+                  StarIcon {stars > 0 && `${stars.toLocaleString()}`}
                 </Button>
               </a>
               
@@ -134,7 +132,7 @@ function UseCasesPage() {
           {/* Educators */}
           <div className="border p-6">
             <div className="flex items-start gap-4">
-              <GraduationCap className="h-8 w-8 text-primary mt-1" />
+              <GraduationCapIcon className="h-8 w-8 text-primary mt-1" />
               <div className="flex-1">
                 <h2 className="text-xl  font-bold mb-3">educators</h2>
                 <p className="text-muted-foreground  mb-4">
@@ -145,15 +143,15 @@ function UseCasesPage() {
                     <h3 className=" font-bold text-sm mb-2">classroom testing</h3>
                     <ul className="text-sm text-muted-foreground  space-y-1">
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         quick pop quizzes
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         midterm exams
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         final assessments
                       </li>
                     </ul>
@@ -162,15 +160,15 @@ function UseCasesPage() {
                     <h3 className=" font-bold text-sm mb-2">student management</h3>
                     <ul className="text-sm text-muted-foreground  space-y-1">
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         progress tracking
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         grade analytics
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         parent reports
                       </li>
                     </ul>
@@ -183,7 +181,7 @@ function UseCasesPage() {
           {/* Companies */}
           <div className="border p-6">
             <div className="flex items-start gap-4">
-              <Building className="h-8 w-8 text-primary mt-1" />
+              <BuildingsIcon className="h-8 w-8 text-primary mt-1" />
               <div className="flex-1">
                 <h2 className="text-xl  font-bold mb-3">companies</h2>
                 <p className="text-muted-foreground  mb-4">
@@ -194,15 +192,15 @@ function UseCasesPage() {
                     <h3 className=" font-bold text-sm mb-2">training & development</h3>
                     <ul className="text-sm text-muted-foreground  space-y-1">
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         onboarding tests
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         skills assessments
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         compliance training
                       </li>
                     </ul>
@@ -211,15 +209,15 @@ function UseCasesPage() {
                     <h3 className=" font-bold text-sm mb-2">hr & recruitment</h3>
                     <ul className="text-sm text-muted-foreground  space-y-1">
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         candidate screening
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         performance reviews
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         certification tracking
                       </li>
                     </ul>
@@ -232,7 +230,7 @@ function UseCasesPage() {
           {/* Training Centers */}
           <div className="border p-6">
             <div className="flex items-start gap-4">
-              <Users className="h-8 w-8 text-primary mt-1" />
+              <UsersIcon className="h-8 w-8 text-primary mt-1" />
               <div className="flex-1">
                 <h2 className="text-xl  font-bold mb-3">training centers</h2>
                 <p className="text-muted-foreground  mb-4">
@@ -243,15 +241,15 @@ function UseCasesPage() {
                     <h3 className=" font-bold text-sm mb-2">course management</h3>
                     <ul className="text-sm text-muted-foreground  space-y-1">
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         module completion tests
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         skill validations
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         progress monitoring
                       </li>
                     </ul>
@@ -260,15 +258,15 @@ function UseCasesPage() {
                     <h3 className=" font-bold text-sm mb-2">certifications</h3>
                     <ul className="text-sm text-muted-foreground  space-y-1">
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         certification exams
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         badge tracking
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         renewal tests
                       </li>
                     </ul>
@@ -281,7 +279,7 @@ function UseCasesPage() {
           {/* Self-Learners */}
           <div className="border p-6">
             <div className="flex items-start gap-4">
-              <BookOpen className="h-8 w-8 text-primary mt-1" />
+              <BookOpenIcon className="h-8 w-8 text-primary mt-1" />
               <div className="flex-1">
                 <h2 className="text-xl  font-bold mb-3">self-learners</h2>
                 <p className="text-muted-foreground  mb-4">
@@ -292,15 +290,15 @@ function UseCasesPage() {
                     <h3 className=" font-bold text-sm mb-2">practice & study</h3>
                     <ul className="text-sm text-muted-foreground  space-y-1">
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         knowledge checks
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         practice tests
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         flashcard quizzes
                       </li>
                     </ul>
@@ -309,15 +307,15 @@ function UseCasesPage() {
                     <h3 className=" font-bold text-sm mb-2">progress tracking</h3>
                     <ul className="text-sm text-muted-foreground  space-y-1">
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         study progress
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         skill building
                       </li>
                       <li className="flex items-center gap-2">
-                        <CheckCircle className="h-3 w-3" />
+                        <CheckCircleIcon className="h-3 w-3" />
                         performance analytics
                       </li>
                     </ul>
@@ -342,7 +340,7 @@ function UseCasesPage() {
             <a href="/app">
               <Button size="lg" >
                 get started now
-                <ArrowRight className="h-4 w-4 ml-2" />
+                <ArrowRightIcon className="h-4 w-4 ml-2" />
               </Button>
             </a>
           </div>

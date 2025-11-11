@@ -16,7 +16,8 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
 import { useState } from "react";
-import { Loader2, Mail } from "lucide-react";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { EnvelopeIcon } from "@phosphor-icons/react/dist/csr/Envelope";
 
 interface InviteMemberFormProps {
   organizationId: Id<"organization">;
@@ -77,7 +78,7 @@ export const InviteMemberForm = ({ organizationId }: InviteMemberFormProps) => {
         <div className="space-y-2">
           <Label htmlFor="email">Email Address</Label>
           <div className="relative">
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+            <EnvelopeIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
               id="email"
               type="email"
@@ -114,7 +115,7 @@ export const InviteMemberForm = ({ organizationId }: InviteMemberFormProps) => {
 
       {/* Submit Button */}
       <Button type="submit" disabled={isInviting} className="gap-2">
-        {isInviting && <Loader2 className="size-4 animate-spin" />}
+        {isInviting && <CircleNotchIcon className="size-4 animate-spin" />}
         Send Invitation
       </Button>
     </form>

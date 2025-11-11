@@ -1,7 +1,7 @@
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import * as React from "react";
-import { Loader2 } from "lucide-react";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 
 import { cn } from "@/lib/utils";
 
@@ -79,7 +79,7 @@ function Button({
       {...props}
     >
       {loading && (
-        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+        <CircleNotchIcon className="mr-2 h-4 w-4 animate-spin" />
       )}
       {loading && loadingText ? loadingText : children}
     </Comp>

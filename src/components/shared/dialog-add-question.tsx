@@ -1,13 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Loader2,
-  LockIcon,
-  PencilIcon,
-  Plus,
-  SparklesIcon,
-} from "lucide-react";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { LockIcon } from "@phosphor-icons/react/dist/csr/Lock";
+import { PencilIcon } from "@phosphor-icons/react/dist/csr/Pencil";
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
+import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { useMemo, useState } from "react";
 import {
   Drawer,
@@ -82,7 +80,7 @@ const DialogAddQuestion = ({
           triggerButton
         ) : (
           <Button variant={"outline"} type="button" className="w-max">
-            <Plus /> Add question
+            <PlusIcon /> Add question
           </Button>
         )}
       </DrawerTrigger>
@@ -107,7 +105,7 @@ const DialogAddQuestion = ({
                   <FileTextIcon className="size-4" /> {t("template")}
                 </TabsTrigger> */}
                 <TabsTrigger value="ai">
-                  <SparklesIcon className="size-4" /> Generate with AI
+                  <SparkleIcon className="size-4" /> Generate with AI
                 </TabsTrigger>
               </TabsList>
             ) : null}
@@ -133,7 +131,7 @@ const DialogAddQuestion = ({
                           {type.isHidden ? (
                             <LockIcon className="size-3.5" />
                           ) : type.value === selectedType ? (
-                            <Loader2 className="animate-spin" />
+                            <CircleNotchIcon className="animate-spin" />
                           ) : (
                             <type.icon className="size-4" />
                           )}

@@ -1,7 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { Mail, Trash2, CheckIcon, AlertCircle, Pencil } from "lucide-react";
+import { EnvelopeIcon } from "@phosphor-icons/react/dist/csr/Envelope";
+import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { PencilIcon } from "@phosphor-icons/react/dist/csr/Pencil";
 import { memo } from "react";
 
 type MemberRowProps = {
@@ -30,7 +34,7 @@ export const MemberRow = memo(function MemberRow({
       <TableCell>
         {isEditing ? (
           <div className="flex items-center gap-2">
-            <Mail className="size-4 text-muted-foreground" />
+            <EnvelopeIcon className="size-4 text-muted-foreground" />
             <Input
               type="email"
               value={editValue}
@@ -49,7 +53,7 @@ export const MemberRow = memo(function MemberRow({
           </div>
         ) : (
           <div className="flex items-center gap-3">
-            <Mail className="size-4 text-muted-foreground" />
+            <EnvelopeIcon className="size-4 text-muted-foreground" />
             <span className="font-mono text-sm">{email}</span>
           </div>
         )}
@@ -61,16 +65,16 @@ export const MemberRow = memo(function MemberRow({
               <CheckIcon className="size-4" />
             </Button>
             <Button variant="ghost" size="icon-sm" onClick={onCancelEdit}>
-              <AlertCircle className="size-4" />
+              <WarningCircleIcon className="size-4" />
             </Button>
           </div>
         ) : (
           <div className="flex items-center gap-1">
             <Button variant="ghost" size="icon-sm" onClick={onStartEdit}>
-              <Pencil className="size-4" />
+              <PencilIcon className="size-4" />
             </Button>
             <Button variant="ghost" size="icon-sm" onClick={onRemove}>
-              <Trash2 className="size-4" />
+              <TrashIcon className="size-4" />
             </Button>
           </div>
         )}

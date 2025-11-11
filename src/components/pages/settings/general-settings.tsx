@@ -22,7 +22,8 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
 import { useState } from "react";
-import { Loader2, Building2 } from "lucide-react";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { BuildingsIcon } from "@phosphor-icons/react/dist/csr/Buildings";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LeaveOrganization } from "./leave-organization";
 import { OrganizationLogoUpload } from "./organization-logo-upload";
@@ -125,7 +126,7 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
               ) : (
                 <Avatar className="size-20 rounded-lg">
                   <AvatarFallback className="rounded-lg bg-primary/10">
-                    <Building2 className="size-8 text-primary" />
+                    <BuildingsIcon className="size-8 text-primary" />
                   </AvatarFallback>
                 </Avatar>
               )}
@@ -204,7 +205,7 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
                   disabled={!hasChanges || isUpdating}
                   className="gap-2"
                 >
-                  {isUpdating && <Loader2 className="size-4 animate-spin" />}
+                  {isUpdating && <CircleNotchIcon className="size-4 animate-spin" />}
                   Save Changes
                 </Button>
                 {hasChanges && (

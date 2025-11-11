@@ -1,13 +1,11 @@
 import { cn } from "@/lib/utils";
 import { Link, useLocation } from "@tanstack/react-router";
-import {
-  BookLock,
-  Home,
-  Settings,
-  SquareUserRound,
-  FileText,
-  Menu,
-} from "lucide-react";
+import { BookBookmarkIcon } from "@phosphor-icons/react/dist/csr/BookBookmark";
+import { HouseIcon } from "@phosphor-icons/react/dist/csr/House";
+import { GearIcon } from "@phosphor-icons/react/dist/csr/Gear";
+import { UserCircleIcon } from "@phosphor-icons/react/dist/csr/UserCircle";
+import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
+import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
 import { NavUser } from "../dashboard-sidebar/nav-user";
 import { NavOrganization } from "../dashboard-sidebar/nav-organization";
 import { Button } from "@/components/ui/button";
@@ -23,27 +21,27 @@ const navItems = [
   {
     name: "Dashboard",
     href: "/app",
-    icon: Home,
+    icon: HouseIcon,
   },
   {
     name: "Tests",
     href: "/app/tests",
-    icon: FileText,
+    icon: FileTextIcon,
   },
   {
     name: "Questions",
     href: "/app/questions",
-    icon: BookLock,
+    icon: BookBookmarkIcon,
   },
   {
     name: "User Groups",
     href: "/app/user-groups",
-    icon: SquareUserRound,
+    icon: UserCircleIcon,
   },
   {
-    name: "Settings",
+    name: "Gear",
     href: "/app/settings",
-    icon: Settings,
+    icon: GearIcon,
   },
 ];
 
@@ -78,11 +76,11 @@ const DashboardNavbar = ({ className }: { className?: string }) => {
       <div className="flex h-14 items-center justify-between gap-4 px-6">
         {/* Left side - Navigation */}
         <div className="flex items-center gap-8">
-          {/* Mobile - Hamburger Menu */}
+          {/* Mobile - Hamburger ListIcon */}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild className="lg:hidden">
               <Button variant="secondary" size="icon">
-                <Menu  />
+                <ListIcon  />
               </Button>
             </SheetTrigger>
             <SheetContent side="left" className="w-[280px] p-0">

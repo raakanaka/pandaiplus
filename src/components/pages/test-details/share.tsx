@@ -7,12 +7,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Copy,
-  Check,
-  Download,
-  ExternalLink,
-} from "lucide-react";
+import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
 import { useState, useRef } from "react";
 import { useParams } from "@tanstack/react-router";
 import { QRCodeSVG } from "qrcode.react";
@@ -51,7 +49,7 @@ export default function SharePage() {
     if (!svg) return;
 
     if (format === "svg") {
-      // Download as SVG
+      // DownloadIcon as SVG
       const svgData = new XMLSerializer().serializeToString(svg);
       const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
       const svgUrl = URL.createObjectURL(svgBlob);
@@ -63,7 +61,7 @@ export default function SharePage() {
       document.body.removeChild(downloadLink);
       URL.revokeObjectURL(svgUrl);
     } else {
-      // Download as PNG
+      // DownloadIcon as PNG
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
       const svgData = new XMLSerializer().serializeToString(svg);
@@ -124,7 +122,7 @@ export default function SharePage() {
                   className="flex-1 h-8"
                   onClick={() => handleDownloadQR("png")}
                 >
-                  <Download className="size-3" />
+                  <DownloadIcon className="size-3" />
                   PNG
                 </Button>
                 <Button
@@ -133,7 +131,7 @@ export default function SharePage() {
                   className="flex-1 h-8"
                   onClick={() => handleDownloadQR("svg")}
                 >
-                  <Download className="size-3" />
+                  <DownloadIcon className="size-3" />
                   SVG
                 </Button>
               </div>
@@ -156,14 +154,14 @@ export default function SharePage() {
                     variant="outline"
                     size="icon"
                   >
-                    {copiedLink ? <Check className="size-3" /> : <Copy className="size-3" />}
+                    {copiedLink ? <CheckIcon className="size-3" /> : <CopyIcon className="size-3" />}
                   </Button>
                   <Button
                     variant="outline"
                     size="icon"
                     onClick={() => window.open(testLink, "_blank")}
                   >
-                    <ExternalLink className="size-3" />
+                    <ArrowSquareOutIcon className="size-3" />
                   </Button>
                 </div>
               </div>
@@ -181,7 +179,7 @@ export default function SharePage() {
                     size="sm"
                     className="absolute top-1 right-1 h-6 w-6 p-0"
                   >
-                    {copiedEmbed ? <Check className="size-3" /> : <Copy className="size-3" />}
+                    {copiedEmbed ? <CheckIcon className="size-3" /> : <CopyIcon className="size-3" />}
                   </Button>
                 </div>
                 <div className="grid grid-cols-2 gap-2">

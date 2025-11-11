@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { useState, useEffect, useCallback } from "react";
 import { useQuery } from "convex-helpers/react/cache";
 import { useMutation } from "convex/react";
@@ -160,7 +160,7 @@ function RouteComponent() {
           <div>
             <Link to="/app/user-groups">
               <Button variant="ghost" size="sm" className="-ml-3 mb-2">
-                <ArrowLeft className="size-4" />
+                <ArrowLeftIcon className="size-4" />
                 Back to Groups
               </Button>
             </Link>
@@ -183,7 +183,7 @@ function RouteComponent() {
         </p>
         <Link to="/app/user-groups">
           <Button className="mt-4" variant="outline">
-            <ArrowLeft className="size-4" />
+            <ArrowLeftIcon className="size-4" />
             Back to Groups
           </Button>
         </Link>
@@ -200,7 +200,7 @@ function RouteComponent() {
         <div>
           <Link to="/app/user-groups">
             <Button variant="ghost" size="sm" className="-ml-3 mb-2">
-              <ArrowLeft className="size-4" />
+              <ArrowLeftIcon className="size-4" />
               Back to Groups
             </Button>
           </Link>

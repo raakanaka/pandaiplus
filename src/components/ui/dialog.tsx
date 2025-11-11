@@ -4,7 +4,8 @@ import * as React from "react"
 import * as DialogPrimitive from "@radix-ui/react-dialog"
 
 import { cn } from "@/lib/utils"
-import { ChevronLeft, X } from "lucide-react"
+import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { X as XIcon } from "@phosphor-icons/react/dist/csr/X";
 
 function Dialog({
   ...props
@@ -68,7 +69,7 @@ function DialogContent({
       >
         {children}
         <DialogPrimitive.Close className="absolute right-4 top-4 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground">
-          <X className="h-4 w-4" />
+          <XIcon className="h-4 w-4" />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>
@@ -165,7 +166,7 @@ export function DialogNavbar({
           onClick={onBack}
           className="p-2 rounded-full hover:bg-muted transition-all duration-100 "
         >
-          <ChevronLeft className="text-muted-foreground" size={16} />
+          <CaretLeftIcon className="text-muted-foreground" size={16} />
         </button>
         {titleComponent ? (
           titleComponent

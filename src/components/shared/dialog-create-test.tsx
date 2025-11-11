@@ -1,5 +1,5 @@
 ;
-import { ArrowRight, Loader2 } from "lucide-react";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -73,7 +73,7 @@ const DialogCreateTest = ({ buttonSize = "default", buttonClassName }: DialogCre
             onClick={onCreateNewTest}
             disabled={isPending}
           >
-            {isPending ? <Loader2 size={16} className="animate-spin" /> : null}
+            {isPending ? <CircleNotchIcon size={16} className="animate-spin" /> : null}
             Continue
           </Button>
         </DialogFooter>

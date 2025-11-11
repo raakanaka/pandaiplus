@@ -28,18 +28,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Users,
-  Trophy,
-  Target,
-  Clock,
-  Download,
-  Search,
-  TrendingUp,
-  TrendingDown,
-  ChevronDown,
-  ChevronRight,
-} from "lucide-react";
+import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
+import { TrophyIcon } from "@phosphor-icons/react/dist/csr/Trophy";
+import { TargetIcon } from "@phosphor-icons/react/dist/csr/Target";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { TrendUpIcon } from "@phosphor-icons/react/dist/csr/TrendUp";
+import { TrendDownIcon } from "@phosphor-icons/react/dist/csr/TrendDown";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import {
   BarChart,
   Bar,
@@ -280,7 +278,7 @@ export default function AnalyticsPage() {
           </p>
         </div>
         <Button onClick={handleExport} variant="outline" size="sm">
-          <Download className="size-4 mr-2" />
+          <DownloadIcon className="size-4 mr-2" />
           Export CSV
         </Button>
       </div>
@@ -290,7 +288,7 @@ export default function AnalyticsPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Participants</CardTitle>
-            <Users className="size-4 text-muted-foreground" />
+            <UsersIcon className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{analytics?.overview.totalParticipants || 0}</div>
@@ -303,7 +301,7 @@ export default function AnalyticsPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Average Score</CardTitle>
-            <Trophy className="size-4 text-muted-foreground" />
+            <TrophyIcon className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
@@ -318,7 +316,7 @@ export default function AnalyticsPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Completion Rate</CardTitle>
-            <Target className="size-4 text-muted-foreground" />
+            <TargetIcon className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
@@ -333,7 +331,7 @@ export default function AnalyticsPage() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Average Time</CardTitle>
-            <Clock className="size-4 text-muted-foreground" />
+            <ClockIcon className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{formatTime(progress?.averageTime)}</div>
@@ -391,7 +389,7 @@ export default function AnalyticsPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
-                  <TrendingDown className="size-4 text-red-500" />
+                  <TrendDownIcon className="size-4 text-red-500" />
                   Hardest Questions
                 </CardTitle>
               </CardHeader>
@@ -422,7 +420,7 @@ export default function AnalyticsPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
-                  <TrendingUp className="size-4 text-green-500" />
+                  <TrendUpIcon className="size-4 text-green-500" />
                   Easiest Questions
                 </CardTitle>
               </CardHeader>
@@ -484,9 +482,9 @@ export default function AnalyticsPage() {
             <CardTitle className="text-base">Participant Results</CardTitle>
             <div className="flex items-center gap-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search participants..."
+                  placeholder="MagnifyingGlass participants..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-9 h-9 w-[200px]"
@@ -584,12 +582,12 @@ export default function AnalyticsPage() {
             </p>
           </CardHeader>
           <CardContent className="space-y-4">
-            {/* Search and Sort Controls */}
+            {/* MagnifyingGlass and Sort Controls */}
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search by name or email..."
+                  placeholder="MagnifyingGlass by name or email..."
                   value={progressSearch}
                   onChange={(e) => setProgressSearch(e.target.value)}
                   className="pl-9"
@@ -774,7 +772,7 @@ function QuestionSection({
       <div className="flex items-center justify-between">
         <CollapsibleTrigger asChild>
           <Button variant="ghost" size="sm" className="gap-2 p-0 h-auto hover:bg-transparent">
-            {isOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
+            {isOpen ? <CaretDownIcon className="size-4" /> : <CaretRightIcon className="size-4" />}
             <h3 className="font-semibold">{section.sectionTitle}</h3>
             <span className="text-sm text-muted-foreground">
               ({section.questions.length} {section.questions.length === 1 ? "question" : "questions"})

@@ -5,7 +5,10 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { Calendar, Activity, CheckCircle2, FileEdit } from "lucide-react";
+import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
+import { ChartLineIcon } from "@phosphor-icons/react/dist/csr/ChartLine";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
 import { formatDistanceToNow, format } from "date-fns";
 import { useCountdown } from "@/hooks/use-countdown";
 import { cn } from "@/lib/utils";
@@ -69,14 +72,14 @@ export function TestStatusBadge({
     switch (status) {
       case "draft":
         return {
-          icon: FileEdit,
+          icon: FileTextIcon,
           label: "Draft",
           variant: "secondary" as const,
           className: "bg-muted text-muted-foreground",
         };
       case "scheduled":
         return {
-          icon: Calendar,
+          icon: CalendarIcon,
           label: scheduledStartAt
             ? `Scheduled for ${format(new Date(scheduledStartAt), "MMM d, yyyy 'at' h:mm a")}`
             : "Scheduled",
@@ -85,7 +88,7 @@ export function TestStatusBadge({
         };
       case "active":
         return {
-          icon: Activity,
+          icon: ChartLineIcon,
           label: scheduledEndAt
             ? `Live • Ends ${formatDistanceToNow(scheduledEndAt, { addSuffix: true })}`
             : "Live • Manual end",
@@ -94,7 +97,7 @@ export function TestStatusBadge({
         };
       case "finished":
         return {
-          icon: CheckCircle2,
+          icon: CheckCircleIcon,
           label: finishedAt
             ? `Ended ${formatDistanceToNow(finishedAt, { addSuffix: true })}`
             : "Ended",

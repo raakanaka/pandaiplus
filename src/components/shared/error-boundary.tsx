@@ -1,7 +1,11 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertTriangle, RefreshCw, Home, ChevronDown, ChevronUp } from "lucide-react";
+import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
+import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
+import { HouseIcon } from "@phosphor-icons/react/dist/csr/House";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { CaretUpIcon } from "@phosphor-icons/react/dist/csr/CaretUp";
 import { Link } from "@tanstack/react-router";
 
 interface Props {
@@ -72,7 +76,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <Card className="max-w-2xl w-full">
             <CardHeader className="text-center">
               <div className="mx-auto mb-4 w-12 h-12 rounded-full bg-red-100 flex items-center justify-center">
-                <AlertTriangle className="w-6 h-6 text-red-600" />
+                <WarningIcon className="w-6 h-6 text-red-600" />
               </div>
               <CardTitle className="text-2xl">Something went wrong</CardTitle>
               <CardDescription>
@@ -98,12 +102,12 @@ export class ErrorBoundary extends Component<Props, State> {
                   >
                     {showDetails ? (
                       <>
-                        <ChevronUp className="w-4 h-4 mr-1" />
+                        <CaretUpIcon className="w-4 h-4 mr-1" />
                         Hide Details
                       </>
                     ) : (
                       <>
-                        <ChevronDown className="w-4 h-4 mr-1" />
+                        <CaretDownIcon className="w-4 h-4 mr-1" />
                         Show Details
                       </>
                     )}
@@ -134,7 +138,7 @@ export class ErrorBoundary extends Component<Props, State> {
                 onClick={this.handleReset}
                 className="flex items-center gap-2"
               >
-                <RefreshCw className="w-4 h-4" />
+                <ArrowClockwiseIcon className="w-4 h-4" />
                 Try Again
               </Button>
               <Link to="/">
@@ -142,7 +146,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   variant="outline"
                   className="flex items-center gap-2"
                 >
-                  <Home className="w-4 h-4" />
+                  <HouseIcon className="w-4 h-4" />
                   Go to Homepage
                 </Button>
               </Link>

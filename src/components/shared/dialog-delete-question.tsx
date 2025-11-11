@@ -11,7 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
-import { Trash2Icon } from "lucide-react";
+import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { useState } from "react";
 import { toast } from "sonner";
 import type { Id } from "@convex/_generated/dataModel";
@@ -54,7 +54,7 @@ const DialogDeleteQuestion = ({
             setOpen(true);
           }}
         >
-          <Trash2Icon />
+          <TrashIcon />
         </Button>
       </DialogTrigger>
       <DialogContent

@@ -18,20 +18,18 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { useCountdown } from "@/hooks/use-countdown";
-import {
-  CheckIcon,
-  CircleIcon,
-  CircleUserIcon,
-  ClockIcon,
-  FileQuestion,
-  Users,
-  Timer,
-  Copy,
-  Share2,
-  BarChart3,
-  Eye,
-  MoreHorizontal,
-} from "lucide-react";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { CircleIcon } from "@phosphor-icons/react/dist/csr/Circle";
+import { UserCircleIcon } from "@phosphor-icons/react/dist/csr/UserCircle";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { QuestionIcon } from "@phosphor-icons/react/dist/csr/Question";
+import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
+import { TimerIcon } from "@phosphor-icons/react/dist/csr/Timer";
+import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
+import { ShareNetworkIcon } from "@phosphor-icons/react/dist/csr/ShareNetwork";
+import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar";
+import { EyeIcon } from "@phosphor-icons/react/dist/csr/Eye";
+import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { toast } from "sonner";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
@@ -170,7 +168,7 @@ const CardTest = ({ data }: { data: TestWithStats }) => {
             {/* Bottom Row: Access Type, Countdown, and Actions */}
             <div className="flex flex-wrap items-center gap-6 text-sm text-muted-foreground">
               <div className="flex items-center gap-1">
-                <CircleUserIcon size={14} />
+                <UserCircleIcon size={14} />
                 <span>{data.access === "public" ? "Public" : "Private"}</span>
               </div>
 
@@ -204,31 +202,31 @@ const CardTest = ({ data }: { data: TestWithStats }) => {
                         e.stopPropagation();
                       }}
                     >
-                      <MoreHorizontal />
+                      <DotsThreeIcon />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={handleDuplicate}>
-                      <Copy className="size-4 mr-2" />
+                      <CopyIcon className="size-4 mr-2" />
                       Duplicate
                     </DropdownMenuItem>
 
                     {data.isPublished && (
                       <DropdownMenuItem onClick={handleShare}>
-                        <Share2 className="size-4 mr-2" />
-                        Copy test link
+                        <ShareNetworkIcon className="size-4 mr-2" />
+                        CopyIcon test link
                       </DropdownMenuItem>
                     )}
 
                     {(status === "active" || status === "finished") && (
                       <DropdownMenuItem onClick={handleViewResults}>
-                        <BarChart3 className="size-4 mr-2" />
+                        <ChartBarIcon className="size-4 mr-2" />
                         View results
                       </DropdownMenuItem>
                     )}
 
                     <DropdownMenuItem onClick={handlePreview}>
-                      <Eye className="size-4 mr-2" />
+                      <EyeIcon className="size-4 mr-2" />
                       Preview
                     </DropdownMenuItem>
                   </DropdownMenuContent>
@@ -249,15 +247,15 @@ const CardTest = ({ data }: { data: TestWithStats }) => {
             {/* Stats */}
             <div className="space-y-1 text-xs">
               <div className="flex items-center gap-2">
-                <FileQuestion className="size-3" />
+                <QuestionIcon className="size-3" />
                 <span>{data.stats?.questionCount || 0} question{data.stats?.questionCount !== 1 ? 's' : ''}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Users className="size-3" />
+                <UsersIcon className="size-3" />
                 <span>{data.stats?.attemptCount || 0} attempt{data.stats?.attemptCount !== 1 ? 's' : ''}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Timer className="size-3" />
+                <TimerIcon className="size-3" />
                 <span>
                   {data.stats?.totalDuration
                     ? `${data.stats.totalDuration} min`

@@ -6,21 +6,20 @@ import type { Id } from "@convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Separator } from "@/components/ui/separator";
-import {
-  ArrowLeft,
-  FileQuestion,
-  Clock,
-  Shield,
-  Users,
-  AlertCircle,
-  AlertTriangle,
-  Calendar,
-} from "lucide-react";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
+import { QuestionIcon } from "@phosphor-icons/react/dist/csr/Question";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { ShieldIcon } from "@phosphor-icons/react/dist/csr/Shield";
+import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
+import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
 import { useState } from "react";
 import { format } from "date-fns";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { DialogStartNow } from "@/components/shared/dialog-start-now";
 import { DialogScheduleLater } from "@/components/shared/dialog-schedule-later";
 import { DurationSection } from "@/components/pages/test-details/settings/section-duration";
@@ -204,7 +203,7 @@ function PublishTestPage() {
           onClick={() => navigate({ to: "/app/tests/$testId/questions", params: { testId } })}
           className="-ml-2"
         >
-          <ArrowLeft className="h-4 w-4 mr-2" />
+          <ArrowLeftIcon className="h-4 w-4 mr-2" />
           Back
         </Button>
 
@@ -217,7 +216,7 @@ function PublishTestPage() {
       {/* Errors */}
       {errors.map((error, index) => (
         <Alert key={index} variant="destructive">
-          <AlertCircle className="h-4 w-4" />
+          <WarningCircleIcon className="h-4 w-4" />
           <AlertTitle>Cannot Publish</AlertTitle>
           <AlertDescription>{error}</AlertDescription>
         </Alert>
@@ -226,8 +225,8 @@ function PublishTestPage() {
       {/* Warnings */}
       {warnings.map((warning, index) => (
         <Alert key={index}>
-          <AlertTriangle className="h-4 w-4" />
-          <AlertTitle>Warning</AlertTitle>
+          <WarningIcon className="h-4 w-4" />
+          <AlertTitle>WarningIcon</AlertTitle>
           <AlertDescription>{warning}</AlertDescription>
         </Alert>
       ))}
@@ -240,7 +239,7 @@ function PublishTestPage() {
           <div className="space-y-4">
             {/* Content */}
             <div className="flex items-start gap-3">
-              <FileQuestion className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+              <QuestionIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium">Content</p>
                 <p className="text-sm text-muted-foreground">
@@ -263,7 +262,7 @@ function PublishTestPage() {
             {test?.useSectionDurations && totalSectionDuration > 0 && (
               <>
                 <div className="flex items-start gap-3">
-                  <Clock className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                  <ClockIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
                   <div className="flex-1 min-w-0 space-y-2">
                     <div className="flex items-center justify-between">
                       <p className="text-sm font-medium">Test Duration</p>
@@ -275,12 +274,12 @@ function PublishTestPage() {
                         >
                           {showSectionBreakdown ? (
                             <>
-                              <ChevronDown className="h-3 w-3" />
+                              <CaretDownIcon className="h-3 w-3" />
                               Hide breakdown
                             </>
                           ) : (
                             <>
-                              <ChevronRight className="h-3 w-3" />
+                              <CaretRightIcon className="h-3 w-3" />
                               Show breakdown
                             </>
                           )}
@@ -372,7 +371,7 @@ function PublishTestPage() {
             {/* Schedule Section - Unified for both modes */}
             {hasSchedule && scheduledStart && scheduledEnd ? (
               <div className="flex items-start gap-3">
-                <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                <CalendarIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0 space-y-2">
                   <p className="text-sm font-medium">Test Schedule</p>
                   <div className="space-y-1">
@@ -404,7 +403,7 @@ function PublishTestPage() {
               </div>
             ) : (
               <div className="flex items-start gap-3">
-                <Calendar className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                <CalendarIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium">Test Schedule</p>
                   <p className="text-sm text-muted-foreground">
@@ -423,7 +422,7 @@ function PublishTestPage() {
 
             {/* Access */}
             <div className="flex items-start gap-3">
-              <Shield className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+              <ShieldIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium">Access</p>
                 <p className="text-sm text-muted-foreground capitalize">{accessType}</p>
@@ -443,7 +442,7 @@ function PublishTestPage() {
             {/* Participants for private tests */}
             {accessType === "private" && (
               <div className="flex items-start gap-3">
-                <Users className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                <UsersIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium">Participants</p>
                   <p className="text-sm text-muted-foreground">

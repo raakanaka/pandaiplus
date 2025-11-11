@@ -17,7 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
@@ -143,7 +143,7 @@ export function DurationSection({
               type="button"
               onClick={() => handleToggleDurationMode(true)}
             >
-              <Plus className="size-4 mr-1" />
+              <PlusIcon className="size-4 mr-1" />
               Enable
             </Button>
           )}

@@ -1,14 +1,12 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import {
-  GraduationCap,
-  Briefcase,
-  Rocket,
-  BookOpen,
-  PenLine,
-  Store,
-  Check
-} from 'lucide-react';
+import { GraduationCapIcon } from "@phosphor-icons/react/dist/csr/GraduationCap";
+import { BriefcaseIcon } from "@phosphor-icons/react/dist/csr/Briefcase";
+import { RocketIcon } from "@phosphor-icons/react/dist/csr/Rocket";
+import { BookOpenIcon } from "@phosphor-icons/react/dist/csr/BookOpen";
+import { PenNibIcon } from "@phosphor-icons/react/dist/csr/PenNib";
+import { StorefrontIcon } from "@phosphor-icons/react/dist/csr/Storefront";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 
 interface OrganizationTypeStepProps {
   value: string;
@@ -26,37 +24,37 @@ const orgTypes: OrgTypeOption[] = [
   {
     id: 'school',
     label: 'School',
-    icon: <GraduationCap size={24} />,
+    icon: <GraduationCapIcon size={24} />,
     description: 'Educational institution'
   },
   {
     id: 'company',
     label: 'Company',
-    icon: <Briefcase size={24} />,
+    icon: <BriefcaseIcon size={24} />,
     description: 'Established business'
   },
   {
     id: 'startup',
     label: 'Startup',
-    icon: <Rocket size={24} />,
+    icon: <RocketIcon size={24} />,
     description: 'New business venture'
   },
   {
     id: 'course',
     label: 'Digital Course',
-    icon: <BookOpen size={24} />,
+    icon: <BookOpenIcon size={24} />,
     description: 'Online education'
   },
   {
     id: 'freelancer',
     label: 'Freelancer',
-    icon: <PenLine size={24} />,
+    icon: <PenNibIcon size={24} />,
     description: 'Independent professional'
   },
   {
     id: 'other',
     label: 'Other',
-    icon: <Store size={24} />,
+    icon: <StorefrontIcon size={24} />,
     description: 'Not listed above'
   }
 ];
@@ -82,7 +80,7 @@ const OrganizationTypeStep: React.FC<OrganizationTypeStepProps> = ({ value, onCh
               animate={{ scale: 1 }}
               className="absolute top-2 right-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center"
             >
-              <Check size={12} className="text-primary-foreground" />
+              <CheckIcon size={12} className="text-primary-foreground" />
             </motion.div>
           )}
           <div className={`mb-2 ${value === type.id ? 'text-primary' : 'text-muted-foreground'}`}>

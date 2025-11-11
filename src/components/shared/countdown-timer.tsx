@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
-import { Clock, AlertTriangle } from "lucide-react";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -145,9 +146,9 @@ export function CountdownTimer({
       )}
     >
       {isWarning ? (
-        <AlertTriangle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+        <WarningIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
       ) : (
-        <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+        <ClockIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
       )}
       <span className="font-mono text-xs sm:text-sm font-medium">
         {formatTime(remainingMs)}

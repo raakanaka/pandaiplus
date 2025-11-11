@@ -10,15 +10,13 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-  Calendar,
-  Shield,
-  AlertCircle,
-  AlertTriangle,
-  ChevronRight,
-  FileQuestion,
-  Infinity,
-} from "lucide-react";
+import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
+import { ShieldIcon } from "@phosphor-icons/react/dist/csr/Shield";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { QuestionIcon } from "@phosphor-icons/react/dist/csr/Question";
+import { InfinityIcon } from "@phosphor-icons/react/dist/csr/Infinity";
 import { format } from "date-fns";
 import { Link, useParams } from "@tanstack/react-router";
 import { DateTimeRangePicker } from "./access/components/date-time-range-picker";
@@ -249,7 +247,7 @@ export function StartTestDialog() {
             {/* Errors */}
             {errors.map((error, index) => (
               <Alert key={index} variant="destructive" className="py-2">
-                <AlertCircle className="size-4" />
+                <WarningCircleIcon className="size-4" />
                 <AlertDescription className="text-sm">{error}</AlertDescription>
               </Alert>
             ))}
@@ -257,7 +255,7 @@ export function StartTestDialog() {
             {/* Warnings */}
             {warnings.map((warning, index) => (
               <Alert key={index} className="py-2">
-                <AlertTriangle className="size-4" />
+                <WarningIcon className="size-4" />
                 <AlertDescription className="text-sm">
                   {warning}
                 </AlertDescription>
@@ -267,7 +265,7 @@ export function StartTestDialog() {
             {/* Test Summary */}
             <div className="rounded-lg border p-3 space-y-1.5">
               <div className="flex items-center gap-2">
-                <FileQuestion className="size-4 text-muted-foreground" />
+                <QuestionIcon className="size-4 text-muted-foreground" />
                 <h3 className="font-medium text-sm">Test Content</h3>
               </div>
               <div className="text-sm text-muted-foreground pl-6">
@@ -281,7 +279,7 @@ export function StartTestDialog() {
             <div className="rounded-lg border p-3 space-y-1.5">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Calendar className="size-4 text-muted-foreground" />
+                  <CalendarIcon className="size-4 text-muted-foreground" />
                   <h3 className="font-medium text-sm">Schedule</h3>
                 </div>
                 <Link
@@ -291,7 +289,7 @@ export function StartTestDialog() {
                   onClick={() => setReviewOpen(false)}
                 >
                   Edit
-                  <ChevronRight className="size-3" />
+                  <CaretRightIcon className="size-3" />
                 </Link>
               </div>
               {hasSchedule ? (
@@ -324,7 +322,7 @@ export function StartTestDialog() {
             <div className="rounded-lg border p-3">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <Shield className="size-4 text-muted-foreground" />
+                  <ShieldIcon className="size-4 text-muted-foreground" />
                   <h3 className="font-medium text-sm">Access Control</h3>
                 </div>
                 <Link
@@ -334,7 +332,7 @@ export function StartTestDialog() {
                   onClick={() => setReviewOpen(false)}
                 >
                   Edit
-                  <ChevronRight className="size-3" />
+                  <CaretRightIcon className="size-3" />
                 </Link>
               </div>
               <div className="flex items-center gap-6 text-sm pl-6">
@@ -431,7 +429,7 @@ export function StartTestDialog() {
                 }
               }}
             >
-              <Infinity className="size-4" />
+              <InfinityIcon className="size-4" />
               No end time (manual stop)
             </Button>
           </div>
@@ -476,7 +474,7 @@ export function StartTestDialog() {
 
             {scheduleValidationWarning && (
               <Alert variant="destructive">
-                <AlertTriangle className="h-4 w-4" />
+                <WarningIcon className="h-4 w-4" />
                 <AlertDescription>
                   <div className="space-y-1">
                     <p className="font-medium">Schedule conflict detected</p>

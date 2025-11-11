@@ -2,16 +2,14 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import {
-  ArrowLeft,
-  Check,
-  X,
-  User,
-  Calendar,
-  Clock,
-  FileText,
-  AlertCircle
-} from "lucide-react";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { X as XIcon } from "@phosphor-icons/react/dist/csr/X";
+import { UserIcon } from "@phosphor-icons/react/dist/csr/User";
+import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
@@ -46,7 +44,7 @@ function RouteComponent() {
               You haven't completed this test yet or results are not available.
             </p>
             <Button onClick={() => navigate({ to: "/s/$testId", params: { testId } })}>
-              <ArrowLeft className="mr-2 h-4 w-4" />
+              <ArrowLeftIcon className="mr-2 h-4 w-4" />
               Back to Test
             </Button>
           </div>
@@ -62,7 +60,7 @@ function RouteComponent() {
         <Card className="max-w-lg p-8">
           <div className="text-center space-y-4">
             <div className="mx-auto w-16 h-16 bg-amber-100 dark:bg-amber-950 rounded-full flex items-center justify-center">
-              <Clock className="w-8 h-8 text-amber-600 dark:text-amber-400" />
+              <ClockIcon className="w-8 h-8 text-amber-600 dark:text-amber-400" />
             </div>
             <div className="space-y-2">
               <h2 className="text-2xl font-semibold text-foreground">Your test is being reviewed</h2>
@@ -73,7 +71,7 @@ function RouteComponent() {
             <div className="pt-4">
               <div className="bg-muted rounded-lg p-4 space-y-2 text-left">
                 <div className="flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                  <WarningCircleIcon className="w-4 h-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                   <p className="text-sm text-muted-foreground">
                     Your instructor will review your open-ended responses. You will be notified via email once your results are ready.
                   </p>
@@ -86,7 +84,7 @@ function RouteComponent() {
                 onClick={() => navigate({ to: "/s/$testId", params: { testId } })}
                 className="w-full sm:w-auto"
               >
-                <ArrowLeft className="mr-2 h-4 w-4" />
+                <ArrowLeftIcon className="mr-2 h-4 w-4" />
                 Back to Test
               </Button>
             </div>
@@ -116,7 +114,7 @@ function RouteComponent() {
             className="-ml-2 h-8"
             size="sm"
           >
-            <ArrowLeft className="mr-2 h-4 w-4" />
+            <ArrowLeftIcon className="mr-2 h-4 w-4" />
             Back
           </Button>
         </div>
@@ -126,7 +124,7 @@ function RouteComponent() {
           {/* Participant Details */}
           <Card className="p-4">
             <div className="flex items-start gap-3">
-              <User className="w-5 h-5 text-muted-foreground mt-0.5" />
+              <UserIcon className="w-5 h-5 text-muted-foreground mt-0.5" />
               <div className="flex-1">
                 <h3 className="font-medium text-foreground mb-1">Participant Details</h3>
                 <div className="space-y-1 text-sm">
@@ -152,7 +150,7 @@ function RouteComponent() {
           {/* Test Information */}
           <Card className="p-4">
             <div className="flex items-start gap-3">
-              <FileText className="w-5 h-5 text-muted-foreground mt-0.5" />
+              <FileTextIcon className="w-5 h-5 text-muted-foreground mt-0.5" />
               <div className="flex-1">
                 <h3 className="font-medium text-foreground mb-1">Test Information</h3>
                 <div className="space-y-1 text-sm">
@@ -166,7 +164,7 @@ function RouteComponent() {
                   </div>
                   {results.test?.heldAt && (
                     <div className="flex items-center gap-1">
-                      <Calendar className="w-3 h-3 text-muted-foreground" />
+                      <CalendarIcon className="w-3 h-3 text-muted-foreground" />
                       <span className="text-muted-foreground">Held: </span>
                       <span className="text-foreground">{results.test.heldAt}</span>
                     </div>
@@ -230,9 +228,9 @@ function RouteComponent() {
                         <div className="flex gap-3">
                           <div className="flex-shrink-0">
                             {question.isCorrect ? (
-                              <Check className="w-4 h-4 text-foreground" />
+                              <CheckIcon className="w-4 h-4 text-foreground" />
                             ) : (
-                              <X className="w-4 h-4 text-foreground" />
+                              <XIcon className="w-4 h-4 text-foreground" />
                             )}
                           </div>
                           <div className="flex-1">
@@ -312,11 +310,11 @@ function RouteComponent() {
 
                         <div className="flex items-center justify-between text-xs text-muted-foreground">
                           <div className="flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
+                            <ClockIcon className="w-3 h-3" />
                             <span>{formatDuration(section.duration)}</span>
                           </div>
                           <div className="flex items-center gap-1">
-                            <Calendar className="w-3 h-3" />
+                            <CalendarIcon className="w-3 h-3" />
                             <span>{new Date(section.completedAt).toLocaleDateString()}</span>
                           </div>
                         </div>
@@ -342,11 +340,11 @@ function RouteComponent() {
                             <h3 className="text-lg font-semibold text-foreground">{section.sectionTitle}</h3>
                             <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
                               <div className="flex items-center gap-1">
-                                <Clock className="w-4 h-4" />
+                                <ClockIcon className="w-4 h-4" />
                                 <span>{formatDuration(section.duration)}</span>
                               </div>
                               <div className="flex items-center gap-1">
-                                <Calendar className="w-4 h-4" />
+                                <CalendarIcon className="w-4 h-4" />
                                 <span>{new Date(section.completedAt).toLocaleDateString()}</span>
                               </div>
                             </div>
@@ -371,9 +369,9 @@ function RouteComponent() {
                               <div className="flex gap-3">
                                 <div className="flex-shrink-0 mt-1">
                                   {question.isCorrect ? (
-                                    <Check className="w-5 h-5 text-green-600" />
+                                    <CheckIcon className="w-5 h-5 text-green-600" />
                                   ) : (
-                                    <X className="w-5 h-5 text-red-600" />
+                                    <XIcon className="w-5 h-5 text-red-600" />
                                   )}
                                 </div>
                                 <div className="flex-1">

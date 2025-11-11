@@ -1,8 +1,8 @@
 import { cn } from "@/lib/utils";
-import type { LucideIcon } from "lucide-react";
+import type { Icon } from "@phosphor-icons/react";
 
 interface TestStateScreenProps {
-  icon: LucideIcon;
+  icon: Icon;
   title: string;
   description: string | React.ReactNode;
   action?: React.ReactNode;

@@ -16,7 +16,10 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
-import { Clock, PlayCircle, AlertCircle, Calendar as CalendarIcon } from "lucide-react";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { PlayCircleIcon } from "@phosphor-icons/react/dist/csr/PlayCircle";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import {Calendar as CalendarIcon} from "@phosphor-icons/react/dist/csr/Calendar";
 import { format } from "date-fns";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -153,7 +156,7 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <PlayCircle className="h-5 w-5" />
+            <PlayCircleIcon className="h-5 w-5" />
             Start Test Now
           </DialogTitle>
           <DialogDescription>
@@ -165,7 +168,7 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
           {/* Section duration warning */}
           {useSectionDurations && totalSectionDuration > 0 && (
             <Alert>
-              <AlertCircle className="h-4 w-4" />
+              <WarningCircleIcon className="h-4 w-4" />
               <AlertDescription className="text-sm">
                 Total section duration: <strong>{totalSectionDuration} minutes</strong>.
                 Choose a duration equal to or greater than this.
@@ -228,7 +231,7 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
 
               {/* End Time */}
               <div className="flex items-start gap-2">
-                <Clock className="h-4 w-4 text-muted-foreground mt-0.5" />
+                <ClockIcon className="h-4 w-4 text-muted-foreground mt-0.5" />
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">Ends</p>
                   {durationType === "manual" ? (

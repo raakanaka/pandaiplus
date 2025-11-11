@@ -9,7 +9,7 @@ import { api } from "@convex/_generated/api";
 import type { FunctionReturnType } from "convex/server";
 import { toast } from "sonner";
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 
 type UserProfile = FunctionReturnType<typeof api.organizer.profile.getProfile>;
 
@@ -61,7 +61,7 @@ export const DisplayNameCard = ({ user }: DisplayNameCardProps) => {
         {hasChanges && (
           <div className="flex gap-3">
             <Button onClick={handleSave} disabled={isUpdating} className="gap-2">
-              {isUpdating && <Loader2 className="size-4 animate-spin" />}
+              {isUpdating && <CircleNotchIcon className="size-4 animate-spin" />}
               Save Changes
             </Button>
             <Button variant="outline" onClick={handleCancel} disabled={isUpdating}>

@@ -15,7 +15,9 @@ import { Label } from "@/components/ui/label";
 import { api } from "@convex/_generated/api";
 import type { DataModel } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
-import { ClockIcon, EditIcon, XIcon } from "lucide-react";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { PencilSimpleIcon } from "@phosphor-icons/react/dist/csr/PencilSimple";
+import { X as XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { useState } from "react";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
@@ -139,7 +141,7 @@ const DialogEditSchedule = ({
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm" className="gap-2">
-          <EditIcon className="size-4" />
+          <PencilSimpleIcon className="size-4" />
           Edit Schedule
         </Button>
       </DialogTrigger>

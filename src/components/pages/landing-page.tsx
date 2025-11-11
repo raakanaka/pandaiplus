@@ -2,7 +2,8 @@ import { Button } from "../ui/button";
 import { Input } from "../ui/input";
 import { api } from "@convex/_generated/api";
 import { useMutation } from "convex/react";
-import { Mail, Sparkles } from "lucide-react";
+import { EnvelopeIcon } from "@phosphor-icons/react/dist/csr/Envelope";
+import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -52,7 +53,7 @@ export default function LandingPage() {
       <div className="relative z-10 max-w-2xl mx-auto px-6 text-center">
         {/* Badge */}
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border bg-card/50 backdrop-blur-sm mb-8">
-          <Sparkles className="size-4 text-primary" />
+          <SparkleIcon className="size-4 text-primary" />
           <span className="text-sm font-medium">Something amazing is brewing</span>
         </div>
 
@@ -69,7 +70,7 @@ export default function LandingPage() {
         <form onSubmit={handleSubmit} className="max-w-md mx-auto">
           <div className="flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
-              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-muted-foreground pointer-events-none" />
+              <EnvelopeIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-muted-foreground pointer-events-none" />
               <Input
                 type="email"
                 placeholder="Enter your email"

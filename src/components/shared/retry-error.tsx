@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { RefreshCw, AlertCircle, CheckCircle } from "lucide-react";
+import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { cn } from "@/lib/utils";
 
 interface RetryErrorProps {
@@ -76,7 +78,7 @@ export function RetryError({
       {/* Success Message */}
       {isSuccess && (
         <Alert className="border-green-200 bg-green-50">
-          <CheckCircle className="h-4 w-4 text-green-600" />
+          <CheckCircleIcon className="h-4 w-4 text-green-600" />
           <AlertDescription className="text-green-800">
             {successMessage}
           </AlertDescription>
@@ -86,7 +88,7 @@ export function RetryError({
       {/* Error Message */}
       {error && showError && !isSuccess && (
         <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
+          <WarningCircleIcon className="h-4 w-4" />
           <AlertDescription>
             {error.message || "An error occurred. Please try again."}
             {retryCount > 0 && (
@@ -108,7 +110,7 @@ export function RetryError({
             variant={hasReachedMaxRetries ? "destructive" : "default"}
             className="flex items-center gap-2"
           >
-            <RefreshCw className={cn("h-4 w-4", isRetrying && "animate-spin")} />
+            <ArrowClockwiseIcon className={cn("h-4 w-4", isRetrying && "animate-spin")} />
             {isRetrying
               ? "Retrying..."
               : countdown !== null
@@ -209,7 +211,7 @@ export function InlineRetry({
         variant="ghost"
         className="h-auto p-1"
       >
-        <RefreshCw className={cn("h-3 w-3", isLoading && "animate-spin")} />
+        <ArrowClockwiseIcon className={cn("h-3 w-3", isLoading && "animate-spin")} />
       </Button>
     </div>
   );

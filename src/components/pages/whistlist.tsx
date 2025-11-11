@@ -1,11 +1,9 @@
 import { Button } from "../ui/button";
-import {
-  Github,
-  Users,
-  BarChart3,
-  Shield,
-  ArrowRight
-} from "lucide-react";
+import { GithubLogoIcon } from "@phosphor-icons/react/dist/csr/GithubLogo";
+import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
+import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar";
+import { ShieldIcon } from "@phosphor-icons/react/dist/csr/Shield";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 const Whistlist = () => {
 
   return (
@@ -20,7 +18,7 @@ const Whistlist = () => {
             <div className="flex items-center gap-2">
               <a href="https://github.com/fahreziadh/evaly" target="_blank" rel="noopener noreferrer">
                 <Button variant="outline" size="sm" className="">
-                  <Github className="h-4 w-4 mr-1" />
+                  <GithubLogoIcon className="h-4 w-4 mr-1" />
                   star
                 </Button>
               </a>
@@ -53,7 +51,7 @@ const Whistlist = () => {
             <Button asChild size="lg" className="">
               <a href="/app">
                 start testing now
-                <ArrowRight className="h-4 w-4 ml-2" />
+                <ArrowRightIcon className="h-4 w-4 ml-2" />
               </a>
             </Button>
             <Button variant="outline" asChild className="">
@@ -69,7 +67,7 @@ const Whistlist = () => {
       <section className="container max-w-4xl mx-auto px-4 py-16 border-t border-border">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="border p-4">
-            <Users className="h-5 w-5 mb-2 text-primary" />
+            <UsersIcon className="h-5 w-5 mb-2 text-primary" />
             <h3 className=" font-bold mb-2">easy management</h3>
             <p className="text-sm text-muted-foreground ">
               create questions, organize tests, invite participants. 
@@ -78,7 +76,7 @@ const Whistlist = () => {
           </div>
           
           <div className="border p-4">
-            <BarChart3 className="h-5 w-5 mb-2 text-primary" />
+            <ChartBarIcon className="h-5 w-5 mb-2 text-primary" />
             <h3 className=" font-bold mb-2">real insights</h3>
             <p className="text-sm text-muted-foreground ">
               detailed analytics, performance tracking, 
@@ -87,7 +85,7 @@ const Whistlist = () => {
           </div>
           
           <div className="border p-4">
-            <Shield className="h-5 w-5 mb-2 text-primary" />
+            <ShieldIcon className="h-5 w-5 mb-2 text-primary" />
             <h3 className=" font-bold mb-2">secure & private</h3>
             <p className="text-sm text-muted-foreground ">
               your data stays yours. open source, 
@@ -153,7 +151,7 @@ const Whistlist = () => {
             <Button asChild size="lg" className="">
               <a href="/app">
                 get started now
-                <ArrowRight className="h-4 w-4 ml-2" />
+                <ArrowRightIcon className="h-4 w-4 ml-2" />
               </a>
             </Button>
           </div>

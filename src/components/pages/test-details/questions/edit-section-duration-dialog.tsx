@@ -11,7 +11,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertTriangle, Clock, Info } from "lucide-react";
+import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { InfoIcon } from "@phosphor-icons/react/dist/csr/Info";
 import { useState, useEffect, useMemo } from "react";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
@@ -195,7 +197,7 @@ export default function EditSectionDurationDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button rounded={false} variant="ghost" disabled={disabled}>
-          <Clock />
+          <ClockIcon />
           {displayText}
         </Button>
       </DialogTrigger>
@@ -209,7 +211,7 @@ export default function EditSectionDurationDialog({
           {/* Validation Alerts */}
           {testHasStarted && isDirty && (
             <Alert variant="destructive">
-              <AlertTriangle className="h-4 w-4" />
+              <WarningIcon className="h-4 w-4" />
               <AlertDescription>
                 Cannot change duration - test has started and may have active participants. This
                 ensures all participants have a fair experience.
@@ -219,7 +221,7 @@ export default function EditSectionDurationDialog({
 
           {scheduleConflict && (
             <Alert variant={"destructive"}>
-              <Info className="h-4 w-4" />
+              <InfoIcon className="h-4 w-4" />
               <AlertDescription>
                 This duration exceeds the test's scheduled window. You'll need to extend the test
                 schedule or reduce section durations.

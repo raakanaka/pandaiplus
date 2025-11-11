@@ -1,16 +1,14 @@
 import { Button } from "@/components/ui/button";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  GripVertical,
-  Loader2,
-  PlusIcon,
-  Trash2,
-  XIcon,
-  AlertCircle,
-} from "lucide-react";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { DotsSixVerticalIcon } from "@phosphor-icons/react/dist/csr/DotsSixVertical";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
+import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
+import { X as XIcon } from "@phosphor-icons/react/dist/csr/X";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Separator } from "@/components/ui/separator";
@@ -337,7 +335,7 @@ const EditQuestion = () => {
       {/* Finished test warning */}
       {isTestFinished && (
         <Alert className="mb-4 border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-          <AlertCircle className="h-4 w-4" />
+          <WarningCircleIcon className="h-4 w-4" />
           <AlertDescription>
             This test has ended. Any changes to question options or correct answers will trigger a regrade confirmation to ensure fairness.
           </AlertDescription>
@@ -347,7 +345,7 @@ const EditQuestion = () => {
       <div className="flex flex-row w-full justify-between items-center">
         <div className="flex flex-row gap-3 items-center">
           <Button variant={"secondary"} size={"icon-sm"} onClick={onBack}>
-            <ArrowLeft />
+            <ArrowLeftIcon />
           </Button>
           <h1 className="">Question {question?.order}</h1>
         </div>
@@ -866,7 +864,7 @@ const OptionItem = ({
             disabled={isDisabled}
           >
             {option.isCorrect ? (
-              <CheckCircle2 className="size-5" />
+              <CheckCircleIcon className="size-5" />
             ) : (
               String.fromCharCode(65 + index)
             )}
@@ -903,7 +901,7 @@ const OptionItem = ({
                 variant={"ghost"}
                 size={"icon"}
               >
-                <GripVertical className="text-muted-foreground" />
+                <DotsSixVerticalIcon className="text-muted-foreground" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>Drag to reorder options</TooltipContent>
@@ -911,7 +909,7 @@ const OptionItem = ({
           <Tooltip>
             <TooltipTrigger asChild>
               <Button variant={"ghost"} size={"icon"} onClick={onDelete}>
-                <Trash2 className="text-muted-foreground" />
+                <TrashIcon className="text-muted-foreground" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>Delete option</TooltipContent>
@@ -958,7 +956,7 @@ const Pagination = ({ referenceId }: { referenceId: string }) => {
           }
         }}
       >
-        <ChevronLeft />
+        <CaretLeftIcon />
       </Button>
       {question && currentQuestion ? (
         <div className="gap-0.5 flex flex-row items-center text-base select-none">
@@ -967,7 +965,7 @@ const Pagination = ({ referenceId }: { referenceId: string }) => {
           {questions?.length}
         </div>
       ) : (
-        <Loader2 className="size-4 animate-spin" />
+        <CircleNotchIcon className="size-4 animate-spin" />
       )}
       <Button
         variant={"outline"}
@@ -988,7 +986,7 @@ const Pagination = ({ referenceId }: { referenceId: string }) => {
           }
         }}
       >
-        <ChevronRight />
+        <CaretRightIcon />
       </Button>
     </div>
   );

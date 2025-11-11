@@ -21,7 +21,10 @@ import { api } from "@convex/_generated/api";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "convex-helpers/react/cache";
 import { useMemo } from "react";
-import { Search, ArrowUpDown, FileText, Filter } from "lucide-react";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { ArrowsDownUpIcon } from "@phosphor-icons/react/dist/csr/ArrowsDownUp";
+import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
+import { FunnelIcon } from "@phosphor-icons/react/dist/csr/Funnel";
 import DialogCreateTest from "@/components/shared/dialog-create-test";
 import { z } from "zod";
 
@@ -140,13 +143,13 @@ function RouteComponent() {
         </TabsList>
       </Tabs>
 
-      {/* Search and Sort Controls */}
+      {/* MagnifyingGlassIcon and Sort Controls */}
       {data && data.length > 0 && (
         <div className="flex flex-col sm:flex-row gap-3 mb-4">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+            <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
-              placeholder="Search tests by title or description..."
+              placeholder="MagnifyingGlass tests by title or description..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9"
@@ -154,7 +157,7 @@ function RouteComponent() {
           </div>
           <Select value={sortBy} onValueChange={setSortBy}>
             <SelectTrigger className="w-full sm:w-[200px]">
-              <ArrowUpDown className="size-4 mr-2" />
+              <ArrowsDownUpIcon className="size-4 mr-2" />
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
             <SelectContent>
@@ -180,7 +183,7 @@ function RouteComponent() {
         <Empty className="border-2">
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <Filter />
+              <FunnelIcon />
             </EmptyMedia>
             <EmptyTitle>No {activeTab === "all" ? "" : activeTab} tests found</EmptyTitle>
             <EmptyDescription>
@@ -197,7 +200,7 @@ function RouteComponent() {
         <Empty className="border-2">
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <FileText />
+              <FileTextIcon />
             </EmptyMedia>
             <EmptyTitle>No tests yet</EmptyTitle>
             <EmptyDescription>

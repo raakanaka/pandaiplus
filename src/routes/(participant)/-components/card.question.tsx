@@ -4,7 +4,8 @@ import { api } from "@convex/_generated/api";
 import type { DataModel, Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { useState, useEffect, useRef } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 
 const CardQuestion = ({
   question,
@@ -121,13 +122,13 @@ const CardQuestion = ({
         <span className="text-xs sm:text-sm text-muted-foreground flex flex-row gap-1.5 items-center">
           {isSaving && (
             <>
-              <Loader2 className="h-3 w-3 sm:h-3.5 sm:w-3.5 animate-spin" />
+              <CircleNotchIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5 animate-spin" />
               <span className="hidden sm:inline">Saving...</span>
             </>
           )}
           {showSaved && !isSaving && (
             <>
-              <Check className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-green-600" />
+              <CheckIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-green-600" />
               <span className="hidden sm:inline">Saved</span>
             </>
           )}

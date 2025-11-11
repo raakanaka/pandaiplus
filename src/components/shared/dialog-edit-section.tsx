@@ -12,7 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { PencilIcon, Info } from "lucide-react";
+import { PencilIcon } from "@phosphor-icons/react/dist/csr/Pencil";
+import { InfoIcon } from "@phosphor-icons/react/dist/csr/Info";
 import { useEffect, useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { TooltipMessage } from "@/components/ui/tooltip";
@@ -89,7 +90,7 @@ const DialogEditSection = ({
             <div className="flex items-center gap-2">
               <Label>Scoring Method</Label>
               <TooltipMessage message="Choose how questions in this section will be scored">
-                <Info className="size-4 text-muted-foreground" />
+                <InfoIcon className="size-4 text-muted-foreground" />
               </TooltipMessage>
             </div>
             <Controller

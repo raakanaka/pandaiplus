@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, Package } from "lucide-react";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
+import { PackageIcon } from "@phosphor-icons/react/dist/csr/Package";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { useState } from "react";
@@ -168,7 +169,7 @@ function RouteComponent() {
           size={"icon-sm"} 
           onClick={() => navigate({ to: "/app/questions" })}
         >
-          <ArrowLeft />
+          <ArrowLeftIcon />
         </Button>
         <div>
           <h1 className="font-medium text-2xl">
@@ -186,7 +187,7 @@ function RouteComponent() {
         <div className="max-w-md mx-auto">
           <Card>
             <CardHeader className="text-center">
-              <Package className="mx-auto h-12 w-12 text-primary mb-4" />
+              <PackageIcon className="mx-auto h-12 w-12 text-primary mb-4" />
               <CardTitle>Create Question Library</CardTitle>
               <p className="text-sm text-muted-foreground">
                 Question libraries help you organize and reuse questions across multiple tests.

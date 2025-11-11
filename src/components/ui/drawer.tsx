@@ -4,7 +4,7 @@ import * as React from "react";
 import { Drawer as DrawerPrimitive } from "vaul";
 
 import { cn } from "@/lib/utils";
-import { ChevronLeft } from "lucide-react";
+import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
 
 function Drawer({
   ...props
@@ -140,7 +140,7 @@ function DrawerNavbar({
           onClick={onBack}
           className="p-2 rounded-full hover:bg-muted transition-all duration-100 "
         >
-          <ChevronLeft className="text-muted-foreground" size={20} />
+          <CaretLeftIcon className="text-muted-foreground" size={20} />
         </button>
         {titleComponent ? (
           titleComponent

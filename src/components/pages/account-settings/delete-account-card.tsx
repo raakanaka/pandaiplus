@@ -2,7 +2,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Trash2 } from "lucide-react";
+import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 
 export const DeleteAccountCard = () => {
   return (
@@ -20,7 +20,7 @@ export const DeleteAccountCard = () => {
             </p>
           </div>
           <Button variant="destructive" size="sm" disabled className="gap-2">
-            <Trash2 className="size-4" />
+            <TrashIcon className="size-4" />
             Delete Account
             <span className="ml-1 text-xs opacity-60">Soon</span>
           </Button>

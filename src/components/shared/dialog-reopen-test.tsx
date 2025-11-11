@@ -10,7 +10,8 @@ import {
 } from "../ui/dialog";
 import { DialogHeader } from "../ui/dialog";
 import { Button } from "../ui/button";
-import { Copy, Loader2 } from "lucide-react";
+import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { useState } from "react";
@@ -29,7 +30,7 @@ export const DialogReopenTest = ({
     <Dialog>
       <DialogTrigger asChild>
         <Button variant={"secondary"}>
-          <Copy />
+          <CopyIcon />
           Duplicate test
         </Button>
       </DialogTrigger>
@@ -58,7 +59,7 @@ export const DialogReopenTest = ({
             disabled={dataTest === undefined || isLoading}
           >
             {dataTest === undefined || isLoading ? (
-              <Loader2 className="animate-spin" />
+              <CircleNotchIcon className="animate-spin" />
             ) : null}
             Duplicate test
           </Button>

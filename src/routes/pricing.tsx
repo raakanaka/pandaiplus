@@ -6,13 +6,11 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
-import {
-  CheckCircle,
-  ArrowRight,
-  ChevronDown,
-  Star,
-  GithubIcon
-} from "lucide-react";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { StarIcon } from "@phosphor-icons/react/dist/csr/Star";
+import { GithubLogoIcon } from "@phosphor-icons/react/dist/csr/GithubLogo";
 import { fetchGitHubStars } from "@/lib/github";
 import { useLoaderData } from "@tanstack/react-router";
 
@@ -53,7 +51,7 @@ function PricingPage() {
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="sm">
                     Use cases
-                    <ChevronDown className="h-3 w-3 ml-1" />
+                    <CaretDownIcon className="h-3 w-3 ml-1" />
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-48">
@@ -93,8 +91,8 @@ function PricingPage() {
               
               <a href="https://github.com/fahreziadh/evaly" target="_blank" rel="noopener noreferrer">
                 <Button variant="outline" size="sm">
-                  <Star className="h-4 w-4 mr-2" />
-                  Star {stars > 0 && `${stars.toLocaleString()}`}
+                  <StarIcon className="h-4 w-4 mr-2" />
+                  StarIcon {stars > 0 && `${stars.toLocaleString()}`}
                 </Button>
               </a>
               
@@ -147,27 +145,27 @@ function PricingPage() {
             
             <div className="space-y-3 mb-6">
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-primary" />
+                <CheckCircleIcon className="h-4 w-4 text-primary" />
                 <span className="text-sm ">unlimited tests</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-primary" />
+                <CheckCircleIcon className="h-4 w-4 text-primary" />
                 <span className="text-sm ">unlimited participants</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-primary" />
+                <CheckCircleIcon className="h-4 w-4 text-primary" />
                 <span className="text-sm ">question banks</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-primary" />
+                <CheckCircleIcon className="h-4 w-4 text-primary" />
                 <span className="text-sm ">real-time analytics</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-primary" />
+                <CheckCircleIcon className="h-4 w-4 text-primary" />
                 <span className="text-sm ">csv exports</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-primary" />
+                <CheckCircleIcon className="h-4 w-4 text-primary" />
                 <span className="text-sm ">community support</span>
               </div>
             </div>
@@ -175,7 +173,7 @@ function PricingPage() {
             <a href="/app" className="block">
               <Button className="w-full ">
                 start testing now
-                <ArrowRight className="h-4 w-4 ml-2" />
+                <ArrowRightIcon className="h-4 w-4 ml-2" />
               </Button>
             </a>
           </div>
@@ -199,27 +197,27 @@ function PricingPage() {
             
             <div className="space-y-3 mb-6">
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-muted-foreground" />
+                <CheckCircleIcon className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm  text-muted-foreground">everything in alpha</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-muted-foreground" />
+                <CheckCircleIcon className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm  text-muted-foreground">priority support</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-muted-foreground" />
+                <CheckCircleIcon className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm  text-muted-foreground">advanced integrations</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-muted-foreground" />
+                <CheckCircleIcon className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm  text-muted-foreground">custom branding</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-muted-foreground" />
+                <CheckCircleIcon className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm  text-muted-foreground">sla guarantees</span>
               </div>
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-muted-foreground" />
+                <CheckCircleIcon className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm  text-muted-foreground">dedicated support</span>
               </div>
             </div>
@@ -244,7 +242,7 @@ function PricingPage() {
           <div className="flex items-center justify-center gap-4">
             <a href="https://github.com/fahreziadh/evaly" target="_blank" rel="noopener noreferrer">
               <Button variant="outline" className="">
-                <GithubIcon className="h-4 w-4 mr-2" />
+                <GithubLogoIcon className="h-4 w-4 mr-2" />
                 view source code
               </Button>
             </a>

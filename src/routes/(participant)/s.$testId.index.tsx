@@ -5,17 +5,15 @@ import type { DataModel, Id } from "@convex/_generated/dataModel";
 import { convexQuery } from "@convex-dev/react-query";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
-import {
-  CheckCircleIcon,
-  CheckIcon,
-  FileSearch,
-  FileText,
-  LockIcon,
-  BarChart3,
-  Clock,
-  AlertCircle,
-  KeyRound
-} from "lucide-react";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { FileMagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/FileMagnifyingGlass";
+import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
+import { LockIcon } from "@phosphor-icons/react/dist/csr/Lock";
+import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { KeyIcon } from "@phosphor-icons/react/dist/csr/Key";
 import LoadingScreen from "@/components/shared/loading-screen";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -82,7 +80,7 @@ function RouteComponent() {
       <>
         <NavbarLobby user={user} />
         <TestStateScreen
-          icon={AlertCircle}
+          icon={WarningCircleIcon}
           title="Test Not Found"
           description="The test you're looking for doesn't exist or has been removed."
         />
@@ -101,7 +99,7 @@ function RouteComponent() {
     );
   }
 
-  // State 3: Check test availability
+  // State 3: CheckIcon test availability
   const now = Date.now();
   const isNotStarted = !!(test.scheduledStartAt && now < test.scheduledStartAt);
   const isEnded = !!(test.scheduledEndAt && now > test.scheduledEndAt);
@@ -179,7 +177,7 @@ const PasswordRequiredState = ({
 
   return (
     <TestStateScreen
-      icon={KeyRound}
+      icon={KeyIcon}
       title="Password Required"
       description="This test is password protected. Please enter the password to continue."
       action={
@@ -254,7 +252,7 @@ const TestUnavailableState = ({
   if (isNotStarted) {
     return (
       <TestStateScreen
-        icon={Clock}
+        icon={ClockIcon}
         title="Test Not Started"
         description={
           <>
@@ -347,12 +345,12 @@ const QuickInfo = ({ test }: { test: DataModel["test"]["document"] }) => {
       ) : null}
       {testSections && testSections?.length > 1 ? (
         <Badge variant={"secondary"} className="text-xs sm:text-sm">
-          <FileSearch className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
+          <FileMagnifyingGlassIcon className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
           <span>{testSections.length} Sections</span>
         </Badge>
       ) : null}
       <Badge variant={"secondary"} className="text-xs sm:text-sm">
-        <FileText className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
+        <FileTextIcon className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
         <span>
           {testSections?.reduce((acc, curr) => acc + curr.numOfQuestions, 0)}{" "}
           Questions
@@ -360,7 +358,7 @@ const QuickInfo = ({ test }: { test: DataModel["test"]["document"] }) => {
       </Badge>
       {durationMinutes && durationMinutes > 0 ? (
         <Badge variant={"secondary"} className="text-xs sm:text-sm" title={durationLabel}>
-          <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
+          <ClockIcon className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
           <span>
             {durationMinutes >= 60
               ? `${Math.floor(durationMinutes / 60)}h ${durationMinutes % 60}m`
@@ -468,7 +466,7 @@ const TestSections = ({ test }: { test: DataModel["test"]["document"] }) => {
                 params: { testId: test._id }
               })}
             >
-              <BarChart3 className="mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <ChartBarIcon className="mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
               View Results
             </Button>
           )}
@@ -477,7 +475,7 @@ const TestSections = ({ test }: { test: DataModel["test"]["document"] }) => {
     );
   }
 
-  // Check if all sections are completed
+  // CheckIcon if all sections are completed
   const allSectionsCompleted = testSections?.every((section) => {
     const attempt = testAttempts?.find(
       (attempt) => attempt.testSectionId === section._id
@@ -510,7 +508,7 @@ const TestSections = ({ test }: { test: DataModel["test"]["document"] }) => {
                   </Badge>
                   {section.duration && section.duration > 0 ? (
                     <Badge variant={"outline"} className="text-xs w-fit">
-                      <Clock className="h-3 w-3" />
+                      <ClockIcon className="h-3 w-3" />
                       {section.duration >= 60
                         ? `${Math.floor(section.duration / 60)}h ${section.duration % 60}m`
                         : `${section.duration}m`}
@@ -560,7 +558,7 @@ const TestSections = ({ test }: { test: DataModel["test"]["document"] }) => {
             params: { testId: test._id }
           })}
         >
-          <BarChart3 className="mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <ChartBarIcon className="mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
           View Results
         </Button>
       )}

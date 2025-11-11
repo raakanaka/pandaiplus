@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, ChevronLeft, Check } from 'lucide-react';
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import NameStep from './steps/name-step';
 import OrganizationNameStep from './steps/organization-name-step';
 import OrganizationTypeStep from './steps/organization-type-step';
@@ -124,7 +126,7 @@ const OrganizerOnboarding = ({defaultFullname}:{defaultFullname?: string}) => {
                 size="lg"
                 className="gap-1"
               >
-                <ChevronLeft size={18} />
+                <CaretLeftIcon size={18} />
                 Back
               </Button>
             ) : (
@@ -140,11 +142,11 @@ const OrganizerOnboarding = ({defaultFullname}:{defaultFullname?: string}) => {
             >
               {step === 3 ? (
                 <>
-                  Complete <Check size={18} />
+                  Complete <CheckIcon size={18} />
                 </>
               ) : (
                 <>
-                  Continue <ChevronRight size={18} />
+                  Continue <CaretRightIcon size={18} />
                 </>
               )}
             </Button>

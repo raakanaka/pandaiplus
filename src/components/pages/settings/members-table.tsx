@@ -32,7 +32,10 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
 import { useState } from "react";
-import { MoreHorizontal, Shield, ShieldCheck, Trash2 } from "lucide-react";
+import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
+import { ShieldIcon } from "@phosphor-icons/react/dist/csr/Shield";
+import { ShieldCheckIcon } from "@phosphor-icons/react/dist/csr/ShieldCheck";
+import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { formatDistanceToNow } from "date-fns";
 import { Image } from "@/components/ui/image";
 import { ConvexError } from "convex/values";
@@ -165,9 +168,9 @@ export const MembersTable = ({
                     className="capitalize gap-1"
                   >
                     {member.role === "owner" ? (
-                      <ShieldCheck className="size-3" />
+                      <ShieldCheckIcon className="size-3" />
                     ) : (
-                      <Shield className="size-3" />
+                      <ShieldIcon className="size-3" />
                     )}
                     {member.role}
                   </Badge>
@@ -180,7 +183,7 @@ export const MembersTable = ({
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button variant="ghost" size="icon">
-                          <MoreHorizontal className="size-4" />
+                          <DotsThreeIcon className="size-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
@@ -195,7 +198,7 @@ export const MembersTable = ({
                               })
                             }
                           >
-                            <ShieldCheck className="size-4 mr-2" />
+                            <ShieldCheckIcon className="size-4 mr-2" />
                             Make Owner
                           </DropdownMenuItem>
                         )}
@@ -208,7 +211,7 @@ export const MembersTable = ({
                               })
                             }
                           >
-                            <Shield className="size-4 mr-2" />
+                            <ShieldIcon className="size-4 mr-2" />
                             Make Admin
                           </DropdownMenuItem>
                         )}
@@ -216,7 +219,7 @@ export const MembersTable = ({
                           onClick={() => setMemberToRemove(member)}
                           className="text-destructive focus:text-destructive"
                         >
-                          <Trash2 className="size-4 mr-2" />
+                          <TrashIcon className="size-4 mr-2" />
                           Remove Member
                         </DropdownMenuItem>
                       </DropdownMenuContent>

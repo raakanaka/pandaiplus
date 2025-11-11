@@ -1,6 +1,10 @@
 
 
-import { CircleCheckIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon, InfoIcon } from "lucide-react"
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { XCircleIcon } from "@phosphor-icons/react/dist/csr/XCircle";
+import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
+import { InfoIcon } from "@phosphor-icons/react/dist/csr/Info";
 import { Toaster as Sonner } from "sonner"
 import { useTheme } from "../theme-provider"
 
@@ -14,11 +18,11 @@ const Toaster = ({ ...props }: ToasterProps) => {
       position="bottom-center"
       theme={theme === "dark" ? "dark" : "light"}
       icons={{
-        success: <CircleCheckIcon className="size-4" />,
+        success: <CheckCircleIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,
-        warning: <TriangleAlertIcon className="size-4" />,
-        error: <OctagonXIcon className="size-4" />,
-        loading: <Loader2Icon className="size-4 animate-spin" />,
+        warning: <WarningIcon className="size-4" />,
+        error: <XCircleIcon className="size-4" />,
+        loading: <CircleNotchIcon className="size-4 animate-spin" />,
       }}
       style={
         {

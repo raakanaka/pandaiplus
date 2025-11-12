@@ -1,7 +1,12 @@
+import LayoutTransition from "@/components/layout/layout-transition";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/(organizer)/app/")({
-  component: RouteComponent,
+  component: () => (
+    <LayoutTransition>
+      <RouteComponent />
+    </LayoutTransition>
+  ),
   head: () => ({
     meta: [
       {
@@ -9,15 +14,13 @@ export const Route = createFileRoute("/(organizer)/app/")({
       },
       {
         name: "description",
-        content: "Monitor your test performance and participant activity at a glance",
+        content:
+          "Monitor your test performance and participant activity at a glance",
       },
     ],
   }),
 });
 
 function RouteComponent() {
-  return (
-    <div>
-    </div>
-  );
+  return <div></div>;
 }

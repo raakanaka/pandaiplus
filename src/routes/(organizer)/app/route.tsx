@@ -12,10 +12,15 @@ import {
 } from "convex/react";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import DashboardSidebar from "@/components/shared/dashboard-sidebar";
+import LayoutTransition from "@/components/layout/layout-transition";
 
 export const Route = createFileRoute("/(organizer)/app")({
   component: App,
-  notFoundComponent: DashboardNotFound,
+  notFoundComponent: ()=> (
+    <LayoutTransition>
+      <DashboardNotFound />
+    </LayoutTransition>
+  ),
   head: () => ({
     meta: [
       {

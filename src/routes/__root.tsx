@@ -13,8 +13,9 @@ import { GenericError } from "@/components/pages/error-pages.tsx";
 import { QueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils.ts";
 import type { ReactNode } from "react";
-import { Analytics } from "@vercel/analytics/react";
 import { ThemeProvider } from "@/components/theme-provider";
+import { SpinnerGapIcon } from "@phosphor-icons/react/dist/ssr";
+import { motion } from "motion/react";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
@@ -86,17 +87,32 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
     <html suppressHydrationWarning>
       <head>
         <HeadContent />
-        <script defer src="https://umami.evaly.io/script.js" data-website-id="f35337cc-40da-4197-a7fc-192227b8d98b"></script>
+        <script
+          defer
+          src="https://umami.evaly.io/script.js"
+          data-website-id="f35337cc-40da-4197-a7fc-192227b8d98b"
+        ></script>
       </head>
-      <body
-        className={cn("antialiased ", status.isLoading ? "animate-pulse" : "")}
-      >
+      <body className={cn("antialiased")}>
         <ThemeProvider defaultTheme="system" storageKey="evaly-ui-theme">
+          {status.isLoading ? (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.5 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.5 }}
+              transition={{ duration: 0.3 }}
+              className="fixed top-4 right-4 z-[9999]"
+            >
+              <SpinnerGapIcon className="size-6 animate-spin" />
+            </motion.div>
+          ) : null}
           {children}
-          <Toaster position="top-center" style={{
-            backgroundColor: "var(--background)",
-          }}/>
-          <Analytics />
+          <Toaster
+            position="top-center"
+            style={{
+              backgroundColor: "var(--background)",
+            }}
+          />
           {/* <TanStackRouterDevtools /> */}
         </ThemeProvider>
         <Scripts />

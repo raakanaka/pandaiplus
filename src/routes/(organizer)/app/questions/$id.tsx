@@ -42,9 +42,14 @@ import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "motion/react";
 import { toast } from "sonner";
 import DialogAddQuestion from "@/components/shared/dialog-add-question";
+import LayoutTransition from "@/components/layout/layout-transition";
 
 export const Route = createFileRoute("/(organizer)/app/questions/$id")({
-  component: RouteComponent,
+  component: ()=> (
+    <LayoutTransition>
+      <RouteComponent />
+    </LayoutTransition>
+  ),
   head: () => ({
     meta: [
       {

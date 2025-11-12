@@ -17,9 +17,14 @@ import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { useState } from "react";
+import LayoutTransition from "@/components/layout/layout-transition";
 
 export const Route = createFileRoute("/(organizer)/app/questions/create/")({
-  component: RouteComponent,
+  component: ()=> (
+    <LayoutTransition>
+      <RouteComponent />
+    </LayoutTransition>
+  ),
   head: () => ({
     meta: [
       {

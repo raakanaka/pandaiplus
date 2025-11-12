@@ -22,11 +22,16 @@ import LoadingScreen from "@/components/shared/loading-screen";
 import { useState } from "react";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
+import LayoutTransition from "@/components/layout/layout-transition";
 
 dayjs.extend(relativeTime);
 
 export const Route = createFileRoute("/(organizer)/app/questions/")({
-  component: RouteComponent,
+  component: ()=> (
+    <LayoutTransition>
+      <RouteComponent />
+    </LayoutTransition>
+  ),
   head: () => ({
     meta: [
       {

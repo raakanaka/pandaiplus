@@ -23,9 +23,14 @@ import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { DialogStartNow } from "@/components/shared/dialog-start-now";
 import { DialogScheduleLater } from "@/components/shared/dialog-schedule-later";
 import { DurationSection } from "@/components/pages/test-details/settings/section-duration";
+import LayoutTransition from "@/components/layout/layout-transition";
 
 export const Route = createFileRoute("/(organizer)/app/tests/(publish)/$testId/publish")({
-  component: PublishTestPage,
+  component: ()=> (
+    <LayoutTransition>
+      <PublishTestPage />
+    </LayoutTransition>
+  ),
   head: () => ({
     meta: [
       {

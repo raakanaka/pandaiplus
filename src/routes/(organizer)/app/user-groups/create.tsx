@@ -27,9 +27,14 @@ import { useState } from "react";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { toast } from "sonner";
+import LayoutTransition from '@/components/layout/layout-transition';
 
 export const Route = createFileRoute('/(organizer)/app/user-groups/create')({
-  component: RouteComponent,
+  component: ()=> (
+    <LayoutTransition>
+      <RouteComponent />
+    </LayoutTransition>
+  ),
   head: () => ({
     meta: [
       {

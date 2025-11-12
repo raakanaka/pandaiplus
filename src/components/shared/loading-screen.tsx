@@ -1,5 +1,6 @@
 import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { cn } from "@/lib/utils";
+import LayoutTransition from "../layout/layout-transition";
 
 interface LoadingScreenProps {
   message?: string;
@@ -21,7 +22,7 @@ const LoadingScreen = ({
   };
 
   return (
-    <div
+    <LayoutTransition
       className={cn(
         "flex flex-col justify-center items-center gap-4 animate-in fade-in duration-300",
         fullScreen ? "h-screen" : "py-8",
@@ -32,7 +33,7 @@ const LoadingScreen = ({
       {message && (
         <p className="text-sm text-muted-foreground animate-pulse">{message}</p>
       )}
-    </div>
+    </LayoutTransition>
   );
 };
 

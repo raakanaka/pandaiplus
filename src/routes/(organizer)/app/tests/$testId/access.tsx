@@ -1,8 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import AccessPage from "@/components/pages/test-details/access";
+import LayoutTransition from "@/components/layout/layout-transition";
 
 export const Route = createFileRoute("/(organizer)/app/tests/$testId/access")({
-  component: AccessPage,
+  component: ()=> (
+    <LayoutTransition>
+      <AccessPage />
+    </LayoutTransition>
+  ),
   head: () => ({
     meta: [
       {

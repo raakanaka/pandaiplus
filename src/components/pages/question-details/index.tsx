@@ -46,6 +46,7 @@ import { question } from "@convex/schemas/question";
 import QuestionTypeSelection from "@/components/shared/question-type-selection";
 import { getDefaultOptions } from "@/lib/get-default-options";
 import { useNavigate, useSearch, useBlocker } from "@tanstack/react-router";
+import LayoutTransition from "@/components/layout/layout-transition";
 
 dayjs.extend(relativeTime);
 
@@ -331,7 +332,7 @@ const EditQuestion = () => {
   };
 
   return (
-    <div>
+    <LayoutTransition>
       {/* Finished test warning */}
       {isTestFinished && (
         <Alert className="mb-4 border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
@@ -656,7 +657,7 @@ const EditQuestion = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </LayoutTransition>
   );
 };
 
@@ -707,7 +708,7 @@ const Options = ({
   if (!value) return null;
 
   return (
-    <div className="flex flex-col gap-2">
+    <LayoutTransition className="flex flex-col gap-2">
       <Reorder.Group
         className="flex flex-col gap-2 mt-2 text-sm"
         onReorder={(newOrder) => {
@@ -821,7 +822,7 @@ const Options = ({
           All options must have unique values
         </div>
       )}
-    </div>
+    </LayoutTransition>
   );
 };
 
@@ -936,7 +937,7 @@ const Pagination = ({ referenceId }: { referenceId: string }) => {
   }, [questions, questionId]);
 
   return (
-    <div className="flex flex-row items-center gap-2">
+    <LayoutTransition className="flex flex-row items-center gap-2">
       <Button
         variant={"outline"}
         size={"icon"}
@@ -988,6 +989,6 @@ const Pagination = ({ referenceId }: { referenceId: string }) => {
       >
         <CaretRightIcon />
       </Button>
-    </div>
+    </LayoutTransition>
   );
 };

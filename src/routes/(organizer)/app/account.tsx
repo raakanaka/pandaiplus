@@ -1,8 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import AccountSettingsPage from "@/components/pages/account-settings";
+import LayoutTransition from "@/components/layout/layout-transition";
 
 export const Route = createFileRoute("/(organizer)/app/account")({
-  component: AccountSettingsPage,
+  component: ()=> (
+    <LayoutTransition>
+      <AccountSettingsPage />
+    </LayoutTransition>
+  ),
   head: () => ({
     meta: [
       {

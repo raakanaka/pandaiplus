@@ -13,9 +13,14 @@ import { useEmailValidation } from "@/hooks/useEmailValidation";
 import { GroupNameForm } from "@/components/pages/user-groups/group-name-form";
 import { BulkAddDialog } from "@/components/pages/user-groups/bulk-add-dialog";
 import { MembersTable } from "@/components/pages/user-groups/members-table";
+import LayoutTransition from "@/components/layout/layout-transition";
 
 export const Route = createFileRoute("/(organizer)/app/user-groups/$id")({
-  component: RouteComponent,
+  component: ()=> (
+    <LayoutTransition>
+      <RouteComponent />
+    </LayoutTransition>
+  ),
   head: () => ({
     meta: [
       {

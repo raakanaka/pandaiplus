@@ -27,15 +27,27 @@ import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
 import { FunnelIcon } from "@phosphor-icons/react/dist/csr/Funnel";
 import DialogCreateTest from "@/components/shared/dialog-create-test";
 import { z } from "zod";
+import { motion } from "motion/react";
+import LayoutTransition from "@/components/layout/layout-transition";
 
 const testsSearchSchema = z.object({
-  tab: z.enum(["all", "active", "scheduled", "draft", "finished"]).optional().default("all"),
+  tab: z
+    .enum(["all", "active", "scheduled", "draft", "finished"])
+    .optional()
+    .default("all"),
   search: z.string().optional().default(""),
-  sort: z.enum(["recent", "title-asc", "title-desc", "sections"]).optional().default("recent"),
+  sort: z
+    .enum(["recent", "title-asc", "title-desc", "sections"])
+    .optional()
+    .default("recent"),
 });
 
 export const Route = createFileRoute("/(organizer)/app/tests/")({
-  component: RouteComponent,
+  component: () => (
+    <LayoutTransition>
+      <RouteComponent />
+    </LayoutTransition>
+  ),
   validateSearch: testsSearchSchema,
   head: () => ({
     meta: [
@@ -52,7 +64,11 @@ export const Route = createFileRoute("/(organizer)/app/tests/")({
 
 function RouteComponent() {
   const navigate = useNavigate();
-  const { tab: activeTab, search: searchQuery, sort: sortBy } = Route.useSearch();
+  const {
+    tab: activeTab,
+    search: searchQuery,
+    sort: sortBy,
+  } = Route.useSearch();
   const { results, status, loadMore } = usePaginatedQuery(
     api.organizer.test.getTests,
     {
@@ -64,7 +80,10 @@ function RouteComponent() {
   );
 
   const setActiveTab = (tab: string) => {
-    navigate({ to: ".", search: { tab: tab as any, search: searchQuery, sort: sortBy } });
+    navigate({
+      to: ".",
+      search: { tab: tab as any, search: searchQuery, sort: sortBy },
+    });
   };
 
   const setSearchQuery = (search: string) => {
@@ -72,11 +91,15 @@ function RouteComponent() {
   };
 
   const setSortBy = (sort: string) => {
-    navigate({ to: ".", search: { tab: activeTab, search: searchQuery, sort: sort as any } });
+    navigate({
+      to: ".",
+      search: { tab: activeTab, search: searchQuery, sort: sort as any },
+    });
   };
 
   const isLoading = status === "LoadingFirstPage";
-  const isEmptyState = results?.length === 0 && activeTab === "all" && !searchQuery;
+  const isEmptyState =
+    results?.length === 0 && activeTab === "all" && !searchQuery;
 
   return (
     <div className="min-h-dvh">
@@ -128,33 +151,75 @@ function RouteComponent() {
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-secondary bg-secondary">
-              <TableHead className="font-medium pl-4 py-4" style={{ width: "300px"}}>Title</TableHead>
-              <TableHead className="font-medium" style={{ width: "100px"}}>Status</TableHead>
-              <TableHead className="font-medium" style={{ width: "200px"}}>Schedule</TableHead>
-              <TableHead className="font-medium" style={{ width: "100px"}}>Access</TableHead>
-              <TableHead className="text-center font-medium" style={{ width: "100px"}}>Sections</TableHead>
-              <TableHead className="text-center font-medium" style={{ width: "100px"}}>Duration</TableHead>
-              <TableHead className="text-right font-medium pr-4" style={{ width: "100px"}}>Actions</TableHead>
+              <TableHead
+                className="font-medium pl-4 py-4"
+                style={{ width: "300px" }}
+              >
+                Title
+              </TableHead>
+              <TableHead className="font-medium" style={{ width: "100px" }}>
+                Status
+              </TableHead>
+              <TableHead className="font-medium" style={{ width: "200px" }}>
+                Schedule
+              </TableHead>
+              <TableHead className="font-medium" style={{ width: "100px" }}>
+                Access
+              </TableHead>
+              <TableHead
+                className="text-center font-medium"
+                style={{ width: "100px" }}
+              >
+                Sections
+              </TableHead>
+              <TableHead
+                className="text-center font-medium"
+                style={{ width: "100px" }}
+              >
+                Duration
+              </TableHead>
+              <TableHead
+                className="text-right font-medium pr-4"
+                style={{ width: "100px" }}
+              >
+                Actions
+              </TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {/* Loading state */}
-            {isLoading && Array.from({ length: 5 }).map((_, i) => (
-              <TableRow key={i}>
-                <TableCell className="py-4 pl-4"><Skeleton className="h-5 w-full" /></TableCell>
-                <TableCell className="py-4"><Skeleton className="h-5 w-16" /></TableCell>
-                <TableCell className="py-4"><Skeleton className="h-5 w-24" /></TableCell>
-                <TableCell className="py-4"><Skeleton className="h-5 w-16" /></TableCell>
-                <TableCell className="text-center py-4"><Skeleton className="h-5 w-8 mx-auto" /></TableCell>
-                <TableCell className="text-center py-4"><Skeleton className="h-5 w-12 mx-auto" /></TableCell>
-                <TableCell className="text-right py-4 pr-4"><Skeleton className="h-5 w-8 ml-auto" /></TableCell>
-              </TableRow>
-            ))}
+            {isLoading &&
+              Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i}>
+                  <TableCell className="py-4 pl-4">
+                    <Skeleton className="h-5 w-full" />
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <Skeleton className="h-5 w-16" />
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <Skeleton className="h-5 w-24" />
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <Skeleton className="h-5 w-16" />
+                  </TableCell>
+                  <TableCell className="text-center py-4">
+                    <Skeleton className="h-5 w-8 mx-auto" />
+                  </TableCell>
+                  <TableCell className="text-center py-4">
+                    <Skeleton className="h-5 w-12 mx-auto" />
+                  </TableCell>
+                  <TableCell className="text-right py-4 pr-4">
+                    <Skeleton className="h-5 w-8 ml-auto" />
+                  </TableCell>
+                </TableRow>
+              ))}
 
             {/* Data rows */}
-            {!isLoading && results && results.length > 0 && results.map((test) => (
-              <TableTest data={test} key={test._id} />
-            ))}
+            {!isLoading &&
+              results &&
+              results.length > 0 &&
+              results.map((test) => <TableTest data={test} key={test._id} />)}
 
             {/* Empty state */}
             {!isLoading && results?.length === 0 && (
@@ -165,16 +230,23 @@ function RouteComponent() {
                       <FileTextIcon className="size-12 text-muted-foreground" />
                       <div>
                         <p className="text-lg font-medium">No tests yet</p>
-                        <p className="text-sm text-muted-foreground">Create your first test to start evaluating participants.</p>
+                        <p className="text-sm text-muted-foreground">
+                          Create your first test to start evaluating
+                          participants.
+                        </p>
                       </div>
                     </div>
                   ) : (
                     <div className="flex flex-col items-center justify-center gap-4 text-center">
                       <FunnelIcon className="size-12 text-muted-foreground" />
                       <div>
-                        <p className="text-lg font-medium">No {activeTab === "all" ? "" : activeTab} tests found</p>
+                        <p className="text-lg font-medium">
+                          No {activeTab === "all" ? "" : activeTab} tests found
+                        </p>
                         <p className="text-sm text-muted-foreground">
-                          {searchQuery.trim() ? "Try adjusting your search or filter criteria." : `No tests match the ${activeTab} filter.`}
+                          {searchQuery.trim()
+                            ? "Try adjusting your search or filter criteria."
+                            : `No tests match the ${activeTab} filter.`}
                         </p>
                       </div>
                     </div>
@@ -187,13 +259,20 @@ function RouteComponent() {
       </div>
 
       {/* Load More */}
-      {!isLoading && results && results.length > 0 && (status === "CanLoadMore" || status === "LoadingMore") && (
-        <div className="flex justify-center mt-6">
-          <Button onClick={() => loadMore(20)} variant="outline" disabled={status === "LoadingMore"}>
-            {status === "LoadingMore" ? "Loading..." : "Load More"}
-          </Button>
-        </div>
-      )}
+      {!isLoading &&
+        results &&
+        results.length > 0 &&
+        (status === "CanLoadMore" || status === "LoadingMore") && (
+          <div className="flex justify-center mt-6">
+            <Button
+              onClick={() => loadMore(20)}
+              variant="outline"
+              disabled={status === "LoadingMore"}
+            >
+              {status === "LoadingMore" ? "Loading..." : "Load More"}
+            </Button>
+          </div>
+        )}
     </div>
   );
 }

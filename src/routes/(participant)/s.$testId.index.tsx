@@ -19,7 +19,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ConvexError } from "convex/values";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
@@ -127,21 +127,22 @@ function RouteComponent() {
   return (
     <>
       <NavbarLobby user={user} />
-      <div className="pb-20 pt-16 sm:pt-20 px-4 sm:px-6 container max-w-2xl">
-        <h1 className="text-lg sm:text-xl md:text-2xl font-semibold mb-3 sm:mb-4">
+      <div className="pb-24 pt-20 px-6 sm:px-8 container max-w-3xl">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-semibold mb-5 sm:mb-6 tracking-tight">
           {test.title || "Untitled Test"}
         </h1>
 
         <QuickInfo test={test} />
         <TestSections test={test} />
+
         {test.description?.replace("<p></p>", "").length ? (
-          <>
-            <h1 className="mt-6 sm:mt-8 font-semibold text-base sm:text-lg">Description</h1>
+          <div>
+            <h1 className="mt-8 sm:mt-12 font-semibold text-lg sm:text-xl mb-3 sm:mb-4">Description</h1>
             <div
-              className="mt-2 custom-prose text-sm sm:text-base"
+              className="custom-prose text-sm sm:text-base leading-relaxed"
               dangerouslySetInnerHTML={{ __html: test.description || "" }}
             />
-          </>
+          </div>
         ) : null}
       </div>
     </>
@@ -181,7 +182,7 @@ const PasswordRequiredState = ({
       title="Password Required"
       description="This test is password protected. Please enter the password to continue."
       action={
-        <form onSubmit={handleSubmit} className="w-full space-y-4">
+        <form onSubmit={handleSubmit} className="w-full space-y-5 max-w-sm mx-auto">
           <div className="space-y-2">
             <Input
               type="password"
@@ -193,11 +194,19 @@ const PasswordRequiredState = ({
               }}
               disabled={isVerifying}
               autoFocus
-              className={error ? "border-destructive" : ""}
+              className={`h-11 sm:h-12 text-base ${error ? "border-destructive focus-visible:ring-destructive/20" : ""}`}
             />
-            {error && <p className="text-sm text-destructive text-left">{error}</p>}
+            {error && (
+              <p className="text-sm text-destructive text-left">
+                {error}
+              </p>
+            )}
           </div>
-          <Button type="submit" disabled={!password || isVerifying} className="w-full">
+          <Button
+            type="submit"
+            disabled={!password || isVerifying}
+            className="w-full h-11 sm:h-12 text-base"
+          >
             {isVerifying ? "Verifying..." : "Continue"}
           </Button>
         </form>
@@ -250,21 +259,7 @@ const TestUnavailableState = ({
   }
 
   if (isNotStarted) {
-    return (
-      <TestStateScreen
-        icon={ClockIcon}
-        title="Test Not Started"
-        description={
-          <>
-            This test is scheduled to start at{" "}
-            <span className="font-medium">
-              {new Date(test.scheduledStartAt!).toLocaleString()}
-            </span>
-            . Please come back at the scheduled time.
-          </>
-        }
-      />
-    );
+    return <TestNotStartedScreen test={test} />;
   }
 
   if (isNotPublished) {
@@ -278,6 +273,137 @@ const TestUnavailableState = ({
   }
 
   return null;
+};
+
+// Test Not Started Screen with Countdown
+const TestNotStartedScreen = ({ test }: { test: DataModel["test"]["document"] }) => {
+  const [timeLeft, setTimeLeft] = useState<{
+    days: number;
+    hours: number;
+    minutes: number;
+    seconds: number;
+  } | null>(null);
+
+  const { data: testSections } = useSuspenseQuery(
+    convexQuery(api.participant.testSection.getByTestId, {
+      testId: test._id,
+    })
+  );
+
+  useEffect(() => {
+    if (!test.scheduledStartAt) return;
+
+    const updateCountdown = () => {
+      const now = Date.now();
+      const diff = test.scheduledStartAt! - now;
+
+      if (diff <= 0) {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+        // Refresh the page when countdown reaches zero
+        window.location.reload();
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      setTimeLeft({ days, hours, minutes, seconds });
+    };
+
+    updateCountdown();
+    const interval = setInterval(updateCountdown, 1000);
+
+    return () => clearInterval(interval);
+  }, [test.scheduledStartAt]);
+
+  const totalQuestions = testSections?.reduce((acc, curr) => acc + curr.numOfQuestions, 0) || 0;
+  const totalSections = testSections?.length || 0;
+
+  return (
+    <div className="min-h-[calc(100vh-3.5rem)] flex items-center justify-center p-6 sm:p-8">
+      <div className="w-full max-w-2xl text-center space-y-10">
+        {/* Icon */}
+        <div className="flex justify-center">
+          <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-full bg-muted/50 border border-border/50 flex items-center justify-center shadow-sm">
+            <ClockIcon className="h-8 w-8 sm:h-10 sm:w-10 text-muted-foreground" weight="duotone" />
+          </div>
+        </div>
+
+        {/* Content */}
+        <div className="space-y-4">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">
+            Test Starts Soon
+          </h1>
+          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-md mx-auto">
+            {test.title || "Untitled Test"}
+          </p>
+        </div>
+
+        {/* Countdown */}
+        {timeLeft && (
+          <div>
+            <div className="flex justify-center gap-3 sm:gap-4">
+              {timeLeft.days > 0 && (
+                <div className="flex flex-col items-center min-w-[70px] sm:min-w-[80px]">
+                  <div className="text-4xl sm:text-5xl font-bold tabular-nums">
+                    {timeLeft.days}
+                  </div>
+                  <div className="text-xs sm:text-sm text-muted-foreground mt-1">
+                    {timeLeft.days === 1 ? "day" : "days"}
+                  </div>
+                </div>
+              )}
+              <div className="flex flex-col items-center min-w-[70px] sm:min-w-[80px]">
+                <div className="text-4xl sm:text-5xl font-bold tabular-nums">
+                  {String(timeLeft.hours).padStart(2, "0")}
+                </div>
+                <div className="text-xs sm:text-sm text-muted-foreground mt-1">hours</div>
+              </div>
+              <div className="flex flex-col items-center min-w-[70px] sm:min-w-[80px]">
+                <div className="text-4xl sm:text-5xl font-bold tabular-nums">
+                  {String(timeLeft.minutes).padStart(2, "0")}
+                </div>
+                <div className="text-xs sm:text-sm text-muted-foreground mt-1">minutes</div>
+              </div>
+              <div className="flex flex-col items-center min-w-[70px] sm:min-w-[80px]">
+                <div className="text-4xl sm:text-5xl font-bold tabular-nums">
+                  {String(timeLeft.seconds).padStart(2, "0")}
+                </div>
+                <div className="text-xs sm:text-sm text-muted-foreground mt-1">seconds</div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Test Info */}
+        <div className="pt-4">
+          <div className="flex justify-center gap-3 flex-wrap">
+            {totalSections > 1 && (
+              <Badge variant="secondary" className="text-xs sm:text-sm px-3 py-1.5 gap-1.5">
+                <FileMagnifyingGlassIcon className="h-3.5 w-3.5 text-muted-foreground" weight="duotone" />
+                {totalSections} Sections
+              </Badge>
+            )}
+            <Badge variant="secondary" className="text-xs sm:text-sm px-3 py-1.5 gap-1.5">
+              <FileTextIcon className="h-3.5 w-3.5 text-muted-foreground" weight="duotone" />
+              {totalQuestions} Questions
+            </Badge>
+          </div>
+          <p className="text-sm text-muted-foreground mt-6">
+            Starts at{" "}
+            <span className="font-medium">
+              {new Date(test.scheduledStartAt!).toLocaleString(undefined, {
+                dateStyle: "medium",
+                timeStyle: "short",
+              })}
+            </span>
+          </p>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 const QuickInfo = ({ test }: { test: DataModel["test"]["document"] }) => {
@@ -336,29 +462,29 @@ const QuickInfo = ({ test }: { test: DataModel["test"]["document"] }) => {
   }
 
   return (
-    <div className="flex flex-row flex-wrap gap-2">
+    <div className="flex flex-row flex-wrap gap-2.5 sm:gap-3">
       {test.finishedAt ? (
-        <Badge className="text-xs sm:text-sm">
-          <CheckCircleIcon className="h-3 w-3 sm:h-4 sm:w-4" />
+        <Badge className="text-xs sm:text-sm px-3 py-1.5 gap-1.5">
+          <CheckCircleIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" weight="duotone" />
           Test Finished
         </Badge>
       ) : null}
       {testSections && testSections?.length > 1 ? (
-        <Badge variant={"secondary"} className="text-xs sm:text-sm">
-          <FileMagnifyingGlassIcon className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
+        <Badge variant={"secondary"} className="text-xs sm:text-sm px-3 py-1.5 gap-1.5">
+          <FileMagnifyingGlassIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground" weight="duotone" />
           <span>{testSections.length} Sections</span>
         </Badge>
       ) : null}
-      <Badge variant={"secondary"} className="text-xs sm:text-sm">
-        <FileTextIcon className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
+      <Badge variant={"secondary"} className="text-xs sm:text-sm px-3 py-1.5 gap-1.5">
+        <FileTextIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground" weight="duotone" />
         <span>
           {testSections?.reduce((acc, curr) => acc + curr.numOfQuestions, 0)}{" "}
           Questions
         </span>
       </Badge>
       {durationMinutes && durationMinutes > 0 ? (
-        <Badge variant={"secondary"} className="text-xs sm:text-sm" title={durationLabel}>
-          <ClockIcon className="h-3 w-3 sm:h-4 sm:w-4 text-muted-foreground" />
+        <Badge variant={"secondary"} className="text-xs sm:text-sm px-3 py-1.5 gap-1.5" title={durationLabel}>
+          <ClockIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-muted-foreground" weight="duotone" />
           <span>
             {durationMinutes >= 60
               ? `${Math.floor(durationMinutes / 60)}h ${durationMinutes % 60}m`
@@ -414,9 +540,9 @@ const TestSections = ({ test }: { test: DataModel["test"]["document"] }) => {
 
   if (testSections?.length === 0) {
     return (
-      <div className="mt-8">
-        <h1 className="font-semibold">Sections</h1>
-        <p className="text-sm text-muted-foreground">
+      <div className="mt-10 sm:mt-12">
+        <h1 className="font-semibold text-lg">Sections</h1>
+        <p className="text-sm text-muted-foreground mt-2">
           No sections found for this test.
         </p>
       </div>
@@ -432,45 +558,42 @@ const TestSections = ({ test }: { test: DataModel["test"]["document"] }) => {
 
     return (
       <>
-        <div className="flex flex-col gap-3 mt-4">
-          <Button
-            disabled={
-              testAttempts === undefined || !!startTestSectionId || isFinished
-            }
-            variant={"default"}
-            className="w-full sm:w-max px-4 py-2.5 sm:py-2 text-sm sm:text-base select-none touch-manipulation"
-            onClick={() => handleStartTestAttempt(testSections[0]._id)}
-          >
-            {startTestSectionId ? "Starting..." : null}
-            {testAttempts === undefined ? "Loading..." : null}
-            {testAttempts && isFinished ? (
-              <>
-                <CheckIcon className="h-4 w-4" />
-                Finished
-              </>
-            ) : null}
-            {!isFinished && !startTestSectionId && !testAttempts
-              ? "Start Test"
-              : null}
-            {testAttempts && !isFinished && !startTestSectionId
-              ? "Continue Test"
-              : null}
-          </Button>
-
-          {isFinished && testAttempts && (
+        {isFinished && testAttempts ? (
+          <div className="flex flex-col gap-3 sm:gap-4 mt-6 sm:mt-8">
+            <Badge variant="success" className="text-sm px-3 py-2 gap-2 w-fit">
+              <CheckIcon className="h-4 w-4" weight="bold" />
+              Test Completed
+            </Badge>
             <Button
-              variant="outline"
-              className="w-full sm:w-max px-4 py-2.5 sm:py-2 text-sm sm:text-base select-none touch-manipulation"
+              variant="default"
+              size="lg"
+              className="w-full sm:w-auto sm:min-w-[200px] h-11 sm:h-12 text-base font-medium select-none touch-manipulation"
               onClick={() => navigate({
                 to: "/s/$testId/results",
                 params: { testId: test._id }
               })}
             >
-              <ChartBarIcon className="mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <ChartBarIcon className="mr-2 h-4 w-4 sm:h-5 sm:w-5" weight="duotone" />
               View Results
             </Button>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="mt-6 sm:mt-8">
+            <Button
+              disabled={testAttempts === undefined || !!startTestSectionId}
+              variant={"default"}
+              size="lg"
+              className="w-full sm:w-auto sm:min-w-[200px] h-11 sm:h-12 text-base font-medium select-none touch-manipulation shadow-sm"
+              onClick={() => handleStartTestAttempt(testSections[0]._id)}
+            >
+              {startTestSectionId ? "Starting..." : null}
+              {testAttempts === undefined ? "Loading..." : null}
+              {!startTestSectionId && testAttempts && testAttempts.length > 0
+                ? "Continue Test"
+                : "Start Test"}
+            </Button>
+          </div>
+        )}
       </>
     );
   }
@@ -485,8 +608,8 @@ const TestSections = ({ test }: { test: DataModel["test"]["document"] }) => {
 
   return (
     <>
-      <h1 className="mt-6 sm:mt-8 font-semibold text-base sm:text-lg">Sections</h1>
-      <Card className="mt-3 divide-y">
+      <h1 className="mt-8 sm:mt-10 font-semibold text-lg sm:text-xl mb-4 sm:mb-5">Sections</h1>
+      <Card className="divide-y border-border/60 shadow-sm overflow-hidden">
         {testSections?.map((section) => {
           const attempt = testAttempts?.find(
             (attempt) => attempt.testSectionId === section._id
@@ -495,20 +618,25 @@ const TestSections = ({ test }: { test: DataModel["test"]["document"] }) => {
           return (
             <div
               key={section._id}
-              className="px-4 sm:px-6 py-3 sm:py-4 hover:border-solid flex flex-col sm:flex-row gap-3 sm:gap-0 sm:items-center hover:bg-secondary transition"
+              className="px-5 sm:px-7 py-5 sm:py-6 flex flex-col sm:flex-row gap-4 sm:gap-6 sm:items-center"
             >
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2 flex-1">
-                <h1 className="font-medium text-sm sm:text-base">
-                  {section.order}. {section.title || `Section ${section.order}`}
-                </h1>
-                <div className="flex gap-2 flex-wrap">
-                  <Badge variant={"outline"} className="text-xs w-fit">
-                    {section.numOfQuestions} Question
-                    {section.numOfQuestions <= 1 ? "" : "s"}
+              <div className="flex flex-col gap-3 flex-1">
+                <div className="flex items-start sm:items-center gap-3 sm:gap-4">
+                  <div className="flex-shrink-0 h-8 w-8 sm:h-9 sm:w-9 rounded-full bg-primary/10 flex items-center justify-center text-sm sm:text-base font-semibold text-primary">
+                    {section.order}
+                  </div>
+                  <h2 className="font-medium text-base sm:text-lg flex-1">
+                    {section.title || `Section ${section.order}`}
+                  </h2>
+                </div>
+                <div className="flex gap-2 flex-wrap ml-11 sm:ml-13">
+                  <Badge variant={"outline"} className="text-xs sm:text-sm w-fit px-2.5 py-1 gap-1.5 border-border/60">
+                    <FileTextIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" weight="duotone" />
+                    {section.numOfQuestions} Question{section.numOfQuestions <= 1 ? "" : "s"}
                   </Badge>
                   {section.duration && section.duration > 0 ? (
-                    <Badge variant={"outline"} className="text-xs w-fit">
-                      <ClockIcon className="h-3 w-3" />
+                    <Badge variant={"outline"} className="text-xs sm:text-sm w-fit px-2.5 py-1 gap-1.5 border-border/60">
+                      <ClockIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" weight="duotone" />
                       {section.duration >= 60
                         ? `${Math.floor(section.duration / 60)}h ${section.duration % 60}m`
                         : `${section.duration}m`}
@@ -516,13 +644,13 @@ const TestSections = ({ test }: { test: DataModel["test"]["document"] }) => {
                   ) : null}
                 </div>
               </div>
-              <div className="flex">
+              <div className="flex sm:flex-shrink-0 ml-11 sm:ml-0">
                 {attemptFinished ? (
-                  <Badge variant="success" className="text-xs sm:text-sm w-fit">
-                    <CheckIcon className="h-3 w-3 sm:h-4 sm:w-4" /> Finished
+                  <Badge variant="success" className="text-xs sm:text-sm w-fit px-3 py-2 gap-1.5">
+                    <CheckIcon className="h-3.5 w-3.5 sm:h-4 sm:w-4" weight="bold" /> Finished
                   </Badge>
                 ) : test.finishedAt ? (
-                  <Badge variant="outline" className="text-xs sm:text-sm">Test Ended</Badge>
+                  <Badge variant="outline" className="text-xs sm:text-sm px-3 py-2">Test Ended</Badge>
                 ) : (
                   <Button
                     disabled={
@@ -531,11 +659,11 @@ const TestSections = ({ test }: { test: DataModel["test"]["document"] }) => {
                       startTestSectionId === section._id
                     }
                     variant={"outline"}
-                    size={"sm"}
-                    className="px-3 py-2 text-xs sm:text-sm select-none touch-manipulation w-full sm:w-auto"
+                    size={"default"}
+                    className="h-10 sm:h-11 px-5 sm:px-6 text-sm sm:text-base select-none touch-manipulation w-full sm:w-auto"
                     onClick={() => handleStartTestAttempt(section._id)}
                   >
-                    {test.finishedAt ? <LockIcon className="h-3.5 w-3.5" /> : null}
+                    {test.finishedAt ? <LockIcon className="h-4 w-4" weight="duotone" /> : null}
                     {startTestSectionId === section._id
                       ? "Starting..."
                       : attempt
@@ -552,13 +680,14 @@ const TestSections = ({ test }: { test: DataModel["test"]["document"] }) => {
       {allSectionsCompleted && testAttempts && (
         <Button
           variant="default"
-          className="w-full sm:w-max mt-4 px-4 py-2.5 sm:py-2 text-sm sm:text-base select-none touch-manipulation"
+          size="lg"
+          className="w-full sm:w-auto sm:min-w-[200px] mt-6 h-11 sm:h-12 text-base font-medium select-none touch-manipulation shadow-sm"
           onClick={() => navigate({
             to: "/s/$testId/results",
             params: { testId: test._id }
           })}
         >
-          <ChartBarIcon className="mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
+          <ChartBarIcon className="mr-2 h-4 w-4 sm:h-5 sm:w-5" weight="duotone" />
           View Results
         </Button>
       )}

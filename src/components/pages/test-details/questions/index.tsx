@@ -14,7 +14,7 @@ import { toast } from "sonner";
 import DialogAddQuestion from "@/components/shared/dialog-add-question";
 import { AnimatePresence } from "motion/react";
 import SectionDropdown from "./section-dropdown";
-import QuestionCard from "./question-card";
+import QuestionCard from "@/components/shared/question-card";
 import EditSectionTitleDialog from "./edit-section-title-dialog";
 import EditSectionDurationDialog from "./edit-section-duration-dialog";
 import {
@@ -74,8 +74,9 @@ export default function QuestionsPage() {
 
   // Mutations
   const changeQuestionOrder = useMutation(api.organizer.question.changeOrder);
+  const deleteQuestion = useMutation(api.organizer.question.deleteById);
 
-  // QuestionIcon handlers
+  // Question handlers
   const handleMoveQuestionUp = (currentIndex: number) => {
     if (currentIndex === 0) return;
     const currentQuestion = questions[currentIndex];
@@ -98,6 +99,16 @@ export default function QuestionsPage() {
         { questionId: currentQuestion._id, order: nextQuestion.order },
       ],
     });
+  };
+
+  const handleDeleteQuestion = async (questionId: Id<"question">) => {
+    try {
+      await deleteQuestion({ id: questionId });
+      toast.success("Question deleted successfully");
+    } catch (error) {
+      console.error("Failed to delete question:", error);
+      toast.error("Failed to delete question");
+    }
   };
 
   // Loading state
@@ -251,11 +262,31 @@ export default function QuestionsPage() {
                 question={question}
                 index={index}
                 totalQuestions={questions.length}
-                testId={testId as Id<"test">}
-                selectedSectionId={selectedSectionId!}
-                onMoveUp={() => handleMoveQuestionUp(index)}
-                onMoveDown={() => handleMoveQuestionDown(index)}
-                isDisabled={isTestFinished}
+                onCardClick={() =>
+                  navigate({
+                    to: "/app/questions/details",
+                    search: {
+                      questionId: question._id,
+                      selectedSectionId: selectedSectionId as string,
+                      testId: testId as Id<"test">,
+                    },
+                  })
+                }
+                onMoveUp={handleMoveQuestionUp}
+                onMoveDown={handleMoveQuestionDown}
+                onEdit={() =>
+                  navigate({
+                    to: "/app/questions/details",
+                    search: {
+                      questionId: question._id,
+                      selectedSectionId: selectedSectionId as string,
+                      testId: testId as Id<"test">,
+                    },
+                  })
+                }
+                onDelete={() => handleDeleteQuestion(question._id)}
+                mode={isTestFinished ? "readonly" : "editable"}
+                questionTextClamp={4}
               />
             ))}
           </AnimatePresence>

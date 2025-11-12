@@ -1,6 +1,13 @@
-import CardTest from "@/components/shared/card-test";
+import TableTest from "@/components/shared/table-test";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+} from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -31,7 +38,7 @@ import { z } from "zod";
 const testsSearchSchema = z.object({
   tab: z.enum(["all", "active", "scheduled", "draft", "finished"]).optional().default("all"),
   search: z.string().optional().default(""),
-  sort: z.enum(["recent", "title-asc", "title-desc", "attempts", "questions"]).optional().default("recent"),
+  sort: z.enum(["recent", "title-asc", "title-desc", "sections"]).optional().default("recent"),
 });
 
 export const Route = createFileRoute("/(organizer)/app/tests/")({
@@ -80,7 +87,7 @@ function RouteComponent() {
         const scheduledEnd = test.scheduledEndAt;
         const finished = test.finishedAt;
 
-        // Determine status (same logic as card-test.tsx)
+        // Determine status (same logic as table-test.tsx)
         let status = "draft";
         if (finished || (scheduledEnd && now > scheduledEnd)) {
           status = "finished";
@@ -113,10 +120,8 @@ function RouteComponent() {
           return (a.title || "Untitled Test").localeCompare(b.title || "Untitled Test");
         case "title-desc":
           return (b.title || "Untitled Test").localeCompare(a.title || "Untitled Test");
-        case "attempts":
-          return (b.stats?.attemptCount || 0) - (a.stats?.attemptCount || 0);
-        case "questions":
-          return (b.stats?.questionCount || 0) - (a.stats?.questionCount || 0);
+        case "sections":
+          return (b.stats?.sectionCount || 0) - (a.stats?.sectionCount || 0);
         default:
           return 0;
       }
@@ -164,18 +169,32 @@ function RouteComponent() {
               <SelectItem value="recent">Recently Created</SelectItem>
               <SelectItem value="title-asc">Title (A-Z)</SelectItem>
               <SelectItem value="title-desc">Title (Z-A)</SelectItem>
-              <SelectItem value="attempts">Most Attempts</SelectItem>
-              <SelectItem value="questions">Most Questions</SelectItem>
+              <SelectItem value="sections">Most Sections</SelectItem>
             </SelectContent>
           </Select>
         </div>
       )}
 
       {filteredAndSortedTests && filteredAndSortedTests.length > 0 ? (
-        <div className="flex flex-col border divide-y rounded-lg overflow-clip">
-          {filteredAndSortedTests.map((e) => (
-            <CardTest data={e} key={e._id} />
-          ))}
+        <div className="border rounded-md overflow-hidden bg-card">
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-secondary bg-secondary">
+                <TableHead className="font-medium pl-4">Title</TableHead>
+                <TableHead className="font-medium">Status</TableHead>
+                <TableHead className="font-medium">Schedule</TableHead>
+                <TableHead className="font-medium">Access</TableHead>
+                <TableHead className="text-center font-medium">Sections</TableHead>
+                <TableHead className="text-center font-medium">Duration</TableHead>
+                <TableHead className="text-right font-medium pr-4">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredAndSortedTests.map((test) => (
+                <TableTest data={test} key={test._id} />
+              ))}
+            </TableBody>
+          </Table>
         </div>
       ) : null}
 

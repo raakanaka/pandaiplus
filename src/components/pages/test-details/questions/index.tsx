@@ -177,7 +177,7 @@ export default function QuestionsPage() {
               order={(questions?.length || 0) + 1}
               triggerButton={
                 <Button rounded={false} variant={"outline"}>
-                  Add QuestionIcon
+                  Add Question
                 </Button>
               }
               onSuccessCreateQuestion={(questionId) => {

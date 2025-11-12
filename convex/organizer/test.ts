@@ -55,17 +55,17 @@ export const getTests = query({
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (userId === null) {
-      return { page: [], continueCursor: null, isDone: true };
+      return { page: [], continueCursor: "", isDone: true };
     }
 
     const user = await ctx.db.get(userId);
     if (!user) {
-      return { page: [], continueCursor: null, isDone: true };
+      return { page: [], continueCursor: "", isDone: true };
     }
 
     const organizationId = user.selectedOrganizationId;
     if (!organizationId) {
-      return { page: [], continueCursor: null, isDone: true };
+      return { page: [], continueCursor: "", isDone: true };
     }
 
     // Get all tests for the organization (we need to filter/sort before pagination)
@@ -189,7 +189,7 @@ export const getTests = query({
 
     return {
       page,
-      continueCursor: hasMore ? endIndex.toString() : null,
+      continueCursor: hasMore ? endIndex.toString() : "",
       isDone: !hasMore,
     };
   },

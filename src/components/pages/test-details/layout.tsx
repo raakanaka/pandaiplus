@@ -30,7 +30,6 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@tanstack/react-router";
-import { RocketIcon } from "@phosphor-icons/react/dist/csr/Rocket";
 import { TestStatusBadge } from "./test-status-badge";
 import { useMutation } from "convex/react";
 import { toast } from "sonner";

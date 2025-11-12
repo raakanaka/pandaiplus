@@ -148,11 +148,11 @@ function RouteComponent() {
     });
   };
 
-  const extractTextFromHtml = (htmlString: string) => {
-    const div = document.createElement("div");
-    div.innerHTML = htmlString;
-    return div.textContent || div.innerText || "";
-  };
+  // const extractTextFromHtml = (htmlString: string) => {
+  //   const div = document.createElement("div");
+  //   div.innerHTML = htmlString;
+  //   return div.textContent || div.innerText || "";
+  // };
 
   if (questionLibrary === undefined || questions === undefined) {
     return <LoadingScreen />;
@@ -272,7 +272,7 @@ function RouteComponent() {
           <div className="flex flex-col gap-4">
             <AnimatePresence mode="popLayout">
               {questions.map((question, index) => {
-                const questionText = extractTextFromHtml(question.question);
+                // const questionText = extractTextFromHtml(question.question);
 
                 return (
                   <motion.div

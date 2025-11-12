@@ -23,7 +23,6 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { useCountdown } from "@/hooks/use-countdown";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
-import { CircleIcon } from "@phosphor-icons/react/dist/csr/Circle";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
 import { ShareNetworkIcon } from "@phosphor-icons/react/dist/csr/ShareNetwork";
@@ -38,7 +37,7 @@ import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { getErrorMessage } from "@/lib/utils";
 import { useState } from "react";
-import { CheckFatIcon, ChecksIcon, LightningIcon, SparkleIcon, SpinnerBallIcon } from "@phosphor-icons/react/dist/ssr";
+import { LightningIcon } from "@phosphor-icons/react/dist/ssr";
 
 dayjs.extend(relativeTime);
 

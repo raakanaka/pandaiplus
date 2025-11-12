@@ -85,17 +85,19 @@ function RouteComponent() {
   // Server-side filtering is now handled by the query, so we just use results directly
   const filteredAndSortedTests = results;
 
+  // Determine if this is the initial empty state (no tests created yet)
+  const isInitialEmptyState = status !== "LoadingFirstPage" && results?.length === 0 && activeTab === "all" && !searchQuery;
+  const hasAnyTests = status !== "LoadingFirstPage" && results !== undefined && results.length > 0;
+
   return (
     <>
       <div className="flex flex-row items-start justify-between">
-          <h1 className="text-2xl font-medium tracking-tight">Tests</h1>
-        {results && results.length > 0 ? (
-          <DialogCreateTest />
-        ) : null}
-      </div>
+        <h1 className="text-2xl font-medium tracking-tight">Tests</h1>
+        {!isInitialEmptyState && <DialogCreateTest />}
+      </div>w
 
-      {/* Tabs, Search, and Sort Controls on same level */}
-      {results && results.length > 0 && (
+      {/* Tabs, Search, and Sort Controls - Always shown unless it's the initial empty state */}
+      {!isInitialEmptyState && status !== "LoadingFirstPage" && (
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mt-6 mb-4">
           {/* Tabs on the left */}
           <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -135,19 +137,6 @@ function RouteComponent() {
         </div>
       )}
 
-      {/* Show tabs separately when no results yet */}
-      {results && results.length === 0 && (
-        <Tabs className="mt-6 mb-4" value={activeTab} onValueChange={setActiveTab}>
-          <TabsList>
-            <TabsTrigger value="all">All</TabsTrigger>
-            <TabsTrigger value="active">Active</TabsTrigger>
-            <TabsTrigger value="scheduled">Scheduled</TabsTrigger>
-            <TabsTrigger value="draft">Draft</TabsTrigger>
-            <TabsTrigger value="finished">Finished</TabsTrigger>
-          </TabsList>
-        </Tabs>
-      )}
-
       {filteredAndSortedTests && filteredAndSortedTests.length > 0 ? (
         <div className="border rounded-md overflow-hidden bg-card">
           <Table>
@@ -184,7 +173,8 @@ function RouteComponent() {
         </div>
       )}
 
-      {results && results.length > 0 && filteredAndSortedTests?.length === 0 ? (
+      {/* Empty state when filters return no results */}
+      {!isInitialEmptyState && status !== "LoadingFirstPage" && filteredAndSortedTests?.length === 0 && (
         <Empty className="border-2">
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -199,9 +189,10 @@ function RouteComponent() {
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
-      ) : null}
+      )}
 
-      {results?.length === 0 ? (
+      {/* Initial empty state - no tests created yet */}
+      {isInitialEmptyState && (
         <Empty className="border-2">
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -216,7 +207,7 @@ function RouteComponent() {
             <DialogCreateTest buttonSize="lg" />
           </EmptyContent>
         </Empty>
-      ) : null}
+      )}
 
       {/* Loading */}
       {status === "LoadingFirstPage" ? (

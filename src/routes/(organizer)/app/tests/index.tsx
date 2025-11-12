@@ -1,6 +1,7 @@
 import TableTest from "@/components/shared/table-test";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableHeader,
@@ -26,8 +27,7 @@ import {
 } from "@/components/ui/empty";
 import { api } from "@convex/_generated/api";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "convex-helpers/react/cache";
-import { useMemo } from "react";
+import { usePaginatedQuery } from "convex/react";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { ArrowsDownUpIcon } from "@phosphor-icons/react/dist/csr/ArrowsDownUp";
 import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
@@ -60,7 +60,15 @@ export const Route = createFileRoute("/(organizer)/app/tests/")({
 function RouteComponent() {
   const navigate = useNavigate();
   const { tab: activeTab, search: searchQuery, sort: sortBy } = Route.useSearch();
-  const data = useQuery(api.organizer.test.getTests);
+  const { results, status, loadMore } = usePaginatedQuery(
+    api.organizer.test.getTests,
+    {
+      status: activeTab,
+      search: searchQuery,
+      sort: sortBy,
+    },
+    { initialNumItems: 20 }
+  );
 
   const setActiveTab = (tab: string) => {
     navigate({ to: ".", search: { tab: tab as any, search: searchQuery, sort: sortBy } });
@@ -74,73 +82,20 @@ function RouteComponent() {
     navigate({ to: ".", search: { tab: activeTab, search: searchQuery, sort: sort as any } });
   };
 
-  const filteredAndSortedTests = useMemo(() => {
-    if (!data) return data;
-
-    let result = [...data];
-
-    // Apply status filter
-    if (activeTab !== "all") {
-      result = result.filter((test) => {
-        const now = Date.now();
-        const scheduledStart = test.scheduledStartAt;
-        const scheduledEnd = test.scheduledEndAt;
-        const finished = test.finishedAt;
-
-        // Determine status (same logic as table-test.tsx)
-        let status = "draft";
-        if (finished || (scheduledEnd && now > scheduledEnd)) {
-          status = "finished";
-        } else if (test.isPublished && scheduledStart && scheduledStart > now) {
-          status = "scheduled";
-        } else if (test.isPublished && (!scheduledStart || scheduledStart <= now)) {
-          status = "active";
-        }
-
-        return status === activeTab;
-      });
-    }
-
-    // Apply search filter
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase().trim();
-      result = result.filter((test) => {
-        const title = (test.title || "").toLowerCase();
-        const description = (test.description || "").toLowerCase();
-        return title.includes(query) || description.includes(query);
-      });
-    }
-
-    // Apply sorting
-    result.sort((a, b) => {
-      switch (sortBy) {
-        case "recent":
-          return b._creationTime - a._creationTime;
-        case "title-asc":
-          return (a.title || "Untitled Test").localeCompare(b.title || "Untitled Test");
-        case "title-desc":
-          return (b.title || "Untitled Test").localeCompare(a.title || "Untitled Test");
-        case "sections":
-          return (b.stats?.sectionCount || 0) - (a.stats?.sectionCount || 0);
-        default:
-          return 0;
-      }
-    });
-
-    return result;
-  }, [data, activeTab, searchQuery, sortBy]);
+  // Server-side filtering is now handled by the query, so we just use results directly
+  const filteredAndSortedTests = results;
 
   return (
     <>
       <div className="flex flex-row items-start justify-between">
           <h1 className="text-2xl font-medium tracking-tight">Tests</h1>
-        {data && data.length > 0 ? (
+        {results && results.length > 0 ? (
           <DialogCreateTest />
         ) : null}
       </div>
 
       {/* Tabs, Search, and Sort Controls on same level */}
-      {data && data.length > 0 && (
+      {results && results.length > 0 && (
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mt-6 mb-4">
           {/* Tabs on the left */}
           <Tabs value={activeTab} onValueChange={setActiveTab}>
@@ -180,8 +135,8 @@ function RouteComponent() {
         </div>
       )}
 
-      {/* Show tabs separately when no data yet */}
-      {data && data.length === 0 && (
+      {/* Show tabs separately when no results yet */}
+      {results && results.length === 0 && (
         <Tabs className="mt-6 mb-4" value={activeTab} onValueChange={setActiveTab}>
           <TabsList>
             <TabsTrigger value="all">All</TabsTrigger>
@@ -216,7 +171,20 @@ function RouteComponent() {
         </div>
       ) : null}
 
-      {data && data.length > 0 && filteredAndSortedTests?.length === 0 ? (
+      {/* Load More Button */}
+      {filteredAndSortedTests && filteredAndSortedTests.length > 0 && (status === "CanLoadMore" || status === "LoadingMore") && (
+        <div className="flex justify-center mt-6">
+          <Button
+            onClick={() => loadMore(20)}
+            variant="outline"
+            disabled={status === "LoadingMore"}
+          >
+            {status === "LoadingMore" ? "Loading..." : "Load More"}
+          </Button>
+        </div>
+      )}
+
+      {results && results.length > 0 && filteredAndSortedTests?.length === 0 ? (
         <Empty className="border-2">
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -233,7 +201,7 @@ function RouteComponent() {
         </Empty>
       ) : null}
 
-      {data?.length === 0 ? (
+      {results?.length === 0 ? (
         <Empty className="border-2">
           <EmptyHeader>
             <EmptyMedia variant="icon">
@@ -251,7 +219,7 @@ function RouteComponent() {
       ) : null}
 
       {/* Loading */}
-      {data === undefined ? (
+      {status === "LoadingFirstPage" ? (
         <div className="flex flex-col min-h-dvh gap-4">
           <Skeleton className="h-20 w-full" />
           <Skeleton className="h-20 w-full " />

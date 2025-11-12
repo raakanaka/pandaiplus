@@ -5,6 +5,7 @@ import { type Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 import { finishTestWithReason } from "../internal/test";
 import { validateSectionDurationsAgainstTestWindow } from "./testSection";
+import { paginationOptsValidator } from "convex/server";
 
 export const createTest = mutation({
   args: {},
@@ -45,24 +46,30 @@ export const createTest = mutation({
 });
 
 export const getTests = query({
-  args: {},
-  handler: async (ctx) => {
+  args: {
+    paginationOpts: paginationOptsValidator,
+    status: v.optional(v.union(v.literal("all"), v.literal("active"), v.literal("scheduled"), v.literal("draft"), v.literal("finished"))),
+    search: v.optional(v.string()),
+    sort: v.optional(v.union(v.literal("recent"), v.literal("title-asc"), v.literal("title-desc"), v.literal("sections"))),
+  },
+  handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (userId === null) {
-      return [];
+      return { page: [], continueCursor: null, isDone: true };
     }
 
     const user = await ctx.db.get(userId);
     if (!user) {
-      return [];
+      return { page: [], continueCursor: null, isDone: true };
     }
 
     const organizationId = user.selectedOrganizationId;
     if (!organizationId) {
-      return [];
+      return { page: [], continueCursor: null, isDone: true };
     }
 
-    const tests = await ctx.db
+    // Get all tests for the organization (we need to filter/sort before pagination)
+    let tests = await ctx.db
       .query("test")
       .withIndex("by_organization_id", (q) =>
         q.eq("organizationId", organizationId)
@@ -72,7 +79,7 @@ export const getTests = query({
       .collect();
 
     // Enrich tests with aggregated stats
-    const enrichedTests = await Promise.all(
+    let enrichedTests = await Promise.all(
       tests.map(async (test) => {
         // Get all sections for this test
         const sections = await ctx.db
@@ -123,7 +130,68 @@ export const getTests = query({
       })
     );
 
-    return enrichedTests;
+    // Apply status filter
+    const statusFilter = args.status || "all";
+    if (statusFilter !== "all") {
+      const now = Date.now();
+      enrichedTests = enrichedTests.filter((test) => {
+        const scheduledStart = test.scheduledStartAt;
+        const scheduledEnd = test.scheduledEndAt;
+        const finished = test.finishedAt;
+
+        // Determine status (same logic as frontend)
+        let testStatus = "draft";
+        if (finished || (scheduledEnd && now > scheduledEnd)) {
+          testStatus = "finished";
+        } else if (test.isPublished && scheduledStart && scheduledStart > now) {
+          testStatus = "scheduled";
+        } else if (test.isPublished && (!scheduledStart || scheduledStart <= now)) {
+          testStatus = "active";
+        }
+
+        return testStatus === statusFilter;
+      });
+    }
+
+    // Apply search filter
+    const searchQuery = args.search?.toLowerCase().trim();
+    if (searchQuery) {
+      enrichedTests = enrichedTests.filter((test) => {
+        const title = (test.title || "").toLowerCase();
+        const description = (test.description || "").toLowerCase();
+        return title.includes(searchQuery) || description.includes(searchQuery);
+      });
+    }
+
+    // Apply sorting
+    const sortBy = args.sort || "recent";
+    enrichedTests.sort((a, b) => {
+      switch (sortBy) {
+        case "recent":
+          return b._creationTime - a._creationTime;
+        case "title-asc":
+          return (a.title || "Untitled Test").localeCompare(b.title || "Untitled Test");
+        case "title-desc":
+          return (b.title || "Untitled Test").localeCompare(a.title || "Untitled Test");
+        case "sections":
+          return (b.stats?.sectionCount || 0) - (a.stats?.sectionCount || 0);
+        default:
+          return 0;
+      }
+    });
+
+    // Manual pagination
+    const { numItems, cursor } = args.paginationOpts;
+    const startIndex = cursor ? parseInt(cursor as string) : 0;
+    const endIndex = startIndex + numItems;
+    const page = enrichedTests.slice(startIndex, endIndex);
+    const hasMore = endIndex < enrichedTests.length;
+
+    return {
+      page,
+      continueCursor: hasMore ? endIndex.toString() : null,
+      isDone: !hasMore,
+    };
   },
 });
 

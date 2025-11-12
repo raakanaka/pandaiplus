@@ -16,7 +16,6 @@ export const EmailCard = ({ user }: EmailCardProps) => {
     <Card>
       <CardHeader>
         <CardTitle>Email Address</CardTitle>
-        <CardDescription>Your email address used for login and notifications</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg border">

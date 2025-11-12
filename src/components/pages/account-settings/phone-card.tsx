@@ -45,12 +45,12 @@ export const PhoneCard = ({ user }: PhoneCardProps) => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>PhoneIcon Number</CardTitle>
+        <CardTitle>Phone Number</CardTitle>
         <CardDescription>Optional phone number for account recovery</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="phone">PhoneIcon</Label>
+          <Label htmlFor="phone">Phone Number</Label>
           <div className="relative">
             <PhoneIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input

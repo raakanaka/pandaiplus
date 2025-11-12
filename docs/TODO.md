@@ -10,10 +10,8 @@
 
 - **Export CSV**: Fix CSV export functionality
 - **Polar Payment Subscription**: Implement subscription payment integration with Polar
+- **Preview Test**: Implement 1:1 same flow for teacher/organizer
 
 ## Validation
 
 - **Section Questions**: Enforce that each section must have at least 1 question (currently only validates 1 question per test total, allowing empty sections)
-
-# FIX BUGS
-- It refresh whole page /tests when change filter.

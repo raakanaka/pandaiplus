@@ -45,7 +45,6 @@ export const DisplayNameCard = ({ user }: DisplayNameCardProps) => {
     <Card>
       <CardHeader>
         <CardTitle>Display Name</CardTitle>
-        <CardDescription>Your full name as it appears across the platform</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="space-y-2">

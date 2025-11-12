@@ -8,6 +8,7 @@ import {
   TableBody,
   TableHead,
   TableRow,
+  TableCell,
 } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import {
@@ -17,17 +18,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Empty,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-  EmptyDescription,
-  EmptyContent,
-} from "@/components/ui/empty";
 import { api } from "@convex/_generated/api";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { usePaginatedQuery } from "convex/react";
+import { usePaginatedQuery } from "convex-helpers/react/cache";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { ArrowsDownUpIcon } from "@phosphor-icons/react/dist/csr/ArrowsDownUp";
 import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
@@ -82,143 +75,125 @@ function RouteComponent() {
     navigate({ to: ".", search: { tab: activeTab, search: searchQuery, sort: sort as any } });
   };
 
-  // Server-side filtering is now handled by the query, so we just use results directly
-  const filteredAndSortedTests = results;
-
-  // Determine if this is the initial empty state (no tests created yet)
-  const isInitialEmptyState = status !== "LoadingFirstPage" && results?.length === 0 && activeTab === "all" && !searchQuery;
-  const hasAnyTests = status !== "LoadingFirstPage" && results !== undefined && results.length > 0;
+  const isLoading = status === "LoadingFirstPage";
+  const isEmptyState = results?.length === 0 && activeTab === "all" && !searchQuery;
 
   return (
-    <>
+    <div className="min-h-dvh">
+      {/* Header - Always visible */}
       <div className="flex flex-row items-start justify-between">
         <h1 className="text-2xl font-medium tracking-tight">Tests</h1>
-        {!isInitialEmptyState && <DialogCreateTest />}
-      </div>w
+        <DialogCreateTest />
+      </div>
 
-      {/* Tabs, Search, and Sort Controls - Always shown unless it's the initial empty state */}
-      {!isInitialEmptyState && status !== "LoadingFirstPage" && (
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mt-6 mb-4">
-          {/* Tabs on the left */}
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList>
-              <TabsTrigger value="all">All</TabsTrigger>
-              <TabsTrigger value="active">Active</TabsTrigger>
-              <TabsTrigger value="scheduled">Scheduled</TabsTrigger>
-              <TabsTrigger value="draft">Draft</TabsTrigger>
-              <TabsTrigger value="finished">Finished</TabsTrigger>
-            </TabsList>
-          </Tabs>
+      {/* Controls - Always visible */}
+      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mt-6 mb-4">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList>
+            <TabsTrigger value="all">All</TabsTrigger>
+            <TabsTrigger value="active">Active</TabsTrigger>
+            <TabsTrigger value="scheduled">Scheduled</TabsTrigger>
+            <TabsTrigger value="draft">Draft</TabsTrigger>
+            <TabsTrigger value="finished">Finished</TabsTrigger>
+          </TabsList>
+        </Tabs>
 
-          {/* Search and Sort on the right */}
-          <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
-            <div className="relative flex-1 sm:w-[300px]">
-              <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <Input
-                placeholder="Search tests by title or description..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9"
-              />
-            </div>
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="w-full sm:w-[200px]">
-                <ArrowsDownUpIcon className="size-4 mr-2" />
-                <SelectValue placeholder="Sort by" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="recent">Recently Created</SelectItem>
-                <SelectItem value="title-asc">Title (A-Z)</SelectItem>
-                <SelectItem value="title-desc">Title (Z-A)</SelectItem>
-                <SelectItem value="sections">Most Sections</SelectItem>
-              </SelectContent>
-            </Select>
+        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+          <div className="relative flex-1 sm:w-[300px]">
+            <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+            <Input
+              placeholder="Search tests by title or description..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-9"
+            />
           </div>
+          <Select value={sortBy} onValueChange={setSortBy}>
+            <SelectTrigger className="w-full sm:w-[200px]">
+              <ArrowsDownUpIcon className="size-4 mr-2" />
+              <SelectValue placeholder="Sort by" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="recent">Recently Created</SelectItem>
+              <SelectItem value="title-asc">Title (A-Z)</SelectItem>
+              <SelectItem value="title-desc">Title (Z-A)</SelectItem>
+              <SelectItem value="sections">Most Sections</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-      )}
+      </div>
 
-      {filteredAndSortedTests && filteredAndSortedTests.length > 0 ? (
-        <div className="border rounded-md overflow-hidden bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow className="hover:bg-secondary bg-secondary">
-                <TableHead className="font-medium pl-4">Title</TableHead>
-                <TableHead className="font-medium">Status</TableHead>
-                <TableHead className="font-medium">Schedule</TableHead>
-                <TableHead className="font-medium">Access</TableHead>
-                <TableHead className="text-center font-medium">Sections</TableHead>
-                <TableHead className="text-center font-medium">Duration</TableHead>
-                <TableHead className="text-right font-medium pr-4">Actions</TableHead>
+      {/* Table - Always visible */}
+      <div className="border rounded-md overflow-hidden bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-secondary bg-secondary">
+              <TableHead className="font-medium pl-4 py-4" style={{ width: "300px"}}>Title</TableHead>
+              <TableHead className="font-medium" style={{ width: "100px"}}>Status</TableHead>
+              <TableHead className="font-medium" style={{ width: "200px"}}>Schedule</TableHead>
+              <TableHead className="font-medium" style={{ width: "100px"}}>Access</TableHead>
+              <TableHead className="text-center font-medium" style={{ width: "100px"}}>Sections</TableHead>
+              <TableHead className="text-center font-medium" style={{ width: "100px"}}>Duration</TableHead>
+              <TableHead className="text-right font-medium pr-4" style={{ width: "100px"}}>Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {/* Loading state */}
+            {isLoading && Array.from({ length: 5 }).map((_, i) => (
+              <TableRow key={i}>
+                <TableCell className="py-4 pl-4"><Skeleton className="h-5 w-full" /></TableCell>
+                <TableCell className="py-4"><Skeleton className="h-5 w-16" /></TableCell>
+                <TableCell className="py-4"><Skeleton className="h-5 w-24" /></TableCell>
+                <TableCell className="py-4"><Skeleton className="h-5 w-16" /></TableCell>
+                <TableCell className="text-center py-4"><Skeleton className="h-5 w-8 mx-auto" /></TableCell>
+                <TableCell className="text-center py-4"><Skeleton className="h-5 w-12 mx-auto" /></TableCell>
+                <TableCell className="text-right py-4 pr-4"><Skeleton className="h-5 w-8 ml-auto" /></TableCell>
               </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredAndSortedTests.map((test) => (
-                <TableTest data={test} key={test._id} />
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      ) : null}
+            ))}
 
-      {/* Load More Button */}
-      {filteredAndSortedTests && filteredAndSortedTests.length > 0 && (status === "CanLoadMore" || status === "LoadingMore") && (
+            {/* Data rows */}
+            {!isLoading && results && results.length > 0 && results.map((test) => (
+              <TableTest data={test} key={test._id} />
+            ))}
+
+            {/* Empty state */}
+            {!isLoading && results?.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={7} className="h-64">
+                  {isEmptyState ? (
+                    <div className="flex flex-col items-center justify-center gap-4 text-center">
+                      <FileTextIcon className="size-12 text-muted-foreground" />
+                      <div>
+                        <p className="text-lg font-medium">No tests yet</p>
+                        <p className="text-sm text-muted-foreground">Create your first test to start evaluating participants.</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center justify-center gap-4 text-center">
+                      <FunnelIcon className="size-12 text-muted-foreground" />
+                      <div>
+                        <p className="text-lg font-medium">No {activeTab === "all" ? "" : activeTab} tests found</p>
+                        <p className="text-sm text-muted-foreground">
+                          {searchQuery.trim() ? "Try adjusting your search or filter criteria." : `No tests match the ${activeTab} filter.`}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      {/* Load More */}
+      {!isLoading && results && results.length > 0 && (status === "CanLoadMore" || status === "LoadingMore") && (
         <div className="flex justify-center mt-6">
-          <Button
-            onClick={() => loadMore(20)}
-            variant="outline"
-            disabled={status === "LoadingMore"}
-          >
+          <Button onClick={() => loadMore(20)} variant="outline" disabled={status === "LoadingMore"}>
             {status === "LoadingMore" ? "Loading..." : "Load More"}
           </Button>
         </div>
       )}
-
-      {/* Empty state when filters return no results */}
-      {!isInitialEmptyState && status !== "LoadingFirstPage" && filteredAndSortedTests?.length === 0 && (
-        <Empty className="border-2">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <FunnelIcon />
-            </EmptyMedia>
-            <EmptyTitle>No {activeTab === "all" ? "" : activeTab} tests found</EmptyTitle>
-            <EmptyDescription>
-              {searchQuery.trim()
-                ? "Try adjusting your search or filter criteria."
-                : `No tests match the ${activeTab} filter.`
-              }
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      )}
-
-      {/* Initial empty state - no tests created yet */}
-      {isInitialEmptyState && (
-        <Empty className="border-2">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <FileTextIcon />
-            </EmptyMedia>
-            <EmptyTitle>No tests yet</EmptyTitle>
-            <EmptyDescription>
-              Create your first test to start evaluating participants.
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <DialogCreateTest buttonSize="lg" />
-          </EmptyContent>
-        </Empty>
-      )}
-
-      {/* Loading */}
-      {status === "LoadingFirstPage" ? (
-        <div className="flex flex-col min-h-dvh gap-4">
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full " />
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-        </div>
-      ) : null}
-    </>
+    </div>
   );
 }

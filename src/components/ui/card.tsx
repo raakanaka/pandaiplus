@@ -39,7 +39,7 @@ function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-description"
-      className={cn("text-muted-foreground text-sm py-2", className)}
+      className={cn("text-muted-foreground text-sm pt-2", className)}
       {...props}
     />
   )

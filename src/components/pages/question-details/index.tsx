@@ -87,7 +87,9 @@ const EditQuestion = () => {
   // Get section data to check scoring mode (only for test questions, not question library)
   const section = useQuery(
     api.organizer.testSection.getById,
-    question && !bankId ? { sectionId: question.referenceId as Id<"testSection"> } : "skip"
+    question && !bankId
+      ? { sectionId: question.referenceId as Id<"testSection"> }
+      : "skip"
   );
 
   // Check if test is finished (only when editing a test question, not a question library question)
@@ -180,12 +182,16 @@ const EditQuestion = () => {
 
   // Block navigation within the app when there are unsaved changes
   const [showNavigationWarning, setShowNavigationWarning] = useState(false);
-  const [pendingNavigation, setPendingNavigation] = useState<(() => void) | null>(null);
+  const [pendingNavigation, setPendingNavigation] = useState<
+    (() => void) | null
+  >(null);
 
   // Regrade confirmation state
   const [showRegradeConfirmation, setShowRegradeConfirmation] = useState(false);
   const [affectedGradesCount, setAffectedGradesCount] = useState(0);
-  const [pendingQuestionData, setPendingQuestionData] = useState<DataModel["question"]["document"] | null>(null);
+  const [pendingQuestionData, setPendingQuestionData] = useState<
+    DataModel["question"]["document"] | null
+  >(null);
   const [shouldNavigateAfterSave, setShouldNavigateAfterSave] = useState(false);
 
   useBlocker({
@@ -232,7 +238,10 @@ const EditQuestion = () => {
     setShouldNavigateAfterSave(false);
   };
 
-  const onSubmit = async (data: DataModel["question"]["document"], forceRegrade = false): Promise<boolean> => {
+  const onSubmit = async (
+    data: DataModel["question"]["document"],
+    forceRegrade = false
+  ): Promise<boolean> => {
     if (!question?._id) return false;
 
     // Validate options
@@ -295,10 +304,17 @@ const EditQuestion = () => {
       // Check if this is a REGRADE_REQUIRED error
       // Convex errors come through as error.data when using ConvexError
       const errorData = error?.data;
-      if (errorData?.message === "REGRADE_REQUIRED" || error?.message?.includes("REGRADE_REQUIRED")) {
+      if (
+        errorData?.message === "REGRADE_REQUIRED" ||
+        error?.message?.includes("REGRADE_REQUIRED")
+      ) {
         // Store the pending data and show confirmation dialog
         setPendingQuestionData(data);
-        setAffectedGradesCount(errorData?.data?.affectedGradesCount || errorData?.affectedGradesCount || 0);
+        setAffectedGradesCount(
+          errorData?.data?.affectedGradesCount ||
+            errorData?.affectedGradesCount ||
+            0
+        );
         setShowRegradeConfirmation(true);
         return false; // Don't navigate, showing dialog
       }
@@ -332,23 +348,25 @@ const EditQuestion = () => {
   };
 
   return (
-    <LayoutTransition>
+    <LayoutTransition className="max-w-screen-md mx-auto">
       {/* Finished test warning */}
       {isTestFinished && (
         <Alert className="mb-4 border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
           <WarningCircleIcon className="h-4 w-4" />
           <AlertDescription>
-            This test has ended. Any changes to question options or correct answers will trigger a regrade confirmation to ensure fairness.
+            This test has ended. Any changes to question options or correct
+            answers will trigger a regrade confirmation to ensure fairness.
           </AlertDescription>
         </Alert>
       )}
 
-      <div className="flex flex-row w-full justify-between items-center">
-        <div className="flex flex-row gap-3 items-center">
-          <Button variant={"secondary"} size={"icon-sm"} onClick={onBack}>
+      <div className="flex flex-row w-full justify-between items-end">
+        <div className="flex flex-col items-start gap-4">
+          <Button variant={"ghost"} size={"sm"} onClick={onBack}>
             <ArrowLeftIcon />
+            Back
           </Button>
-          <h1 className="">Question {question?.order}</h1>
+          <h1 className="">Edit Question #{question?.order}</h1>
         </div>
         <div className="flex flex-row gap-3">
           <Button
@@ -425,7 +443,10 @@ const EditQuestion = () => {
                     if (scoringMode === "point-based" && !value) {
                       return "Point value is required for point-based scoring";
                     }
-                    if (typeof value === "number" && (value == 0 || value > 100)) {
+                    if (
+                      typeof value === "number" &&
+                      (value == 0 || value > 100)
+                    ) {
                       return "Point value must be between 0 and 100";
                     }
                     return true;
@@ -447,10 +468,14 @@ const EditQuestion = () => {
                           min={0}
                           max={100}
                           placeholder="0"
-                          value={field.value === 0 && !field.value ? "" : field.value}
+                          value={
+                            field.value === 0 && !field.value ? "" : field.value
+                          }
                           onChange={(e) => {
                             const value =
-                              e.target.value === "" ? 0 : Number(e.target.value);
+                              e.target.value === ""
+                                ? 0
+                                : Number(e.target.value);
                             field.onChange(value);
                           }}
                         />
@@ -611,12 +636,16 @@ const EditQuestion = () => {
       </div>
 
       {/* Unsaved changes warning dialog */}
-      <AlertDialog open={showNavigationWarning} onOpenChange={setShowNavigationWarning}>
+      <AlertDialog
+        open={showNavigationWarning}
+        onOpenChange={setShowNavigationWarning}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Unsaved Changes</AlertDialogTitle>
             <AlertDialogDescription>
-              You have unsaved changes. Are you sure you want to leave? Your changes will be lost.
+              You have unsaved changes. Are you sure you want to leave? Your
+              changes will be lost.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -634,14 +663,25 @@ const EditQuestion = () => {
       </AlertDialog>
 
       {/* Regrade confirmation dialog */}
-      <AlertDialog open={showRegradeConfirmation} onOpenChange={setShowRegradeConfirmation}>
+      <AlertDialog
+        open={showRegradeConfirmation}
+        onOpenChange={setShowRegradeConfirmation}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Regrade Existing Answers?</AlertDialogTitle>
             <AlertDialogDescription>
-              This question has already been answered by participants and graded. Changing the correct answer or options will affect <strong>{affectedGradesCount} existing grade{affectedGradesCount !== 1 ? 's' : ''}</strong>.
-              <br /><br />
-              Would you like to automatically regrade all affected answers based on the new correct answer?
+              This question has already been answered by participants and
+              graded. Changing the correct answer or options will affect{" "}
+              <strong>
+                {affectedGradesCount} existing grade
+                {affectedGradesCount !== 1 ? "s" : ""}
+              </strong>
+              .
+              <br />
+              <br />
+              Would you like to automatically regrade all affected answers based
+              on the new correct answer?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

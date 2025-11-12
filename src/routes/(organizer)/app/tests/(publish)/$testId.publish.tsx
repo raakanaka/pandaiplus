@@ -25,8 +25,10 @@ import { DialogScheduleLater } from "@/components/shared/dialog-schedule-later";
 import { DurationSection } from "@/components/pages/test-details/settings/section-duration";
 import LayoutTransition from "@/components/layout/layout-transition";
 
-export const Route = createFileRoute("/(organizer)/app/tests/(publish)/$testId/publish")({
-  component: ()=> (
+export const Route = createFileRoute(
+  "/(organizer)/app/tests/(publish)/$testId/publish"
+)({
+  component: () => (
     <LayoutTransition>
       <PublishTestPage />
     </LayoutTransition>
@@ -67,23 +69,32 @@ function PublishTestPage() {
     testId: testId as Id<"test">,
   });
 
-  const participantGroups = useQuery(api.organizer.testAccess.getTestParticipantGroups, {
-    testId: testId as Id<"test">,
-  });
+  const participantGroups = useQuery(
+    api.organizer.testAccess.getTestParticipantGroups,
+    {
+      testId: testId as Id<"test">,
+    }
+  );
 
   // Mutations
   const publishTest = useMutation(api.organizer.test.publishTest);
 
   // Calculate values
   const questionCount =
-    sections?.reduce((sum, section) => sum + (section.numOfQuestions || 0), 0) || 0;
+    sections?.reduce(
+      (sum, section) => sum + (section.numOfQuestions || 0),
+      0
+    ) || 0;
   const sectionCount = sections?.length || 0;
   const participantCount =
     (participants?.length || 0) +
     (participantGroups?.reduce((sum, pg) => sum + pg.members, 0) || 0);
-  const totalSectionDuration = sections?.reduce((sum, s) => sum + (s.duration || 0), 0) || 0;
+  const totalSectionDuration =
+    sections?.reduce((sum, s) => sum + (s.duration || 0), 0) || 0;
 
-  const hasSchedule = !!(accessSettings?.scheduledStartAt && accessSettings?.scheduledEndAt);
+  const hasSchedule = !!(
+    accessSettings?.scheduledStartAt && accessSettings?.scheduledEndAt
+  );
   const scheduledStart = accessSettings?.scheduledStartAt
     ? new Date(accessSettings.scheduledStartAt)
     : undefined;
@@ -134,16 +145,24 @@ function PublishTestPage() {
   // Validation for section-based duration mode
   if (test?.useSectionDurations && sections && sections.length > 0) {
     // Check that all sections have durations set
-    const sectionsWithoutDuration = sections.filter((s) => !s.duration || s.duration <= 0);
+    const sectionsWithoutDuration = sections.filter(
+      (s) => !s.duration || s.duration <= 0
+    );
     if (sectionsWithoutDuration.length > 0) {
       errors.push(
-        `All sections must have a duration set. ${sectionsWithoutDuration.length} section${sectionsWithoutDuration.length > 1 ? 's' : ''} ${sectionsWithoutDuration.length > 1 ? 'are' : 'is'} missing duration. Please set durations in Questions page.`
+        `All sections must have a duration set. ${sectionsWithoutDuration.length} section${sectionsWithoutDuration.length > 1 ? "s" : ""} ${sectionsWithoutDuration.length > 1 ? "are" : "is"} missing duration. Please set durations in Questions page.`
       );
     }
   }
 
   // Check schedule conflict only when using section-based durations
-  if (test?.useSectionDurations && hasSchedule && scheduledStart && scheduledEnd && totalSectionDuration > 0) {
+  if (
+    test?.useSectionDurations &&
+    hasSchedule &&
+    scheduledStart &&
+    scheduledEnd &&
+    totalSectionDuration > 0
+  ) {
     const testWindowMinutes = Math.floor(
       (scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60)
     );
@@ -157,11 +176,15 @@ function PublishTestPage() {
   // Schedule is now optional - tests can run with unlimited duration
 
   if (accessType === "private" && participantCount === 0) {
-    warnings.push("No participants assigned yet. You can add them later in Access settings.");
+    warnings.push(
+      "No participants assigned yet. You can add them later in Access settings."
+    );
   }
 
   if (isAlreadyPublished) {
-    warnings.push("This test is already published. Publishing again will restart it.");
+    warnings.push(
+      "This test is already published. Publishing again will restart it."
+    );
   }
 
   const hasErrors = errors.length > 0;
@@ -205,7 +228,9 @@ function PublishTestPage() {
         <Button
           variant="ghost"
           size="sm"
-          onClick={() => navigate({ to: "/app/tests/$testId/questions", params: { testId } })}
+          onClick={() =>
+            navigate({ to: "/app/tests/$testId/questions", params: { testId } })
+          }
           className="-ml-2"
         >
           <ArrowLeftIcon className="h-4 w-4 mr-2" />
@@ -213,8 +238,12 @@ function PublishTestPage() {
         </Button>
 
         <div>
-          <h1 className="text-2xl font-bold">{test?.title || "Untitled Test"}</h1>
-          <p className="text-muted-foreground mt-1">Review your test before publishing</p>
+          <h1 className="text-2xl font-bold">
+            {test?.title || "Untitled Test"}
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            Review your test before publishing
+          </p>
         </div>
       </div>
 
@@ -248,8 +277,9 @@ function PublishTestPage() {
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium">Content</p>
                 <p className="text-sm text-muted-foreground">
-                  {questionCount} {questionCount === 1 ? "question" : "questions"} in {sectionCount}{" "}
-                  {sectionCount === 1 ? "section" : "sections"}
+                  {questionCount}{" "}
+                  {questionCount === 1 ? "question" : "questions"} in{" "}
+                  {sectionCount} {sectionCount === 1 ? "section" : "sections"}
                 </p>
               </div>
               <Link
@@ -274,7 +304,9 @@ function PublishTestPage() {
                       {sections && sections.length > 1 && (
                         <button
                           type="button"
-                          onClick={() => setShowSectionBreakdown(!showSectionBreakdown)}
+                          onClick={() =>
+                            setShowSectionBreakdown(!showSectionBreakdown)
+                          }
                           className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
                         >
                           {showSectionBreakdown ? (
@@ -291,75 +323,120 @@ function PublishTestPage() {
                         </button>
                       )}
                     </div>
-                    <p className="text-sm text-muted-foreground font-medium">{totalSectionDuration} minutes total</p>
+                    <p className="text-sm text-muted-foreground font-medium">
+                      {totalSectionDuration} minutes total
+                    </p>
 
                     {/* Section breakdown */}
-                    {showSectionBreakdown && sections && sections.length > 1 && (
-                      <div className="mt-3 pl-3 border-l-2 border-muted space-y-2">
-                        <div className="rounded-md border border-muted overflow-hidden">
-                          <table className="w-full text-xs">
-                            <thead className="bg-muted/50">
-                              <tr>
-                                <th className="text-left px-2 py-1.5 font-medium text-muted-foreground">Section</th>
-                                <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">Duration</th>
-                                {hasSchedule && scheduledStart && scheduledEnd && (
-                                  <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">% of Schedule</th>
-                                )}
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {sections.map((section, index) => {
-                                const sectionDuration = section.duration || 0;
-                                const windowMinutes = hasSchedule && scheduledStart && scheduledEnd
-                                  ? Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))
-                                  : 0;
-                                const sectionPercentage = windowMinutes > 0
-                                  ? (sectionDuration / windowMinutes) * 100
-                                  : 0;
-
-                                return (
-                                  <tr key={section._id} className="border-t border-muted/50">
-                                    <td className="px-2 py-1.5 text-muted-foreground">
-                                      {index + 1}. {section.title || "Untitled"}
-                                    </td>
-                                    <td className="px-2 py-1.5 text-right text-muted-foreground font-medium tabular-nums">
-                                      {sectionDuration} min
-                                    </td>
-                                    {windowMinutes > 0 && (
-                                      <td className="px-2 py-1.5 text-right text-muted-foreground/70 tabular-nums">
-                                        {sectionPercentage.toFixed(0)}%
-                                      </td>
-                                    )}
-                                  </tr>
-                                );
-                              })}
-                            </tbody>
-                            {hasSchedule && scheduledStart && scheduledEnd && (
-                              <tfoot className="bg-muted/30 border-t border-muted">
+                    {showSectionBreakdown &&
+                      sections &&
+                      sections.length > 1 && (
+                        <div className="mt-3 pl-3 border-l-2 border-muted space-y-2">
+                          <div className="rounded-md border border-muted overflow-hidden">
+                            <table className="w-full text-xs">
+                              <thead className="bg-muted/50">
                                 <tr>
-                                  <td className="px-2 py-1.5 font-medium text-muted-foreground">Total</td>
-                                  <td className="px-2 py-1.5 text-right font-medium text-muted-foreground tabular-nums">
-                                    {totalSectionDuration} min
-                                  </td>
-                                  <td className="px-2 py-1.5 text-right font-medium text-muted-foreground tabular-nums">
-                                    {((totalSectionDuration / Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))) * 100).toFixed(0)}%
-                                  </td>
+                                  <th className="text-left px-2 py-1.5 font-medium text-muted-foreground">
+                                    Section
+                                  </th>
+                                  <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">
+                                    Duration
+                                  </th>
+                                  {hasSchedule &&
+                                    scheduledStart &&
+                                    scheduledEnd && (
+                                      <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">
+                                        % of Schedule
+                                      </th>
+                                    )}
                                 </tr>
-                              </tfoot>
-                            )}
-                          </table>
+                              </thead>
+                              <tbody>
+                                {sections.map((section, index) => {
+                                  const sectionDuration = section.duration || 0;
+                                  const windowMinutes =
+                                    hasSchedule &&
+                                    scheduledStart &&
+                                    scheduledEnd
+                                      ? Math.floor(
+                                          (scheduledEnd.getTime() -
+                                            scheduledStart.getTime()) /
+                                            (1000 * 60)
+                                        )
+                                      : 0;
+                                  const sectionPercentage =
+                                    windowMinutes > 0
+                                      ? (sectionDuration / windowMinutes) * 100
+                                      : 0;
+
+                                  return (
+                                    <tr
+                                      key={section._id}
+                                      className="border-t border-muted/50"
+                                    >
+                                      <td className="px-2 py-1.5 text-muted-foreground">
+                                        {index + 1}.{" "}
+                                        {section.title || "Untitled"}
+                                      </td>
+                                      <td className="px-2 py-1.5 text-right text-muted-foreground font-medium tabular-nums">
+                                        {sectionDuration} min
+                                      </td>
+                                      {windowMinutes > 0 && (
+                                        <td className="px-2 py-1.5 text-right text-muted-foreground/70 tabular-nums">
+                                          {sectionPercentage.toFixed(0)}%
+                                        </td>
+                                      )}
+                                    </tr>
+                                  );
+                                })}
+                              </tbody>
+                              {hasSchedule &&
+                                scheduledStart &&
+                                scheduledEnd && (
+                                  <tfoot className="bg-muted/30 border-t border-muted">
+                                    <tr>
+                                      <td className="px-2 py-1.5 font-medium text-muted-foreground">
+                                        Total
+                                      </td>
+                                      <td className="px-2 py-1.5 text-right font-medium text-muted-foreground tabular-nums">
+                                        {totalSectionDuration} min
+                                      </td>
+                                      <td className="px-2 py-1.5 text-right font-medium text-muted-foreground tabular-nums">
+                                        {(
+                                          (totalSectionDuration /
+                                            Math.floor(
+                                              (scheduledEnd.getTime() -
+                                                scheduledStart.getTime()) /
+                                                (1000 * 60)
+                                            )) *
+                                          100
+                                        ).toFixed(0)}
+                                        %
+                                      </td>
+                                    </tr>
+                                  </tfoot>
+                                )}
+                            </table>
+                          </div>
+                          {hasSchedule && scheduledStart && scheduledEnd ? (
+                            <p className="text-[10px] text-muted-foreground/80 italic">
+                              Schedule:{" "}
+                              {Math.floor(
+                                (scheduledEnd.getTime() -
+                                  scheduledStart.getTime()) /
+                                  (1000 * 60)
+                              )}{" "}
+                              min total • Participants can complete sections in
+                              any order
+                            </p>
+                          ) : (
+                            <p className="text-[10px] text-muted-foreground/80 italic">
+                              Set a test schedule in Access settings to see
+                              timing visualization
+                            </p>
+                          )}
                         </div>
-                        {hasSchedule && scheduledStart && scheduledEnd ? (
-                          <p className="text-[10px] text-muted-foreground/80 italic">
-                            Schedule: {Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))} min total • Participants can complete sections in any order
-                          </p>
-                        ) : (
-                          <p className="text-[10px] text-muted-foreground/80 italic">
-                            Set a test schedule in Access settings to see timing visualization
-                          </p>
-                        )}
-                      </div>
-                    )}
+                      )}
                   </div>
                   <Link
                     to="/app/tests/$testId/questions"
@@ -381,21 +458,33 @@ function PublishTestPage() {
                   <p className="text-sm font-medium">Test Schedule</p>
                   <div className="space-y-1">
                     <div className="flex items-baseline gap-2">
-                      <span className="text-xs text-muted-foreground/70">Start:</span>
+                      <span className="text-xs text-muted-foreground/70">
+                        Start:
+                      </span>
                       <span className="text-sm text-muted-foreground font-medium">
-                        {format(scheduledStart, "EEE, MMM d, yyyy")} at {format(scheduledStart, "h:mm a")}
+                        {format(scheduledStart, "EEE, MMM d, yyyy")} at{" "}
+                        {format(scheduledStart, "h:mm a")}
                       </span>
                     </div>
                     <div className="flex items-baseline gap-2">
-                      <span className="text-xs text-muted-foreground/70">End:</span>
+                      <span className="text-xs text-muted-foreground/70">
+                        End:
+                      </span>
                       <span className="text-sm text-muted-foreground font-medium">
-                        {format(scheduledEnd, "EEE, MMM d, yyyy")} at {format(scheduledEnd, "h:mm a")}
+                        {format(scheduledEnd, "EEE, MMM d, yyyy")} at{" "}
+                        {format(scheduledEnd, "h:mm a")}
                       </span>
                     </div>
                     <div className="flex items-baseline gap-2 pt-0.5">
-                      <span className="text-xs text-muted-foreground/70">Duration:</span>
+                      <span className="text-xs text-muted-foreground/70">
+                        Duration:
+                      </span>
                       <span className="text-sm font-medium text-muted-foreground">
-                        {Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))} minutes
+                        {Math.floor(
+                          (scheduledEnd.getTime() - scheduledStart.getTime()) /
+                            (1000 * 60)
+                        )}{" "}
+                        minutes
                       </span>
                     </div>
                   </div>
@@ -412,7 +501,10 @@ function PublishTestPage() {
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium">Test Schedule</p>
                   <p className="text-sm text-muted-foreground">
-                    No schedule set - {test?.useSectionDurations ? "available immediately" : "starts immediately"}
+                    No schedule set -{" "}
+                    {test?.useSectionDurations
+                      ? "available immediately"
+                      : "starts immediately"}
                   </p>
                 </div>
                 <DialogScheduleLater testId={testId} showSaveOnly>
@@ -430,9 +522,13 @@ function PublishTestPage() {
               <ShieldIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium">Access</p>
-                <p className="text-sm text-muted-foreground capitalize">{accessType}</p>
+                <p className="text-sm text-muted-foreground capitalize">
+                  {accessType}
+                </p>
                 {hasPassword && (
-                  <p className="text-sm text-muted-foreground">Password required</p>
+                  <p className="text-sm text-muted-foreground">
+                    Password required
+                  </p>
                 )}
               </div>
               <Link
@@ -446,22 +542,26 @@ function PublishTestPage() {
 
             {/* Participants for private tests */}
             {accessType === "private" && (
-              <div className="flex items-start gap-3">
-                <UsersIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium">Participants</p>
-                  <p className="text-sm text-muted-foreground">
-                    {participantCount} {participantCount === 1 ? "participant" : "participants"}
-                  </p>
+              <>
+                <Separator />
+                <div className="flex items-start gap-3">
+                  <UsersIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium">Participants</p>
+                    <p className="text-sm text-muted-foreground">
+                      {participantCount}{" "}
+                      {participantCount === 1 ? "participant" : "participants"}
+                    </p>
+                  </div>
+                  <Link
+                    to="/app/tests/$testId/access"
+                    params={{ testId }}
+                    className="text-sm text-primary hover:underline shrink-0"
+                  >
+                    Manage
+                  </Link>
                 </div>
-                <Link
-                  to="/app/tests/$testId/access"
-                  params={{ testId }}
-                  className="text-sm text-primary hover:underline shrink-0"
-                >
-                  Manage
-                </Link>
-              </div>
+              </>
             )}
           </div>
         </div>
@@ -475,11 +575,15 @@ function PublishTestPage() {
         {/* What Happens Next */}
         {!hasErrors && (
           <div className="rounded-lg border bg-muted/50 p-4 space-y-2">
-            <p className="text-sm font-medium">What happens when you publish?</p>
+            <p className="text-sm font-medium">
+              What happens when you publish?
+            </p>
             <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
               {hasSchedule ? (
                 <>
-                  <li>Test will become available at the scheduled start time</li>
+                  <li>
+                    Test will become available at the scheduled start time
+                  </li>
                   <li>Participants can access it using the test link</li>
                   <li>Test will automatically end at the scheduled end time</li>
                 </>
@@ -496,12 +600,17 @@ function PublishTestPage() {
       </div>
 
       {/* Actions - Sticky at bottom */}
-      <div className="fixed bottom-0 left-0 right-0 bg-background border-t shadow-lg">
+      <div className="fixed bottom-0 left-0 right-0 bg-background border-t shadow-lg ml-(--sidebar-width)">
         <div className="w-full max-w-2xl mx-auto flex items-center justify-between gap-4 p-4">
           <Button
             variant="secondary"
             size={"lg"}
-            onClick={() => navigate({ to: "/app/tests/$testId/questions", params: { testId } })}
+            onClick={() =>
+              navigate({
+                to: "/app/tests/$testId/questions",
+                params: { testId },
+              })
+            }
             disabled={isPublishing}
           >
             Cancel
@@ -510,7 +619,11 @@ function PublishTestPage() {
           {/* Conditional button rendering based on schedule validity */}
           {scheduleIsValid ? (
             // Scenario 1: Valid schedule exists - show single publish button
-            <Button size={"lg"} onClick={handlePublish} disabled={hasErrors || isPublishing}>
+            <Button
+              size={"lg"}
+              onClick={handlePublish}
+              disabled={hasErrors || isPublishing}
+            >
               {isPublishing ? "Publishing..." : "Publish Test"}
             </Button>
           ) : (

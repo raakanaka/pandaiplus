@@ -314,12 +314,12 @@ export default function MonitorPage() {
 
         {/* Overview Tab */}
         <TabsContent value="overview" className="space-y-4 mt-4">
-          {/* Filters and MagnifyingGlassIcon */}
+          {/* Filters and Search */}
           <div className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
-                placeholder="MagnifyingGlass by name or email..."
+                placeholder="Search by name or email..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9"
@@ -328,21 +328,18 @@ export default function MonitorPage() {
             <div className="flex gap-2">
               <Button
                 variant={filterStatus === "all" ? "default" : "outline"}
-                size="sm"
                 onClick={() => setFilterStatus("all")}
               >
                 All
               </Button>
               <Button
                 variant={filterStatus === "active" ? "default" : "outline"}
-                size="sm"
                 onClick={() => setFilterStatus("active")}
               >
                 Active
               </Button>
               <Button
                 variant={filterStatus === "completed" ? "default" : "outline"}
-                size="sm"
                 onClick={() => setFilterStatus("completed")}
               >
                 Completed
@@ -452,12 +449,12 @@ export default function MonitorPage() {
 
           {filteredAndSortedProgressGrid && (
             <>
-              {/* MagnifyingGlassIcon and Sort Controls */}
+              {/* Search and Sort Controls */}
               <div className="flex flex-col sm:flex-row gap-3">
                 <div className="relative flex-1">
                   <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                   <Input
-                    placeholder="MagnifyingGlass by name or email..."
+                    placeholder="Search by name or email..."
                     value={progressSearch}
                     onChange={(e) => setProgressSearch(e.target.value)}
                     className="pl-9"

@@ -162,13 +162,24 @@ export default function SectionDropdown({
           {buttonText} <CaretDownIcon />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-64" align="start">
+      <DropdownMenuContent className="w-72" align="start">
         {sections.length === 1 ? (
           <DropdownMenuGroup>
-            <DropdownMenuLabel>Add more sections?</DropdownMenuLabel>
-            <DropdownMenuItem variant="outline" onClick={addSection}>
-              <PlusIcon /> Add Multi-section
-            </DropdownMenuItem>
+            <div className="px-2 py-3">
+              <DropdownMenuLabel className="text-base font-semibold mb-1">
+                Organize into sections
+              </DropdownMenuLabel>
+              <p className="text-sm text-muted-foreground mb-3 px-2">
+                Split your test into multiple sections to better organize questions and control timing.
+              </p>
+              <DropdownMenuItem
+                variant="outline"
+                onClick={addSection}
+                className="font-medium"
+              >
+                <PlusIcon weight="bold" /> Create sections
+              </DropdownMenuItem>
+            </div>
           </DropdownMenuGroup>
         ) : (
           <DropdownMenuGroup>

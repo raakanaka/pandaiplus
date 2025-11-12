@@ -35,6 +35,7 @@ import { TestStatusBadge } from "./test-status-badge";
 import { useMutation } from "convex/react";
 import { toast } from "sonner";
 import { EditTitleDialog } from "./edit-title-dialog";
+import { RocketLaunchIcon } from "@phosphor-icons/react/dist/ssr";
 
 type NavItem = {
   path: string;
@@ -145,10 +146,10 @@ export default function TestDetailsLayout() {
           to: "/app/tests/$testId/review"
         },
         {
-          path: "/analytics",
+          path: "/results",
           label: "Results",
           icon: ChartBarIcon,
-          to: "/app/tests/$testId/analytics"
+          to: "/app/tests/$testId/results"
         }
       ]
     }
@@ -216,7 +217,7 @@ export default function TestDetailsLayout() {
               params={{ testId }}
             >
               <Button>
-                <RocketIcon className="size-4 mr-2" />
+                <RocketLaunchIcon className="size-4" weight="bold" />
                 Review & Publish
               </Button>
             </Link>

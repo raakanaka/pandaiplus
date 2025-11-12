@@ -83,9 +83,20 @@ const TableTest = ({ data }: { data: TestWithStats }) => {
 
   const { timeLeft } = useCountdown(countdownTarget);
 
-  const redirectLink = (status === "active" || status === "finished")
-    ? `/app/tests/${data._id}/monitor`
-    : `/app/tests/${data._id}/questions`;
+  const redirectLink = (() => {
+    switch (status) {
+      case "draft":
+        return `/app/tests/${data._id}/questions`;
+      case "scheduled":
+        return `/app/tests/${data._id}/monitor`;
+      case "active":
+        return `/app/tests/${data._id}/monitor`;
+      case "finished":
+        return `/app/tests/${data._id}/results`;
+      default:
+        return `/app/tests/${data._id}/questions`;
+    }
+  })();
 
   // Quick action handlers
   const handleDuplicate = async (e: React.MouseEvent) => {

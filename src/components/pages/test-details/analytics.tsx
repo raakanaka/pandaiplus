@@ -481,7 +481,7 @@ export default function AnalyticsPage() {
               <div className="relative">
                 <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                 <Input
-                  placeholder="MagnifyingGlass participants..."
+                  placeholder="Search participants..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-9 h-9 w-[200px]"
@@ -579,12 +579,12 @@ export default function AnalyticsPage() {
             </p>
           </CardHeader>
           <CardContent className="space-y-4">
-            {/* MagnifyingGlass and Sort Controls */}
+            {/* Search and Sort Controls */}
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                 <Input
-                  placeholder="MagnifyingGlass by name or email..."
+                  placeholder="Search by name or email..."
                   value={progressSearch}
                   onChange={(e) => setProgressSearch(e.target.value)}
                   className="pl-9"

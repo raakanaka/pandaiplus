@@ -154,7 +154,7 @@ function RouteComponent() {
           <div className="relative flex-1">
             <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
-              placeholder="MagnifyingGlass tests by title or description..."
+              placeholder="Search tests by title or description..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-9"

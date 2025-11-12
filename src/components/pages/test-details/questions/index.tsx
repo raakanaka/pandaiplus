@@ -25,6 +25,7 @@ import {
   EmptyDescription,
   EmptyContent,
 } from "@/components/ui/empty";
+import { BooksIcon } from "@phosphor-icons/react/dist/csr/Books";
 
 export default function QuestionsPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
@@ -198,10 +199,10 @@ export default function QuestionsPage() {
 
       {/* Empty state for no questions */}
       {questions.length === 0 && selectedSectionId && (
-        <Empty className="mt-8">
+        <Empty className="mt-8 border bg-foreground/2">
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <QuestionIcon />
+              <BooksIcon />
             </EmptyMedia>
             <EmptyTitle>
               {isTestFinished ? "No questions" : "No questions yet"}

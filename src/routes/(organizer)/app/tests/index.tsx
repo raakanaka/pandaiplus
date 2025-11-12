@@ -18,6 +18,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  Empty,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+  EmptyDescription,
+} from "@/components/ui/empty";
 import { api } from "@convex/_generated/api";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { usePaginatedQuery } from "convex-helpers/react/cache";
@@ -226,30 +233,34 @@ function RouteComponent() {
               <TableRow>
                 <TableCell colSpan={7} className="h-64">
                   {isEmptyState ? (
-                    <div className="flex flex-col items-center justify-center gap-4 text-center">
-                      <FileTextIcon className="size-12 text-muted-foreground" />
-                      <div>
-                        <p className="text-lg font-medium">No tests yet</p>
-                        <p className="text-sm text-muted-foreground">
+                    <Empty>
+                      <EmptyHeader>
+                        <EmptyMedia variant="icon">
+                          <FileTextIcon />
+                        </EmptyMedia>
+                        <EmptyTitle>No tests yet</EmptyTitle>
+                        <EmptyDescription>
                           Create your first test to start evaluating
                           participants.
-                        </p>
-                      </div>
-                    </div>
+                        </EmptyDescription>
+                      </EmptyHeader>
+                    </Empty>
                   ) : (
-                    <div className="flex flex-col items-center justify-center gap-4 text-center">
-                      <FunnelIcon className="size-12 text-muted-foreground" />
-                      <div>
-                        <p className="text-lg font-medium">
+                    <Empty>
+                      <EmptyHeader>
+                        <EmptyMedia variant="icon">
+                          <FunnelIcon />
+                        </EmptyMedia>
+                        <EmptyTitle>
                           No {activeTab === "all" ? "" : activeTab} tests found
-                        </p>
-                        <p className="text-sm text-muted-foreground">
+                        </EmptyTitle>
+                        <EmptyDescription>
                           {searchQuery.trim()
                             ? "Try adjusting your search or filter criteria."
                             : `No tests match the ${activeTab} filter.`}
-                        </p>
-                      </div>
-                    </div>
+                        </EmptyDescription>
+                      </EmptyHeader>
+                    </Empty>
                   )}
                 </TableCell>
               </TableRow>

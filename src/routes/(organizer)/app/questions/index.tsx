@@ -14,6 +14,7 @@ import { MagicWandIcon } from "@phosphor-icons/react/dist/csr/MagicWand";
 import { FolderOpenIcon } from "@phosphor-icons/react/dist/csr/FolderOpen";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { PackageIcon } from "@phosphor-icons/react/dist/csr/Package";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
@@ -23,6 +24,8 @@ import { useState } from "react";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import LayoutTransition from "@/components/layout/layout-transition";
+import { Input } from "@/components/ui/input";
+import { debounce, useDebouncedCallback } from "@tanstack/react-pacer";
 
 dayjs.extend(relativeTime);
 
@@ -46,7 +49,18 @@ export const Route = createFileRoute("/(organizer)/app/questions/")({
 
 function RouteComponent() {
   const navigate = useNavigate();
-  const questionLibraries = useQuery(api.organizer.questionLibrary.getAll);
+  const [debouncedSearchQuery, setDebouncedSearchQuery] = useState("");
+  
+  const debouncedSearch = debounce(
+    (searchTerm: string) => setDebouncedSearchQuery(searchTerm),
+    {
+      wait: 500, // Wait 500ms after last keystroke
+    }
+  )
+
+  const questionLibraries = useQuery(api.organizer.questionLibrary.getAll, {
+    searchQuery: debouncedSearchQuery || undefined,
+  });
   const deleteQuestionLibrary = useMutation(
     api.organizer.questionLibrary.deleteById
   );
@@ -77,19 +91,29 @@ function RouteComponent() {
     return tags.slice(0, 3).join(", ") + (tags.length > 3 ? "..." : "");
   };
 
-  if (questionLibraries === undefined) {
-    return <LoadingScreen />;
-  }
-
   return (
     <div className="space-y-6">
-      <div className="flex flex-row items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-medium tracking-tight">
-            Question Banks
-          </h1>
+      {/* Header */}
+      <div>
+        <h1 className="text-2xl font-medium tracking-tight">
+          Question Banks
+        </h1>
+      </div>
+
+      {/* Search and Action Buttons */}
+      <div className="flex flex-row items-center gap-3">
+        <div className="relative flex-1 max-w-md">
+          <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            type="text"
+            placeholder="Search by title, description, or question text..."
+            onChange={(e) => {
+              debouncedSearch(e.target.value.trim());
+            }}
+            className="pl-9"
+          />
         </div>
-        <div className="flex flex-row gap-2">
+        <div className="flex flex-row gap-2 ml-auto">
           <Button variant={"outline"} disabled>
             <MagicWandIcon /> Generate with AI
           </Button>
@@ -104,31 +128,42 @@ function RouteComponent() {
           </Button>
         </div>
       </div>
-      <div className="mt-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+      {/* List Content */}
+      {questionLibraries === undefined ? (
+        <LoadingScreen />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {questionLibraries.length === 0 ? (
           <div className="col-span-full">
             <Empty className="border-2">
               <EmptyHeader>
                 <EmptyMedia variant="icon">
-                  <PackageIcon />
+                  {debouncedSearchQuery ? <MagnifyingGlassIcon /> : <PackageIcon />}
                 </EmptyMedia>
-                <EmptyTitle>No question banks yet</EmptyTitle>
+                <EmptyTitle>
+                  {debouncedSearchQuery ? "No results found" : "No question banks yet"}
+                </EmptyTitle>
                 <EmptyDescription>
-                  Create your first question bank to organize and reuse questions across multiple tests.
+                  {debouncedSearchQuery
+                    ? `No question banks match "${debouncedSearchQuery}". Try a different search term.`
+                    : "Create your first question bank to organize and reuse questions across multiple tests."}
                 </EmptyDescription>
               </EmptyHeader>
-              <EmptyContent>
-                <Button
-                  onClick={() => {
-                    navigate({
-                      to: "/app/questions/create",
-                    });
-                  }}
-                  size="lg"
-                >
-                  Create Question Bank
-                </Button>
-              </EmptyContent>
+              {!debouncedSearchQuery && (
+                <EmptyContent>
+                  <Button
+                    onClick={() => {
+                      navigate({
+                        to: "/app/questions/create",
+                      });
+                    }}
+                    size="lg"
+                  >
+                    Create Question Bank
+                  </Button>
+                </EmptyContent>
+              )}
             </Empty>
           </div>
         ) : (
@@ -196,7 +231,8 @@ function RouteComponent() {
             );
           })
         )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

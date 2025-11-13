@@ -31,7 +31,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { createFileRoute } from "@tanstack/react-router";
-import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
+import { Line, LineChart, CartesianGrid, XAxis } from "recharts";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
@@ -478,7 +478,7 @@ function RouteComponent() {
             config={CHART_CONFIG}
             className="aspect-auto h-[250px] w-full"
           >
-            <BarChart
+            <LineChart
               accessibilityLayer
               data={MOCK_CHART_DATA}
               margin={{
@@ -515,8 +515,14 @@ function RouteComponent() {
                   />
                 }
               />
-              <Bar dataKey={activeChart} fill={`var(--color-${activeChart})`} />
-            </BarChart>
+              <Line
+                dataKey={activeChart}
+                type="monotone"
+                stroke={`var(--color-${activeChart})`}
+                strokeWidth={2}
+                dot={false}
+              />
+            </LineChart>
           </ChartContainer>
         </CardContent>
       </Card>

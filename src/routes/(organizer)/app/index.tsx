@@ -26,6 +26,11 @@ import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
 import { TargetIcon } from "@phosphor-icons/react/dist/csr/Target";
 import { TrophyIcon } from "@phosphor-icons/react/dist/csr/Trophy";
 import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
+import { CaretUpIcon } from "@phosphor-icons/react/dist/csr/CaretUp";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
+import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
+import { BellIcon } from "@phosphor-icons/react/dist/csr/Bell";
 import { useState } from "react";
 
 export const Route = createFileRoute("/(organizer)/app/")({
@@ -56,7 +61,64 @@ const MOCK_STATS = {
   avgCompletionRate: 87,
   testsThisWeek: 12,
   avgScore: 78,
+  trends: {
+    totalTests: { value: 12, direction: "up" as const },
+    activeTests: { value: 0, direction: "neutral" as const },
+    totalParticipants: { value: 8, direction: "up" as const },
+    avgScore: { value: 3, direction: "down" as const },
+  },
 };
+
+const MOCK_ALERTS = [
+  {
+    id: "1",
+    type: "warning" as const,
+    title: "Low completion rate",
+    description: "Backend API Development has only 45% completion",
+    action: "Review Test",
+  },
+  {
+    id: "2",
+    type: "info" as const,
+    title: "Test ending soon",
+    description: "JavaScript Fundamentals Assessment ends in 45 minutes",
+    action: "Monitor",
+  },
+  {
+    id: "3",
+    type: "warning" as const,
+    title: "No participants yet",
+    description: "System Design Interview scheduled for tomorrow has 0 signups",
+    action: "Check Access",
+  },
+];
+
+const MOCK_UPCOMING_TESTS = [
+  {
+    id: "1",
+    name: "System Design Interview",
+    date: "2024-01-20",
+    time: "10:00 AM",
+    daysUntil: 5,
+    participants: 0,
+  },
+  {
+    id: "2",
+    name: "Mobile Development Challenge",
+    date: "2024-01-16",
+    time: "2:00 PM",
+    daysUntil: 1,
+    participants: 12,
+  },
+  {
+    id: "3",
+    name: "Cloud Architecture Assessment",
+    date: "2024-01-22",
+    time: "9:00 AM",
+    daysUntil: 7,
+    participants: 24,
+  },
+];
 
 const MOCK_TOP_PERFORMING_TESTS = [
   {
@@ -212,15 +274,29 @@ function RouteComponent() {
   const [topCategory, setTopCategory] = useState<
     "score" | "completions" | "rate"
   >("score");
+  const [timeRange, setTimeRange] = useState("30");
 
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-medium tracking-tight">Dashboard</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Monitor your test performance and participant activity at a glance
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-medium tracking-tight">Dashboard</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Monitor your test performance and participant activity at a glance
+          </p>
+        </div>
+        <Select value={timeRange} onValueChange={setTimeRange}>
+          <SelectTrigger className="w-full sm:w-[160px] h-9">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="7">Last 7 days</SelectItem>
+            <SelectItem value="30">Last 30 days</SelectItem>
+            <SelectItem value="90">Last 3 months</SelectItem>
+            <SelectItem value="all">All time</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Stats Overview */}
@@ -232,9 +308,29 @@ function RouteComponent() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{MOCK_STATS.totalTests}</div>
-            <p className="text-xs text-muted-foreground">
-              {MOCK_STATS.testsThisWeek} created this week
-            </p>
+            <div className="flex items-center gap-1 mt-1">
+              {MOCK_STATS.trends.totalTests.direction === "up" ? (
+                <>
+                  <CaretUpIcon className="size-3 text-green-500" />
+                  <p className="text-xs text-green-500">
+                    {MOCK_STATS.trends.totalTests.value}%{" "}
+                    <span className="text-muted-foreground">vs last period</span>
+                  </p>
+                </>
+              ) : MOCK_STATS.trends.totalTests.direction === "down" ? (
+                <>
+                  <CaretDownIcon className="size-3 text-red-500" />
+                  <p className="text-xs text-red-500">
+                    {MOCK_STATS.trends.totalTests.value}%{" "}
+                    <span className="text-muted-foreground">vs last period</span>
+                  </p>
+                </>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  No change vs last period
+                </p>
+              )}
+            </div>
           </CardContent>
         </Card>
 
@@ -245,7 +341,12 @@ function RouteComponent() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{MOCK_STATS.activeTests}</div>
-            <p className="text-xs text-muted-foreground">Running right now</p>
+            <div className="flex items-center gap-1 mt-1">
+              <p className="text-xs text-muted-foreground">
+                No change{" "}
+                <span className="text-muted-foreground">vs last period</span>
+              </p>
+            </div>
           </CardContent>
         </Card>
 
@@ -260,9 +361,29 @@ function RouteComponent() {
             <div className="text-2xl font-bold">
               {MOCK_STATS.totalParticipants.toLocaleString()}
             </div>
-            <p className="text-xs text-muted-foreground">
-              {MOCK_STATS.avgCompletionRate}% completion rate
-            </p>
+            <div className="flex items-center gap-1 mt-1">
+              {MOCK_STATS.trends.totalParticipants.direction === "up" ? (
+                <>
+                  <CaretUpIcon className="size-3 text-green-500" />
+                  <p className="text-xs text-green-500">
+                    {MOCK_STATS.trends.totalParticipants.value}%{" "}
+                    <span className="text-muted-foreground">vs last period</span>
+                  </p>
+                </>
+              ) : MOCK_STATS.trends.totalParticipants.direction === "down" ? (
+                <>
+                  <CaretDownIcon className="size-3 text-red-500" />
+                  <p className="text-xs text-red-500">
+                    {MOCK_STATS.trends.totalParticipants.value}%{" "}
+                    <span className="text-muted-foreground">vs last period</span>
+                  </p>
+                </>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  No change vs last period
+                </p>
+              )}
+            </div>
           </CardContent>
         </Card>
 
@@ -275,7 +396,116 @@ function RouteComponent() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{MOCK_STATS.avgScore}%</div>
-            <p className="text-xs text-muted-foreground">Median: 76%</p>
+            <div className="flex items-center gap-1 mt-1">
+              {MOCK_STATS.trends.avgScore.direction === "up" ? (
+                <>
+                  <CaretUpIcon className="size-3 text-green-500" />
+                  <p className="text-xs text-green-500">
+                    {MOCK_STATS.trends.avgScore.value}%{" "}
+                    <span className="text-muted-foreground">vs last period</span>
+                  </p>
+                </>
+              ) : MOCK_STATS.trends.avgScore.direction === "down" ? (
+                <>
+                  <CaretDownIcon className="size-3 text-red-500" />
+                  <p className="text-xs text-red-500">
+                    {MOCK_STATS.trends.avgScore.value}%{" "}
+                    <span className="text-muted-foreground">vs last period</span>
+                  </p>
+                </>
+              ) : (
+                <p className="text-xs text-muted-foreground">
+                  No change vs last period
+                </p>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Alerts & Upcoming Tests */}
+      <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
+        {/* Alerts */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-base">Important Alerts</CardTitle>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Items that need your attention
+                </p>
+              </div>
+              <BellIcon className="size-4 text-muted-foreground" />
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {MOCK_ALERTS.map((alert) => (
+              <div
+                key={alert.id}
+                className={`flex items-start gap-3 p-3 rounded-lg border ${
+                  alert.type === "warning"
+                    ? "bg-amber-500/5 border-amber-500/20"
+                    : "bg-blue-500/5 border-blue-500/20"
+                }`}
+              >
+                <WarningIcon
+                  className={`size-5 mt-0.5 ${
+                    alert.type === "warning"
+                      ? "text-amber-500"
+                      : "text-blue-500"
+                  }`}
+                />
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-sm">{alert.title}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">
+                    {alert.description}
+                  </div>
+                </div>
+                <Button variant="ghost" size="sm" className="shrink-0">
+                  {alert.action}
+                </Button>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+
+        {/* Upcoming Tests */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-base">Upcoming Tests</CardTitle>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Scheduled in the next 7 days
+                </p>
+              </div>
+              <CalendarIcon className="size-4 text-muted-foreground" />
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {MOCK_UPCOMING_TESTS.map((test) => (
+              <div
+                key={test.id}
+                className="flex items-center gap-3 p-3 rounded-lg border bg-secondary/50"
+              >
+                <div className="flex size-12 items-center justify-center rounded-lg bg-primary/10 text-primary font-semibold">
+                  {test.daysUntil}d
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-sm truncate">{test.name}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {new Date(test.date).toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                    })}{" "}
+                    at {test.time} • {test.participants} registered
+                  </div>
+                </div>
+                <Button variant="ghost" size="sm">
+                  View
+                </Button>
+              </div>
+            ))}
           </CardContent>
         </Card>
       </div>

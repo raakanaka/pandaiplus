@@ -14,6 +14,8 @@ import { testPresence, testPresenceHeartbeats, testParticipant, testParticipantG
 import { userGroup } from "./schemas/userGroup";
 import { userGroupMember } from "./schemas/userGroupMember";
 import { questionGrade } from "./schemas/questionGrade";
+import { testSession } from "./schemas/testSession";
+
 export default defineSchema({
   ...authTables,
   users,
@@ -34,4 +36,5 @@ export default defineSchema({
   userGroup,
   userGroupMember,
   questionGrade,
+  testSession,
 });

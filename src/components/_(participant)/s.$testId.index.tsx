@@ -25,7 +25,7 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { TestStateScreen } from "./-components/test-state-screen";
 
-export const Route = createFileRoute("/(participant)/s/$testId/")({
+export const Route = createFileRoute("/_(participant)/s/$testId/")({
   component: RouteComponent,
   async loader(ctx) {
     const [, test] = await Promise.all([

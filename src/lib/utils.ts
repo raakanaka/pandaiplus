@@ -11,7 +11,7 @@ export function cn(...inputs: ClassValue[]) {
  */
 export function getErrorMessage(error: unknown, fallback = "An error occurred"): string {
   if (error instanceof ConvexError) {
-    return (error.data as { message: string }).message;
+    return error.data
   }
   if (error instanceof Error) {
     return error.message;

@@ -51,5 +51,6 @@
     "additionalDirectories": [
       "/Users/fahreziadh/work"
     ]
-  }
+  },
+  "outputStyle": "Explanatory"
 }

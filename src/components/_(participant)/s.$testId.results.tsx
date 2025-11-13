@@ -16,7 +16,7 @@ import type { Id } from "@convex/_generated/dataModel";
 import LoadingScreen from "@/components/shared/loading-screen";
 import { useState } from "react";
 
-export const Route = createFileRoute("/(participant)/s/$testId/results")({
+export const Route = createFileRoute("/_(participant)/s/$testId/results")({
   component: RouteComponent,
 });
 
@@ -216,7 +216,7 @@ function RouteComponent() {
         <div className="rounded">
             {results.sections.length === 1 ? (
               // Single section - show directly
-              results.sections.map((section: any) => (
+              (results.sections.map((section: any) => (
                 <div key={section.sectionId} className="space-y-4">
                   {/* Questions */}
                   <div className="space-y-3">
@@ -278,14 +278,13 @@ function RouteComponent() {
                     ))}
                   </div>
                 </div>
-              ))
+              )))
             ) : (
               // Multiple sections - show section overview + expandable details
-              <div className="space-y-4">
+              (<div className="space-y-4">
                 <div className="flex items-center gap-2 mb-4">
                   <h2 className="text-xl font-semibold text-foreground">Section Results</h2>
                 </div>
-
                 {/* Section Overview Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                   {results.sections.map((section: any, index: number) => (
@@ -328,7 +327,6 @@ function RouteComponent() {
                     </Card>
                   ))}
                 </div>
-
                 {/* Expanded Section Details */}
                 {selectedSection && results.sections
                   .filter((section: any) => section.sectionId === selectedSection)
@@ -429,10 +427,10 @@ function RouteComponent() {
                       </div>
                     </Card>
                   ))}
-              </div>
+              </div>)
             )}
         </div>
       </div>
     </div>
-  );
+  )
 }

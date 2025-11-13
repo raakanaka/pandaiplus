@@ -29,6 +29,7 @@ import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowClockwis
 import { X as XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { formatDistanceToNow } from "date-fns";
 import { ConvexError } from "convex/values";
+import { getErrorMessage } from "@/lib/utils";
 
 interface Invitation {
   _id: Id<"organizationInvitation">;
@@ -61,12 +62,7 @@ export const PendingInvitationsList = ({
       await revokeInvitation({ invitationId });
       toast.success("Invitation revoked");
     } catch (error) {
-      const errorMessage =
-        error instanceof ConvexError
-          ? (error.data as { message: string }).message
-          : "Failed to revoke invitation";
-      toast.error(errorMessage);
-      console.error("Error revoking invitation:", error);
+      toast.error(getErrorMessage(error, "Failed to revoke invitation"));
     }
   };
 

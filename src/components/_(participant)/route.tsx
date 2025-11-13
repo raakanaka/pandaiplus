@@ -7,7 +7,7 @@ import {
   Unauthenticated
 } from "convex/react";
 
-export const Route = createFileRoute("/(participant)")({
+export const Route = createFileRoute("/_(participant)")({
   component: RouteComponent,
 });
 

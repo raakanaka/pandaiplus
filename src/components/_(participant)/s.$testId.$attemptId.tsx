@@ -22,7 +22,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 
-export const Route = createFileRoute("/(participant)/s/$testId/$attemptId")({
+export const Route = createFileRoute("/_(participant)/s/$testId/$attemptId")({
   component: RouteComponent,
   pendingComponent: LoadingScreen,
 });

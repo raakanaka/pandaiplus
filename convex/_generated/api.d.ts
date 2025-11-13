@@ -36,6 +36,7 @@ import type * as participant_testAttemptAnswer from "../participant/testAttemptA
 import type * as participant_testPresence from "../participant/testPresence.js";
 import type * as participant_testResult from "../participant/testResult.js";
 import type * as participant_testSection from "../participant/testSection.js";
+import type * as participant_testSession from "../participant/testSession.js";
 import type * as schemas_organization from "../schemas/organization.js";
 import type * as schemas_organizationInvitation from "../schemas/organizationInvitation.js";
 import type * as schemas_organizer from "../schemas/organizer.js";
@@ -45,6 +46,7 @@ import type * as schemas_questionLibrary from "../schemas/questionLibrary.js";
 import type * as schemas_test from "../schemas/test.js";
 import type * as schemas_testAttempt from "../schemas/testAttempt.js";
 import type * as schemas_testSection from "../schemas/testSection.js";
+import type * as schemas_testSession from "../schemas/testSession.js";
 import type * as schemas_userGroup from "../schemas/userGroup.js";
 import type * as schemas_userGroupMember from "../schemas/userGroupMember.js";
 import type * as schemas_users from "../schemas/users.js";
@@ -94,6 +96,7 @@ declare const fullApi: ApiFromModules<{
   "participant/testPresence": typeof participant_testPresence;
   "participant/testResult": typeof participant_testResult;
   "participant/testSection": typeof participant_testSection;
+  "participant/testSession": typeof participant_testSession;
   "schemas/organization": typeof schemas_organization;
   "schemas/organizationInvitation": typeof schemas_organizationInvitation;
   "schemas/organizer": typeof schemas_organizer;
@@ -103,6 +106,7 @@ declare const fullApi: ApiFromModules<{
   "schemas/test": typeof schemas_test;
   "schemas/testAttempt": typeof schemas_testAttempt;
   "schemas/testSection": typeof schemas_testSection;
+  "schemas/testSession": typeof schemas_testSession;
   "schemas/userGroup": typeof schemas_userGroup;
   "schemas/userGroupMember": typeof schemas_userGroupMember;
   "schemas/users": typeof schemas_users;

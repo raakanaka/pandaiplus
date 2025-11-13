@@ -8,6 +8,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
 import { Input } from "@/components/ui/input";
 import {
   ChartContainer,
@@ -32,7 +40,6 @@ import {
 } from "@/components/ui/table";
 import { createFileRoute } from "@tanstack/react-router";
 import { Line, LineChart, CartesianGrid, XAxis } from "recharts";
-import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
@@ -41,6 +48,7 @@ import { TrophyIcon } from "@phosphor-icons/react/dist/csr/Trophy";
 import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { CaretUpIcon } from "@phosphor-icons/react/dist/csr/CaretUp";
 import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
 import React, { useState } from "react";
 
 export const Route = createFileRoute("/(organizer)/app/")({
@@ -125,84 +133,54 @@ const CHART_CONFIG = {
   },
 } satisfies ChartConfig;
 
-const MOCK_TOP_PERFORMING_TESTS = [
-  {
-    id: "1",
-    name: "TypeScript Advanced Topics",
-    avgScore: 88,
-    completionRate: 96,
-    participants: 52,
-  },
-  {
-    id: "2",
-    name: "Frontend Developer Assessment 2024",
-    avgScore: 82,
-    completionRate: 93,
-    participants: 45,
-  },
-  {
-    id: "3",
-    name: "Python Programming Basics",
-    avgScore: 79,
-    completionRate: 91,
-    participants: 89,
-  },
-];
-
-const MOCK_RECENT_ACTIVITY = [
-  {
-    id: "1",
-    user: "Sarah Johnson",
-    test: "React Advanced Concepts",
-    time: "2m ago",
-  },
-  {
-    id: "2",
-    user: "Michael Chen",
-    test: "JavaScript Fundamentals Assessment",
-    time: "5m ago",
-  },
-  {
-    id: "3",
-    user: "Emily Davis",
-    test: "TypeScript Advanced Topics",
-    time: "12m ago",
-  },
-  {
-    id: "4",
-    user: "James Wilson",
-    test: "SQL Database Query Challenge",
-    time: "18m ago",
-  },
-  {
-    id: "5",
-    user: "Lisa Anderson",
-    test: "Frontend Developer Assessment 2024",
-    time: "25m ago",
-  },
-];
-
 const MOCK_ACTIVE_TESTS = [
   {
     id: "1",
     name: "JavaScript Fundamentals Assessment",
     participants: 24,
     timeRemaining: "2h 15m",
-    status: "active",
+    status: "active" as const,
   },
   {
     id: "2",
     name: "React Advanced Concepts",
     participants: 18,
     timeRemaining: "45m",
-    status: "active",
+    status: "active" as const,
   },
   {
     id: "3",
     name: "SQL Database Query Challenge",
     participants: 32,
     timeRemaining: "1h 30m",
-    status: "active",
+    status: "active" as const,
+  },
+];
+
+const MOCK_UPCOMING_TESTS = [
+  {
+    id: "1",
+    name: "System Design Interview",
+    scheduledDate: "2024-01-20",
+    scheduledTime: "10:00 AM",
+    daysUntil: 5,
+    registered: 0,
+  },
+  {
+    id: "2",
+    name: "Mobile Development Challenge",
+    scheduledDate: "2024-01-16",
+    scheduledTime: "2:00 PM",
+    daysUntil: 1,
+    registered: 12,
+  },
+  {
+    id: "3",
+    name: "Cloud Architecture Assessment",
+    scheduledDate: "2024-01-22",
+    scheduledTime: "9:00 AM",
+    daysUntil: 7,
+    registered: 24,
   },
 ];
 
@@ -276,12 +254,10 @@ const MOCK_RECENT_TESTS = [
 function RouteComponent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("date-desc");
-  const [topCategory, setTopCategory] = useState<
-    "score" | "completions" | "rate"
-  >("score");
   const [timeRange, setTimeRange] = useState("30");
   const [activeChart, setActiveChart] =
     useState<keyof typeof CHART_CONFIG>("avgScore");
+  const [testsView, setTestsView] = useState<"active" | "upcoming">("active");
 
   const chartTotals = React.useMemo(
     () => ({
@@ -441,272 +417,196 @@ function RouteComponent() {
         </Card>
       </div>
 
-      {/* Test Activity Chart */}
-      <Card className="py-0">
-        <CardHeader className="flex flex-col items-stretch border-b !p-0 sm:flex-row">
-          <div className="flex flex-1 flex-col justify-center gap-1 px-6 pt-4 pb-3 sm:!py-6">
-            <CardTitle>Performance Trends</CardTitle>
-            <CardDescription>
-              Average scores and attempt volume over time
-            </CardDescription>
-          </div>
-          <div className="flex">
-            {(["avgScore", "attempts"] as const).map((key) => {
-              const chart = key as keyof typeof CHART_CONFIG;
-              return (
-                <button
-                  key={chart}
-                  data-active={activeChart === chart}
-                  className="data-[active=true]:bg-muted/50 relative z-30 flex flex-1 flex-col justify-center gap-1 border-t px-6 py-4 text-left even:border-l sm:border-t-0 sm:border-l sm:px-8 sm:py-6"
-                  onClick={() => setActiveChart(chart)}
-                >
-                  <span className="text-muted-foreground text-xs">
-                    {CHART_CONFIG[chart].label}
-                  </span>
-                  <span className="text-lg leading-none font-bold sm:text-3xl">
-                    {key === "avgScore"
-                      ? `${chartTotals[key as keyof typeof chartTotals]}%`
-                      : chartTotals[key as keyof typeof chartTotals].toLocaleString()}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </CardHeader>
-        <CardContent className="px-2 sm:p-6">
-          <ChartContainer
-            config={CHART_CONFIG}
-            className="aspect-auto h-[250px] w-full"
-          >
-            <LineChart
-              accessibilityLayer
-              data={MOCK_CHART_DATA}
-              margin={{
-                left: 12,
-                right: 12,
-              }}
+      {/* Performance Chart & Recent Activity */}
+      <div className="grid gap-4 grid-cols-1 lg:grid-cols-[1fr_380px]">
+        {/* Test Activity Chart */}
+        <Card className="py-0">
+          <CardHeader className="flex flex-col items-stretch border-b !p-0 sm:flex-row">
+            <div className="flex flex-1 flex-col justify-center gap-1 px-6 pt-4 pb-3 sm:!py-6">
+              <CardTitle>Performance Trends</CardTitle>
+              <CardDescription>
+                Average scores and attempt volume over time
+              </CardDescription>
+            </div>
+            <div className="flex">
+              {(["avgScore", "attempts"] as const).map((key) => {
+                const chart = key as keyof typeof CHART_CONFIG;
+                return (
+                  <button
+                    key={chart}
+                    data-active={activeChart === chart}
+                    className="data-[active=true]:bg-muted/50 relative z-30 flex flex-1 flex-col justify-center gap-1 border-t px-6 py-4 text-left even:border-l sm:border-t-0 sm:border-l sm:px-8 sm:py-6"
+                    onClick={() => setActiveChart(chart)}
+                  >
+                    <span className="text-muted-foreground text-xs">
+                      {CHART_CONFIG[chart].label}
+                    </span>
+                    <span className="text-lg leading-none font-bold sm:text-3xl">
+                      {key === "avgScore"
+                        ? `${chartTotals[key as keyof typeof chartTotals]}%`
+                        : chartTotals[key as keyof typeof chartTotals].toLocaleString()}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </CardHeader>
+          <CardContent className="px-2 sm:p-6">
+            <ChartContainer
+              config={CHART_CONFIG}
+              className="aspect-auto h-[250px] w-full"
             >
-              <CartesianGrid vertical={false} />
-              <XAxis
-                dataKey="date"
-                tickLine={false}
-                axisLine={false}
-                tickMargin={8}
-                minTickGap={32}
-                tickFormatter={(value) => {
-                  const date = new Date(value);
-                  return date.toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                  });
+              <LineChart
+                accessibilityLayer
+                data={MOCK_CHART_DATA}
+                margin={{
+                  left: 12,
+                  right: 12,
                 }}
-              />
-              <ChartTooltip
-                content={
-                  <ChartTooltipContent
-                    className="w-[150px]"
-                    labelFormatter={(value) => {
-                      return new Date(value).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      });
-                    }}
-                  />
-                }
-              />
-              <Line
-                dataKey={activeChart}
-                type="monotone"
-                stroke={`var(--color-${activeChart})`}
-                strokeWidth={2}
-                dot={false}
-              />
-            </LineChart>
-          </ChartContainer>
-        </CardContent>
-      </Card>
+              >
+                <CartesianGrid vertical={false} />
+                <XAxis
+                  dataKey="date"
+                  tickLine={false}
+                  axisLine={false}
+                  tickMargin={8}
+                  minTickGap={32}
+                  tickFormatter={(value) => {
+                    const date = new Date(value);
+                    return date.toLocaleDateString("en-US", {
+                      month: "short",
+                      day: "numeric",
+                    });
+                  }}
+                />
+                <ChartTooltip
+                  content={
+                    <ChartTooltipContent
+                      className="w-[150px]"
+                      labelFormatter={(value) => {
+                        return new Date(value).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        });
+                      }}
+                    />
+                  }
+                />
+                <Line
+                  dataKey={activeChart}
+                  type="monotone"
+                  stroke={`var(--color-${activeChart})`}
+                  strokeWidth={2}
+                  dot={false}
+                />
+              </LineChart>
+            </ChartContainer>
+          </CardContent>
+        </Card>
 
-      {/* Top Performing Tests & Recent Activity */}
-      <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
-        {/* Top Performing Tests */}
-        <Card>
+        {/* Active & Upcoming Tests */}
+        <Card className="flex flex-col">
           <CardHeader>
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
-                <CardTitle className="text-base">Best Tests</CardTitle>
+                <CardTitle className="text-base">
+                  {testsView === "active" ? "Active Tests" : "Upcoming Tests"}
+                </CardTitle>
                 <p className="text-xs text-muted-foreground mt-1">
-                  {topCategory === "score"
-                    ? "Tests with highest average scores"
-                    : topCategory === "completions"
-                      ? "Tests with most participants"
-                      : "Tests with highest completion rate"}
+                  {testsView === "active"
+                    ? "Tests running right now"
+                    : "Scheduled tests"}
                 </p>
               </div>
-              <Select
-                value={topCategory}
-                onValueChange={(value) =>
-                  setTopCategory(value as "score" | "completions" | "rate")
-                }
-              >
-                <SelectTrigger className="w-[180px] h-9">
+              <Select value={testsView} onValueChange={(value) => setTestsView(value as "active" | "upcoming")}>
+                <SelectTrigger className="w-[140px] h-9">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="score">Best Average Score</SelectItem>
-                  <SelectItem value="completions">Most Participants</SelectItem>
-                  <SelectItem value="rate">Highest Completion</SelectItem>
+                  <SelectItem value="active">Active</SelectItem>
+                  <SelectItem value="upcoming">Upcoming</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </CardHeader>
-          <CardContent className="space-y-4">
-            {(topCategory === "score"
-              ? [...MOCK_TOP_PERFORMING_TESTS].sort(
-                  (a, b) => b.avgScore - a.avgScore
-                )
-              : topCategory === "completions"
-                ? [...MOCK_TOP_PERFORMING_TESTS].sort(
-                    (a, b) => b.participants - a.participants
-                  )
-                : [...MOCK_TOP_PERFORMING_TESTS].sort(
-                    (a, b) => b.completionRate - a.completionRate
-                  )
-            ).map((test, index) => (
-              <div key={test.id} className="flex items-center gap-3">
-                <div
-                  className={`flex size-8 items-center justify-center rounded-full font-semibold text-sm ${
-                    index === 0
-                      ? "bg-amber-500/10 text-amber-500"
-                      : index === 1
-                        ? "bg-gray-500/10 text-gray-500"
-                        : "bg-orange-500/10 text-orange-500"
-                  }`}
-                >
-                  {index + 1}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium text-sm truncate">
-                    {test.name}
-                  </div>
-                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                    <span>{test.participants} participants</span>
-                    <span>•</span>
-                    <span>{test.completionRate}% completed</span>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <div className="font-semibold text-sm">
-                    {topCategory === "score"
-                      ? `${test.avgScore}%`
-                      : topCategory === "completions"
-                        ? test.participants
-                        : `${test.completionRate}%`}
-                  </div>
-                  <div className="text-xs text-muted-foreground">
-                    {topCategory === "score"
-                      ? "Score"
-                      : topCategory === "completions"
-                        ? "People"
-                        : "Completed"}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+          <CardContent className="space-y-2 flex-1 overflow-y-auto max-h-[400px]">
+            {/* Active Tests */}
+            {testsView === "active" && MOCK_ACTIVE_TESTS.length > 0 && (
+              <>
+                {MOCK_ACTIVE_TESTS.map((test) => (
+                  <Item key={test.id} variant="muted" size="sm">
+                    <ItemMedia>
+                      <div className="flex size-8 items-center justify-center rounded-full bg-green-500/10">
+                        <div className="size-2 rounded-full bg-green-500 animate-pulse" />
+                      </div>
+                    </ItemMedia>
+                    <ItemContent>
+                      <ItemTitle>{test.name}</ItemTitle>
+                      <ItemDescription>
+                        {test.participants} active • {test.timeRemaining} left
+                      </ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                      <Button variant="ghost" size="sm">
+                        Monitor
+                      </Button>
+                    </ItemActions>
+                  </Item>
+                ))}
+              </>
+            )}
 
-        {/* Recent Activity */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Recent Activity</CardTitle>
-            <p className="text-xs text-muted-foreground mt-1">
-              Latest test activity
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-2.5">
-            {MOCK_RECENT_ACTIVITY.map((activity) => (
-              <div
-                key={activity.id}
-                className="flex items-center justify-between gap-3 text-sm"
-              >
-                <div className="flex items-center gap-2 min-w-0 flex-1">
-                  <span className="font-medium truncate">{activity.user}</span>
-                  <span className="text-muted-foreground">•</span>
-                  <span className="text-muted-foreground truncate">
-                    {activity.test}
-                  </span>
-                </div>
-                <span className="text-xs text-muted-foreground whitespace-nowrap">
-                  {activity.time}
-                </span>
+            {/* Empty State for Active */}
+            {testsView === "active" && MOCK_ACTIVE_TESTS.length === 0 && (
+              <div className="flex flex-col items-center justify-center py-8 text-center">
+                <PlayIcon className="size-8 text-muted-foreground mb-2" />
+                <p className="text-sm text-muted-foreground">
+                  No active tests right now
+                </p>
               </div>
-            ))}
+            )}
+
+            {/* Upcoming Tests */}
+            {testsView === "upcoming" && MOCK_UPCOMING_TESTS.length > 0 && (
+              <>
+                {MOCK_UPCOMING_TESTS.map((test) => (
+                  <Item key={test.id} variant="muted" size="sm">
+                    <ItemMedia>
+                      <div className="flex size-12 items-center justify-center rounded-lg bg-primary/10 text-primary font-semibold text-sm">
+                        {test.daysUntil}d
+                      </div>
+                    </ItemMedia>
+                    <ItemContent>
+                      <ItemTitle>{test.name}</ItemTitle>
+                      <ItemDescription>
+                        {new Date(test.scheduledDate).toLocaleDateString(
+                          "en-US",
+                          {
+                            month: "short",
+                            day: "numeric",
+                          }
+                        )}{" "}
+                        at {test.scheduledTime} • {test.registered} registered
+                      </ItemDescription>
+                    </ItemContent>
+                  </Item>
+                ))}
+              </>
+            )}
+
+            {/* Empty State for Upcoming */}
+            {testsView === "upcoming" && MOCK_UPCOMING_TESTS.length === 0 && (
+              <div className="flex flex-col items-center justify-center py-8 text-center">
+                <CalendarIcon className="size-8 text-muted-foreground mb-2" />
+                <p className="text-sm text-muted-foreground">
+                  No upcoming tests scheduled
+                </p>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
-
-      {/* Active Tests */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="text-base">Active Tests</CardTitle>
-              <p className="text-xs text-muted-foreground mt-1">
-                Tests currently in progress
-              </p>
-            </div>
-            <Badge variant="success" className="ml-auto">
-              {MOCK_ACTIVE_TESTS.length} Running
-            </Badge>
-          </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="pl-6">Test Name</TableHead>
-                <TableHead>Participants</TableHead>
-                <TableHead>Time Remaining</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right pr-6">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {MOCK_ACTIVE_TESTS.map((test) => (
-                <TableRow key={test.id}>
-                  <TableCell className="pl-6">
-                    <div className="font-medium">{test.name}</div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <UsersIcon className="size-4 text-muted-foreground" />
-                      <span className="font-medium">{test.participants}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-2">
-                      <ClockIcon className="size-4 text-muted-foreground" />
-                      <span className="text-sm">{test.timeRemaining}</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="success">
-                      <span className="inline-block size-1.5 rounded-full bg-green-500 mr-1.5 animate-pulse" />
-                      Live
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-right pr-6">
-                    <Button variant="ghost" size="sm">
-                      Monitor
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
 
       {/* Recent Tests */}
       <Card>

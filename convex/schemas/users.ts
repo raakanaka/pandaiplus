@@ -14,4 +14,5 @@ export const users = defineTable({
   bio: v.optional(v.string()),
   // Deprecated: kept for backward compatibility with existing data
   jobTitle: v.optional(v.string()),
+  isParticipantOnboarded: v.optional(v.boolean()),
 }).index("email", ["email"]);

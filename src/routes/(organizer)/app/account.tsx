@@ -5,7 +5,7 @@ import LayoutTransition from "@/components/layout/layout-transition";
 export const Route = createFileRoute("/(organizer)/app/account")({
   component: ()=> (
     <LayoutTransition>
-      <AccountSettingsPage />
+      <AccountSettingsPage role="organizer" />
     </LayoutTransition>
   ),
   head: () => ({

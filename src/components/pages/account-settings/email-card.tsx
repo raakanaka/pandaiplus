@@ -22,9 +22,6 @@ export const EmailCard = ({ user }: EmailCardProps) => {
           <EnvelopeIcon className="size-5 text-muted-foreground" />
           <div className="flex-1">
             <p className="text-sm font-medium">{user.email || "No email"}</p>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Managed by your Google account
-            </p>
           </div>
         </div>
       </CardContent>

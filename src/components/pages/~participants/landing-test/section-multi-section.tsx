@@ -4,6 +4,13 @@ import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
 import { useDateTimeFormat } from "./date-time-format";
 import { useCountdown } from "@/hooks/use-countdown";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from "@/components/ui/item";
 
 const SectionMultiSection = ({
   test,
@@ -59,23 +66,25 @@ const SectionMultiSection = ({
       {/* Sections */}
       <div className="flex flex-col gap-2 mb-4">
         {testSections?.map((section) => (
-          <div
-            key={section._id}
-            className="bg-background p-3 border border-dashed rounded-lg flex flex-row items-center justify-between"
-          >
-            <div className="flex flex-col">
-              <p className="text-sm font-medium">{section.order}. {section.title || `Section ${section.order}`}</p>
-              <p className="text-sm text-muted-foreground">
-                {section.duration ? `${section.duration} minutes` : "N/A"} • {section.numOfQuestions} questions
-              </p>
-            </div>
-            <div className="flex flex-row items-center gap-3 justify-end">
+          <Item variant={"outline"}>
+            <ItemContent>
+              <ItemTitle>
+                {section.order}. {section.title || `Section ${section.order}`}
+              </ItemTitle>
+              <ItemDescription>
+                {section.duration
+                  ? `${section.duration} minutes`
+                  : "No duration"}{" "}
+                • {section.numOfQuestions} questions
+              </ItemDescription>
+            </ItemContent>
+            <ItemActions>
               <p className="text-xs text-muted-foreground">Ends in 10m 10s</p>
               <Button variant="outline" size="sm">
                 Start
               </Button>
-            </div>
-          </div>
+            </ItemActions>
+          </Item>
         ))}
       </div>
       <div className="flex flex-row items-center gap-4">

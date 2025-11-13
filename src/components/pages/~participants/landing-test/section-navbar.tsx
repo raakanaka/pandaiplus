@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
+import Account from "../account";
 
 const SectionNavbar = () => {
   return (
-    <div className="flex flex-row justify-between items-center h-16 px-4">
+    <div className="flex flex-row justify-between items-center h-16 px-4 sticky top-0 bg-background z-10">
       <div />
       <div className="flex flex-row items-center gap-4 justify-end">
         <TimeAndDate />
-        <div className="size-10 rounded-full bg-muted" />
+        <Account />
       </div>
     </div>
   );

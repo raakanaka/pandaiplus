@@ -1,8 +1,20 @@
 import LayoutTransition from "@/components/layout/layout-transition";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
+import type { ChartConfig } from "@/components/ui/chart";
 import {
   Select,
   SelectContent,
@@ -19,6 +31,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { createFileRoute } from "@tanstack/react-router";
+import { Bar, BarChart, CartesianGrid, XAxis } from "recharts";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
@@ -28,7 +41,7 @@ import { TrophyIcon } from "@phosphor-icons/react/dist/csr/Trophy";
 import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { CaretUpIcon } from "@phosphor-icons/react/dist/csr/CaretUp";
 import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
-import { useState } from "react";
+import React, { useState } from "react";
 
 export const Route = createFileRoute("/(organizer)/app/")({
   component: () => (
@@ -51,6 +64,8 @@ export const Route = createFileRoute("/(organizer)/app/")({
 });
 
 // Mock data
+type TrendDirection = "up" | "down" | "neutral";
+
 const MOCK_STATS = {
   totalTests: 48,
   activeTests: 3,
@@ -59,12 +74,56 @@ const MOCK_STATS = {
   testsThisWeek: 12,
   avgScore: 78,
   trends: {
-    totalTests: { value: 12, direction: "up" as const },
-    activeTests: { value: 0, direction: "neutral" as const },
-    totalParticipants: { value: 8, direction: "up" as const },
-    avgScore: { value: 3, direction: "down" as const },
+    totalTests: { value: 12, direction: "up" as TrendDirection },
+    activeTests: { value: 0, direction: "neutral" as TrendDirection },
+    totalParticipants: { value: 8, direction: "up" as TrendDirection },
+    avgScore: { value: 3, direction: "down" as TrendDirection },
   },
 };
+
+const MOCK_CHART_DATA = [
+  { date: "2024-12-01", avgScore: 76, attempts: 8 },
+  { date: "2024-12-02", avgScore: 82, attempts: 12 },
+  { date: "2024-12-03", avgScore: 71, attempts: 6 },
+  { date: "2024-12-04", avgScore: 79, attempts: 10 },
+  { date: "2024-12-05", avgScore: 85, attempts: 15 },
+  { date: "2024-12-06", avgScore: 73, attempts: 9 },
+  { date: "2024-12-07", avgScore: 68, attempts: 7 },
+  { date: "2024-12-08", avgScore: 81, attempts: 11 },
+  { date: "2024-12-09", avgScore: 87, attempts: 13 },
+  { date: "2024-12-10", avgScore: 74, attempts: 8 },
+  { date: "2024-12-11", avgScore: 83, attempts: 14 },
+  { date: "2024-12-12", avgScore: 77, attempts: 9 },
+  { date: "2024-12-13", avgScore: 80, attempts: 12 },
+  { date: "2024-12-14", avgScore: 72, attempts: 10 },
+  { date: "2024-12-15", avgScore: 84, attempts: 11 },
+  { date: "2024-12-16", avgScore: 88, attempts: 16 },
+  { date: "2024-12-17", avgScore: 78, attempts: 13 },
+  { date: "2024-12-18", avgScore: 69, attempts: 7 },
+  { date: "2024-12-19", avgScore: 86, attempts: 14 },
+  { date: "2024-12-20", avgScore: 75, attempts: 9 },
+  { date: "2024-12-21", avgScore: 81, attempts: 12 },
+  { date: "2024-12-22", avgScore: 89, attempts: 15 },
+  { date: "2024-12-23", avgScore: 70, attempts: 8 },
+  { date: "2024-12-24", avgScore: 66, attempts: 6 },
+  { date: "2024-12-25", avgScore: 62, attempts: 4 },
+  { date: "2024-12-26", avgScore: 77, attempts: 10 },
+  { date: "2024-12-27", avgScore: 85, attempts: 13 },
+  { date: "2024-12-28", avgScore: 79, attempts: 11 },
+  { date: "2024-12-29", avgScore: 83, attempts: 14 },
+  { date: "2024-12-30", avgScore: 80, attempts: 12 },
+];
+
+const CHART_CONFIG = {
+  avgScore: {
+    label: "Avg Score",
+    color: "var(--chart-1)",
+  },
+  attempts: {
+    label: "Attempts",
+    color: "var(--chart-2)",
+  },
+} satisfies ChartConfig;
 
 const MOCK_TOP_PERFORMING_TESTS = [
   {
@@ -221,6 +280,19 @@ function RouteComponent() {
     "score" | "completions" | "rate"
   >("score");
   const [timeRange, setTimeRange] = useState("30");
+  const [activeChart, setActiveChart] =
+    useState<keyof typeof CHART_CONFIG>("avgScore");
+
+  const chartTotals = React.useMemo(
+    () => ({
+      avgScore: Math.round(
+        MOCK_CHART_DATA.reduce((acc, curr) => acc + curr.avgScore, 0) /
+          MOCK_CHART_DATA.length
+      ),
+      attempts: MOCK_CHART_DATA.reduce((acc, curr) => acc + curr.attempts, 0),
+    }),
+    []
+  );
 
   return (
     <div className="space-y-6 pb-12">
@@ -368,6 +440,86 @@ function RouteComponent() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Test Activity Chart */}
+      <Card className="py-0">
+        <CardHeader className="flex flex-col items-stretch border-b !p-0 sm:flex-row">
+          <div className="flex flex-1 flex-col justify-center gap-1 px-6 pt-4 pb-3 sm:!py-6">
+            <CardTitle>Performance Trends</CardTitle>
+            <CardDescription>
+              Average scores and attempt volume over time
+            </CardDescription>
+          </div>
+          <div className="flex">
+            {(["avgScore", "attempts"] as const).map((key) => {
+              const chart = key as keyof typeof CHART_CONFIG;
+              return (
+                <button
+                  key={chart}
+                  data-active={activeChart === chart}
+                  className="data-[active=true]:bg-muted/50 relative z-30 flex flex-1 flex-col justify-center gap-1 border-t px-6 py-4 text-left even:border-l sm:border-t-0 sm:border-l sm:px-8 sm:py-6"
+                  onClick={() => setActiveChart(chart)}
+                >
+                  <span className="text-muted-foreground text-xs">
+                    {CHART_CONFIG[chart].label}
+                  </span>
+                  <span className="text-lg leading-none font-bold sm:text-3xl">
+                    {key === "avgScore"
+                      ? `${chartTotals[key as keyof typeof chartTotals]}%`
+                      : chartTotals[key as keyof typeof chartTotals].toLocaleString()}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </CardHeader>
+        <CardContent className="px-2 sm:p-6">
+          <ChartContainer
+            config={CHART_CONFIG}
+            className="aspect-auto h-[250px] w-full"
+          >
+            <BarChart
+              accessibilityLayer
+              data={MOCK_CHART_DATA}
+              margin={{
+                left: 12,
+                right: 12,
+              }}
+            >
+              <CartesianGrid vertical={false} />
+              <XAxis
+                dataKey="date"
+                tickLine={false}
+                axisLine={false}
+                tickMargin={8}
+                minTickGap={32}
+                tickFormatter={(value) => {
+                  const date = new Date(value);
+                  return date.toLocaleDateString("en-US", {
+                    month: "short",
+                    day: "numeric",
+                  });
+                }}
+              />
+              <ChartTooltip
+                content={
+                  <ChartTooltipContent
+                    className="w-[150px]"
+                    labelFormatter={(value) => {
+                      return new Date(value).toLocaleDateString("en-US", {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      });
+                    }}
+                  />
+                }
+              />
+              <Bar dataKey={activeChart} fill={`var(--color-${activeChart})`} />
+            </BarChart>
+          </ChartContainer>
+        </CardContent>
+      </Card>
 
       {/* Top Performing Tests & Recent Activity */}
       <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">

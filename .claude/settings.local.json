@@ -44,7 +44,8 @@
       "Bash(do echo \"=== $file ===\")",
       "mcp__convex__status",
       "WebFetch(domain:raw.githubusercontent.com)",
-      "WebFetch(domain:phosphoricons.com)"
+      "WebFetch(domain:phosphoricons.com)",
+      "Bash(bun typecheck:*)"
     ],
     "deny": [],
     "ask": [],

@@ -12,7 +12,11 @@ export const getById = query({
       .withIndex("by_id", (q) => q.eq("_id", args.id as Id<"test">))
       .first();
 
-      return {
+    if (!test) {
+      return null;
+    }
+
+    return {
       ...test,
       password: undefined,
     };

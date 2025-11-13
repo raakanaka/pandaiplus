@@ -38,8 +38,8 @@ const LandingTest = ({testId}: {testId: Id<"test">}) => {
   return (
     <div>
       <SectionNavbar />
-      {testSections.length === 1 ? <SectionSingleSection testId={testId} /> : null}
-      {testSections.length > 1 ? <SectionMultiSection testId={testId} /> : null}
+      {testSections.length === 1 ? <SectionSingleSection test={test} /> : null}
+      {testSections.length > 1 ? <SectionMultiSection test={test} /> : null}
     </div>
   );
 };

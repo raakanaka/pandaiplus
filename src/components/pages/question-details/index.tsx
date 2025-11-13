@@ -35,7 +35,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { DataModel, Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
@@ -348,26 +348,23 @@ const EditQuestion = () => {
   };
 
   return (
-    <LayoutTransition className="max-w-screen-md mx-auto">
+    <LayoutTransition className="max-w-screen-lg mx-auto">
       {/* Finished test warning */}
       {isTestFinished && (
-        <Alert className="mb-4 border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+        <Alert className="mb-4">
           <WarningCircleIcon className="h-4 w-4" />
-          <AlertDescription>
+          <AlertTitle>
             This test has ended. Any changes to question options or correct
             answers will trigger a regrade confirmation to ensure fairness.
-          </AlertDescription>
+          </AlertTitle>
         </Alert>
       )}
 
-      <div className="flex flex-row w-full justify-between items-end">
-        <div className="flex flex-col items-start gap-4">
-          <Button variant={"ghost"} size={"sm"} onClick={onBack}>
-            <ArrowLeftIcon />
-            Back
-          </Button>
-          <h1 className="">Edit Question #{question?.order}</h1>
-        </div>
+      <div className="flex flex-row w-full justify-between items-center">
+        <Button variant={"ghost"} size={"sm"} onClick={onBack}>
+          <ArrowLeftIcon />
+          Back
+        </Button>
         <div className="flex flex-row gap-3">
           <Button
             disabled={!isDirty}

@@ -1,13 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
-import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { InfoIcon } from "@phosphor-icons/react/dist/csr/Info";
 import { QuestionIcon } from "@phosphor-icons/react/dist/csr/Question";
 import { useEffect } from "react";
 import { toast } from "sonner";
@@ -151,11 +151,11 @@ export default function QuestionsPage() {
     <div>
       {/* Finished test warning */}
       {isTestFinished && (
-        <Alert className="mb-4 border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-          <WarningCircleIcon className="h-4 w-4" />
-          <AlertDescription>
+        <Alert className="mb-4">
+          <InfoIcon />
+          <AlertTitle>
             This test has ended. Questions cannot be added or removed to preserve the integrity of submitted results.
-          </AlertDescription>
+          </AlertTitle>
         </Alert>
       )}
 

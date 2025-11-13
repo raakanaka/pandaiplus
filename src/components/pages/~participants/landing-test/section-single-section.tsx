@@ -1,60 +1,18 @@
 import { Button } from "@/components/ui/button";
 import { useCountdown } from "@/hooks/use-countdown";
 import { api } from "@convex/_generated/api";
-import type { Id } from "@convex/_generated/dataModel";
+import type { DataModel, Id } from "@convex/_generated/dataModel";
 import { LockSimpleIcon } from "@phosphor-icons/react/dist/csr/LockSimple";
 import { useQuery } from "convex-helpers/react/cache";
-import { useMemo } from "react";
+import { useDateTimeFormat } from "./date-time-format";
 
-const SectionSingleSection = ({ testId }: { testId: Id<"test"> }) => {
-  const test = useQuery(api.participant.test.getById, {
-    id: testId as Id<"test">,
-  });
-
+const SectionSingleSection = ({ test }: { test: DataModel["test"]["document"] }) => {
   const testSections = useQuery(api.participant.testSection.getByTestId, {
-    testId: testId as Id<"test">,
+    testId: test._id as Id<"test">,
   });
 
-  if (test === undefined) {
-    return null;
-  }
-
-  const dateTimeFormatted = useMemo(() => {
-    if (!test.scheduledStartAt || !test.scheduledEndAt) return "";
-
-    const startDate = new Date(test.scheduledStartAt);
-    const endDate = new Date(test.scheduledEndAt);
-
-    const startDay = startDate.toLocaleDateString("en-US", {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-    });
-    const endDay = endDate.toLocaleDateString("en-US", {
-      weekday: "long",
-      month: "long",
-      day: "numeric",
-    });
-
-    const startTime = startDate.toLocaleTimeString("en-US", {
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    });
-    const endTime = endDate.toLocaleTimeString("en-US", {
-      hour: "numeric",
-      minute: "2-digit",
-      hour12: true,
-    });
-
-    // Check if same day
-    if (startDate.toDateString() === endDate.toDateString()) {
-      return `${startDay} • ${startTime} - ${endTime}`;
-    } else {
-      return `${startDay} • ${startTime} - ${endDay} • ${endTime}`;
-    }
-  }, [test.scheduledStartAt, test.scheduledEndAt]);
-
+  const dateTimeFormatted = useDateTimeFormat(test.scheduledStartAt, test.scheduledEndAt);
+ 
   const { timeLeft: startIn, isExpired: isStarted } = useCountdown(
     test.scheduledStartAt
   );
@@ -68,8 +26,6 @@ const SectionSingleSection = ({ testId }: { testId: Id<"test"> }) => {
         {test.title || "Untitled Test"}
       </h1>
       <div className="flex flex-row gap-x-4 flex-wrap items-center mt-2 mb-4">
-        {/* Show total questions only if single section */}
-        {/* Date and Time for same day test */}
         <p className="text-sm text-muted-foreground">{dateTimeFormatted}</p>
 
         <p className="text-sm text-muted-foreground">
@@ -91,12 +47,12 @@ const SectionSingleSection = ({ testId }: { testId: Id<"test"> }) => {
       </div>
 
       <Button variant={isStarted ? "default" : "outline"} className="w-max">
-        {isStarted ? "Start Test" : <> <LockSimpleIcon /> {"Start in: " + startIn}</>}
+        {isStarted ? "Start Test" : <> <LockSimpleIcon /> {"Starts in: " + startIn}</>}
       </Button>
 
       {isStarted && !isFinished && (
         <p className="text-sm text-muted-foreground mt-2">
-          End in: {endIn}
+          Ends in: {endIn}
         </p>
       )}
     </section>

@@ -2,7 +2,7 @@
 
 ## UI Improvements
 
-- **Test Not Started Page**: Improve UI to show test preview and countdown timer (ongoing)
+- **Participant**: Redesign participant side
 - **Dashboard**: Redesign The Stats on Dashboard's Pages, Add Charts, Improve UI & UX
 - **Analytics - Question Difficulty**: Add prose/rich text formatting to "Hardest Questions" and "Easiest Questions" sections
 

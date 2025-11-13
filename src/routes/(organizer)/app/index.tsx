@@ -28,9 +28,6 @@ import { TrophyIcon } from "@phosphor-icons/react/dist/csr/Trophy";
 import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { CaretUpIcon } from "@phosphor-icons/react/dist/csr/CaretUp";
 import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
-import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
-import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
-import { BellIcon } from "@phosphor-icons/react/dist/csr/Bell";
 import { useState } from "react";
 
 export const Route = createFileRoute("/(organizer)/app/")({
@@ -68,57 +65,6 @@ const MOCK_STATS = {
     avgScore: { value: 3, direction: "down" as const },
   },
 };
-
-const MOCK_ALERTS = [
-  {
-    id: "1",
-    type: "warning" as const,
-    title: "Low completion rate",
-    description: "Backend API Development has only 45% completion",
-    action: "Review Test",
-  },
-  {
-    id: "2",
-    type: "info" as const,
-    title: "Test ending soon",
-    description: "JavaScript Fundamentals Assessment ends in 45 minutes",
-    action: "Monitor",
-  },
-  {
-    id: "3",
-    type: "warning" as const,
-    title: "No participants yet",
-    description: "System Design Interview scheduled for tomorrow has 0 signups",
-    action: "Check Access",
-  },
-];
-
-const MOCK_UPCOMING_TESTS = [
-  {
-    id: "1",
-    name: "System Design Interview",
-    date: "2024-01-20",
-    time: "10:00 AM",
-    daysUntil: 5,
-    participants: 0,
-  },
-  {
-    id: "2",
-    name: "Mobile Development Challenge",
-    date: "2024-01-16",
-    time: "2:00 PM",
-    daysUntil: 1,
-    participants: 12,
-  },
-  {
-    id: "3",
-    name: "Cloud Architecture Assessment",
-    date: "2024-01-22",
-    time: "9:00 AM",
-    daysUntil: 7,
-    participants: 24,
-  },
-];
 
 const MOCK_TOP_PERFORMING_TESTS = [
   {
@@ -419,93 +365,6 @@ function RouteComponent() {
                 </p>
               )}
             </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Alerts & Upcoming Tests */}
-      <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
-        {/* Alerts */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-base">Important Alerts</CardTitle>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Items that need your attention
-                </p>
-              </div>
-              <BellIcon className="size-4 text-muted-foreground" />
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {MOCK_ALERTS.map((alert) => (
-              <div
-                key={alert.id}
-                className={`flex items-start gap-3 p-3 rounded-lg border ${
-                  alert.type === "warning"
-                    ? "bg-amber-500/5 border-amber-500/20"
-                    : "bg-blue-500/5 border-blue-500/20"
-                }`}
-              >
-                <WarningIcon
-                  className={`size-5 mt-0.5 ${
-                    alert.type === "warning"
-                      ? "text-amber-500"
-                      : "text-blue-500"
-                  }`}
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium text-sm">{alert.title}</div>
-                  <div className="text-xs text-muted-foreground mt-0.5">
-                    {alert.description}
-                  </div>
-                </div>
-                <Button variant="ghost" size="sm" className="shrink-0">
-                  {alert.action}
-                </Button>
-              </div>
-            ))}
-          </CardContent>
-        </Card>
-
-        {/* Upcoming Tests */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-base">Upcoming Tests</CardTitle>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Scheduled in the next 7 days
-                </p>
-              </div>
-              <CalendarIcon className="size-4 text-muted-foreground" />
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {MOCK_UPCOMING_TESTS.map((test) => (
-              <div
-                key={test.id}
-                className="flex items-center gap-3 p-3 rounded-lg border bg-secondary/50"
-              >
-                <div className="flex size-12 items-center justify-center rounded-lg bg-primary/10 text-primary font-semibold">
-                  {test.daysUntil}d
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium text-sm truncate">{test.name}</div>
-                  <div className="text-xs text-muted-foreground">
-                    {new Date(test.date).toLocaleDateString("en-US", {
-                      month: "short",
-                      day: "numeric",
-                    })}{" "}
-                    at {test.time} • {test.participants} registered
-                  </div>
-                </div>
-                <Button variant="ghost" size="sm">
-                  View
-                </Button>
-              </div>
-            ))}
           </CardContent>
         </Card>
       </div>

@@ -175,7 +175,7 @@ const TableTest = ({ data }: { data: TestWithStats }) => {
       onClick={handleRowClick}
     >
       {/* Title with status indicator */}
-      <TableCell className="font-medium py-4 pl-4">
+      <TableCell className="font-medium py-4 pl-6">
         <div className="flex items-center gap-2.5">
           <span className="truncate">{data.title || "Untitled Test"}</span>
         </div>
@@ -260,7 +260,7 @@ const TableTest = ({ data }: { data: TestWithStats }) => {
       </TableCell>
 
       {/* Actions */}
-      <TableCell className="text-right py-4 pr-4">
+      <TableCell className="text-right py-4 pr-6">
         <div className="flex items-center justify-end">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>

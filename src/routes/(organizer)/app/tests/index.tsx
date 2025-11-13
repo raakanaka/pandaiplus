@@ -159,7 +159,7 @@ function RouteComponent() {
           <TableHeader>
             <TableRow className="hover:bg-secondary bg-secondary">
               <TableHead
-                className="font-medium pl-4 py-4"
+                className="font-medium pl-6"
                 style={{ width: "300px" }}
               >
                 Title
@@ -186,7 +186,7 @@ function RouteComponent() {
                 Duration
               </TableHead>
               <TableHead
-                className="text-right font-medium pr-4"
+                className="text-right font-medium pr-6"
                 style={{ width: "100px" }}
               >
                 Actions
@@ -198,7 +198,7 @@ function RouteComponent() {
             {isLoading &&
               Array.from({ length: 5 }).map((_, i) => (
                 <TableRow key={i}>
-                  <TableCell className="py-4 pl-4">
+                  <TableCell className="py-4 pl-6">
                     <Skeleton className="h-5 w-full" />
                   </TableCell>
                   <TableCell className="py-4">
@@ -216,7 +216,7 @@ function RouteComponent() {
                   <TableCell className="text-center py-4">
                     <Skeleton className="h-5 w-12 mx-auto" />
                   </TableCell>
-                  <TableCell className="text-right py-4 pr-4">
+                  <TableCell className="text-right py-4 pr-6">
                     <Skeleton className="h-5 w-8 ml-auto" />
                   </TableCell>
                 </TableRow>

@@ -155,6 +155,20 @@ const MOCK_ACTIVE_TESTS = [
     timeRemaining: "1h 30m",
     status: "active" as const,
   },
+  {
+    id: "4",
+    name: "TypeScript Advanced Topics",
+    participants: 15,
+    timeRemaining: "3h 20m",
+    status: "active" as const,
+  },
+  {
+    id: "5",
+    name: "Python Programming Basics",
+    participants: 28,
+    timeRemaining: "55m",
+    status: "active" as const,
+  },
 ];
 
 const MOCK_UPCOMING_TESTS = [
@@ -181,6 +195,22 @@ const MOCK_UPCOMING_TESTS = [
     scheduledTime: "9:00 AM",
     daysUntil: 7,
     registered: 24,
+  },
+  {
+    id: "4",
+    name: "Backend API Development",
+    scheduledDate: "2024-01-18",
+    scheduledTime: "3:00 PM",
+    daysUntil: 3,
+    registered: 8,
+  },
+  {
+    id: "5",
+    name: "Data Structures & Algorithms",
+    scheduledDate: "2024-01-25",
+    scheduledTime: "11:00 AM",
+    daysUntil: 10,
+    registered: 18,
   },
 ];
 
@@ -420,8 +450,8 @@ function RouteComponent() {
       {/* Performance Chart & Recent Activity */}
       <div className="grid gap-4 grid-cols-1 lg:grid-cols-[1fr_380px]">
         {/* Test Activity Chart */}
-        <Card className="py-0">
-          <CardHeader className="flex flex-col items-stretch border-b !p-0 sm:flex-row">
+        <Card className="py-0 h-[440px] flex flex-col">
+          <CardHeader className="flex flex-col items-stretch border-b !p-0 sm:flex-row shrink-0">
             <div className="flex flex-1 flex-col justify-center gap-1 px-6 pt-4 pb-3 sm:!py-6">
               <CardTitle>Performance Trends</CardTitle>
               <CardDescription>
@@ -451,10 +481,10 @@ function RouteComponent() {
               })}
             </div>
           </CardHeader>
-          <CardContent className="px-2 sm:p-6">
+          <CardContent className="px-2 sm:p-6 flex-1 overflow-hidden">
             <ChartContainer
               config={CHART_CONFIG}
-              className="aspect-auto h-[250px] w-full"
+              className="w-full h-full"
             >
               <LineChart
                 accessibilityLayer
@@ -506,8 +536,8 @@ function RouteComponent() {
         </Card>
 
         {/* Active & Upcoming Tests */}
-        <Card className="flex flex-col">
-          <CardHeader>
+        <Card className="h-[440px] flex flex-col">
+          <CardHeader className="shrink-0">
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <CardTitle className="text-base">
@@ -530,7 +560,7 @@ function RouteComponent() {
               </Select>
             </div>
           </CardHeader>
-          <CardContent className="space-y-2 flex-1 overflow-y-auto max-h-[400px]">
+          <CardContent className="space-y-2 flex-1 overflow-y-auto">
             {/* Active Tests */}
             {testsView === "active" && MOCK_ACTIVE_TESTS.length > 0 && (
               <>
@@ -542,7 +572,7 @@ function RouteComponent() {
                       </div>
                     </ItemMedia>
                     <ItemContent>
-                      <ItemTitle>{test.name}</ItemTitle>
+                      <ItemTitle className="line-clamp-1">{test.name}</ItemTitle>
                       <ItemDescription>
                         {test.participants} active • {test.timeRemaining} left
                       </ItemDescription>
@@ -578,7 +608,7 @@ function RouteComponent() {
                       </div>
                     </ItemMedia>
                     <ItemContent>
-                      <ItemTitle>{test.name}</ItemTitle>
+                      <ItemTitle className="line-clamp-1">{test.name}</ItemTitle>
                       <ItemDescription>
                         {new Date(test.scheduledDate).toLocaleDateString(
                           "en-US",

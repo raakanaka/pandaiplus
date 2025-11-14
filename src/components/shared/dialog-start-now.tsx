@@ -11,7 +11,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
@@ -19,7 +18,11 @@ import { useQuery } from "convex-helpers/react/cache";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { PlayCircleIcon } from "@phosphor-icons/react/dist/csr/PlayCircle";
 import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
-import {Calendar as CalendarIcon} from "@phosphor-icons/react/dist/csr/Calendar";
+import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
+import { TimerIcon } from "@phosphor-icons/react/dist/csr/Timer";
+import { InfinityIcon } from "@phosphor-icons/react/dist/csr/Infinity";
+import { PencilSimpleIcon } from "@phosphor-icons/react/dist/csr/PencilSimple";
+import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -50,34 +53,82 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
   });
 
   // Calculate values
-  const totalSectionDuration = sections?.reduce((sum, s) => sum + (s.duration || 0), 0) || 0;
+  const totalSectionDuration =
+    sections?.reduce((sum, s) => sum + (s.duration || 0), 0) || 0;
   const useSectionDurations = test?.useSectionDurations || false;
 
-  // Set default duration type based on mode
-  const defaultDurationType = useSectionDurations ? "manual" : "60";
-  const [durationType, setDurationType] = useState<string>(defaultDurationType);
+  // Default to 60 minutes for safety, but manual stop is also available
+  const [durationType, setDurationType] = useState<string>("60");
 
   // Duration options in minutes
   const durationOptions = [
-    { value: "10", label: "10 minutes", minutes: 10 },
-    { value: "30", label: "30 minutes", minutes: 30 },
-    { value: "60", label: "60 minutes", minutes: 60 },
-    { value: "90", label: "90 minutes", minutes: 90 },
-    { value: "120", label: "2 hours", minutes: 120 },
-    { value: "custom", label: "Custom duration", minutes: 0 },
-    { value: "manual", label: "Manual stop (no end time)", minutes: 0 },
+    {
+      value: "10",
+      label: "10 min",
+      minutes: 10,
+      icon: TimerIcon,
+      isSpecial: false,
+    },
+    {
+      value: "30",
+      label: "30 min",
+      minutes: 30,
+      icon: TimerIcon,
+      isSpecial: false,
+    },
+    {
+      value: "60",
+      label: "1 hour",
+      minutes: 60,
+      icon: TimerIcon,
+      isSpecial: false,
+    },
+    {
+      value: "90",
+      label: "1.5 hours",
+      minutes: 90,
+      icon: TimerIcon,
+      isSpecial: false,
+    },
+    {
+      value: "120",
+      label: "2 hours",
+      minutes: 120,
+      icon: TimerIcon,
+      isSpecial: false,
+    },
+    {
+      value: "240",
+      label: "4 hours",
+      minutes: 240,
+      icon: TimerIcon,
+      isSpecial: false,
+    },
+    {
+      value: "custom",
+      label: "Custom duration",
+      minutes: 0,
+      icon: PencilSimpleIcon,
+      isSpecial: true,
+    },
+    {
+      value: "manual",
+      label: "Manual stop",
+      minutes: 0,
+      icon: InfinityIcon,
+      isSpecial: true,
+    },
   ];
 
-  // Filter options based on mode and section duration
+  // Filter options based on section duration constraints
   const filteredOptions = durationOptions.filter((opt) => {
-    // For schedule-based mode, manual stop is not allowed
-    if (!useSectionDurations && opt.value === "manual") {
-      return false;
-    }
-
-    // For section-based mode with durations set, filter by minimum duration
-    if (useSectionDurations && totalSectionDuration > 0) {
-      return opt.value === "manual" || opt.value === "custom" || opt.minutes >= totalSectionDuration;
+    // If sections have durations set, filter out options that are too short
+    if (totalSectionDuration > 0) {
+      return (
+        opt.value === "manual" ||
+        opt.value === "custom" ||
+        opt.minutes >= totalSectionDuration
+      );
     }
 
     return true;
@@ -90,13 +141,6 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
       const now = Date.now();
       let scheduledEndAt: number | undefined = undefined;
 
-      // For schedule-based mode, manual stop is not allowed
-      if (!useSectionDurations && durationType === "manual") {
-        toast.error("Schedule-based tests require an end time. Please select a duration.");
-        setIsPublishing(false);
-        return;
-      }
-
       if (durationType === "custom") {
         const customMinutes = parseInt(customDuration);
         if (isNaN(customMinutes) || customMinutes <= 0) {
@@ -106,7 +150,11 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
         }
 
         // Validate against section duration if needed
-        if (useSectionDurations && totalSectionDuration > 0 && customMinutes < totalSectionDuration) {
+        if (
+          useSectionDurations &&
+          totalSectionDuration > 0 &&
+          customMinutes < totalSectionDuration
+        ) {
           toast.error(
             `Duration must be at least ${totalSectionDuration} minutes to accommodate all section durations`
           );
@@ -153,14 +201,15 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-md">
+      <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <PlayCircleIcon className="h-5 w-5" />
             Start Test Now
           </DialogTitle>
           <DialogDescription>
-            Choose when the test should automatically end, or select manual stop to end it yourself.
+            Choose when the test should automatically end, or select manual stop
+            to end it yourself.
           </DialogDescription>
         </DialogHeader>
 
@@ -170,46 +219,123 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
             <Alert>
               <WarningCircleIcon className="h-4 w-4" />
               <AlertDescription className="text-sm">
-                Total section duration: <strong>{totalSectionDuration} minutes</strong>.
-                Choose a duration equal to or greater than this.
+                Total section duration:{" "}
+                <strong>{totalSectionDuration} minutes</strong>. Choose a
+                duration equal to or greater than this.
               </AlertDescription>
             </Alert>
           )}
 
           <div className="space-y-3">
-            <Label>Test Duration</Label>
-            <RadioGroup value={durationType} onValueChange={setDurationType}>
-              {filteredOptions.map((option) => (
-                <div key={option.value} className="flex items-center space-x-2">
-                  <RadioGroupItem value={option.value} id={`duration-${option.value}`} />
-                  <Label
-                    htmlFor={`duration-${option.value}`}
-                    className="font-normal cursor-pointer flex-1"
-                  >
-                    {option.label}
-                    {useSectionDurations && totalSectionDuration > 0 && option.minutes > 0 && option.minutes < totalSectionDuration && (
-                      <span className="text-xs text-muted-foreground ml-2">
-                        (too short)
-                      </span>
+            <Label className="text-sm font-medium">Test Duration</Label>
+            <div className="grid grid-cols-3 gap-2">
+              {filteredOptions.map((option) => {
+                const Icon = option.icon;
+                const isSelected = durationType === option.value;
+                const isTooShort =
+                  useSectionDurations &&
+                  totalSectionDuration > 0 &&
+                  option.minutes > 0 &&
+                  option.minutes < totalSectionDuration;
+                const isSpecial = option.isSpecial;
+
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => setDurationType(option.value)}
+                    disabled={isTooShort}
+                    className={cn(
+                      "relative flex items-center rounded-md border-2 text-left transition-all",
+                      "hover:bg-accent/50",
+                      isSelected
+                        ? "border-primary bg-primary/5"
+                        : "border-border bg-card",
+                      isTooShort && "opacity-50 cursor-not-allowed",
+                      // Special options (custom, manual) span full width and have more padding
+                      isSpecial ? "col-span-3 gap-2.5 p-2.5" : "gap-2 p-2"
                     )}
-                  </Label>
-                </div>
-              ))}
-            </RadioGroup>
+                  >
+                    {/* Radio indicator */}
+                    <div
+                      className={cn(
+                        "flex shrink-0 items-center justify-center rounded-full border-2",
+                        isSelected
+                          ? "border-primary"
+                          : "border-muted-foreground/50",
+                        isSpecial ? "h-4 w-4" : "h-3.5 w-3.5"
+                      )}
+                    >
+                      {isSelected && (
+                        <div
+                          className={cn(
+                            "rounded-full bg-primary",
+                            isSpecial ? "h-2 w-2" : "h-1.5 w-1.5"
+                          )}
+                        />
+                      )}
+                    </div>
+
+                    {/* Icon - only show for special options */}
+                    {isSpecial && (
+                      <div
+                        className={cn(
+                          "flex h-7 w-7 shrink-0 items-center justify-center rounded-md",
+                          isSelected
+                            ? "bg-primary/10 text-primary"
+                            : "bg-muted/50 text-muted-foreground"
+                        )}
+                      >
+                        <Icon
+                          className="h-3.5 w-3.5"
+                          weight={isSelected ? "fill" : "regular"}
+                        />
+                      </div>
+                    )}
+
+                    {/* Label and description */}
+                    <div className="flex-1 min-w-0">
+                      <p
+                        className={cn(
+                          "font-medium leading-tight",
+                          isSpecial ? "text-sm" : "text-[13px]",
+                          isSelected && "text-primary"
+                        )}
+                      >
+                        {option.label}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
 
             {/* Custom duration input */}
             {durationType === "custom" && (
-              <div className="ml-6 space-y-2">
-                <Label htmlFor="custom-duration" className="text-sm text-muted-foreground">
-                  Duration in minutes
+              <div className="space-y-2">
+                <Label
+                  htmlFor="custom-duration"
+                  className="text-sm font-medium"
+                >
+                  Enter duration in minutes
                 </Label>
                 <Input
                   id="custom-duration"
                   type="number"
-                  placeholder={useSectionDurations && totalSectionDuration > 0 ? `Min: ${totalSectionDuration}` : "e.g., 45"}
+                  placeholder={
+                    useSectionDurations && totalSectionDuration > 0
+                      ? `Minimum ${totalSectionDuration} minutes`
+                      : "e.g., 45"
+                  }
                   value={customDuration}
                   onChange={(e) => setCustomDuration(e.target.value)}
-                  min={useSectionDurations && totalSectionDuration > 0 ? totalSectionDuration : 1}
+                  min={
+                    useSectionDurations && totalSectionDuration > 0
+                      ? totalSectionDuration
+                      : 1
+                  }
+                  className="max-w-sm"
+                  autoFocus
                 />
               </div>
             )}
@@ -225,7 +351,9 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
                 <CalendarIcon className="h-4 w-4 text-muted-foreground mt-0.5" />
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">Starts</p>
-                  <p className="text-sm font-medium">Now ({format(new Date(), "MMM d, yyyy 'at' h:mm a")})</p>
+                  <p className="text-sm font-medium">
+                    Now ({format(new Date(), "MMM d, yyyy 'at' h:mm a")})
+                  </p>
                 </div>
               </div>
 
@@ -234,22 +362,24 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
                 <ClockIcon className="h-4 w-4 text-muted-foreground mt-0.5" />
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">Ends</p>
-                  {durationType === "manual" ? (
-                    <p className="text-sm font-medium">Manual stop (no automatic end)</p>
-                  ) : (
+                  {(
                     <>
                       {(() => {
-                        const durationMinutes = durationType === "custom"
-                          ? parseInt(customDuration) || 0
-                          : parseInt(durationType);
-                        const endTime = new Date(Date.now() + durationMinutes * 60 * 1000);
+                        const durationMinutes =
+                          durationType === "custom"
+                            ? parseInt(customDuration) || 0
+                            : parseInt(durationType);
+                        const endTime = new Date(
+                          Date.now() + durationMinutes * 60 * 1000
+                        );
                         return (
                           <>
                             <p className="text-sm font-medium">
                               {format(endTime, "MMM d, yyyy 'at' h:mm a")}
                             </p>
                             <p className="text-xs text-muted-foreground mt-0.5">
-                              Duration: {durationMinutes} minute{durationMinutes !== 1 ? "s" : ""}
+                              Duration: {durationMinutes} minute
+                              {durationMinutes !== 1 ? "s" : ""}
                             </p>
                           </>
                         );
@@ -270,7 +400,9 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
           </DialogClose>
           <Button
             onClick={handlePublish}
-            disabled={isPublishing || (durationType === "custom" && !customDuration)}
+            disabled={
+              isPublishing || (durationType === "custom" && !customDuration)
+            }
           >
             {isPublishing ? "Publishing..." : "Start Test"}
           </Button>

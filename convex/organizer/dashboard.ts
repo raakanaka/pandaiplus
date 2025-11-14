@@ -408,8 +408,9 @@ export const getDashboardChartData = query({
     chartData.sort((a, b) => a.date.localeCompare(b.date));
 
     // Fill in missing dates with zero values
+    let filledData: Array<{ date: string; avgScore: number; attempts: number }> = [];
+
     if (chartData.length > 0) {
-      const filledData = [];
       const firstDate = new Date(chartData[0].date);
       const lastDate = new Date(chartData[chartData.length - 1].date);
       const dayMillis = 24 * 60 * 60 * 1000;
@@ -426,11 +427,38 @@ export const getDashboardChartData = query({
           existing || { date: dateKey, avgScore: 0, attempts: 0 }
         );
       }
-
-      return filledData;
+    } else {
+      return chartData;
     }
 
-    return chartData;
+    // Apply 7-day Simple Moving Average (SMA)
+    const smoothedData = filledData.map((item, index) => {
+      // Calculate MA using current day + previous 6 days (7 total)
+      const startIndex = Math.max(0, index - 6);
+      const window = filledData.slice(startIndex, index + 1);
+
+      // Calculate average score (skip zeros for more accurate MA)
+      const nonZeroScores = window.filter((d) => d.avgScore > 0);
+      const avgScore = nonZeroScores.length > 0
+        ? Math.round(
+            nonZeroScores.reduce((sum, d) => sum + d.avgScore, 0) /
+              nonZeroScores.length
+          )
+        : 0;
+
+      // Calculate average attempts (include all days)
+      const attempts = Math.round(
+        window.reduce((sum, d) => sum + d.attempts, 0) / window.length
+      );
+
+      return {
+        date: item.date,
+        avgScore,
+        attempts,
+      };
+    });
+
+    return smoothedData;
   },
 });
 
@@ -570,21 +598,11 @@ export const getUpcomingTests = query({
 
 /**
  * Get recent finished tests with stats
- * Limited to 25 most recent, supports sorting
+ * Limited to 25 most recent, sorted by finish date descending
  */
 export const getRecentTests = query({
-  args: {
-    sortBy: v.optional(
-      v.union(
-        v.literal("date-desc"),
-        v.literal("date-asc"),
-        v.literal("score-desc"),
-        v.literal("score-asc"),
-        v.literal("participants-desc")
-      )
-    ),
-  },
-  handler: async (ctx, args) => {
+  args: {},
+  handler: async (ctx) => {
     const { organizationId } = await getCurrentOrganizationContext(ctx);
     const now = Date.now();
 
@@ -640,24 +658,8 @@ export const getRecentTests = query({
       })
     );
 
-    // Apply sorting
-    const sortBy = args.sortBy || "date-desc";
-    enrichedTests.sort((a, b) => {
-      switch (sortBy) {
-        case "date-desc":
-          return b.dateTimestamp - a.dateTimestamp;
-        case "date-asc":
-          return a.dateTimestamp - b.dateTimestamp;
-        case "score-desc":
-          return (b.avgScore || 0) - (a.avgScore || 0);
-        case "score-asc":
-          return (a.avgScore || 0) - (b.avgScore || 0);
-        case "participants-desc":
-          return b.participants - a.participants;
-        default:
-          return b.dateTimestamp - a.dateTimestamp;
-      }
-    });
+    // Sort by finish date descending (newest first)
+    enrichedTests.sort((a, b) => b.dateTimestamp - a.dateTimestamp);
 
     // Return only first 25
     return enrichedTests.slice(0, 25).map((test) => ({

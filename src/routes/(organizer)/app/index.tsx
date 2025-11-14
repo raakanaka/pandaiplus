@@ -38,7 +38,15 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
-import { createFileRoute } from "@tanstack/react-router";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Line, LineChart, CartesianGrid, XAxis } from "recharts";
 import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
@@ -85,9 +93,7 @@ const CHART_CONFIG = {
 } satisfies ChartConfig;
 
 function RouteComponent() {
-  const [sortBy, setSortBy] = useState<
-    "date-desc" | "date-asc" | "score-desc" | "score-asc" | "participants-desc"
-  >("date-desc");
+  const navigate = useNavigate();
   const [timeRange, setTimeRange] = useState<"7" | "30" | "90" | "all">("30");
   const [activeChart, setActiveChart] =
     useState<keyof typeof CHART_CONFIG>("avgScore");
@@ -98,7 +104,7 @@ function RouteComponent() {
   const chartData = useQuery(api.organizer.dashboard.getDashboardChartData, { timeRange });
   const activeTests = useQuery(api.organizer.dashboard.getActiveTests);
   const upcomingTests = useQuery(api.organizer.dashboard.getUpcomingTests);
-  const recentTests = useQuery(api.organizer.dashboard.getRecentTests, { sortBy });
+  const recentTests = useQuery(api.organizer.dashboard.getRecentTests);
 
   // Calculate chart totals
   const chartTotals = React.useMemo(
@@ -365,11 +371,14 @@ function RouteComponent() {
                 <Skeleton className="w-full h-full" />
               </div>
             ) : chartData.length === 0 ? (
-              <div className="w-full h-full flex items-center justify-center text-center">
-                <p className="text-sm text-muted-foreground">
-                  No data available for the selected time range
-                </p>
-              </div>
+              <Empty className="border-0 h-full">
+                <EmptyHeader>
+                  <EmptyTitle>No data available</EmptyTitle>
+                  <EmptyDescription>
+                    No test completions found for the selected time range
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
             ) : (
               <ChartContainer
                 config={CHART_CONFIG}
@@ -485,12 +494,22 @@ function RouteComponent() {
                     ))}
                   </>
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-8 text-center">
-                    <PlayIcon className="size-8 text-muted-foreground mb-2" />
-                    <p className="text-sm text-muted-foreground">
-                      No active tests right now
-                    </p>
-                  </div>
+                  <Empty className="border-0">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <PlayIcon />
+                      </EmptyMedia>
+                      <EmptyTitle>No active tests</EmptyTitle>
+                      <EmptyDescription>
+                        No tests are currently running
+                      </EmptyDescription>
+                    </EmptyHeader>
+                    <EmptyContent>
+                      <Button onClick={() => navigate({ to: "/app/tests" })}>
+                        Create new test
+                      </Button>
+                    </EmptyContent>
+                  </Empty>
                 )}
               </>
             )}
@@ -530,12 +549,22 @@ function RouteComponent() {
                     ))}
                   </>
                 ) : (
-                  <div className="flex flex-col items-center justify-center py-8 text-center">
-                    <CalendarIcon className="size-8 text-muted-foreground mb-2" />
-                    <p className="text-sm text-muted-foreground">
-                      No upcoming tests scheduled
-                    </p>
-                  </div>
+                  <Empty className="border-0">
+                    <EmptyHeader>
+                      <EmptyMedia variant="icon">
+                        <CalendarIcon />
+                      </EmptyMedia>
+                      <EmptyTitle>No upcoming tests</EmptyTitle>
+                      <EmptyDescription>
+                        Schedule tests to see them here
+                      </EmptyDescription>
+                    </EmptyHeader>
+                    <EmptyContent>
+                      <Button onClick={() => navigate({ to: "/app/tests" })}>
+                        Create new test
+                      </Button>
+                    </EmptyContent>
+                  </Empty>
                 )}
               </>
             )}
@@ -553,32 +582,13 @@ function RouteComponent() {
               25 most recent finished tests
             </p>
           </div>
-          <Select
-            value={sortBy}
-            onValueChange={(value) =>
-              setSortBy(
-                value as
-                  | "date-desc"
-                  | "date-asc"
-                  | "score-desc"
-                  | "score-asc"
-                  | "participants-desc"
-              )
-            }
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate({ to: "/app/tests" })}
           >
-            <SelectTrigger className="w-full sm:w-[160px] h-9">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="date-desc">Newest First</SelectItem>
-              <SelectItem value="date-asc">Oldest First</SelectItem>
-              <SelectItem value="score-desc">Highest Score</SelectItem>
-              <SelectItem value="score-asc">Lowest Score</SelectItem>
-              <SelectItem value="participants-desc">
-                Most Participants
-              </SelectItem>
-            </SelectContent>
-          </Select>
+            See all
+          </Button>
         </div>
 
         {/* Table Card */}
@@ -591,13 +601,17 @@ function RouteComponent() {
                 ))}
               </div>
             ) : recentTests.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-center">
-                <TargetIcon className="size-12 text-muted-foreground mb-3" />
-                <h3 className="text-sm font-medium">No finished tests yet</h3>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Tests will appear here once they're completed
-                </p>
-              </div>
+              <Empty>
+                <EmptyHeader>
+                  <EmptyMedia variant="icon">
+                    <TargetIcon />
+                  </EmptyMedia>
+                  <EmptyTitle>No finished tests yet</EmptyTitle>
+                  <EmptyDescription>
+                    Tests will appear here once they're completed
+                  </EmptyDescription>
+                </EmptyHeader>
+              </Empty>
             ) : (
               <Table>
                 <TableHeader>

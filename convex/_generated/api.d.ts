@@ -34,7 +34,6 @@ import type * as participant_profile from "../participant/profile.js";
 import type * as participant_test from "../participant/test.js";
 import type * as participant_testAttempt from "../participant/testAttempt.js";
 import type * as participant_testAttemptAnswer from "../participant/testAttemptAnswer.js";
-import type * as participant_testPresence from "../participant/testPresence.js";
 import type * as participant_testResult from "../participant/testResult.js";
 import type * as participant_testSection from "../participant/testSection.js";
 import type * as participant_testSession from "../participant/testSession.js";
@@ -95,7 +94,6 @@ declare const fullApi: ApiFromModules<{
   "participant/test": typeof participant_test;
   "participant/testAttempt": typeof participant_testAttempt;
   "participant/testAttemptAnswer": typeof participant_testAttemptAnswer;
-  "participant/testPresence": typeof participant_testPresence;
   "participant/testResult": typeof participant_testResult;
   "participant/testSection": typeof participant_testSection;
   "participant/testSession": typeof participant_testSession;

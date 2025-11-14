@@ -498,20 +498,29 @@ export const getActiveTests = query({
     // Enrich with participant counts and time remaining
     const enrichedTests = await Promise.all(
       activeTests.map(async (test) => {
-        // Count active participants from testPresence
-        const activeParticipants = await ctx.db
-          .query("testPresence")
-          .withIndex("by_test_id_present_join", (q: any) =>
-            q.eq("testId", test._id).eq("present", true)
+        // Count in-progress participants (started but not finished)
+        const inProgressAttempts = await ctx.db
+          .query("testAttempt")
+          .withIndex("by_test", (q: any) => q.eq("testId", test._id))
+          .filter((q: any) =>
+            q.and(
+              q.eq(q.field("deletedAt"), undefined),
+              q.eq(q.field("finishedAt"), undefined)
+            )
           )
           .collect();
+
+        // Count unique participants
+        const uniqueParticipants = new Set(
+          inProgressAttempts.map(a => a.participantId)
+        );
 
         const timeRemaining = formatTimeRemaining(test.scheduledEndAt, now);
 
         return {
           id: test._id,
           name: test.title,
-          participants: activeParticipants.length,
+          participants: uniqueParticipants.size,
           timeRemaining,
           status: "active" as const,
         };

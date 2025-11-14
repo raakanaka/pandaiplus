@@ -252,13 +252,13 @@ export default function MonitorPage() {
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="bg-secondary border-none">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Now</CardTitle>
+            <CardTitle className="text-sm font-medium">In Progress</CardTitle>
             <ChartLineIcon className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{overview?.activeCount || 0}</div>
             <p className="text-xs text-muted-foreground">
-              Online participants
+              Currently taking test
             </p>
           </CardContent>
         </Card>
@@ -336,7 +336,7 @@ export default function MonitorPage() {
                 variant={filterStatus === "active" ? "default" : "outline"}
                 onClick={() => setFilterStatus("active")}
               >
-                Active
+                In Progress
               </Button>
               <Button
                 variant={filterStatus === "completed" ? "default" : "outline"}
@@ -365,7 +365,7 @@ export default function MonitorPage() {
                       <TableHead>Current Section</TableHead>
                       <TableHead>Progress</TableHead>
                       <TableHead>Time</TableHead>
-                      <TableHead>Last Active</TableHead>
+                      <TableHead>Started</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -380,9 +380,9 @@ export default function MonitorPage() {
                                   {participant.name.charAt(0).toUpperCase()}
                                 </AvatarFallback>
                               </Avatar>
-                              {participant.isOnline && (
+                              {participant.isInProgress && (
                                 <CircleIcon
-                                  className="absolute -bottom-0.5 -right-0.5 size-3 fill-green-500 stroke-background"
+                                  className="absolute -bottom-0.5 -right-0.5 size-3 fill-blue-500 stroke-background"
                                   strokeWidth={2}
                                 />
                               )}
@@ -399,7 +399,7 @@ export default function MonitorPage() {
                           <Badge
                             variant={participant.isCompleted ? "success" : "secondary"}
                           >
-                            {participant.isCompleted ? "Completed" : "Active"}
+                            {participant.isCompleted ? "Completed" : "In Progress"}
                           </Badge>
                         </TableCell>
                         <TableCell>
@@ -419,8 +419,8 @@ export default function MonitorPage() {
                         </TableCell>
                         <TableCell>
                           <span className="text-xs text-muted-foreground">
-                            {participant.lastActive > 0
-                              ? formatDistanceToNow(participant.lastActive, {
+                            {participant.startedAt > 0
+                              ? formatDistanceToNow(participant.startedAt, {
                                   addSuffix: true,
                                 })
                               : "-"}

@@ -504,7 +504,7 @@ function RouteComponent() {
                             {test.name || "Untitled Test"}
                           </ItemTitle>
                           <ItemDescription>
-                            {test.participants} active
+                            {test.participants} in progress
                             {test.timeRemaining &&
                               ` • ${test.timeRemaining} left`}
                           </ItemDescription>

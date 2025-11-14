@@ -10,7 +10,7 @@ import { questionLibrary } from "./schemas/questionLibrary";
 import { testSection } from "./schemas/testSection";
 import { whistlist } from "./schemas/whistlist";
 import { testAttempt, testAttemptAnswer } from "./schemas/testAttempt";
-import { testPresence, testPresenceHeartbeats, testParticipant, testParticipantGroup } from "./schemas/test";
+import { testParticipant, testParticipantGroup } from "./schemas/test";
 import { userGroup } from "./schemas/userGroup";
 import { userGroupMember } from "./schemas/userGroupMember";
 import { questionGrade } from "./schemas/questionGrade";
@@ -29,8 +29,6 @@ export default defineSchema({
   whistlist,
   testAttempt,
   testAttemptAnswer,
-  testPresence,
-  testPresenceHeartbeats,
   testParticipant,
   testParticipantGroup,
   userGroup,

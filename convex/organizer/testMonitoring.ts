@@ -16,15 +16,23 @@ export const getMonitoringOverview = query({
       throw new ConvexError({ message: "Unauthorized" });
     }
 
-    // Get active participants (present = true)
-    const activePresence = await ctx.db
-      .query("testPresence")
-      .withIndex("by_test_id_present_join", (q) =>
-        q.eq("testId", args.testId).eq("present", true)
+    // Get in-progress participants (started but not finished)
+    const inProgressAttempts = await ctx.db
+      .query("testAttempt")
+      .withIndex("by_test", (q) => q.eq("testId", args.testId))
+      .filter((q) =>
+        q.and(
+          q.lte(q.field("deletedAt"), 0),
+          q.eq(q.field("finishedAt"), undefined)
+        )
       )
       .collect();
 
-    const activeCount = activePresence.length;
+    // Count unique participants who are in progress
+    const inProgressParticipants = new Set(
+      inProgressAttempts.map(a => a.participantId)
+    );
+    const activeCount = inProgressParticipants.size;
 
     // Get all attempts for this test
     const allAttempts = await ctx.db
@@ -88,12 +96,11 @@ export const getMonitoringOverview = query({
       sectionDistribution.set(section._id, 0);
     }
 
-    // Count participants per section based on active presence data
-    for (const presence of activePresence) {
-      const data = presence.data as any;
-      if (data?.testSectionId) {
-        const currentCount = sectionDistribution.get(data.testSectionId) || 0;
-        sectionDistribution.set(data.testSectionId, currentCount + 1);
+    // Count participants per section based on in-progress attempts
+    for (const attempt of inProgressAttempts) {
+      if (attempt.testSectionId) {
+        const currentCount = sectionDistribution.get(attempt.testSectionId) || 0;
+        sectionDistribution.set(attempt.testSectionId, currentCount + 1);
       }
     }
 
@@ -129,11 +136,7 @@ export const getActiveParticipants = query({
       throw new ConvexError({ message: "Unauthorized" });
     }
 
-    // Get all presence data (both active and inactive)
-    const presenceData = await ctx.db
-      .query("testPresence")
-      .withIndex("by_test_id_present_join", (q) => q.eq("testId", args.testId))
-      .collect();
+    // Note: Presence data removed - using testAttempt for status tracking
 
     // Get all attempts
     const allAttempts = await ctx.db
@@ -168,16 +171,13 @@ export const getActiveParticipants = query({
         const userId = ctx.db.normalizeId("users", participantId);
         const user = userId ? await ctx.db.get(userId) : null;
 
-        // Find presence data for this participant
-        const presence = presenceData.find((p) => p.participantId === participantId);
-
         // Calculate progress
         const completedSections = attempts.filter((a) => a.finishedAt).length;
         const isCompleted = completedSections === totalSections;
 
-        // Get current section from presence data
-        const presenceData_: any = presence?.data || {};
-        const currentSectionId = presenceData_.testSectionId;
+        // Get current section from latest in-progress attempt
+        const inProgressAttempt = attempts.find((a) => !a.finishedAt);
+        const currentSectionId = inProgressAttempt?.testSectionId || null;
         const currentSection = currentSectionId
           ? sections.find((s) => s._id === currentSectionId)
           : null;
@@ -196,23 +196,23 @@ export const getActiveParticipants = query({
           name: user?.name || "Unknown",
           email: user?.email || "unknown@email.com",
           image: user?.image,
-          isOnline: presence?.present || false,
+          isInProgress: !!inProgressAttempt,
           isCompleted,
           currentSection: currentSection?.title || null,
           currentSectionId: currentSectionId || null,
           completedSections,
           totalSections,
           timeElapsed,
-          lastActive: presence?.latestJoinedAt || 0,
+          startedAt: inProgressAttempt?.startedAt || 0,
         };
       })
     );
 
-    // Sort by online status first, then by last active time
+    // Sort by in-progress status first, then by start time
     participants.sort((a, b) => {
-      if (a.isOnline && !b.isOnline) return -1;
-      if (!a.isOnline && b.isOnline) return 1;
-      return b.lastActive - a.lastActive;
+      if (a.isInProgress && !b.isInProgress) return -1;
+      if (!a.isInProgress && b.isInProgress) return 1;
+      return b.startedAt - a.startedAt;
     });
 
     return participants;

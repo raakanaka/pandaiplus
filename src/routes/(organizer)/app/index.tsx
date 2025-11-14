@@ -496,12 +496,12 @@ function RouteComponent() {
                       <Item key={test.id} variant="muted" size="sm">
                         <ItemMedia>
                           <div className="flex size-8 items-center justify-center rounded-full bg-green-500/10">
-                            <div className="size-2 rounded-full bg-green-500 animate-pulse" />
+                            <div className="size-2 rounded-full bg-emerald-500 animate-pulse" />
                           </div>
                         </ItemMedia>
                         <ItemContent>
                           <ItemTitle className="line-clamp-1">
-                            {test.name}
+                            {test.name || "Untitled Test"}
                           </ItemTitle>
                           <ItemDescription>
                             {test.participants} active
@@ -558,7 +558,7 @@ function RouteComponent() {
                         </ItemMedia>
                         <ItemContent>
                           <ItemTitle className="line-clamp-1">
-                            {test.name}
+                            {test.name || "Untitled Test"}
                           </ItemTitle>
                           <ItemDescription>
                             {new Date(test.scheduledDate).toLocaleDateString(
@@ -602,11 +602,10 @@ function RouteComponent() {
             (testsView === "upcoming" &&
               upcomingTests &&
               upcomingTests.length > 0)) && (
-            <div className="border-t px-6 py-3 shrink-0">
+            <div className="border-t px-6 py-3 shrink-0 flex justify-center">
               <Button
                 variant="ghost"
-                className="w-full"
-                size="sm"
+                className="w-max"
                 onClick={() =>
                   navigate({
                     to: "/app/tests",

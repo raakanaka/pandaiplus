@@ -680,7 +680,7 @@ function RouteComponent() {
                     <TableRow key={test.id}>
                       <TableCell className="pl-6">
                         <div className="font-medium min-w-0">
-                          <div className="truncate">{test.name}</div>
+                          <div className="truncate">{test.name || "Untitled Test"}</div>
                         </div>
                       </TableCell>
                       <TableCell>

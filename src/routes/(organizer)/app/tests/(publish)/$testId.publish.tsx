@@ -23,6 +23,7 @@ import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { DialogStartNow } from "@/components/shared/dialog-start-now";
 import { DialogScheduleLater } from "@/components/shared/dialog-schedule-later";
 import { DurationSection } from "@/components/pages/test-details/settings/section-duration";
+import { EditTitleDialog } from "@/components/pages/test-details/edit-title-dialog";
 import LayoutTransition from "@/components/layout/layout-transition";
 
 export const Route = createFileRoute(
@@ -138,6 +139,10 @@ function PublishTestPage() {
   const errors = [];
   const warnings = [];
 
+  if (!test?.title || test.title.trim() === "") {
+    errors.push("Test must have a title before publishing");
+  }
+
   if (questionCount === 0) {
     errors.push("Add at least one question before publishing");
   }
@@ -238,9 +243,12 @@ function PublishTestPage() {
         </Button>
 
         <div>
-          <h1 className="text-2xl font-bold">
-            {test?.title || "Untitled Test"}
-          </h1>
+          <div className="flex items-center gap-1">
+            <h1 className="text-2xl font-bold">
+              {test?.title || "Untitled Test"}
+            </h1>
+            {test && <EditTitleDialog testId={test._id} />}
+          </div>
           <p className="text-muted-foreground mt-1">
             Review your test before publishing
           </p>

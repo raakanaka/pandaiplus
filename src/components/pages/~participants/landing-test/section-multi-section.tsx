@@ -34,8 +34,17 @@ const SectionMultiSection = ({
   );
 
   return (
-    <div className="bg-background container max-w-lg rounded-lg mt-10 md:mt-[15vh] p-4">
-      <h1 className="text-xl font-medium tracking-tight">
+    <div className="bg-background container max-w-lg rounded-lg mt-[10vh] md:mt-[15vh] p-4">
+      {/* Timer */}
+      <div className="flex flex-row items-center gap-4">
+        {!isStarted ? (
+          <p className="text-sm text-primary mb-2">Starts in: {startIn}</p>
+        ) : (
+          <p className="text-sm text-primary mb-2">Ends in: {endIn}</p>
+        )}
+      </div>
+
+      <h1 className="md:text-2xl text-xl font-medium tracking-tight text-pretty">
         {test?.title || "Untitled Test"}
       </h1>
       <div className="flex flex-row gap-x-4 flex-wrap items-center mt-2 mb-4">
@@ -48,19 +57,6 @@ const SectionMultiSection = ({
           ) || 0}{" "}
           Questions
         </p>
-      </div>
-
-      {/* Description if available */}
-      <div className="mb-4 hidden">
-        <p className="text-sm text-muted-foreground line-clamp-2">
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Esse possimus
-          quod ex id nostrum! Corrupti minus molestiae dolore asperiores optio,
-          quia sint facilis labore, consectetur, corporis aperiam suscipit
-          tenetur dolor.
-        </p>
-        <button className="text-sm text-foreground" type="button">
-          See more
-        </button>
       </div>
 
       {/* Sections */}
@@ -87,12 +83,19 @@ const SectionMultiSection = ({
           </Item>
         ))}
       </div>
-      <div className="flex flex-row items-center gap-4">
-        {!isStarted ? (
-          <p className="text-sm text-muted-foreground">Starts in: {startIn}</p>
-        ) : (
-          <p className="text-sm text-muted-foreground">Ends in: {endIn}</p>
-        )}
+
+      {/* Description if available */}
+      <div className="mt-6">
+        <h1 className="text-sm font-medium mb-2">Description</h1>
+        <p className="text-sm text-muted-foreground line-clamp-2">
+          Lorem ipsum dolor sit amet consectetur adipisicing elit. Esse possimus
+          quod ex id nostrum! Corrupti minus molestiae dolore asperiores optio,
+          quia sint facilis labore, consectetur, corporis aperiam suscipit
+          tenetur dolor.
+        </p>
+        <button className="text-sm text-foreground" type="button">
+          See more
+        </button>
       </div>
     </div>
   );

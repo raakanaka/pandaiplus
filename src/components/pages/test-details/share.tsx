@@ -24,9 +24,10 @@ export default function SharePage() {
   // const [copiedEmbed, setCopiedEmbed] = useState(false);
 
   // Get base URL from environment or window location
-  const baseUrl = typeof window !== "undefined"
-    ? window.location.origin
-    : "https://evaly.app";
+  const baseUrl =
+    typeof window !== "undefined"
+      ? window.location.origin
+      : "https://evaly.app";
 
   // Generate test link
   const testLink = `${baseUrl}/s/${testId}`;
@@ -51,7 +52,9 @@ export default function SharePage() {
     if (format === "svg") {
       // DownloadIcon as SVG
       const svgData = new XMLSerializer().serializeToString(svg);
-      const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+      const svgBlob = new Blob([svgData], {
+        type: "image/svg+xml;charset=utf-8",
+      });
       const svgUrl = URL.createObjectURL(svgBlob);
       const downloadLink = document.createElement("a");
       downloadLink.href = svgUrl;
@@ -108,11 +111,7 @@ export default function SharePage() {
                   ref={qrCodeRef}
                   className="p-1.5 bg-white border rounded-lg"
                 >
-                  <QRCodeSVG
-                    value={testLink}
-                    size={120}
-                    level="H"
-                  />
+                  <QRCodeSVG value={testLink} size={120} level="H" />
                 </div>
               </div>
               <div className="flex gap-1.5">
@@ -138,65 +137,32 @@ export default function SharePage() {
             </div>
 
             {/* Test Link - Right Side */}
-            <div className="flex-1 space-y-3 min-w-0 max-w-md">
-              {/* Test Link */}
-              <div className="space-y-1.5">
-                <h3 className="text-xs font-medium text-muted-foreground">Test Link</h3>
-                <div className="flex gap-2">
-                  <Input
-                    type="text"
-                    value={testLink}
-                    readOnly
-                    className="font-mono text-xs h-9"
-                  />
-                  <Button
-                    onClick={handleCopyLink}
-                    variant="outline"
-                    size="icon"
-                  >
-                    {copiedLink ? <CheckIcon className="size-3" /> : <CopyIcon className="size-3" />}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => window.open(testLink, "_blank")}
-                  >
-                    <ArrowSquareOutIcon className="size-3" />
-                  </Button>
-                </div>
+            <div className="flex-1">
+              <h3 className="text-xs font-medium text-muted-foreground">
+                Test Link
+              </h3>
+              <div className="flex gap-2 flex-row items-center">
+                <Input
+                  type="text"
+                  value={testLink}
+                  readOnly
+                  className="max-w-md"
+                />
+                <Button
+                  size={"icon"}
+                  onClick={handleCopyLink}
+                  variant="outline"
+                >
+                  {copiedLink ? <CheckIcon /> : <CopyIcon />}
+                </Button>
+                <Button
+                  variant="outline"
+                  size={"icon"}
+                  onClick={() => window.open(testLink, "_blank")}
+                >
+                  <ArrowSquareOutIcon />
+                </Button>
               </div>
-
-              {/* Embed Code - Commented out until embed route is implemented */}
-              {/* <div className="space-y-1.5">
-                <h3 className="text-xs font-medium text-muted-foreground">Embed Code</h3>
-                <div className="relative">
-                  <pre className="p-2 bg-muted rounded-lg overflow-x-auto text-[10px] font-mono leading-tight">
-                    {embedCode}
-                  </pre>
-                  <Button
-                    onClick={handleCopyEmbed}
-                    variant="outline"
-                    size="sm"
-                    className="absolute top-1 right-1 h-6 w-6 p-0"
-                  >
-                    {copiedEmbed ? <CheckIcon className="size-3" /> : <CopyIcon className="size-3" />}
-                  </Button>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <Input
-                    type="text"
-                    placeholder="Width"
-                    defaultValue="100%"
-                    className="text-xs h-7"
-                  />
-                  <Input
-                    type="text"
-                    placeholder="Height"
-                    defaultValue="600px"
-                    className="text-xs h-7"
-                  />
-                </div>
-              </div> */}
             </div>
           </div>
         </CardContent>

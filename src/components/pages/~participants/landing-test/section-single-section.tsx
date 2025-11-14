@@ -28,11 +28,12 @@ const SectionSingleSection = ({
   );
 
   return (
-    <section className="p-4 container max-w-lg rounded-lg mt-10 md:mt-[25vh]">
-      <h1 className="text-xl font-medium tracking-tight">
+    <section className="p-4 container max-w-xl md:text-center flex flex-col md:items-center justify-center h-[calc(100vh-64px)] gap-2">
+      <h1 className="text-xl md:text-4xl font-medium">
         {test.title || "Untitled Test"}
       </h1>
-      <div className="flex flex-row gap-x-4 flex-wrap items-center mt-2 mb-4">
+
+      <div className="flex flex-row gap-x-4 flex-wrap items-center md:justify-center mt-2 mb-4">
         {dateTimeFormatted ? (
           <p className="text-sm text-muted-foreground">{dateTimeFormatted}</p>
         ) : null}
@@ -43,7 +44,7 @@ const SectionSingleSection = ({
       </div>
 
       {/* Description if available */}
-      <div className="mb-4 hidden">
+      <div className="mb-4 border p-4 w-full hidden">
         <p className="text-sm text-muted-foreground line-clamp-2">
           Lorem ipsum dolor sit amet consectetur adipisicing elit. Esse possimus
           quod ex id nostrum! Corrupti minus molestiae dolore asperiores optio,

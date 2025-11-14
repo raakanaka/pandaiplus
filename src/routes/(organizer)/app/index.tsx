@@ -351,7 +351,7 @@ function RouteComponent() {
       {/* Performance Chart & Recent Activity */}
       <div className="grid gap-4 grid-cols-1 lg:grid-cols-[1fr_380px]">
         {/* Test Activity Chart */}
-        <Card className="py-0 h-[440px] flex flex-col">
+        <Card className="py-0 h-[360px] flex flex-col">
           <CardHeader className="flex flex-col items-stretch border-b !p-0 sm:flex-row shrink-0">
             <div className="flex flex-1 flex-col justify-center gap-1 px-6 pt-4 pb-3 sm:!py-6">
               <CardTitle>Performance Trends</CardTitle>
@@ -451,7 +451,7 @@ function RouteComponent() {
         </Card>
 
         {/* Active & Upcoming Tests */}
-        <Card className="h-[440px] flex flex-col">
+        <Card className="h-[360px] flex flex-col">
           <CardHeader className="shrink-0">
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">

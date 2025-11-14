@@ -106,10 +106,9 @@ export function EditTitleDialog({ testId }: EditTitleDialogProps) {
         <Button
           variant="ghost"
           size="icon"
-          className="ml-2 h-7 w-7 opacity-0 group-hover:opacity-100 transition-opacity"
           title="Edit test title"
         >
-          <PencilIcon className="h-4 w-4" />
+          <PencilIcon />
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">

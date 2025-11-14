@@ -6,13 +6,20 @@ import { LockSimpleIcon } from "@phosphor-icons/react/dist/csr/LockSimple";
 import { useQuery } from "convex-helpers/react/cache";
 import { useDateTimeFormat } from "./date-time-format";
 
-const SectionSingleSection = ({ test }: { test: DataModel["test"]["document"] }) => {
+const SectionSingleSection = ({
+  test,
+}: {
+  test: DataModel["test"]["document"];
+}) => {
   const testSections = useQuery(api.participant.testSection.getByTestId, {
     testId: test._id as Id<"test">,
   });
 
-  const dateTimeFormatted = useDateTimeFormat(test.scheduledStartAt, test.scheduledEndAt);
- 
+  const dateTimeFormatted = useDateTimeFormat(
+    test.scheduledStartAt,
+    test.scheduledEndAt
+  );
+
   const { timeLeft: startIn, isExpired: isStarted } = useCountdown(
     test.scheduledStartAt
   );
@@ -26,7 +33,9 @@ const SectionSingleSection = ({ test }: { test: DataModel["test"]["document"] })
         {test.title || "Untitled Test"}
       </h1>
       <div className="flex flex-row gap-x-4 flex-wrap items-center mt-2 mb-4">
-        <p className="text-sm text-muted-foreground">{dateTimeFormatted}</p>
+        {dateTimeFormatted ? (
+          <p className="text-sm text-muted-foreground">{dateTimeFormatted}</p>
+        ) : null}
 
         <p className="text-sm text-muted-foreground">
           {testSections?.at(0)?.numOfQuestions || 0} Questions
@@ -47,14 +56,24 @@ const SectionSingleSection = ({ test }: { test: DataModel["test"]["document"] })
       </div>
 
       <Button variant={isStarted ? "default" : "outline"} className="w-max">
-        {isStarted ? "Start Test" : <> <LockSimpleIcon /> {"Starts in: " + startIn}</>}
+        {isStarted ? (
+          "Start Test"
+        ) : (
+          <>
+            {" "}
+            <LockSimpleIcon /> {"Starts in: " + startIn}
+          </>
+        )}
       </Button>
 
-      {isStarted && !isFinished && (
-        <p className="text-sm text-muted-foreground mt-2">
-          Ends in: {endIn}
-        </p>
-      )}
+      {test.scheduledEndAt
+        ? isStarted &&
+          !isFinished && (
+            <p className="text-sm text-muted-foreground mt-2">
+              Ends in: {endIn}
+            </p>
+          )
+        : null}
     </section>
   );
 };

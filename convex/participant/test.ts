@@ -22,3 +22,25 @@ export const getById = query({
     };
   },
 });
+
+export const getOrganizationInfoByTestId = query({
+  args: {
+    testId: v.id("test"),
+  },
+  handler: async (ctx, args) => {
+    const test = await ctx.db.get(args.testId);
+    if (!test) {
+      return null;
+    }
+
+    const organization = await ctx.db.get(test.organizationId);
+    if (!organization) {
+      return null;
+    }
+
+    return {
+      name: organization.name,
+      image: organization.image,
+    };
+  },
+});

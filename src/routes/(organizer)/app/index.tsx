@@ -100,29 +100,30 @@ function RouteComponent() {
   const [testsView, setTestsView] = useState<"active" | "upcoming">("active");
 
   // Fetch dashboard data from Convex
-  const stats = useQuery(api.organizer.dashboard.getDashboardStats, { timeRange });
-  const chartData = useQuery(api.organizer.dashboard.getDashboardChartData, { timeRange });
+  const stats = useQuery(api.organizer.dashboard.getDashboardStats, {
+    timeRange,
+  });
+  const chartData = useQuery(api.organizer.dashboard.getDashboardChartData, {
+    timeRange,
+  });
   const activeTests = useQuery(api.organizer.dashboard.getActiveTests);
   const upcomingTests = useQuery(api.organizer.dashboard.getUpcomingTests);
   const recentTests = useQuery(api.organizer.dashboard.getRecentTests);
 
   // Calculate chart totals
-  const chartTotals = React.useMemo(
-    () => {
-      if (!chartData || chartData.length === 0) {
-        return { avgScore: 0, attempts: 0 };
-      }
+  const chartTotals = React.useMemo(() => {
+    if (!chartData || chartData.length === 0) {
+      return { avgScore: 0, attempts: 0 };
+    }
 
-      return {
-        avgScore: Math.round(
-          chartData.reduce((acc, curr) => acc + curr.avgScore, 0) /
-            chartData.length
-        ),
-        attempts: chartData.reduce((acc, curr) => acc + curr.attempts, 0),
-      };
-    },
-    [chartData]
-  );
+    return {
+      avgScore: Math.round(
+        chartData.reduce((acc, curr) => acc + curr.avgScore, 0) /
+          chartData.length
+      ),
+      attempts: chartData.reduce((acc, curr) => acc + curr.attempts, 0),
+    };
+  }, [chartData]);
 
   return (
     <div className="space-y-6 pb-12">
@@ -136,7 +137,9 @@ function RouteComponent() {
         </div>
         <Select
           value={timeRange}
-          onValueChange={(value) => setTimeRange(value as "7" | "30" | "90" | "all")}
+          onValueChange={(value) =>
+            setTimeRange(value as "7" | "30" | "90" | "all")
+          }
         >
           <SelectTrigger className="w-full sm:w-[160px] h-9">
             <SelectValue />
@@ -173,7 +176,9 @@ function RouteComponent() {
                       <CaretUpIcon className="size-3 text-green-500" />
                       <p className="text-xs text-green-500">
                         {stats.trends.totalTests.value}%{" "}
-                        <span className="text-muted-foreground">vs last period</span>
+                        <span className="text-muted-foreground">
+                          vs last period
+                        </span>
                       </p>
                     </>
                   ) : stats.trends.totalTests.direction === "down" ? (
@@ -181,7 +186,9 @@ function RouteComponent() {
                       <CaretDownIcon className="size-3 text-red-500" />
                       <p className="text-xs text-red-500">
                         {stats.trends.totalTests.value}%{" "}
-                        <span className="text-muted-foreground">vs last period</span>
+                        <span className="text-muted-foreground">
+                          vs last period
+                        </span>
                       </p>
                     </>
                   ) : (
@@ -216,7 +223,9 @@ function RouteComponent() {
                       <CaretUpIcon className="size-3 text-green-500" />
                       <p className="text-xs text-green-500">
                         {stats.trends.activeTests.value}%{" "}
-                        <span className="text-muted-foreground">vs last period</span>
+                        <span className="text-muted-foreground">
+                          vs last period
+                        </span>
                       </p>
                     </>
                   ) : stats.trends.activeTests.direction === "down" ? (
@@ -224,7 +233,9 @@ function RouteComponent() {
                       <CaretDownIcon className="size-3 text-red-500" />
                       <p className="text-xs text-red-500">
                         {stats.trends.activeTests.value}%{" "}
-                        <span className="text-muted-foreground">vs last period</span>
+                        <span className="text-muted-foreground">
+                          vs last period
+                        </span>
                       </p>
                     </>
                   ) : (
@@ -263,7 +274,9 @@ function RouteComponent() {
                       <CaretUpIcon className="size-3 text-green-500" />
                       <p className="text-xs text-green-500">
                         {stats.trends.totalParticipants.value}%{" "}
-                        <span className="text-muted-foreground">vs last period</span>
+                        <span className="text-muted-foreground">
+                          vs last period
+                        </span>
                       </p>
                     </>
                   ) : stats.trends.totalParticipants.direction === "down" ? (
@@ -271,7 +284,9 @@ function RouteComponent() {
                       <CaretDownIcon className="size-3 text-red-500" />
                       <p className="text-xs text-red-500">
                         {stats.trends.totalParticipants.value}%{" "}
-                        <span className="text-muted-foreground">vs last period</span>
+                        <span className="text-muted-foreground">
+                          vs last period
+                        </span>
                       </p>
                     </>
                   ) : (
@@ -288,9 +303,7 @@ function RouteComponent() {
         {/* Average Score */}
         <Card className="border-none bg-secondary">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Average Score
-            </CardTitle>
+            <CardTitle className="text-sm font-medium">Average Score</CardTitle>
             <TrophyIcon className="size-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -308,7 +321,9 @@ function RouteComponent() {
                       <CaretUpIcon className="size-3 text-green-500" />
                       <p className="text-xs text-green-500">
                         {stats.trends.avgScore.value}%{" "}
-                        <span className="text-muted-foreground">vs last period</span>
+                        <span className="text-muted-foreground">
+                          vs last period
+                        </span>
                       </p>
                     </>
                   ) : stats.trends.avgScore.direction === "down" ? (
@@ -316,7 +331,9 @@ function RouteComponent() {
                       <CaretDownIcon className="size-3 text-red-500" />
                       <p className="text-xs text-red-500">
                         {stats.trends.avgScore.value}%{" "}
-                        <span className="text-muted-foreground">vs last period</span>
+                        <span className="text-muted-foreground">
+                          vs last period
+                        </span>
                       </p>
                     </>
                   ) : (
@@ -358,7 +375,9 @@ function RouteComponent() {
                     <span className="text-lg leading-none font-bold sm:text-3xl">
                       {key === "avgScore"
                         ? `${chartTotals[key as keyof typeof chartTotals]}%`
-                        : chartTotals[key as keyof typeof chartTotals].toLocaleString()}
+                        : chartTotals[
+                            key as keyof typeof chartTotals
+                          ].toLocaleString()}
                     </span>
                   </button>
                 );
@@ -380,10 +399,7 @@ function RouteComponent() {
                 </EmptyHeader>
               </Empty>
             ) : (
-              <ChartContainer
-                config={CHART_CONFIG}
-                className="w-full h-full"
-              >
+              <ChartContainer config={CHART_CONFIG} className="w-full h-full">
                 <LineChart
                   accessibilityLayer
                   data={chartData}
@@ -448,7 +464,12 @@ function RouteComponent() {
                     : "Scheduled tests"}
                 </p>
               </div>
-              <Select value={testsView} onValueChange={(value) => setTestsView(value as "active" | "upcoming")}>
+              <Select
+                value={testsView}
+                onValueChange={(value) =>
+                  setTestsView(value as "active" | "upcoming")
+                }
+              >
                 <SelectTrigger className="w-[140px] h-9">
                   <SelectValue />
                 </SelectTrigger>
@@ -463,7 +484,7 @@ function RouteComponent() {
             {/* Active Tests */}
             {testsView === "active" && (
               <>
-                {activeTests === undefined ? (
+                {activeTests == undefined ? (
                   <div className="space-y-2">
                     {[1, 2, 3].map((i) => (
                       <Skeleton key={i} className="h-16 w-full" />
@@ -479,10 +500,13 @@ function RouteComponent() {
                           </div>
                         </ItemMedia>
                         <ItemContent>
-                          <ItemTitle className="line-clamp-1">{test.name}</ItemTitle>
+                          <ItemTitle className="line-clamp-1">
+                            {test.name}
+                          </ItemTitle>
                           <ItemDescription>
                             {test.participants} active
-                            {test.timeRemaining && ` • ${test.timeRemaining} left`}
+                            {test.timeRemaining &&
+                              ` • ${test.timeRemaining} left`}
                           </ItemDescription>
                         </ItemContent>
                         <ItemActions>
@@ -533,7 +557,9 @@ function RouteComponent() {
                           </div>
                         </ItemMedia>
                         <ItemContent>
-                          <ItemTitle className="line-clamp-1">{test.name}</ItemTitle>
+                          <ItemTitle className="line-clamp-1">
+                            {test.name}
+                          </ItemTitle>
                           <ItemDescription>
                             {new Date(test.scheduledDate).toLocaleDateString(
                               "en-US",
@@ -542,7 +568,8 @@ function RouteComponent() {
                                 day: "numeric",
                               }
                             )}{" "}
-                            at {test.scheduledTime} • {test.registered} registered
+                            at {test.scheduledTime} • {test.registered}{" "}
+                            registered
                           </ItemDescription>
                         </ItemContent>
                       </Item>
@@ -569,6 +596,30 @@ function RouteComponent() {
               </>
             )}
           </CardContent>
+
+          {/* Footer with View All Button - Only show when there are tests */}
+          {((testsView === "active" && activeTests && activeTests.length > 0) ||
+            (testsView === "upcoming" &&
+              upcomingTests &&
+              upcomingTests.length > 0)) && (
+            <div className="border-t px-6 py-3 shrink-0">
+              <Button
+                variant="ghost"
+                className="w-full"
+                size="sm"
+                onClick={() =>
+                  navigate({
+                    to: "/app/tests",
+                    search: {
+                      tab: testsView === "active" ? "active" : "scheduled",
+                    },
+                  })
+                }
+              >
+                View all {testsView} tests
+              </Button>
+            </div>
+          )}
         </Card>
       </div>
 
@@ -585,7 +636,7 @@ function RouteComponent() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => navigate({ to: "/app/tests" })}
+            onClick={() => navigate({ to: "/app/tests", search: {tab: "finished"} })}
           >
             See all
           </Button>
@@ -633,9 +684,7 @@ function RouteComponent() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="success">
-                          Finished
-                        </Badge>
+                        <Badge variant="success">Finished</Badge>
                       </TableCell>
                       <TableCell>
                         <span className="text-sm">
@@ -653,7 +702,9 @@ function RouteComponent() {
                         {test.avgScore !== null ? (
                           <span className="font-medium">{test.avgScore}%</span>
                         ) : (
-                          <span className="text-muted-foreground text-sm">-</span>
+                          <span className="text-muted-foreground text-sm">
+                            -
+                          </span>
                         )}
                       </TableCell>
                       <TableCell className="text-right pr-6">

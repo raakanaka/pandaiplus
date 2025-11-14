@@ -533,18 +533,9 @@ export const publishTest = mutation({
           });
         }
       }
-    } else {
-      // Validation for schedule-based duration mode
-      // Schedule is required when not using section durations
-      const hasExistingSchedule = test.scheduledStartAt && test.scheduledEndAt;
-      const hasNewSchedule = scheduledStartAt && scheduledEndAt;
-
-      if (!hasExistingSchedule && !hasNewSchedule) {
-        throw new ConvexError({
-          message: "Schedule is required when not using section-based durations. The schedule determines how long participants have to complete the test. Please set a schedule in Access settings."
-        });
-      }
     }
+    // Note: Schedule-based tests (when not using section durations) can also support manual stop
+    // There's no architectural reason to require an end time for all schedule-based tests
 
     // Validate timestamps - don't allow scheduling in the past
     if (startOption === "schedule") {

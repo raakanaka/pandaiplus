@@ -57,7 +57,7 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
     sections?.reduce((sum, s) => sum + (s.duration || 0), 0) || 0;
   const useSectionDurations = test?.useSectionDurations || false;
 
-  // Default to 60 minutes for safety, but manual stop is also available
+  // Default to 60 minutes for safety - user can choose manual stop if they prefer
   const [durationType, setDurationType] = useState<string>("60");
 
   // Duration options in minutes
@@ -120,9 +120,10 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
     },
   ];
 
-  // Filter options based on section duration constraints
+  // Filter options based on section duration constraints only
   const filteredOptions = durationOptions.filter((opt) => {
     // If sections have durations set, filter out options that are too short
+    // Manual stop and custom are always allowed
     if (totalSectionDuration > 0) {
       return (
         opt.value === "manual" ||
@@ -208,8 +209,7 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
             Start Test Now
           </DialogTitle>
           <DialogDescription>
-            Choose when the test should automatically end, or select manual stop
-            to end it yourself.
+            Choose when the test should automatically end, or select manual stop to end it yourself.
           </DialogDescription>
         </DialogHeader>
 
@@ -253,7 +253,7 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
                         : "border-border bg-card",
                       isTooShort && "opacity-50 cursor-not-allowed",
                       // Special options (custom, manual) span full width and have more padding
-                      isSpecial ? "col-span-3 gap-2.5 p-2.5" : "gap-2 p-2"
+                      isSpecial ? "col-span-3 gap-2.5 p-2" : "gap-2 p-2"
                     )}
                   >
                     {/* Radio indicator */}
@@ -334,7 +334,7 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
                       ? totalSectionDuration
                       : 1
                   }
-                  className="max-w-sm"
+                  className="w-full"
                   autoFocus
                 />
               </div>
@@ -362,7 +362,9 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
                 <ClockIcon className="h-4 w-4 text-muted-foreground mt-0.5" />
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">Ends</p>
-                  {(
+                  {durationType === "manual" ? (
+                    <p className="text-sm font-medium">Manual stop (no automatic end)</p>
+                  ) : (
                     <>
                       {(() => {
                         const durationMinutes =

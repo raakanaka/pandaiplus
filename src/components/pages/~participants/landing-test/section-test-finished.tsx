@@ -1,30 +1,45 @@
-import { Button } from "@/components/ui/button";
+import type { DataModel, Id } from "@convex/_generated/dataModel";
+import { useQuery } from "convex-helpers/react/cache";
+import { api } from "@convex/_generated/api";
+import LoadingScreen from "@/components/shared/loading-screen";
+import SectionTestFinishedSingle from "./section-test-finished-single";
+import SectionTestFinishedMulti from "./section-test-finished-multi";
 
-const SectionTestFinished = ({isResultShowedImmediately}: {isResultShowedImmediately?: boolean}) => {
+const SectionTestFinished = ({
+  isResultShowedImmediately,
+  test,
+}: {
+  isResultShowedImmediately?: boolean;
+  test: DataModel["test"]["document"];
+}) => {
+  const testSections = useQuery(api.participant.testSection.getByTestId, {
+    testId: test._id as Id<"test">,
+  });
+
+  if (testSections === undefined) {
+    return <LoadingScreen />;
+  }
+
+  if (testSections === null || testSections.length === 0) {
+    return null;
+  }
+
+  // Single section test
+  if (testSections.length === 1) {
+    return (
+      <SectionTestFinishedSingle
+        isResultShowedImmediately={isResultShowedImmediately}
+        test={test}
+      />
+    );
+  }
+
+  // Multi-section test
   return (
-    <div className="h-dvh flex flex-col items-center justify-center">
-      <div className="w-full max-w-md">
-        <h1 className="text-2xl font-medium">Test Finished</h1>
-        {isResultShowedImmediately ? (
-          <p className="text-muted-foreground mt-2">
-            Thank you for participating in the test. Your results have been
-            recorded successfully.
-          </p>
-        ) : (
-          <p className="text-muted-foreground mt-2">
-            Thank you for participating in the test. Your results will be
-            recorded successfully. Please wait for the instructor to review your
-            answers.
-          </p>
-        )}
-
-        {isResultShowedImmediately ? (
-          <Button variant="default" className="mt-4">
-            View Results
-          </Button>
-        ) : null}
-      </div>
-    </div>
+    <SectionTestFinishedMulti
+      isResultShowedImmediately={isResultShowedImmediately}
+      test={test}
+    />
   );
 };
 

@@ -74,7 +74,7 @@ const AuthedScreen = () => {
   }
 
   if (test.finishedAt && test.finishedAt < Date.now()) {
-    return <SectionTestFinished isResultShowedImmediately={test.showResultImmediately} />;
+    return <SectionTestFinished isResultShowedImmediately={test.showResultImmediately} test={test} />;
   }
 
   if (!test.isPublished) {

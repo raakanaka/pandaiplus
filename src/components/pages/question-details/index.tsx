@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
-import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
 import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { DotsSixVerticalIcon } from "@phosphor-icons/react/dist/csr/DotsSixVertical";
@@ -905,7 +905,7 @@ const OptionItem = ({
             disabled={isDisabled}
           >
             {option.isCorrect ? (
-              <CheckCircleIcon className="size-5" />
+              <CheckIcon weight="bold" />
             ) : (
               String.fromCharCode(65 + index)
             )}

@@ -12,6 +12,7 @@ const SectionQuestionItem = ({
 }) => {
   return (
     <div className="group">
+      {/* Header */}
       <div className="flex flex-row items-center mb-1 justify-between">
         <Label>Question {question.order}</Label>
         <div className="flex flex-row gap-2 items-start opacity-0 group-hover:opacity-100 transition-opacity duration-100">
@@ -20,30 +21,29 @@ const SectionQuestionItem = ({
           </Button>
         </div>
       </div>
+
+      {/* Question */}
       <div
         dangerouslySetInnerHTML={{ __html: question.question }}
         className="custom-prose"
       />
-      <div className="mt-2">
-        {question.type === "multiple-choice" ? (
+
+      {/* Type: Multiple Choice */}
+      {question.type === "multiple-choice" ? (
+        <div className="mt-2">
           <Label className="text-muted-foreground text-xs">
             {question.allowMultipleAnswers
               ? "Select all correct answers"
               : "Select the correct answer"}
           </Label>
-        ) : null}
 
-        {/* For multiple-choice questions with single correct answer */}
-        {question.type === "multiple-choice" ? (
-          <>
-            {question.allowMultipleAnswers ? (
-              <MultipleChoiceMultiOptions options={question.options} />
-            ) : (
-              <MultipleChoiceSingleOption options={question.options} />
-            )}
-          </>
-        ) : null}
-      </div>
+          {question.allowMultipleAnswers ? (
+            <MultipleChoiceMultiOptions options={question.options} />
+          ) : (
+            <MultipleChoiceSingleOption options={question.options} />
+          )}
+        </div>
+      ) : null}
     </div>
   );
 };

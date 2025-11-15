@@ -46,23 +46,69 @@ const SectionNavbar = ({
         </Button>
         <span>Section 1</span>
       </div>
-      <div className="flex flex-row items-center gap-4 justify-end">
-        
-        {/* If section has its own duration*/}
-        {test?.useSectionDurations && testAttempt && !testAttempt.finishedAt && (
-          <CountdownTimer
-            startedAt={testAttempt.startedAt}
-            durationMinutes={currentSection.duration!}
-          />
-        )}
+      <div className="flex flex-row items-center gap-2 sm:gap-4 justify-end">
+        {testAttempt && !testAttempt.finishedAt && (() => {
+          // Calculate section duration remaining (in minutes)
+          let sectionDurationRemaining: number | null = null;
+          if (test?.useSectionDurations && currentSection.duration) {
+            const sectionEndTime = testAttempt.startedAt + (currentSection.duration * 60 * 1000);
+            sectionDurationRemaining = (sectionEndTime - Date.now()) / 60000;
+          }
 
-        {/* If section has no duration, show test's duration instead */}
-        {!test?.useSectionDurations && test?.scheduledEndAt && test?.scheduledStartAt && (
-          <CountdownTimer
-            startedAt={test?.scheduledStartAt}
-            durationMinutes={(test?.scheduledEndAt - test?.scheduledStartAt) / 60000}
-          />
-        )}
+          // Calculate test window remaining (in minutes)
+          let testWindowRemaining: number | null = null;
+          if (test?.scheduledEndAt) {
+            testWindowRemaining = (test.scheduledEndAt - Date.now()) / 60000;
+          }
+
+          // Determine which constraint is more limiting
+          let timerToShow: { startedAt: number; durationMinutes: number; label: string } | null = null;
+
+          if (sectionDurationRemaining !== null && testWindowRemaining !== null) {
+            // Both exist - show the minimum (most constraining)
+            if (sectionDurationRemaining <= testWindowRemaining) {
+              timerToShow = {
+                startedAt: testAttempt.startedAt,
+                durationMinutes: currentSection.duration!,
+                label: "Section ends"
+              };
+            } else {
+              timerToShow = {
+                startedAt: Date.now(),
+                durationMinutes: testWindowRemaining,
+                label: "Test closes"
+              };
+            }
+          } else if (sectionDurationRemaining !== null) {
+            // Only section duration
+            timerToShow = {
+              startedAt: testAttempt.startedAt,
+              durationMinutes: currentSection.duration!,
+              label: "Section ends"
+            };
+          } else if (testWindowRemaining !== null) {
+            // Only test window
+            timerToShow = {
+              startedAt: Date.now(),
+              durationMinutes: testWindowRemaining,
+              label: "Test closes"
+            };
+          }
+
+          if (!timerToShow) return null;
+
+          return (
+            <div className="flex flex-row items-center gap-1.5">
+              <span className="text-[10px] sm:text-xs text-muted-foreground font-medium hidden sm:inline">
+                {timerToShow.label}:
+              </span>
+              <CountdownTimer
+                startedAt={timerToShow.startedAt}
+                durationMinutes={timerToShow.durationMinutes}
+              />
+            </div>
+          );
+        })()}
         <Account />
       </div>
     </div>

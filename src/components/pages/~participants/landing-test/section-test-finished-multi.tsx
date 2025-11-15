@@ -86,6 +86,21 @@ const SectionTestFinishedMulti = ({
     return formatTimeTaken(attempt.startedAt, attempt.finishedAt);
   };
 
+  // Format submission timestamp
+  const submittedAt = (() => {
+    if (!testAttempts || testAttempts.length === 0) return null;
+    const completedAttempts = testAttempts.filter(
+      (attempt) => attempt.finishedAt
+    );
+    if (completedAttempts.length === 0) return null;
+
+    // Get the latest finish time
+    const finishTimes = completedAttempts.map((attempt) => attempt.finishedAt!);
+    const latestFinish = Math.max(...finishTimes);
+
+    return new Date(latestFinish).toLocaleString();
+  })();
+
   return (
     <div className="h-dvh flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
@@ -140,6 +155,13 @@ const SectionTestFinishedMulti = ({
                 <span className="font-medium">{totalTimeTaken}</span>
               </div>
             )}
+
+            {submittedAt && (
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Submitted At:</span>
+                <span className="font-medium text-xs">{submittedAt}</span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -166,6 +188,16 @@ const SectionTestFinishedMulti = ({
                 );
               })}
             </div>
+          </div>
+        )}
+
+        {/* Test Description */}
+        {test.description && (
+          <div className="mt-4 p-4 border rounded-lg space-y-2">
+            <h2 className="text-sm font-medium">About This Test</h2>
+            <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+              {test.description}
+            </p>
           </div>
         )}
 

@@ -19,6 +19,13 @@ const SectionTestFinishedSingle = ({
     testId: test._id,
   });
 
+  const attemptId = testAttempts?.[0]?._id;
+
+  const testAttemptAnswers = useQuery(
+    api.participant.testAttemptAnswer.getByAttemptId,
+    attemptId ? { testAttemptId: attemptId } : "skip"
+  );
+
   const dateTimeFormatted = useDateTimeFormat(
     test.scheduledStartAt,
     test.scheduledEndAt
@@ -27,6 +34,8 @@ const SectionTestFinishedSingle = ({
   const totalQuestions =
     testSections?.reduce((sum, section) => sum + section.numOfQuestions, 0) ||
     0;
+
+  const answeredQuestions = testAttemptAnswers?.length || 0;
 
   // Calculate total time taken for single section
   const totalTimeTaken = (() => {
@@ -47,6 +56,15 @@ const SectionTestFinishedSingle = ({
       return `${minutes}m ${seconds}s`;
     }
     return `${seconds}s`;
+  })();
+
+  // Format submission timestamp
+  const submittedAt = (() => {
+    if (!testAttempts || testAttempts.length === 0) return null;
+    const attempt = testAttempts[0];
+    if (!attempt.finishedAt) return null;
+
+    return new Date(attempt.finishedAt).toLocaleString();
   })();
 
   return (
@@ -84,8 +102,10 @@ const SectionTestFinishedSingle = ({
             )}
 
             <div className="flex justify-between">
-              <span className="text-muted-foreground">Total Questions:</span>
-              <span className="font-medium">{totalQuestions}</span>
+              <span className="text-muted-foreground">Questions Answered:</span>
+              <span className="font-medium">
+                {answeredQuestions} / {totalQuestions}
+              </span>
             </div>
 
             {totalTimeTaken && (
@@ -94,8 +114,25 @@ const SectionTestFinishedSingle = ({
                 <span className="font-medium">{totalTimeTaken}</span>
               </div>
             )}
+
+            {submittedAt && (
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Submitted At:</span>
+                <span className="font-medium text-xs">{submittedAt}</span>
+              </div>
+            )}
           </div>
         </div>
+
+        {/* Test Description */}
+        {test.description && (
+          <div className="mt-4 p-4 border rounded-lg space-y-2">
+            <h2 className="text-sm font-medium">About This Test</h2>
+            <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+              {test.description}
+            </p>
+          </div>
+        )}
 
         {isResultShowedImmediately ? (
           <Button variant="default" className="mt-6 w-full">

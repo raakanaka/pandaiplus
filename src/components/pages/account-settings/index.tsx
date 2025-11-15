@@ -50,7 +50,6 @@ const AccountSettingsPage = ({
     <div className={cn("w-full space-y-6 max-w-2xl mx-auto", className)}>
       <div className="flex justify-between">
         <h1 className="text-2xl font-medium tracking-tight">Account</h1>
-        <LogoutButton />
       </div>
 
       <div className="space-y-6">
@@ -61,7 +60,7 @@ const AccountSettingsPage = ({
         <BioCard user={user} />
         {role === "organizer" ? <DefaultOrganizationCard user={user} /> : null}
         <UserIdCard user={user} />
-        <DeleteAccountCard />
+        {role === "organizer" ? <DeleteAccountCard /> : null}
       </div>
     </div>
   );

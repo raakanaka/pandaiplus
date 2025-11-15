@@ -5,12 +5,28 @@ import type { DataModel, Id } from "@convex/_generated/dataModel";
 import { LockSimpleIcon } from "@phosphor-icons/react/dist/csr/LockSimple";
 import { useQuery } from "convex-helpers/react/cache";
 import { useDateTimeFormat } from "./date-time-format";
+import { useMutation } from "@tanstack/react-query";
+import { useConvexMutation } from "@convex-dev/react-query";
+import { toast } from "sonner";
+import { getErrorMessage } from "@/lib/utils";
+import { useNavigate } from "@tanstack/react-router";
 
 const SectionSingleSection = ({
   test,
 }: {
   test: DataModel["test"]["document"];
 }) => {
+  const navigate = useNavigate();
+
+  const testAttempts = useQuery(api.participant.testAttempt.getByTestId, {
+    testId: test._id,
+  });
+
+  const { mutateAsync: startAttempt, isPending: isStartingAttempt } =
+    useMutation({
+      mutationFn: useConvexMutation(api.participant.testAttempt.start),
+    });
+
   const testSections = useQuery(api.participant.testSection.getByTestId, {
     testId: test._id as Id<"test">,
   });
@@ -23,6 +39,7 @@ const SectionSingleSection = ({
   const { timeLeft: startIn, isExpired: isStarted } = useCountdown(
     test.scheduledStartAt
   );
+
   const { timeLeft: endIn, isExpired: isFinished } = useCountdown(
     test.scheduledEndAt
   );
@@ -56,13 +73,45 @@ const SectionSingleSection = ({
         </button>
       </div>
 
-      <Button variant={isStarted ? "default" : "outline"} className="w-max">
+      <Button
+        variant={isStarted ? "default" : "outline"}
+        className="w-max"
+        loading={testAttempts === undefined || isStartingAttempt}
+        onClick={async () => {
+          // Prevent multiple attempts
+          const testSectionId = testSections?.at(0)?._id;
+          if (!testSectionId) {
+            toast.error("Test section not found");
+            return;
+          }
+
+          // Start attempt
+          await startAttempt({
+            testSectionId,
+          })
+            .then((result) => {
+              navigate({
+                to: "/s/$testId/attempt",
+                params: { testId: test._id },
+                search: { testAttemptId: result._id },
+              });
+            })
+            .catch((error) => {
+              toast.error(
+                getErrorMessage(error, "Failed to start test attempt")
+              );
+            });
+        }}
+      >
         {isStarted ? (
-          "Start Test"
+          testAttempts && testAttempts.length > 0 ? (
+            "Resume Test"
+          ) : (
+            "Start Test"
+          )
         ) : (
           <>
-            {" "}
-            <LockSimpleIcon /> {"Starts in: " + startIn}
+            <LockSimpleIcon /> Starts in: {startIn}
           </>
         )}
       </Button>

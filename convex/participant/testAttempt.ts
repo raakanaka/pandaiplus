@@ -169,7 +169,7 @@ export const start = mutation({
   },
 });
 
-export const getByTestIdAndParticipantId = query({
+export const getByTestId = query({
   args: {
     testId: v.id("test"),
   },

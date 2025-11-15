@@ -49,7 +49,7 @@ export const NavOrganization = () => {
 
   if (!user || !organizations) {
     return (
-      <Button variant="outline" rounded={false} className="pl-1.5" disabled>
+      <Button variant="outline" rounded={false} className="px-1.5" disabled>
         <Skeleton className="size-6 rounded-sm" />
         <Skeleton className="h-3 w-20 flex-1" />
         <CaretUpDownIcon className="size-4 text-muted-foreground" />
@@ -61,9 +61,9 @@ export const NavOrganization = () => {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="ghost"
+          variant="outline"
           rounded={false}
-          className="px-1.5 justify-start w-max"
+          className="px-1.5 justify-start w-full"
         >
           <Avatar className="size-5 rounded-sm">
             {currentOrg?.image ? (
@@ -85,7 +85,6 @@ export const NavOrganization = () => {
           <span className="text-xs truncate text-star max-w-32">
             {currentOrg?.name || "N/A"} 
           </span>
-          <CaretUpDownIcon className="size-4 text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

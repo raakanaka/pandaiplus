@@ -8,8 +8,6 @@ export const setAnswer = mutation({
   args: {
     testAttemptId: v.id("testAttempt"),
     questionId: v.id("question"),
-    testId: v.id("test"),
-    testSectionId: v.id("testSection"),
     answerOptions: v.optional(v.array(v.string())),
     answerText: v.optional(v.string()),
   },
@@ -47,7 +45,7 @@ export const setAnswer = mutation({
     }
 
     // Check if test is still accepting responses
-    const test = await ctx.db.get(args.testId);
+    const test = await ctx.db.get(testAttempt.testId);
     if (!test) {
       throw new ConvexError({ message: "Test not found" });
     }
@@ -95,10 +93,10 @@ export const setAnswer = mutation({
     } else {
       // Create new answer
       answerId = await ctx.db.insert("testAttemptAnswer", {
-        testId: args.testId,
+        testId: testAttempt.testId,
         testAttemptId: args.testAttemptId,
         questionId: args.questionId,
-        testSectionId: args.testSectionId,
+        testSectionId: testAttempt.testSectionId,
         answerOptions: args.answerOptions,
         answerText: args.answerText,
       });

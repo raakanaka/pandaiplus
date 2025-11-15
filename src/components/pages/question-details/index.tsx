@@ -577,7 +577,7 @@ const EditQuestion = () => {
             {options && options?.length > 2 ? (
               <div className="flex flex-row items-center gap-2">
                 <Label className="text-sm text-muted-foreground">
-                  Allow Multiple Answers
+                Multiple Correct Answers"
                 </Label>
                 <Switch
                   checked={allowMultipleAnswers === true}

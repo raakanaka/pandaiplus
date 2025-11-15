@@ -231,8 +231,8 @@ export default function QuestionsPage() {
                 referenceId={selectedSectionId}
                 order={1}
                 triggerButton={
-                  <Button rounded={false} size="lg">
-                    Add Question
+                  <Button rounded={false} >
+                    Start adding questions
                   </Button>
                 }
                 onSuccessCreateQuestion={(questionId) => {

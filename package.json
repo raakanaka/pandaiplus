@@ -94,6 +94,7 @@
     "@types/react-dom": "^19.1.5",
     "@types/recharts": "^2.0.1",
     "@vitejs/plugin-react": "^4.4.1",
+    "babel-plugin-react-compiler": "^1.0.0",
     "jsdom": "^26.0.0",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "^5.8.3",

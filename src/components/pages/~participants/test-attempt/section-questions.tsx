@@ -1,6 +1,5 @@
 import { cn } from "@/lib/utils";
 import SectionQuestionItem from "./section-questions.item";
-import { Separator } from "@/components/ui/separator";
 import type { Id } from "@convex/_generated/dataModel";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
@@ -10,18 +9,20 @@ import SectionDurationExpired from "./section-duration-expired";
 
 const SectionQuestions = ({
   className,
-  testId,
   testAttemptId,
 }: {
   className?: string;
-  testId: Id<"test">;
   testAttemptId: Id<"testAttempt">;
 }) => {
   const testAttempt = useQuery(api.participant.testAttempt.getById, {
     id: testAttemptId,
   });
 
-  if (testAttempt === undefined) {
+  const answers = useQuery(api.participant.testAttemptAnswer.getByAttemptId, {
+    testAttemptId: testAttemptId,
+  });
+
+  if (testAttempt === undefined || answers === undefined) {
     return <LoadingScreen message="Loading test attempt..." />;
   }
 
@@ -35,6 +36,10 @@ const SectionQuestions = ({
     return <SectionDurationExpired />;
   }
 
+  const answersByQuestionId = new Map(
+    answers.map((answer) => [answer.questionId, answer])
+  );
+
   return (
     <div
       className={cn(
@@ -42,9 +47,17 @@ const SectionQuestions = ({
         className
       )}
     >
-      {questions.map((question) => (
-        <SectionQuestionItem key={question._id} question={question} />
-      ))}
+      {questions.map((question) => {
+        const answer = answersByQuestionId.get(question._id);
+        return (
+          <SectionQuestionItem
+            key={question._id}
+            question={question}
+            answer={answer}
+            testAttemptId={testAttemptId}
+          />
+        );
+      })}
     </div>
   );
 };

@@ -296,6 +296,7 @@ const EditQuestion = () => {
         data: {
           question: data.question,
           options: data.options,
+          allowMultipleAnswers: data.allowMultipleAnswers,
         },
         forceRegrade,
       });
@@ -595,7 +596,9 @@ const EditQuestion = () => {
                         { shouldDirty: true }
                       );
                     }
-                    setValue("allowMultipleAnswers", value);
+                    setValue("allowMultipleAnswers", value, {
+                      shouldDirty: true,
+                    });
                   }}
                 />
               </div>

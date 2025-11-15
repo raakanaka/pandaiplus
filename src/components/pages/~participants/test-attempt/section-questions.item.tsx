@@ -37,51 +37,65 @@ const SectionQuestionItem = ({
         {question.type === "multiple-choice" ? (
           <>
             {question.allowMultipleAnswers ? (
-              <div className="flex flex-col mt-2 gap-3">
-                {question.options?.map((option) => (
-                  <div
-                    key={option.id}
-                    className="flex flex-row gap-3 group/checkboxes"
-                  >
-                    <Checkbox
-                      id={option.id}
-                      className="group-hover/checkboxes:border-primary/50 transition-colors"
-                    />
-                    <Label
-                      htmlFor={option.id}
-                      className="text-primary/70 leading-7 group-hover/checkboxes:text-primary -mt-0.5 transition-colors text-[15px] w-full"
-                    >
-                      {option.text}
-                    </Label>
-                  </div>
-                ))}
-              </div>
+              <MultipleChoiceMultiOptions options={question.options} />
             ) : (
-              <RadioGroup className="mt-2 gap-3">
-                {question.options?.map((option) => (
-                  <div
-                    key={option.id}
-                    className="flex flex-row gap-3 group/radiogroup"
-                  >
-                    <RadioGroupItem
-                      value={option.id}
-                      id={option.id}
-                      className="group-hover/radiogroup:border-primary/50 transition-colors"
-                    />
-                    <Label
-                      htmlFor={option.id}
-                      className="text-primary/70 leading-7 group-hover/radiogroup:text-primary -mt-1 transition-colors text-[15px] w-full"
-                    >
-                      {option.text}
-                    </Label>
-                  </div>
-                ))}
-              </RadioGroup>
+              <MultipleChoiceSingleOption options={question.options} />
             )}
           </>
         ) : null}
       </div>
     </div>
+  );
+};
+
+const MultipleChoiceMultiOptions = ({
+  options,
+}: {
+  options: DataModel["question"]["document"]["options"];
+}) => {
+  return (
+    <div className="flex flex-col mt-2 gap-3">
+      {options?.map((option) => (
+        <div key={option.id} className="flex flex-row gap-3 group/checkboxes">
+          <Checkbox
+            id={option.id}
+            className="group-hover/checkboxes:border-primary/50 transition-colors"
+          />
+          <Label
+            htmlFor={option.id}
+            className="text-primary/70 leading-7 group-hover/checkboxes:text-primary -mt-0.5 transition-colors text-[15px] w-full"
+          >
+            {option.text}
+          </Label>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const MultipleChoiceSingleOption = ({
+  options,
+}: {
+  options: DataModel["question"]["document"]["options"];
+}) => {
+  return (
+    <RadioGroup className="mt-2 gap-3">
+      {options?.map((option) => (
+        <div key={option.id} className="flex flex-row gap-3 group/radiogroup">
+          <RadioGroupItem
+            value={option.id}
+            id={option.id}
+            className="group-hover/radiogroup:border-primary/50 transition-colors"
+          />
+          <Label
+            htmlFor={option.id}
+            className="text-primary/70 leading-7 group-hover/radiogroup:text-primary -mt-1 transition-colors text-[15px] w-full"
+          >
+            {option.text}
+          </Label>
+        </div>
+      ))}
+    </RadioGroup>
   );
 };
 

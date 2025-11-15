@@ -282,6 +282,7 @@ export const update = mutation({
           })
         )
       ),
+      allowMultipleAnswers: v.boolean(),
     }),
     forceRegrade: v.optional(v.boolean()),
   },

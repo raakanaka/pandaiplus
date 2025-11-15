@@ -224,7 +224,7 @@ export const getById = query({
         const options = question.options?.map((option) => {
           return {
             ...option,
-            isCorrect: false,
+            isCorrect: false, // Remaining the correct answer for the question
           };
         });
         return {

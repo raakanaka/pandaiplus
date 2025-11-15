@@ -13,9 +13,11 @@ export const Route = createFileRoute("/(participant)/s/$testId/attempt")({
 
 function RouteComponent() {
   const { testId } = Route.useParams();
+  const { testAttemptId } = Route.useSearch();
+
   return (
     <LayoutTransition>
-      <TestAttemptPage testId={testId as Id<"test">} />
+      <TestAttemptPage testId={testId as Id<"test">} testAttemptId={testAttemptId as Id<"testAttempt">} />
     </LayoutTransition>
   );
 }

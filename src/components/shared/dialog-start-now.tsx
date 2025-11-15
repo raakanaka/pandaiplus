@@ -209,7 +209,8 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
             Start Test Now
           </DialogTitle>
           <DialogDescription>
-            Choose when the test should automatically end, or select manual stop to end it yourself.
+            Choose when the test should automatically end, or select manual stop
+            to end it yourself.
           </DialogDescription>
         </DialogHeader>
 
@@ -219,8 +220,8 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
             <Alert>
               <WarningCircleIcon className="h-4 w-4" />
               <AlertDescription className="text-sm">
-                Total section duration:{" "}
-                <strong>{totalSectionDuration} minutes</strong>. Choose a
+                Total section duration:
+                <strong>{totalSectionDuration} minutes.</strong> Choose a
                 duration equal to or greater than this.
               </AlertDescription>
             </Alert>
@@ -363,7 +364,9 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
                 <div className="flex-1">
                   <p className="text-xs text-muted-foreground">Ends</p>
                   {durationType === "manual" ? (
-                    <p className="text-sm font-medium">Manual stop (no automatic end)</p>
+                    <p className="text-sm font-medium">
+                      Manual stop (no automatic end)
+                    </p>
                   ) : (
                     <>
                       {(() => {

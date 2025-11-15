@@ -10,6 +10,7 @@ import { Unauthenticated, useMutation } from "convex/react";
 import { Authenticated } from "convex/react";
 import { AuthLoading } from "convex/react";
 import { useEffect, useState } from "react";
+import SectionTestFinished from "@/components/pages/~participants/landing-test/section-test-finished";
 
 export const Route = createFileRoute("/(participant)/s/$testId")({
   component: RouteComponent,
@@ -34,6 +35,10 @@ function RouteComponent() {
 const AuthedScreen = () => {
   const { testId } = Route.useParams()
 
+  const test = useQuery(api.participant.test.getById, {
+    id: testId as Id<"test">,
+  });
+
   const createTestSession = useMutation(
     api.participant.testSession.createOrUpdate
   );
@@ -47,7 +52,7 @@ const AuthedScreen = () => {
     testId: testId as Id<"test">,
   });
 
-  if (session === undefined) {
+  if (session === undefined || test === undefined) {
     return <LoadingScreen />;
   }
 
@@ -64,7 +69,15 @@ const AuthedScreen = () => {
     return <SectionPasswordForm testId={testId as Id<"test">} />;
   }
 
-  if (session === "test_not_found") {
+  if (session === "test_not_found" || test === null) {
+    return <NotFound />;
+  }
+
+  if (test.finishedAt && test.finishedAt < Date.now()) {
+    return <SectionTestFinished isResultShowedImmediately={test.showResultImmediately} />;
+  }
+
+  if (!test.isPublished) {
     return <NotFound />;
   }
 

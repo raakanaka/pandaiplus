@@ -2,13 +2,13 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { cn } from "@/lib/utils";
+import { cn, getErrorMessage } from "@/lib/utils";
 import { api } from "@convex/_generated/api";
 import type { DataModel, Id } from "@convex/_generated/dataModel";
 import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { useMutation } from "convex/react";
 import type { NonUndefined } from "react-hook-form";
-
+import { toast } from "sonner";
 
 const SectionQuestionItem = ({
   question,
@@ -65,7 +65,7 @@ const SectionQuestionItem = ({
       />
 
       {/* Type: Multiple Choice */}
-      {question.type === "multiple-choice" ? (
+      {question.type === "multiple-choice" || question.type === "yes-or-no" ? (
         <div className="mt-2">
           <Label className="text-muted-foreground text-xs font-normal">
             {question.allowMultipleAnswers
@@ -82,6 +82,8 @@ const SectionQuestionItem = ({
                   questionId: question._id,
                   testAttemptId: testAttemptId,
                   answerOptions: options.map((option) => option.id),
+                }).catch((error) => {
+                  toast.error(getErrorMessage(error, "Failed to save answer"));
                 });
               }}
             />
@@ -94,6 +96,8 @@ const SectionQuestionItem = ({
                   questionId: question._id,
                   testAttemptId: testAttemptId,
                   answerOptions: [option.id],
+                }).catch((error) => {
+                  toast.error(getErrorMessage(error, "Failed to save answer"));
                 });
               }}
             />
@@ -111,18 +115,25 @@ const MultipleChoiceMultiOptions = ({
 }: {
   options: NonUndefined<DataModel["question"]["document"]["options"]>;
   answer?: DataModel["testAttemptAnswer"]["document"];
-  onAnswerChange: (options: NonUndefined<DataModel["question"]["document"]["options"]>) => void;
+  onAnswerChange: (
+    options: NonUndefined<DataModel["question"]["document"]["options"]>
+  ) => void;
 }) => {
-  
-  const handleCheckboxChange = (option: NonUndefined<DataModel["question"]["document"]["options"]>[number]) => {
+  const handleCheckboxChange = (
+    option: NonUndefined<DataModel["question"]["document"]["options"]>[number]
+  ) => {
     const currentOptions = answer?.answerOptions || [];
     // Map selected answerOption ids back to full option objects
-    const currentSelectedOptions = options.filter(opt => currentOptions.includes(opt.id));
+    const currentSelectedOptions = options.filter((opt) =>
+      currentOptions.includes(opt.id)
+    );
 
     let updatedOptions;
     if (currentOptions.includes(option.id)) {
       // Remove unchecked option from selected options
-      updatedOptions = currentSelectedOptions.filter((opt) => opt.id !== option.id);
+      updatedOptions = currentSelectedOptions.filter(
+        (opt) => opt.id !== option.id
+      );
     } else {
       // Add newly checked option to selected options
       updatedOptions = [...currentSelectedOptions, option];
@@ -184,14 +195,20 @@ const MultipleChoiceSingleOption = ({
           <RadioGroupItem
             value={option.id}
             id={option.id}
-            className={cn("group-hover/radiogroup:border-primary/50 transition-colors",
-              answer?.answerOptions?.[0] === option.id ? "border-primary" : "border-border"
+            className={cn(
+              "group-hover/radiogroup:border-primary/50 transition-colors",
+              answer?.answerOptions?.[0] === option.id
+                ? "border-primary"
+                : "border-border"
             )}
           />
           <Label
             htmlFor={option.id}
-            className={cn("leading-7 group-hover/radiogroup:text-primary -mt-1 transition-colors text-[15px] w-full",
-              answer?.answerOptions?.[0] === option.id ? "text-primary" : "text-primary/70"
+            className={cn(
+              "leading-7 group-hover/radiogroup:text-primary -mt-1 transition-colors text-[15px] w-full",
+              answer?.answerOptions?.[0] === option.id
+                ? "text-primary"
+                : "text-primary/70"
             )}
           >
             {option.text}

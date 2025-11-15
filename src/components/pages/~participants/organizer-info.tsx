@@ -1,7 +1,9 @@
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Image } from "@/components/ui/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
+import { BuildingsIcon } from "@phosphor-icons/react/dist/csr/Buildings";
 import { useQuery } from "convex-helpers/react/cache";
 
 const OrganizerInfo = ({ testId }: { testId: Id<"test"> }) => {
@@ -23,13 +25,20 @@ const OrganizerInfo = ({ testId }: { testId: Id<"test"> }) => {
 
   return (
     <div className="flex flex-row items-center gap-4 select-none">
-      <Image
-        src={organizationInfoByTestId.image || ""}
-        alt="Logo"
-        width={32}
-        height={32}
-        className="rounded-lg"
-      />
+      <Avatar className="size-8">
+        <AvatarImage asChild>
+          <Image
+            src={organizationInfoByTestId.image || ""}
+            alt="Logo"
+            width={32}
+            height={32}
+            className="rounded-lg"
+          />
+        </AvatarImage>
+        <AvatarFallback>
+          <BuildingsIcon />
+        </AvatarFallback>
+      </Avatar>
       <div>
         <p className="text-xs text-muted-foreground">Organized by</p>
         <p className="text-sm font-medium">

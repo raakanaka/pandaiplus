@@ -7,14 +7,12 @@ import { toast } from "sonner";
 interface CountdownTimerProps {
   startedAt: number;
   durationMinutes: number;
-  onTimeExpired: () => void;
   className?: string;
 }
 
 export function CountdownTimer({
   startedAt,
   durationMinutes,
-  onTimeExpired,
   className,
 }: CountdownTimerProps) {
   const [remainingMs, setRemainingMs] = useState(0);
@@ -53,10 +51,6 @@ export function CountdownTimer({
       // Time expired
       if (remaining <= 0 && !hasExpiredRef.current) {
         hasExpiredRef.current = true;
-        toast.error("Time's up! Submitting your test...", {
-          duration: 5000,
-        });
-        onTimeExpired();
         return;
       }
 
@@ -111,7 +105,7 @@ export function CountdownTimer({
     const interval = setInterval(updateTimer, 1000);
 
     return () => clearInterval(interval);
-  }, [startedAt, durationMinutes, onTimeExpired]);
+  }, [startedAt, durationMinutes]);
 
   // Format time as HH:MM:SS or MM:SS
   const formatTime = (ms: number) => {

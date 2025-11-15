@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 
-const SectionFinished = () => {
-  const isResultShowedImmediately = false;
+const SectionTestFinished = ({isResultShowedImmediately}: {isResultShowedImmediately?: boolean}) => {
   return (
     <div className="h-dvh flex flex-col items-center justify-center">
       <div className="w-full max-w-md">
@@ -29,4 +28,4 @@ const SectionFinished = () => {
   );
 };
 
-export default SectionFinished;
+export default SectionTestFinished;

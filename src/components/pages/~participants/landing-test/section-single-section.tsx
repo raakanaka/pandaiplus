@@ -44,6 +44,8 @@ const SectionSingleSection = ({
     test.scheduledEndAt
   );
 
+  const isAttemptFinished = testAttempts?.some(attempt => attempt.finishedAt);
+
   return (
     <section className="p-4 container max-w-xl md:text-center flex flex-col md:items-center justify-center h-[calc(100vh-64px)] gap-2">
       <h1 className="text-xl md:text-4xl font-medium">
@@ -85,6 +87,12 @@ const SectionSingleSection = ({
             return;
           }
 
+          // Prevent attempt if test is still in scheduled time
+          if (!isStarted) {
+            toast.error("Test is not yet started");
+            return;
+          }
+
           // Start attempt
           await startAttempt({
             testSectionId,
@@ -102,10 +110,15 @@ const SectionSingleSection = ({
               );
             });
         }}
+        disabled={isAttemptFinished}
       >
         {isStarted ? (
           testAttempts && testAttempts.length > 0 ? (
-            "Resume Test"
+            testAttempts.some((attempt) => attempt.finishedAt) ? (
+              "Test Completed"
+            ) : (
+              "Resume Test"
+            )
           ) : (
             "Start Test"
           )

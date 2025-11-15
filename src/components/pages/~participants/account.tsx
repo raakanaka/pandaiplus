@@ -53,8 +53,8 @@ const Account = () => {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Avatar className="size-8 rounded-full">
-            {user?.image ? (
-              <AvatarImage src={user?.image} alt="User" asChild>
+            <AvatarImage src={user?.image} alt="User" asChild>
+              {user.image ? (
                 <Image
                   src={user?.image}
                   alt="User"
@@ -62,12 +62,11 @@ const Account = () => {
                   height={60}
                   className="rounded-full size-8 object-cover"
                 />
-              </AvatarImage>
-            ) : (
-              <AvatarFallback className="rounded-full">
-                {user?.email?.charAt(0).toUpperCase()}
-              </AvatarFallback>
-            )}
+              ) : null}
+            </AvatarImage>
+            <AvatarFallback className="rounded-full">
+              {user?.email?.charAt(0).toUpperCase()}
+            </AvatarFallback>
           </Avatar>
         </DropdownMenuTrigger>
         <DropdownMenuContent
@@ -168,10 +167,13 @@ const Account = () => {
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="secondary" onClick={() => setShowSignOutDialog(false)}>Cancel</Button>
-            <Button onClick={() => signOut()}>
-              Sign Out
+            <Button
+              variant="secondary"
+              onClick={() => setShowSignOutDialog(false)}
+            >
+              Cancel
             </Button>
+            <Button onClick={() => signOut()}>Sign Out</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

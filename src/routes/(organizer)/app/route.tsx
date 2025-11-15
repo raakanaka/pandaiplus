@@ -21,6 +21,7 @@ export const Route = createFileRoute("/(organizer)/app")({
       <DashboardNotFound />
     </LayoutTransition>
   ),
+  ssr: false,
   head: () => ({
     meta: [
       {

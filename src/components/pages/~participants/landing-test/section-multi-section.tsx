@@ -125,7 +125,7 @@ const SectionMultiSection = ({
   };
 
   return (
-    <div className="bg-background container max-w-lg rounded-lg mt-[10vh] md:mt-[15vh] p-4">
+    <div className="bg-background container max-w-screen-sm mt-[10vh] md:mt-[15vh] p-4">
       {/* Timer */}
       <div className="flex flex-row items-center gap-4">
         {!isStarted ? (
@@ -185,6 +185,17 @@ const SectionMultiSection = ({
                       startedAt={sectionStatus.startedAt}
                       durationMinutes={section.duration}
                     />
+                  )}
+                {sectionStatus?.isFinished &&
+                  sectionStatus.finishedAt &&
+                  sectionStatus.startedAt && (
+                    <p className="text-xs text-muted-foreground">
+                      Completed in{" "}
+                      {formatTimeTaken(
+                        sectionStatus.startedAt,
+                        sectionStatus.finishedAt
+                      )}
+                    </p>
                   )}
                 <Button
                   variant={

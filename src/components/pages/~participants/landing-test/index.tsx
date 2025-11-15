@@ -22,11 +22,11 @@ const LandingTest = ({ testId }: { testId: Id<"test"> }) => {
   }
 
   if (test === null) {
-    return null
+    return null;
   }
 
   return (
-    <div className="min-h-dvh">
+    <div>
       <SectionNavbar testId={testId} />
       {testSections.length === 1 ? <SectionSingleSection test={test} /> : null}
       {testSections.length > 1 ? <SectionMultiSection test={test} /> : null}

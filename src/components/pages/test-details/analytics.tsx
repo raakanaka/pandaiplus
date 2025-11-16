@@ -33,193 +33,6 @@ import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGl
 import { cn } from "@/lib/utils";
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-// ============================================
-// 🎨 DUMMY DATA MODE - SET TO false WHEN DONE
-// ============================================
-const USE_DUMMY_DATA = true;
-
-// Dummy data generators
-const FIRST_NAMES = [
-  "Emma",
-  "Liam",
-  "Olivia",
-  "Noah",
-  "Ava",
-  "Ethan",
-  "Sophia",
-  "Mason",
-  "Isabella",
-  "William",
-  "Mia",
-  "James",
-  "Charlotte",
-  "Benjamin",
-  "Amelia",
-  "Lucas",
-  "Harper",
-  "Henry",
-  "Evelyn",
-  "Alexander",
-  "Abigail",
-  "Michael",
-  "Emily",
-  "Daniel",
-  "Ella",
-  "Matthew",
-  "Elizabeth",
-  "Aiden",
-  "Sofia",
-  "Jackson",
-];
-const LAST_NAMES = [
-  "Smith",
-  "Johnson",
-  "Williams",
-  "Brown",
-  "Jones",
-  "Garcia",
-  "Miller",
-  "Davis",
-  "Rodriguez",
-  "Martinez",
-  "Hernandez",
-  "Lopez",
-  "Gonzalez",
-  "Wilson",
-  "Anderson",
-  "Thomas",
-  "Taylor",
-  "Moore",
-  "Jackson",
-  "Martin",
-  "Lee",
-  "Perez",
-  "Thompson",
-  "White",
-  "Harris",
-  "Sanchez",
-  "Clark",
-  "Ramirez",
-  "Lewis",
-  "Robinson",
-];
-
-const SECTION_TITLES = [
-  "General Knowledge",
-  "Problem Solving",
-  "Technical Skills",
-];
-
-function generateRandomName(index: number) {
-  return `${FIRST_NAMES[index % FIRST_NAMES.length]} ${LAST_NAMES[Math.floor(index / FIRST_NAMES.length) % LAST_NAMES.length]}`;
-}
-
-function generateRandomEmail(name: string) {
-  return `${name.toLowerCase().replace(" ", ".")}@example.com`;
-}
-
-function generateDummyAnalytics() {
-  return {
-    overview: {
-      totalParticipants: 30,
-      averageScore: 72.5,
-      medianScore: 75,
-      highestScore: 98,
-      lowestScore: 42,
-    },
-  };
-}
-
-function generateDummyProgress() {
-  return {
-    submissions: 28,
-    completitionRate: 93.3,
-    averageTime: 2847, // seconds (~47 minutes)
-  };
-}
-
-function generateDummyResults() {
-  return Array.from({ length: 30 }, (_, i) => {
-    const name = generateRandomName(i);
-    const baseScore = 50 + Math.random() * 50; // 50-100%
-    const maxScore = 100;
-    const isCompleted = i < 28; // 28 out of 30 completed
-    const startTime = Date.now() - (3600000 + Math.random() * 3600000); // 1-2 hours ago
-    const duration = 1800000 + Math.random() * 1800000; // 30-60 minutes
-
-    return {
-      participantId: `participant_${i}`,
-      participantName: name,
-      participantEmail: generateRandomEmail(name),
-      participantImage: undefined,
-      totalScore: Math.round(baseScore),
-      maxPossibleScore: maxScore,
-      percentage: baseScore,
-      isCompleted,
-      attempts: [
-        {
-          startedAt: startTime,
-          finishedAt: isCompleted ? startTime + duration : undefined,
-        },
-      ],
-    };
-  });
-}
-
-function generateDummyQuestionProgress() {
-  const sections = SECTION_TITLES.map((title, sectionIdx) => {
-    const questionCount = 30 + Math.floor(Math.random() * 11); // 30-40 questions
-    return {
-      sectionId: `section_${sectionIdx}`,
-      sectionTitle: title,
-      questions: Array.from({ length: questionCount }, (_, qIdx) => ({
-        questionId: `section_${sectionIdx}_q_${qIdx}`,
-        questionNumber: qIdx + 1,
-      })),
-    };
-  });
-
-  const grid = Array.from({ length: 30 }, (_, participantIdx) => {
-    const name = generateRandomName(participantIdx);
-    const participantSkillLevel = Math.random(); // 0-1, determines overall performance
-
-    return {
-      participant: {
-        participantId: `participant_${participantIdx}`,
-        name,
-        email: generateRandomEmail(name),
-        image: undefined,
-      },
-      sections: sections.map((section) => ({
-        sectionId: section.sectionId,
-        questions: section.questions.map((q, qIdx) => {
-          // Make earlier questions easier, later questions harder
-          const questionDifficulty = qIdx / section.questions.length;
-          const correctProbability =
-            participantSkillLevel * (1 - questionDifficulty * 0.5);
-          const rand = Math.random();
-
-          let status: "correct" | "wrong" | "unanswered";
-          if (rand < correctProbability) {
-            status = "correct";
-          } else if (rand < correctProbability + 0.15) {
-            status = "unanswered";
-          } else {
-            status = "wrong";
-          }
-
-          return {
-            questionId: q.questionId,
-            status,
-          };
-        }),
-      })),
-    };
-  });
-
-  return { sections, grid };
-}
-
 export default function AnalyticsPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
   const [searchQuery, setSearchQuery] = useState("");
@@ -230,40 +43,30 @@ export default function AnalyticsPage() {
   const [progressSort, setProgressSort] = useState("score-desc");
 
   // Fetch analytics data
-  const analyticsRaw = useQuery(
+  const analytics = useQuery(
     api.organizer.testResult.getComprehensiveAnalytics,
     {
       testId: testId as Id<"test">,
     }
   );
 
-  const resultsWithScoresRaw = useQuery(
+  const resultsWithScores = useQuery(
     api.organizer.testResult.getResultsWithScores,
     {
       testId: testId as Id<"test">,
     }
   );
 
-  const progressRaw = useQuery(api.organizer.testResult.getProgress, {
+  const progress = useQuery(api.organizer.testResult.getProgress, {
     testId: testId as Id<"test">,
   });
 
-  const questionProgressRaw = useQuery(
+  const questionProgress = useQuery(
     api.organizer.testMonitoring.getQuestionProgress,
     {
       testId: testId as Id<"test">,
     }
   );
-
-  // Use dummy data when flag is enabled, otherwise use real data
-  const analytics = USE_DUMMY_DATA ? generateDummyAnalytics() : analyticsRaw;
-  const resultsWithScores = USE_DUMMY_DATA
-    ? generateDummyResults()
-    : resultsWithScoresRaw;
-  const progress = USE_DUMMY_DATA ? generateDummyProgress() : progressRaw;
-  const questionProgress = USE_DUMMY_DATA
-    ? generateDummyQuestionProgress()
-    : questionProgressRaw;
 
   // Filter and sort participants
   const filteredAndSortedParticipants = useMemo(() => {

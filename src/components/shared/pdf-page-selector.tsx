@@ -259,7 +259,7 @@ export const PDFPageSelector: FC<PDFPageSelectorProps> = ({
       </div>
 
       {/* Page Grid */}
-      <ScrollArea className="h-[450px] rounded-lg border">
+      <ScrollArea className="h-[400px] rounded-lg border">
         <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 p-4">
           {pagePreviews.map((preview) => (
             <div

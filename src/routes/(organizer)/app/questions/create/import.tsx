@@ -299,14 +299,14 @@ const DialogImportFile = () => {
           Import from File
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] max-w-screen-md flex flex-col">
+      <DialogContent className="max-w-4xl">
         <DialogHeader>
           <DialogTitle>
             {showPdfPageSelector ? "Select PDF Pages" : "Import your File"}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-4 flex-1 overflow-y-auto">
+        <div className="space-y-4">
           {showPdfPageSelector && selectedFile ? (
             // PDF Page Selector View
             <>

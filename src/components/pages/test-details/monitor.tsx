@@ -18,11 +18,6 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
-import {
   Select,
   SelectContent,
   SelectItem,
@@ -36,8 +31,6 @@ import { TrendUpIcon } from "@phosphor-icons/react/dist/csr/TrendUp";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
 import { CircleIcon } from "@phosphor-icons/react/dist/csr/Circle";
-import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
-import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { formatDistanceToNow } from "date-fns";
 import { cn } from "@/lib/utils";
 
@@ -501,17 +494,37 @@ export default function MonitorPage() {
 
                   <Card>
                     <CardContent className="p-6">
-                      <div className="space-y-6">
-                        {filteredAndSortedProgressGrid.sections.map((section) => (
-                          <QuestionSection
-                            key={section.sectionId}
-                            section={section}
-                            grid={filteredAndSortedProgressGrid.grid}
-                            showSectionHeader={filteredAndSortedProgressGrid.sections.length > 1}
-                            showRank={filteredAndSortedProgressGrid.showRank}
-                          />
-                        ))}
-                      </div>
+                      {filteredAndSortedProgressGrid.sections.length === 1 ? (
+                        // Single section - no tabs
+                        <QuestionProgressTable
+                          section={filteredAndSortedProgressGrid.sections[0]}
+                          grid={filteredAndSortedProgressGrid.grid}
+                          showRank={filteredAndSortedProgressGrid.showRank}
+                        />
+                      ) : (
+                        // Multiple sections - with tabs
+                        <Tabs defaultValue={filteredAndSortedProgressGrid.sections[0].sectionId} className="w-full">
+                          <TabsList className="w-full justify-start">
+                            {filteredAndSortedProgressGrid.sections.map((section) => (
+                              <TabsTrigger key={section.sectionId} value={section.sectionId}>
+                                {section.sectionTitle}
+                                <span className="ml-2 text-xs text-muted-foreground">
+                                  ({section.questions.length})
+                                </span>
+                              </TabsTrigger>
+                            ))}
+                          </TabsList>
+                          {filteredAndSortedProgressGrid.sections.map((section) => (
+                            <TabsContent key={section.sectionId} value={section.sectionId} className="mt-4">
+                              <QuestionProgressTable
+                                section={section}
+                                grid={filteredAndSortedProgressGrid.grid}
+                                showRank={filteredAndSortedProgressGrid.showRank}
+                              />
+                            </TabsContent>
+                          ))}
+                        </Tabs>
+                      )}
                     </CardContent>
                   </Card>
                 </>
@@ -524,11 +537,10 @@ export default function MonitorPage() {
   );
 }
 
-// Question Section Component with Collapsible
-function QuestionSection({
+// Question Progress Table Component
+function QuestionProgressTable({
   section,
   grid,
-  showSectionHeader,
   showRank,
 }: {
   section: {
@@ -560,11 +572,8 @@ function QuestionSection({
       accuracy: number;
     };
   }>;
-  showSectionHeader: boolean;
   showRank?: boolean;
 }) {
-  const [isOpen, setIsOpen] = useState(true);
-
   // Get questions for this section from grid
   const sectionData = grid.map((participantData) => {
     const sectionAnswers = participantData.sections.find(
@@ -578,173 +587,82 @@ function QuestionSection({
     };
   });
 
-  if (!showSectionHeader) {
-    // Single section - no collapsible
-    return (
-      <div className="space-y-3">
-        <div className="overflow-x-auto">
-          <div className="inline-block min-w-full align-middle">
-            <div className="grid gap-2" style={{ gridTemplateColumns: showRank ? "auto auto 1fr" : "auto 1fr" }}>
-              {/* Header Row */}
-              {showRank && (
-                <div className="sticky left-0 bg-background z-10 font-medium text-sm py-2">
-                  Rank
-                </div>
-              )}
-              <div className="sticky left-0 bg-background z-10 font-medium text-sm py-2">
-                Participant
-              </div>
-              <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}>
-                {section.questions.map((q, idx) => (
-                  <div key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2">
-                    Q{idx + 1}
-                  </div>
-                ))}
-              </div>
-
-              {/* Participant Rows */}
-              {sectionData.map((data) => (
-                <>
-                  {showRank && data.rank && (
-                    <div key={`${data.participant.participantId}-rank`} className="sticky left-0 bg-background z-10 py-2 flex items-center">
-                      <Badge variant="outline" className="font-mono text-xs">
-                        #{data.rank}
-                      </Badge>
-                    </div>
-                  )}
-                  <div key={`${data.participant.participantId}-name`} className="sticky left-0 bg-background z-10 py-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Avatar className="size-6 shrink-0">
-                        <AvatarImage src={data.participant.image} />
-                        <AvatarFallback className="text-xs">
-                          {data.participant.name.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="min-w-0">
-                        <div className="text-sm truncate">{data.participant.name}</div>
-                        {showRank && data.stats && (
-                          <div className="text-xs text-muted-foreground">
-                            {data.stats.correct}/{data.stats.total} ({Math.round(data.stats.accuracy)}%)
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div
-                    key={`${data.participant.participantId}-grid`}
-                    className="grid gap-1"
-                    style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}
-                  >
-                    {data.questions.map((q) => (
-                      <div
-                        key={q.questionId}
-                        className={cn(
-                          "h-8 rounded border",
-                          q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
-                          q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
-                          q.status === "unanswered" && "bg-secondary border-secondary"
-                        )}
-                        title={q.status}
-                      />
-                    ))}
-                  </div>
-                </>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Multiple sections - with collapsible
   return (
-    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-      <div className="flex items-center justify-between">
-        <CollapsibleTrigger asChild>
-          <Button variant="ghost" size="sm" className="gap-2 p-0 h-auto hover:bg-transparent">
-            {isOpen ? <CaretDownIcon className="size-4" /> : <CaretRightIcon className="size-4" />}
-            <h3 className="font-semibold">{section.sectionTitle}</h3>
-            <span className="text-sm text-muted-foreground">
-              ({section.questions.length} {section.questions.length === 1 ? "question" : "questions"})
-            </span>
-          </Button>
-        </CollapsibleTrigger>
-      </div>
-
-      <CollapsibleContent className="mt-3">
-        <div className="overflow-x-auto">
-          <div className="inline-block min-w-full align-middle">
-            <div className="grid gap-2" style={{ gridTemplateColumns: showRank ? "auto auto 1fr" : "auto 1fr" }}>
-              {/* Header Row */}
+    <div className="overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <colgroup>
+            {showRank && <col className="w-16" />}
+            <col className="w-[200px]" />
+            {section.questions.map((q) => (
+              <col key={q.questionId} className="w-10" />
+            ))}
+          </colgroup>
+          <thead>
+            <tr>
               {showRank && (
-                <div className="sticky left-0 bg-background z-10 font-medium text-sm py-2">
+                <th className="sticky left-0 bg-background z-10 text-left font-medium text-sm py-2 pr-2">
                   Rank
-                </div>
+                </th>
               )}
-              <div className="sticky left-0 bg-background z-10 font-medium text-sm py-2">
+              <th className="sticky left-0 bg-background z-10 text-left font-medium text-sm py-2 pr-2" style={{ left: showRank ? "64px" : "0" }}>
                 Participant
-              </div>
-              <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}>
-                {section.questions.map((q, idx) => (
-                  <div key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2">
-                    Q{idx + 1}
-                  </div>
-                ))}
-              </div>
-
-              {/* Participant Rows */}
-              {sectionData.map((data) => (
-                <>
-                  {showRank && data.rank && (
-                    <div key={`${data.participant.participantId}-rank`} className="sticky left-0 bg-background z-10 py-2 flex items-center">
+              </th>
+              {section.questions.map((q, idx) => (
+                <th key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2 px-1">
+                  Q{idx + 1}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {sectionData.map((data) => (
+              <tr key={data.participant.participantId}>
+                {showRank && (
+                  <td className="sticky left-0 bg-background z-10 py-2 pr-2">
+                    {data.rank && (
                       <Badge variant="outline" className="font-mono text-xs">
                         #{data.rank}
                       </Badge>
-                    </div>
-                  )}
-                  <div key={`${data.participant.participantId}-name`} className="sticky left-0 bg-background z-10 py-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Avatar className="size-6 shrink-0">
-                        <AvatarImage src={data.participant.image} />
-                        <AvatarFallback className="text-xs">
-                          {data.participant.name.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="min-w-0">
-                        <div className="text-sm truncate">{data.participant.name}</div>
-                        {showRank && data.stats && (
-                          <div className="text-xs text-muted-foreground">
-                            {data.stats.correct}/{data.stats.total} ({Math.round(data.stats.accuracy)}%)
-                          </div>
-                        )}
-                      </div>
+                    )}
+                  </td>
+                )}
+                <td className="sticky bg-background z-10 py-2 pr-2" style={{ left: showRank ? "64px" : "0" }}>
+                  <div className="flex items-center gap-2">
+                    <Avatar className="size-6 shrink-0">
+                      <AvatarImage src={data.participant.image} />
+                      <AvatarFallback className="text-xs">
+                        {data.participant.name.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0 flex-1">
+                      <div className="text-sm truncate">{data.participant.name}</div>
+                      {showRank && data.stats && (
+                        <div className="text-xs text-muted-foreground">
+                          {data.stats.correct}/{data.stats.total} ({Math.round(data.stats.accuracy)}%)
+                        </div>
+                      )}
                     </div>
                   </div>
-                  <div
-                    key={`${data.participant.participantId}-grid`}
-                    className="grid gap-1"
-                    style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}
-                  >
-                    {data.questions.map((q) => (
-                      <div
-                        key={q.questionId}
-                        className={cn(
-                          "h-8 rounded border",
-                          q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
-                          q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
-                          q.status === "unanswered" && "bg-secondary border-secondary"
-                        )}
-                        title={q.status}
-                      />
-                    ))}
-                  </div>
-                </>
-              ))}
-            </div>
-          </div>
-        </div>
-      </CollapsibleContent>
-    </Collapsible>
+                </td>
+                {data.questions.map((q) => (
+                  <td key={q.questionId} className="p-1">
+                    <div
+                      className={cn(
+                        "size-8 rounded border mx-auto",
+                        q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
+                        q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
+                        q.status === "unanswered" && "bg-secondary border-secondary"
+                      )}
+                      title={q.status}
+                    />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }

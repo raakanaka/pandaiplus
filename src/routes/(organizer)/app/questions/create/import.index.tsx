@@ -15,13 +15,12 @@ import { FileIcon } from "@phosphor-icons/react/dist/csr/File";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { cn } from "@/lib/utils";
 import { PDFPageSelector } from "@/components/shared/pdf-page-selector";
-import { PDFDocument } from "pdf-lib";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
 import { TextShimmer } from "@/components/ui/text-shimmer";
 
 
-export const Route = createFileRoute("/(organizer)/app/questions/create/import")({
+export const Route = createFileRoute("/(organizer)/app/questions/create/import/")({
   component: () => (
     <LayoutTransition>
       <RouteComponent />
@@ -65,51 +64,21 @@ function RouteComponent() {
     setIsProcessing(true);
 
     try {
-      // If there's a selected PDF, create a new PDF with only selected pages and download it
-      if (selectedPdfFile) {
-        const arrayBuffer = await selectedPdfFile.file.arrayBuffer();
-        const pdfDoc = await PDFDocument.load(arrayBuffer);
-
-        // Create new PDF with selected pages
-        const newPdfDoc = await PDFDocument.create();
-
-        // Sort selected pages to maintain order
-        const sortedPages = [...selectedPdfFile.pages].sort((a, b) => a - b);
-
-        for (const pageNum of sortedPages) {
-          // PDF pages are 0-indexed in pdf-lib
-          const [copiedPage] = await newPdfDoc.copyPages(pdfDoc, [pageNum - 1]);
-          newPdfDoc.addPage(copiedPage);
-        }
-
-        // Save the new PDF
-        const pdfBytes = await newPdfDoc.save();
-
-        // Create download link
-        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = `${selectedPdfFile.file.name.replace('.pdf', '')}-selected-pages.pdf`;
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-
-        console.log("PDF with selected pages downloaded!");
-        console.log("Text input:", textInput);
-        console.log("Selected pages:", selectedPdfFile.pages);
-      } else {
-        // Just log the text input for now
-        console.log("Text input submitted:", textInput);
-      }
-
-      // TODO: Here you would normally send to your backend
+      // TODO: Send to backend and get thread ID
       // const response = await api.generateQuestions({
       //   text: textInput,
       //   pdfFile: selectedPdfFile?.file,
       //   selectedPages: selectedPdfFile?.pages
       // });
+
+      // For now, create a mock thread ID and navigate
+      const mockThreadId = `thread-${Date.now()}`;
+
+      // Navigate to the thread page
+      navigate({
+        to: "/app/questions/create/import/$threadId",
+        params: { threadId: mockThreadId }
+      });
 
     } catch (error) {
       console.error("Error processing submission:", error);
@@ -206,7 +175,7 @@ function RouteComponent() {
             )}
             <textarea
               autoFocus
-              className="mt-2 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none resize-none overflow-y-scroll min-h-[100px] max-h-[40vh] placeholder:font-medium"
+              className="mt-2 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none resize-none overflow-y-scroll min-h-[50px] max-h-[40vh] placeholder:font-medium"
               placeholder={selectedPdfFile ? "Add some extra context..." : "Type or paste your questions here..."}
               rows={1}
               value={textInput}
@@ -425,7 +394,7 @@ const DialogImportFile = ({ onImport, existingPdf }: DialogImportFileProps) => {
         <div className="space-y-4">
           {showPdfPageSelector && selectedFile ? (
             // PDF Page Selector View
-            <>
+            (<>
               <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
                 <FilePdfIcon className="size-5 text-red-500" />
                 <div className="flex-1 min-w-0">
@@ -447,16 +416,15 @@ const DialogImportFile = ({ onImport, existingPdf }: DialogImportFileProps) => {
                   Change File
                 </Button>
               </div>
-
               <PDFPageSelector
                 file={selectedFile}
                 selectedPages={selectedPages}
                 onPagesSelected={setSelectedPages}
               />
-            </>
+            </>)
           ) : (
             // File Upload View
-            <>
+            (<>
               <div
                 className={cn(
                   "relative border-2 border-dashed rounded-lg transition-all duration-200",
@@ -481,7 +449,7 @@ const DialogImportFile = ({ onImport, existingPdf }: DialogImportFileProps) => {
 
                 {selectedFile && !showPdfPageSelector ? (
                   // File Selected View (non-PDF)
-                  <div className="p-6 space-y-4">
+                  (<div className="p-6 space-y-4">
                     <div className="flex items-start gap-3">
                       <div className="mt-1">
                         {getFileIcon(selectedFile)}
@@ -508,10 +476,10 @@ const DialogImportFile = ({ onImport, existingPdf }: DialogImportFileProps) => {
                         <TrashIcon className="size-4" />
                       </Button>
                     </div>
-                  </div>
+                  </div>)
                 ) : (
                   // Upload Prompt View
-                  <div
+                  (<div
                     className="p-20 text-center cursor-pointer"
                     onClick={() => fileInputRef.current?.click()}
                   >
@@ -526,7 +494,6 @@ const DialogImportFile = ({ onImport, existingPdf }: DialogImportFileProps) => {
                         )} />
                       </div>
                     </div>
-
                     <div className="space-y-2">
                       <p className="font-medium">
                         {isDragging ? "Drop your file here" : "Drag and drop your file here"}
@@ -538,17 +505,16 @@ const DialogImportFile = ({ onImport, existingPdf }: DialogImportFileProps) => {
                         Supports PDF files up to 10MB
                       </p>
                     </div>
-                  </div>
+                  </div>)
                 )}
               </div>
-
               {/* Error Message */}
               {fileError && (
                 <div className="rounded-lg bg-destructive/10 p-3">
                   <p className="text-sm text-destructive">{fileError}</p>
                 </div>
               )}
-            </>
+            </>)
           )}
         </div>
 
@@ -567,5 +533,5 @@ const DialogImportFile = ({ onImport, existingPdf }: DialogImportFileProps) => {
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
+  )
 }

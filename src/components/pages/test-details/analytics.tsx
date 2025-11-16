@@ -34,21 +34,127 @@ import { TargetIcon } from "@phosphor-icons/react/dist/csr/Target";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
-import { TrendUpIcon } from "@phosphor-icons/react/dist/csr/TrendUp";
-import { TrendDownIcon } from "@phosphor-icons/react/dist/csr/TrendDown";
 import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip as RechartsTooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
 import { cn } from "@/lib/utils";
+
+// ============================================
+// 🎨 DUMMY DATA MODE - SET TO false WHEN DONE
+// ============================================
+const USE_DUMMY_DATA = true;
+
+// Dummy data generators
+const FIRST_NAMES = ["Emma", "Liam", "Olivia", "Noah", "Ava", "Ethan", "Sophia", "Mason", "Isabella", "William", "Mia", "James", "Charlotte", "Benjamin", "Amelia", "Lucas", "Harper", "Henry", "Evelyn", "Alexander", "Abigail", "Michael", "Emily", "Daniel", "Ella", "Matthew", "Elizabeth", "Aiden", "Sofia", "Jackson"];
+const LAST_NAMES = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Rodriguez", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson", "Thomas", "Taylor", "Moore", "Jackson", "Martin", "Lee", "Perez", "Thompson", "White", "Harris", "Sanchez", "Clark", "Ramirez", "Lewis", "Robinson"];
+
+const SECTION_TITLES = ["General Knowledge", "Problem Solving", "Technical Skills"];
+
+function generateRandomName(index: number) {
+  return `${FIRST_NAMES[index % FIRST_NAMES.length]} ${LAST_NAMES[Math.floor(index / FIRST_NAMES.length) % LAST_NAMES.length]}`;
+}
+
+function generateRandomEmail(name: string) {
+  return `${name.toLowerCase().replace(" ", ".")}@example.com`;
+}
+
+function generateDummyAnalytics() {
+  return {
+    overview: {
+      totalParticipants: 30,
+      averageScore: 72.5,
+      medianScore: 75,
+      highestScore: 98,
+      lowestScore: 42,
+    },
+  };
+}
+
+function generateDummyProgress() {
+  return {
+    submissions: 28,
+    completitionRate: 93.3,
+    averageTime: 2847, // seconds (~47 minutes)
+  };
+}
+
+function generateDummyResults() {
+  return Array.from({ length: 30 }, (_, i) => {
+    const name = generateRandomName(i);
+    const baseScore = 50 + Math.random() * 50; // 50-100%
+    const maxScore = 100;
+    const isCompleted = i < 28; // 28 out of 30 completed
+    const startTime = Date.now() - (3600000 + Math.random() * 3600000); // 1-2 hours ago
+    const duration = 1800000 + Math.random() * 1800000; // 30-60 minutes
+
+    return {
+      participantId: `participant_${i}`,
+      participantName: name,
+      participantEmail: generateRandomEmail(name),
+      participantImage: undefined,
+      totalScore: Math.round(baseScore),
+      maxPossibleScore: maxScore,
+      percentage: baseScore,
+      isCompleted,
+      attempts: [{
+        startedAt: startTime,
+        finishedAt: isCompleted ? startTime + duration : undefined,
+      }],
+    };
+  });
+}
+
+function generateDummyQuestionProgress() {
+  const sections = SECTION_TITLES.map((title, sectionIdx) => {
+    const questionCount = 30 + Math.floor(Math.random() * 11); // 30-40 questions
+    return {
+      sectionId: `section_${sectionIdx}`,
+      sectionTitle: title,
+      questions: Array.from({ length: questionCount }, (_, qIdx) => ({
+        questionId: `section_${sectionIdx}_q_${qIdx}`,
+        questionNumber: qIdx + 1,
+      })),
+    };
+  });
+
+  const grid = Array.from({ length: 30 }, (_, participantIdx) => {
+    const name = generateRandomName(participantIdx);
+    const participantSkillLevel = Math.random(); // 0-1, determines overall performance
+
+    return {
+      participant: {
+        participantId: `participant_${participantIdx}`,
+        name,
+        email: generateRandomEmail(name),
+        image: undefined,
+      },
+      sections: sections.map((section) => ({
+        sectionId: section.sectionId,
+        questions: section.questions.map((q, qIdx) => {
+          // Make earlier questions easier, later questions harder
+          const questionDifficulty = qIdx / section.questions.length;
+          const correctProbability = participantSkillLevel * (1 - questionDifficulty * 0.5);
+          const rand = Math.random();
+
+          let status: "correct" | "wrong" | "unanswered";
+          if (rand < correctProbability) {
+            status = "correct";
+          } else if (rand < correctProbability + 0.15) {
+            status = "unanswered";
+          } else {
+            status = "wrong";
+          }
+
+          return {
+            questionId: q.questionId,
+            status,
+          };
+        }),
+      })),
+    };
+  });
+
+  return { sections, grid };
+}
 
 export default function AnalyticsPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
@@ -60,21 +166,27 @@ export default function AnalyticsPage() {
   const [progressSort, setProgressSort] = useState("score-desc");
 
   // Fetch analytics data
-  const analytics = useQuery(api.organizer.testResult.getComprehensiveAnalytics, {
+  const analyticsRaw = useQuery(api.organizer.testResult.getComprehensiveAnalytics, {
     testId: testId as Id<"test">,
   });
 
-  const resultsWithScores = useQuery(api.organizer.testResult.getResultsWithScores, {
+  const resultsWithScoresRaw = useQuery(api.organizer.testResult.getResultsWithScores, {
     testId: testId as Id<"test">,
   });
 
-  const progress = useQuery(api.organizer.testResult.getProgress, {
+  const progressRaw = useQuery(api.organizer.testResult.getProgress, {
     testId: testId as Id<"test">,
   });
 
-  const questionProgress = useQuery(api.organizer.testMonitoring.getQuestionProgress, {
+  const questionProgressRaw = useQuery(api.organizer.testMonitoring.getQuestionProgress, {
     testId: testId as Id<"test">,
   });
+
+  // Use dummy data when flag is enabled, otherwise use real data
+  const analytics = USE_DUMMY_DATA ? generateDummyAnalytics() : analyticsRaw;
+  const resultsWithScores = USE_DUMMY_DATA ? generateDummyResults() : resultsWithScoresRaw;
+  const progress = USE_DUMMY_DATA ? generateDummyProgress() : progressRaw;
+  const questionProgress = USE_DUMMY_DATA ? generateDummyQuestionProgress() : questionProgressRaw;
 
   // Filter and sort participants
   const filteredAndSortedParticipants = useMemo(() => {
@@ -173,27 +285,6 @@ export default function AnalyticsPage() {
     document.body.removeChild(link);
   };
 
-  // Prepare score distribution data for chart
-  const scoreDistributionData = useMemo(() => {
-    if (!analytics?.scoreDistribution) return [];
-
-    return [
-      { range: "0-20%", count: analytics.scoreDistribution["0-20"] || 0 },
-      { range: "20-40%", count: analytics.scoreDistribution["20-40"] || 0 },
-      { range: "40-60%", count: analytics.scoreDistribution["40-60"] || 0 },
-      { range: "60-80%", count: analytics.scoreDistribution["60-80"] || 0 },
-      { range: "80-100%", count: analytics.scoreDistribution["80-100"] || 0 },
-    ];
-  }, [analytics]);
-
-  // Color for score distribution bars
-  const getBarColor = (range: string) => {
-    if (range === "0-20%") return "#ef4444"; // red
-    if (range === "20-40%") return "#f97316"; // orange
-    if (range === "40-60%") return "#eab308"; // yellow
-    if (range === "60-80%") return "#84cc16"; // lime
-    return "#22c55e"; // green
-  };
 
   // Filter and sort question progress grid
   const filteredAndSortedProgressGrid = useMemo(() => {
@@ -337,140 +428,7 @@ export default function AnalyticsPage() {
         </Card>
       </div>
 
-      {/* Score Distribution Chart */}
-      {scoreDistributionData.length > 0 &&
-        scoreDistributionData.some((d) => d.count > 0) && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Score Distribution</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-[300px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={scoreDistributionData}>
-                    <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                    <XAxis
-                      dataKey="range"
-                      className="text-xs"
-                      tick={{ fontSize: 12 }}
-                    />
-                    <YAxis
-                      className="text-xs"
-                      tick={{ fontSize: 12 }}
-                      allowDecimals={false}
-                    />
-                    <RechartsTooltip
-                      contentStyle={{
-                        backgroundColor: "hsl(var(--background))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: "6px",
-                      }}
-                    />
-                    <Bar dataKey="count" radius={[4, 4, 0, 0]}>
-                      {scoreDistributionData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={getBarColor(entry.range)} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
-        )}
 
-      {/* Question Analysis */}
-      {analytics && (analytics.hardestQuestions.length > 0 || analytics.easiestQuestions.length > 0) && (
-        <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
-          {/* Hardest Questions */}
-          {analytics.hardestQuestions.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <TrendDownIcon className="size-4 text-red-500" />
-                  Hardest Questions
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {analytics.hardestQuestions.slice(0, 5).map((q, idx) => (
-                    <div key={q.questionId} className="flex items-start gap-3">
-                      <Badge variant="outline" className="shrink-0">
-                        {idx + 1}
-                      </Badge>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm truncate" title={q.question}>
-                          {q.question}
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {Math.round(q.successRate)}% correct rate
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Easiest Questions */}
-          {analytics.easiestQuestions.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <TrendUpIcon className="size-4 text-green-500" />
-                  Easiest Questions
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {analytics.easiestQuestions.slice(0, 5).map((q, idx) => (
-                    <div key={q.questionId} className="flex items-start gap-3">
-                      <Badge variant="outline" className="shrink-0">
-                        {idx + 1}
-                      </Badge>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm truncate" title={q.question}>
-                          {q.question}
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {Math.round(q.successRate)}% correct rate
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      )}
-
-      {/* Section Performance */}
-      {analytics && analytics.sectionAnalysis.length > 1 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Section Performance</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {analytics.sectionAnalysis.map((section) => (
-                <div key={section.sectionId} className="flex items-center justify-between">
-                  <div>
-                    <p className="font-medium">{section.sectionTitle}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {section.questionsCount} questions
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-medium">{Math.round(section.averageScore)}%</p>
-                    <p className="text-sm text-muted-foreground">avg score</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       {/* Participant Results Table */}
       <Card>
@@ -514,18 +472,18 @@ export default function AnalyticsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Rank</TableHead>
+                  <TableHead className="pl-6">Rank</TableHead>
                   <TableHead>Participant</TableHead>
                   <TableHead>Score</TableHead>
                   <TableHead>Percentage</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Time Taken</TableHead>
+                  <TableHead className="pr-6">Time Taken</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredAndSortedParticipants.map((participant, idx) => (
                   <TableRow key={participant.participantId}>
-                    <TableCell>
+                    <TableCell className="pl-6">
                       <Badge variant="outline" className="font-mono">
                         #{idx + 1}
                       </Badge>
@@ -558,7 +516,7 @@ export default function AnalyticsPage() {
                         {participant.isCompleted ? "Completed" : "In Progress"}
                       </Badge>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="pr-6">
                       <span className="text-sm">{formatTime(calculateTotalTime(participant.attempts))}</span>
                     </TableCell>
                   </TableRow>
@@ -700,25 +658,27 @@ function QuestionSection({
     // Single section - no collapsible
     return (
       <div className="space-y-3">
-        <div className="overflow-x-auto">
-          <div className="inline-block min-w-full align-middle">
-            <div className="grid gap-2" style={{ gridTemplateColumns: "auto 1fr" }}>
+        <div className="relative overflow-x-auto max-w-full">
+          <div className="min-w-[600px]">
+            <div className="grid gap-2" style={{ gridTemplateColumns: "200px 1fr" }}>
               {/* Header Row */}
-              <div className="sticky left-0 bg-background z-10 font-medium text-sm py-2">
+              <div className="sticky left-0 bg-background z-10 font-medium text-sm py-2 pr-2">
                 Participant
               </div>
-              <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}>
-                {section.questions.map((q, idx) => (
-                  <div key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2">
-                    Q{idx + 1}
-                  </div>
-                ))}
+              <div className="overflow-x-auto">
+                <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${section.questions.length}, 32px)` }}>
+                  {section.questions.map((q, idx) => (
+                    <div key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2 w-8">
+                      Q{idx + 1}
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {/* Participant Rows */}
               {sectionData.map((data) => (
                 <>
-                  <div key={`${data.participant.participantId}-name`} className="sticky left-0 bg-background z-10 py-2">
+                  <div key={`${data.participant.participantId}-name`} className="sticky left-0 bg-background z-10 py-2 pr-2 w-[200px]">
                     <div className="flex items-center gap-2 min-w-0">
                       <Avatar className="size-6 shrink-0">
                         <AvatarImage src={data.participant.image} />
@@ -726,7 +686,7 @@ function QuestionSection({
                           {data.participant.name.charAt(0).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="text-sm truncate">{data.participant.name}</div>
                         {data.stats && (
                           <div className="text-xs text-muted-foreground">
@@ -736,23 +696,25 @@ function QuestionSection({
                       </div>
                     </div>
                   </div>
-                  <div
-                    key={`${data.participant.participantId}-grid`}
-                    className="grid gap-1"
-                    style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}
-                  >
-                    {data.questions.map((q) => (
-                      <div
-                        key={q.questionId}
-                        className={cn(
-                          "h-8 rounded border",
-                          q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
-                          q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
-                          q.status === "unanswered" && "bg-secondary border-secondary"
-                        )}
-                        title={q.status}
-                      />
-                    ))}
+                  <div className="overflow-x-auto">
+                    <div
+                      key={`${data.participant.participantId}-grid`}
+                      className="grid gap-1"
+                      style={{ gridTemplateColumns: `repeat(${section.questions.length}, 32px)` }}
+                    >
+                      {data.questions.map((q) => (
+                        <div
+                          key={q.questionId}
+                          className={cn(
+                            "h-8 w-8 rounded border",
+                            q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
+                            q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
+                            q.status === "unanswered" && "bg-secondary border-secondary"
+                          )}
+                          title={q.status}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </>
               ))}
@@ -779,25 +741,27 @@ function QuestionSection({
       </div>
 
       <CollapsibleContent className="mt-3">
-        <div className="overflow-x-auto">
-          <div className="inline-block min-w-full align-middle">
-            <div className="grid gap-2" style={{ gridTemplateColumns: "auto 1fr" }}>
+        <div className="relative overflow-x-auto max-w-full">
+          <div className="min-w-[600px]">
+            <div className="grid gap-2" style={{ gridTemplateColumns: "200px 1fr" }}>
               {/* Header Row */}
-              <div className="sticky left-0 bg-background z-10 font-medium text-sm py-2">
+              <div className="sticky left-0 bg-background z-10 font-medium text-sm py-2 pr-2">
                 Participant
               </div>
-              <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}>
-                {section.questions.map((q, idx) => (
-                  <div key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2">
-                    Q{idx + 1}
-                  </div>
-                ))}
+              <div className="overflow-x-auto">
+                <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${section.questions.length}, 32px)` }}>
+                  {section.questions.map((q, idx) => (
+                    <div key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2 w-8">
+                      Q{idx + 1}
+                    </div>
+                  ))}
+                </div>
               </div>
 
               {/* Participant Rows */}
               {sectionData.map((data) => (
                 <>
-                  <div key={`${data.participant.participantId}-name`} className="sticky left-0 bg-background z-10 py-2">
+                  <div key={`${data.participant.participantId}-name`} className="sticky left-0 bg-background z-10 py-2 pr-2 w-[200px]">
                     <div className="flex items-center gap-2 min-w-0">
                       <Avatar className="size-6 shrink-0">
                         <AvatarImage src={data.participant.image} />
@@ -805,7 +769,7 @@ function QuestionSection({
                           {data.participant.name.charAt(0).toUpperCase()}
                         </AvatarFallback>
                       </Avatar>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="text-sm truncate">{data.participant.name}</div>
                         {data.stats && (
                           <div className="text-xs text-muted-foreground">
@@ -815,23 +779,25 @@ function QuestionSection({
                       </div>
                     </div>
                   </div>
-                  <div
-                    key={`${data.participant.participantId}-grid`}
-                    className="grid gap-1"
-                    style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}
-                  >
-                    {data.questions.map((q) => (
-                      <div
-                        key={q.questionId}
-                        className={cn(
-                          "h-8 rounded border",
-                          q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
-                          q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
-                          q.status === "unanswered" && "bg-secondary border-secondary"
-                        )}
-                        title={q.status}
-                      />
-                    ))}
+                  <div className="overflow-x-auto">
+                    <div
+                      key={`${data.participant.participantId}-grid`}
+                      className="grid gap-1"
+                      style={{ gridTemplateColumns: `repeat(${section.questions.length}, 32px)` }}
+                    >
+                      {data.questions.map((q) => (
+                        <div
+                          key={q.questionId}
+                          className={cn(
+                            "h-8 w-8 rounded border",
+                            q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
+                            q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
+                            q.status === "unanswered" && "bg-secondary border-secondary"
+                          )}
+                          title={q.status}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </>
               ))}

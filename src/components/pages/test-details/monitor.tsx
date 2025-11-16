@@ -353,18 +353,18 @@ export default function MonitorPage() {
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Participant</TableHead>
+                      <TableHead className="pl-4">Participant</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead>Current Section</TableHead>
                       <TableHead>Progress</TableHead>
                       <TableHead>Time</TableHead>
-                      <TableHead>Started</TableHead>
+                      <TableHead className="pr-4">Started</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {filteredParticipants.map((participant) => (
                       <TableRow key={participant.participantId}>
-                        <TableCell>
+                        <TableCell className="pl-4">
                           <div className="flex items-center gap-3">
                             <div className="relative">
                               <Avatar className="size-8">
@@ -410,7 +410,7 @@ export default function MonitorPage() {
                             {formatTime(participant.timeElapsed)}
                           </span>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="pr-4">
                           <span className="text-xs text-muted-foreground">
                             {participant.startedAt > 0
                               ? formatDistanceToNow(participant.startedAt, {

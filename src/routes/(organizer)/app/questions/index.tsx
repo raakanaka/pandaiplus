@@ -158,7 +158,6 @@ function RouteComponent() {
                         to: "/app/questions/create",
                       });
                     }}
-                    size="lg"
                   >
                     Create Question Bank
                   </Button>

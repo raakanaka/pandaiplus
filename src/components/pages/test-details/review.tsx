@@ -42,7 +42,8 @@ import { toast } from "sonner";
 export default function ReviewPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
 
-  const [selectedParticipantId, setSelectedParticipantId] = useState<Id<"users"> | null>(null);
+  const [selectedParticipantId, setSelectedParticipantId] =
+    useState<Id<"users"> | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
 
   const results = useQuery(api.organizer.testResult.getResultsWithScores, {
@@ -127,16 +128,15 @@ export default function ReviewPage() {
 
   if (!results) {
     return (
-      <div className="space-y-4">
-        <div>
-          <h2 className="text-2xl font-medium tracking-tight">Review Submissions</h2>
-          <p className="text-muted-foreground mt-1">
-            Manually grade and provide feedback for participant submissions
-          </p>
-        </div>
+      <div className="space-y-6">
+        <h2 className="text-2xl font-medium tracking-tight">
+          Review Submissions
+        </h2>
         <Card className="bg-secondary border-none">
           <CardContent className="py-8">
-            <p className="text-sm text-muted-foreground text-center">Loading...</p>
+            <p className="text-sm text-muted-foreground text-center">
+              Loading...
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -144,14 +144,11 @@ export default function ReviewPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Page Header */}
-      <div>
-        <h2 className="text-2xl font-medium tracking-tight">Review Submissions</h2>
-        <p className="text-muted-foreground mt-1">
-          Manually grade and provide feedback for participant submissions
-        </p>
-      </div>
+      <h2 className="text-2xl font-medium tracking-tight">
+        Review Submissions
+      </h2>
 
       {/* Stats Overview */}
       <div className="grid grid-cols-3 gap-4">
@@ -227,71 +224,75 @@ export default function ReviewPage() {
                 </TableRow>
               ) : (
                 results.map((result) => {
-                const initials = result.participantName
-                  ?.split(" ")
-                  .map((n) => n[0])
-                  .join("")
-                  .toUpperCase() || "?";
+                  const initials =
+                    result.participantName
+                      ?.split(" ")
+                      .map((n) => n[0])
+                      .join("")
+                      .toUpperCase() || "?";
 
-                return (
-                  <TableRow key={result.participantId}>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <Avatar className="size-8">
-                          <AvatarImage src={result.participantImage} />
-                          <AvatarFallback className="text-xs">
-                            {initials}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <div className="font-medium text-sm">
-                            {result.participantName || "Anonymous"}
-                          </div>
-                          {result.completedAt && (
-                            <div className="text-xs text-muted-foreground">
-                              Submitted{" "}
-                              {new Date(result.completedAt).toLocaleDateString()}
+                  return (
+                    <TableRow key={result.participantId}>
+                      <TableCell>
+                        <div className="flex items-center gap-3">
+                          <Avatar className="size-8">
+                            <AvatarImage src={result.participantImage} />
+                            <AvatarFallback className="text-xs">
+                              {initials}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <div className="font-medium text-sm">
+                              {result.participantName || "Anonymous"}
                             </div>
-                          )}
+                            {result.completedAt && (
+                              <div className="text-xs text-muted-foreground">
+                                Submitted{" "}
+                                {new Date(
+                                  result.completedAt
+                                ).toLocaleDateString()}
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      {result.isCompleted ? (
-                        <Badge variant="success">
-                          Completed
-                        </Badge>
-                      ) : (
-                        <Badge variant="secondary">In Progress</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm">
-                        {result.completedSectionsCount} / {result.attempts.length} sections
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="font-medium">
-                        {result.totalScore} / {result.maxPossibleScore}
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        {result.percentage}%
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={!result.isCompleted}
-                        onClick={() => setSelectedParticipantId(result.participantId)}
-                      >
-                        <FileTextIcon className="size-4" />
-                        Review
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })
+                      </TableCell>
+                      <TableCell>
+                        {result.isCompleted ? (
+                          <Badge variant="success">Completed</Badge>
+                        ) : (
+                          <Badge variant="secondary">In Progress</Badge>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <div className="text-sm">
+                          {result.completedSectionsCount} /{" "}
+                          {result.attempts.length} sections
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="font-medium">
+                          {result.totalScore} / {result.maxPossibleScore}
+                        </div>
+                        <div className="text-xs text-muted-foreground">
+                          {result.percentage}%
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={!result.isCompleted}
+                          onClick={() =>
+                            setSelectedParticipantId(result.participantId)
+                          }
+                        >
+                          <FileTextIcon className="size-4" />
+                          Review
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })
               )}
             </TableBody>
           </Table>
@@ -299,7 +300,10 @@ export default function ReviewPage() {
       </Card>
 
       {/* Review Dialog */}
-      <Dialog open={!!selectedParticipantId} onOpenChange={(open) => !open && handleCloseDialog()}>
+      <Dialog
+        open={!!selectedParticipantId}
+        onOpenChange={(open) => !open && handleCloseDialog()}
+      >
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
@@ -317,7 +321,11 @@ export default function ReviewPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setCurrentQuestionIndex(Math.max(0, currentQuestionIndex - 1))}
+                  onClick={() =>
+                    setCurrentQuestionIndex(
+                      Math.max(0, currentQuestionIndex - 1)
+                    )
+                  }
                   disabled={currentQuestionIndex === 0}
                 >
                   <CaretLeftIcon className="size-4" />
@@ -331,7 +339,14 @@ export default function ReviewPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setCurrentQuestionIndex(Math.min(allQuestions.length - 1, currentQuestionIndex + 1))}
+                  onClick={() =>
+                    setCurrentQuestionIndex(
+                      Math.min(
+                        allQuestions.length - 1,
+                        currentQuestionIndex + 1
+                      )
+                    )
+                  }
                   disabled={currentQuestionIndex === allQuestions.length - 1}
                 >
                   Next
@@ -347,28 +362,36 @@ export default function ReviewPage() {
                   </div>
                   <div
                     className="prose prose-sm max-w-none"
-                    dangerouslySetInnerHTML={{ __html: currentQuestion.question.question }}
+                    dangerouslySetInnerHTML={{
+                      __html: currentQuestion.question.question,
+                    }}
                   />
                 </div>
 
                 {/* Show correct answer for MC */}
-                {currentQuestion.question.type === "multiple-choice" && currentQuestion.question.options && (
-                  <div className="bg-muted/50 p-3 rounded-lg">
-                    <div className="text-xs font-medium text-muted-foreground mb-2">
-                      Correct Answer(s):
+                {currentQuestion.question.type === "multiple-choice" &&
+                  currentQuestion.question.options && (
+                    <div className="bg-muted/50 p-3 rounded-lg">
+                      <div className="text-xs font-medium text-muted-foreground mb-2">
+                        Correct Answer(s):
+                      </div>
+                      <div className="space-y-1">
+                        {currentQuestion.question.options
+                          .filter((opt) => opt.isCorrect)
+                          .map((opt) => (
+                            <div
+                              key={opt.id}
+                              className="flex items-center gap-2 text-sm"
+                            >
+                              <CheckIcon className="size-3 text-green-600" />
+                              <div
+                                dangerouslySetInnerHTML={{ __html: opt.text }}
+                              />
+                            </div>
+                          ))}
+                      </div>
                     </div>
-                    <div className="space-y-1">
-                      {currentQuestion.question.options
-                        .filter((opt) => opt.isCorrect)
-                        .map((opt) => (
-                          <div key={opt.id} className="flex items-center gap-2 text-sm">
-                            <CheckIcon className="size-3 text-green-600" />
-                            <div dangerouslySetInnerHTML={{ __html: opt.text }} />
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-                )}
+                  )}
               </div>
 
               {/* Participant's Answer */}
@@ -384,28 +407,35 @@ export default function ReviewPage() {
                       currentQuestion.answer.answerOptions &&
                       currentQuestion.question.options && (
                         <div className="space-y-2">
-                          {currentQuestion.answer.answerOptions.map((optionId) => {
-                            const option = currentQuestion.question.options?.find(
-                              (o) => o.id === optionId
-                            );
-                            if (!option) return null;
+                          {currentQuestion.answer.answerOptions.map(
+                            (optionId) => {
+                              const option =
+                                currentQuestion.question.options?.find(
+                                  (o) => o.id === optionId
+                                );
+                              if (!option) return null;
 
-                            const isCorrect = option.isCorrect;
+                              const isCorrect = option.isCorrect;
 
-                            return (
-                              <div
-                                key={optionId}
-                                className="flex items-center gap-2 text-sm"
-                              >
-                                {isCorrect ? (
-                                  <CheckIcon className="size-4 text-green-600" />
-                                ) : (
-                                  <XIcon className="size-4 text-red-600" />
-                                )}
-                                <div dangerouslySetInnerHTML={{ __html: option.text }} />
-                              </div>
-                            );
-                          })}
+                              return (
+                                <div
+                                  key={optionId}
+                                  className="flex items-center gap-2 text-sm"
+                                >
+                                  {isCorrect ? (
+                                    <CheckIcon className="size-4 text-green-600" />
+                                  ) : (
+                                    <XIcon className="size-4 text-red-600" />
+                                  )}
+                                  <div
+                                    dangerouslySetInnerHTML={{
+                                      __html: option.text,
+                                    }}
+                                  />
+                                </div>
+                              );
+                            }
+                          )}
                         </div>
                       )}
 
@@ -423,12 +453,14 @@ export default function ReviewPage() {
                       <div className="mt-3 pt-3 border-t">
                         <Badge
                           variant={
-                            currentQuestion.grade.finalScore === currentQuestion.grade.maxScore
+                            currentQuestion.grade.finalScore ===
+                            currentQuestion.grade.maxScore
                               ? "success"
                               : "destructive"
                           }
                         >
-                          {currentQuestion.grade.finalScore === currentQuestion.grade.maxScore
+                          {currentQuestion.grade.finalScore ===
+                          currentQuestion.grade.maxScore
                             ? "Correct"
                             : "Incorrect"}
                         </Badge>
@@ -495,10 +527,7 @@ export default function ReviewPage() {
                   <Button onClick={handleGradeSubmit} className="flex-1">
                     Save & Next
                   </Button>
-                  <Button
-                    variant="outline"
-                    onClick={handleCloseDialog}
-                  >
+                  <Button variant="outline" onClick={handleCloseDialog}>
                     Close
                   </Button>
                 </div>

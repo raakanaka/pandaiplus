@@ -659,26 +659,23 @@ function QuestionSection({
     return (
       <div className="space-y-3">
         <div className="relative overflow-x-auto max-w-full">
-          <div className="min-w-[600px]">
-            <div className="grid gap-2" style={{ gridTemplateColumns: "200px 1fr" }}>
-              {/* Header Row */}
-              <div className="sticky left-0 bg-background z-10 font-medium text-sm py-2 pr-2">
-                Participant
-              </div>
-              <div className="overflow-x-auto">
-                <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${section.questions.length}, 32px)` }}>
-                  {section.questions.map((q, idx) => (
-                    <div key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2 w-8">
-                      Q{idx + 1}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Participant Rows */}
+          <table className="min-w-[600px] w-full">
+            <thead>
+              <tr>
+                <th className="sticky left-0 bg-background z-10 text-left font-medium text-sm py-2 pr-2 w-[200px]">
+                  Participant
+                </th>
+                {section.questions.map((q, idx) => (
+                  <th key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2 px-1">
+                    Q{idx + 1}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
               {sectionData.map((data) => (
-                <>
-                  <div key={`${data.participant.participantId}-name`} className="sticky left-0 bg-background z-10 py-2 pr-2 w-[200px]">
+                <tr key={data.participant.participantId}>
+                  <td className="sticky left-0 bg-background z-10 py-2 pr-2 w-[200px]">
                     <div className="flex items-center gap-2 min-w-0">
                       <Avatar className="size-6 shrink-0">
                         <AvatarImage src={data.participant.image} />
@@ -695,31 +692,24 @@ function QuestionSection({
                         )}
                       </div>
                     </div>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <div
-                      key={`${data.participant.participantId}-grid`}
-                      className="grid gap-1"
-                      style={{ gridTemplateColumns: `repeat(${section.questions.length}, 32px)` }}
-                    >
-                      {data.questions.map((q) => (
-                        <div
-                          key={q.questionId}
-                          className={cn(
-                            "h-8 w-8 rounded border",
-                            q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
-                            q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
-                            q.status === "unanswered" && "bg-secondary border-secondary"
-                          )}
-                          title={q.status}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </>
+                  </td>
+                  {data.questions.map((q) => (
+                    <td key={q.questionId} className="p-1">
+                      <div
+                        className={cn(
+                          "h-8 w-8 rounded border",
+                          q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
+                          q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
+                          q.status === "unanswered" && "bg-secondary border-secondary"
+                        )}
+                        title={q.status}
+                      />
+                    </td>
+                  ))}
+                </tr>
               ))}
-            </div>
-          </div>
+            </tbody>
+          </table>
         </div>
       </div>
     );
@@ -742,26 +732,23 @@ function QuestionSection({
 
       <CollapsibleContent className="mt-3">
         <div className="relative overflow-x-auto max-w-full">
-          <div className="min-w-[600px]">
-            <div className="grid gap-2" style={{ gridTemplateColumns: "200px 1fr" }}>
-              {/* Header Row */}
-              <div className="sticky left-0 bg-background z-10 font-medium text-sm py-2 pr-2">
-                Participant
-              </div>
-              <div className="overflow-x-auto">
-                <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${section.questions.length}, 32px)` }}>
-                  {section.questions.map((q, idx) => (
-                    <div key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2 w-8">
-                      Q{idx + 1}
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Participant Rows */}
+          <table className="min-w-[600px] w-full">
+            <thead>
+              <tr>
+                <th className="sticky left-0 bg-background z-10 text-left font-medium text-sm py-2 pr-2 w-[200px]">
+                  Participant
+                </th>
+                {section.questions.map((q, idx) => (
+                  <th key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2 px-1">
+                    Q{idx + 1}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
               {sectionData.map((data) => (
-                <>
-                  <div key={`${data.participant.participantId}-name`} className="sticky left-0 bg-background z-10 py-2 pr-2 w-[200px]">
+                <tr key={data.participant.participantId}>
+                  <td className="sticky left-0 bg-background z-10 py-2 pr-2 w-[200px]">
                     <div className="flex items-center gap-2 min-w-0">
                       <Avatar className="size-6 shrink-0">
                         <AvatarImage src={data.participant.image} />
@@ -778,31 +765,24 @@ function QuestionSection({
                         )}
                       </div>
                     </div>
-                  </div>
-                  <div className="overflow-x-auto">
-                    <div
-                      key={`${data.participant.participantId}-grid`}
-                      className="grid gap-1"
-                      style={{ gridTemplateColumns: `repeat(${section.questions.length}, 32px)` }}
-                    >
-                      {data.questions.map((q) => (
-                        <div
-                          key={q.questionId}
-                          className={cn(
-                            "h-8 w-8 rounded border",
-                            q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
-                            q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
-                            q.status === "unanswered" && "bg-secondary border-secondary"
-                          )}
-                          title={q.status}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </>
+                  </td>
+                  {data.questions.map((q) => (
+                    <td key={q.questionId} className="p-1">
+                      <div
+                        className={cn(
+                          "h-8 w-8 rounded border",
+                          q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
+                          q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
+                          q.status === "unanswered" && "bg-secondary border-secondary"
+                        )}
+                        title={q.status}
+                      />
+                    </td>
+                  ))}
+                </tr>
               ))}
-            </div>
-          </div>
+            </tbody>
+          </table>
         </div>
       </CollapsibleContent>
     </Collapsible>

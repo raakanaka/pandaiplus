@@ -700,65 +700,55 @@ function QuestionSection({
     // Single section - no collapsible
     return (
       <div className="space-y-3">
-        <div className="overflow-x-auto">
-          <div className="inline-block min-w-full align-middle">
-            <div className="grid gap-2" style={{ gridTemplateColumns: "auto 1fr" }}>
-              {/* Header Row */}
-              <div className="sticky left-0 bg-background z-10 font-medium text-sm py-2">
-                Participant
-              </div>
-              <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}>
-                {section.questions.map((q, idx) => (
-                  <div key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2">
-                    Q{idx + 1}
-                  </div>
-                ))}
-              </div>
-
-              {/* Participant Rows */}
-              {sectionData.map((data) => (
-                <>
-                  <div key={`${data.participant.participantId}-name`} className="sticky left-0 bg-background z-10 py-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Avatar className="size-6 shrink-0">
-                        <AvatarImage src={data.participant.image} />
-                        <AvatarFallback className="text-xs">
-                          {data.participant.name.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="min-w-0">
-                        <div className="text-sm truncate">{data.participant.name}</div>
-                        {data.stats && (
-                          <div className="text-xs text-muted-foreground">
-                            {data.stats.correct}/{data.stats.total} ({Math.round(data.stats.score)}%)
-                          </div>
-                        )}
-                      </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-48">Participant</TableHead>
+              {section.questions.map((q, idx) => (
+                <TableHead key={q.questionId} className="text-center min-w-[32px]">
+                  Q{idx + 1}
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {sectionData.map((data) => (
+              <TableRow key={data.participant.participantId}>
+                <TableCell>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Avatar className="size-6 shrink-0">
+                      <AvatarImage src={data.participant.image} />
+                      <AvatarFallback className="text-xs">
+                        {data.participant.name.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <div className="text-sm truncate">{data.participant.name}</div>
+                      {data.stats && (
+                        <div className="text-xs text-muted-foreground">
+                          {data.stats.correct}/{data.stats.total} ({Math.round(data.stats.score)}%)
+                        </div>
+                      )}
                     </div>
                   </div>
-                  <div
-                    key={`${data.participant.participantId}-grid`}
-                    className="grid gap-1"
-                    style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}
-                  >
-                    {data.questions.map((q) => (
-                      <div
-                        key={q.questionId}
-                        className={cn(
-                          "h-8 rounded border",
-                          q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
-                          q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
-                          q.status === "unanswered" && "bg-secondary border-secondary"
-                        )}
-                        title={q.status}
-                      />
-                    ))}
-                  </div>
-                </>
-              ))}
-            </div>
-          </div>
-        </div>
+                </TableCell>
+                {data.questions.map((q) => (
+                  <TableCell key={q.questionId} className="text-center p-1">
+                    <div
+                      className={cn(
+                        "h-8 w-8 rounded border mx-auto",
+                        q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
+                        q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
+                        q.status === "unanswered" && "bg-secondary border-secondary"
+                      )}
+                      title={q.status}
+                    />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       </div>
     );
   }
@@ -779,65 +769,55 @@ function QuestionSection({
       </div>
 
       <CollapsibleContent className="mt-3">
-        <div className="overflow-x-auto">
-          <div className="inline-block min-w-full align-middle">
-            <div className="grid gap-2" style={{ gridTemplateColumns: "auto 1fr" }}>
-              {/* Header Row */}
-              <div className="sticky left-0 bg-background z-10 font-medium text-sm py-2">
-                Participant
-              </div>
-              <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}>
-                {section.questions.map((q, idx) => (
-                  <div key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2">
-                    Q{idx + 1}
-                  </div>
-                ))}
-              </div>
-
-              {/* Participant Rows */}
-              {sectionData.map((data) => (
-                <>
-                  <div key={`${data.participant.participantId}-name`} className="sticky left-0 bg-background z-10 py-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Avatar className="size-6 shrink-0">
-                        <AvatarImage src={data.participant.image} />
-                        <AvatarFallback className="text-xs">
-                          {data.participant.name.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="min-w-0">
-                        <div className="text-sm truncate">{data.participant.name}</div>
-                        {data.stats && (
-                          <div className="text-xs text-muted-foreground">
-                            {data.stats.correct}/{data.stats.total} ({Math.round(data.stats.score)}%)
-                          </div>
-                        )}
-                      </div>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-48">Participant</TableHead>
+              {section.questions.map((q, idx) => (
+                <TableHead key={q.questionId} className="text-center min-w-[32px]">
+                  Q{idx + 1}
+                </TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {sectionData.map((data) => (
+              <TableRow key={data.participant.participantId}>
+                <TableCell>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Avatar className="size-6 shrink-0">
+                      <AvatarImage src={data.participant.image} />
+                      <AvatarFallback className="text-xs">
+                        {data.participant.name.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="min-w-0">
+                      <div className="text-sm truncate">{data.participant.name}</div>
+                      {data.stats && (
+                        <div className="text-xs text-muted-foreground">
+                          {data.stats.correct}/{data.stats.total} ({Math.round(data.stats.score)}%)
+                        </div>
+                      )}
                     </div>
                   </div>
-                  <div
-                    key={`${data.participant.participantId}-grid`}
-                    className="grid gap-1"
-                    style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}
-                  >
-                    {data.questions.map((q) => (
-                      <div
-                        key={q.questionId}
-                        className={cn(
-                          "h-8 rounded border",
-                          q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
-                          q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
-                          q.status === "unanswered" && "bg-secondary border-secondary"
-                        )}
-                        title={q.status}
-                      />
-                    ))}
-                  </div>
-                </>
-              ))}
-            </div>
-          </div>
-        </div>
+                </TableCell>
+                {data.questions.map((q) => (
+                  <TableCell key={q.questionId} className="text-center p-1">
+                    <div
+                      className={cn(
+                        "h-8 w-8 rounded border mx-auto",
+                        q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
+                        q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
+                        q.status === "unanswered" && "bg-secondary border-secondary"
+                      )}
+                      title={q.status}
+                    />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       </CollapsibleContent>
     </Collapsible>
   );

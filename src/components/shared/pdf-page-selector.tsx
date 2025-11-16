@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { SpinnerIcon } from "@phosphor-icons/react/dist/csr/Spinner";
 import { MagnifyingGlassPlusIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlassPlus";
+import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import {
   Dialog,
   DialogContent,
@@ -201,6 +203,34 @@ export const PDFPageSelector: FC<PDFPageSelectorProps> = ({
     }
   };
 
+  const navigateToPage = async (direction: 'prev' | 'next') => {
+    if (!zoomPageNumber || !pdfDocument) return;
+
+    const newPageNumber = direction === 'prev'
+      ? Math.max(1, zoomPageNumber - 1)
+      : Math.min(totalPages, zoomPageNumber + 1);
+
+    if (newPageNumber !== zoomPageNumber) {
+      await handleZoomPage(newPageNumber);
+    }
+  };
+
+  // Add keyboard navigation for zoom dialog
+  useEffect(() => {
+    if (zoomPageNumber === null) return;
+
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft') {
+        navigateToPage('prev');
+      } else if (e.key === 'ArrowRight') {
+        navigateToPage('next');
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyPress);
+    return () => window.removeEventListener('keydown', handleKeyPress);
+  }, [zoomPageNumber, pdfDocument]);
+
   const handlePageRangeBlur = () => {
     if (!pageRangeInput.trim()) return;
 
@@ -382,7 +412,29 @@ export const PDFPageSelector: FC<PDFPageSelectorProps> = ({
         <DialogContent className="max-w-4xl min-h-[95vh]">
           <DialogHeader>
             <DialogTitle className="flex items-center justify-between">
-              <span>Page {zoomPageNumber} Preview</span>
+              <div className="flex items-center gap-3">
+                <span>Page {zoomPageNumber} of {totalPages > 100 ? "100+" : totalPages}</span>
+                <div className="flex items-center gap-1">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => navigateToPage('prev')}
+                    disabled={!zoomPageNumber || zoomPageNumber <= 1}
+                  >
+                    <CaretLeftIcon className="h-4 w-4" />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="h-8 w-8"
+                    onClick={() => navigateToPage('next')}
+                    disabled={!zoomPageNumber || zoomPageNumber >= totalPages}
+                  >
+                    <CaretRightIcon className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
               <div className="flex items-center gap-2">
                 <Checkbox
                   checked={zoomPageNumber ? selectedPages.has(zoomPageNumber) : false}

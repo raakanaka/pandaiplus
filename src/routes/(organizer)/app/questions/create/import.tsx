@@ -7,19 +7,18 @@ import { Label } from "@/components/ui/label";
 import { ArrowUpIcon } from "@phosphor-icons/react/dist/csr/ArrowUp";
 import TextType from "@/components/TextType";
 import { FilePdfIcon } from "@phosphor-icons/react/dist/csr/FilePdf";
-import { BrowserIcon } from "@phosphor-icons/react/dist/csr/Browser";
-import { useState, useRef } from "react";
+import { SpinnerIcon } from "@phosphor-icons/react/dist/csr/Spinner";
+import { useState, useRef, useEffect } from "react";
 import type { DragEvent, ChangeEvent } from "react";
 import { UploadIcon } from "@phosphor-icons/react/dist/csr/Upload";
 import { FileIcon } from "@phosphor-icons/react/dist/csr/File";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
-import { FileDocIcon } from "@phosphor-icons/react/dist/csr/FileDoc";
-import { FileXlsIcon } from "@phosphor-icons/react/dist/csr/FileXls";
-import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
 import { cn } from "@/lib/utils";
 import { PDFPageSelector } from "@/components/shared/pdf-page-selector";
 import { PDFDocument } from "pdf-lib";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
+import { TextShimmer } from "@/components/ui/text-shimmer";
 
 
 export const Route = createFileRoute("/(organizer)/app/questions/create/import")({
@@ -43,7 +42,108 @@ export const Route = createFileRoute("/(organizer)/app/questions/create/import")
 
 function RouteComponent() {
   const navigate = useNavigate();
- 
+  const [selectedPdfFile, setSelectedPdfFile] = useState<{
+    file: File;
+    pages: number[];
+  } | null>(null);
+  const [textInput, setTextInput] = useState<string>("");
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  const handlePdfImport = (file: File, pages: number[]) => {
+    setSelectedPdfFile({ file, pages });
+  };
+
+  const handleRemovePdf = () => {
+    setSelectedPdfFile(null);
+  };
+
+  const handleSubmit = async () => {
+    if (!textInput.trim() && !selectedPdfFile) {
+      return; // Nothing to submit
+    }
+
+    setIsProcessing(true);
+
+    try {
+      // If there's a selected PDF, create a new PDF with only selected pages and download it
+      if (selectedPdfFile) {
+        const arrayBuffer = await selectedPdfFile.file.arrayBuffer();
+        const pdfDoc = await PDFDocument.load(arrayBuffer);
+
+        // Create new PDF with selected pages
+        const newPdfDoc = await PDFDocument.create();
+
+        // Sort selected pages to maintain order
+        const sortedPages = [...selectedPdfFile.pages].sort((a, b) => a - b);
+
+        for (const pageNum of sortedPages) {
+          // PDF pages are 0-indexed in pdf-lib
+          const [copiedPage] = await newPdfDoc.copyPages(pdfDoc, [pageNum - 1]);
+          newPdfDoc.addPage(copiedPage);
+        }
+
+        // Save the new PDF
+        const pdfBytes = await newPdfDoc.save();
+
+        // Create download link
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `${selectedPdfFile.file.name.replace('.pdf', '')}-selected-pages.pdf`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+
+        console.log("PDF with selected pages downloaded!");
+        console.log("Text input:", textInput);
+        console.log("Selected pages:", selectedPdfFile.pages);
+      } else {
+        // Just log the text input for now
+        console.log("Text input submitted:", textInput);
+      }
+
+      // TODO: Here you would normally send to your backend
+      // const response = await api.generateQuestions({
+      //   text: textInput,
+      //   pdfFile: selectedPdfFile?.file,
+      //   selectedPages: selectedPdfFile?.pages
+      // });
+
+    } catch (error) {
+      console.error("Error processing submission:", error);
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  // Format page numbers into a readable range string
+  const formatPageRange = (pages: number[]): string => {
+    if (pages.length === 0) return "No pages selected";
+    if (pages.length === 1) return `Page ${pages[0]}`;
+
+    // Sort pages
+    const sorted = [...pages].sort((a, b) => a - b);
+    const ranges: string[] = [];
+    let start = sorted[0];
+    let end = sorted[0];
+
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i] === end + 1) {
+        end = sorted[i];
+      } else {
+        ranges.push(start === end ? `${start}` : `${start}-${end}`);
+        start = sorted[i];
+        end = sorted[i];
+      }
+    }
+    ranges.push(start === end ? `${start}` : `${start}-${end}`);
+
+    const rangeStr = ranges.join(", ");
+    return `Pages ${rangeStr} (${pages.length} total)`;
+  };
+
   return (
     <div className="relative">
       <Button variant={"secondary"} onClick={() => navigate({ to: "/app/questions/create" })}>
@@ -55,7 +155,7 @@ function RouteComponent() {
         animate={{ opacity: 0.1, scale: 1, filter: "blur(100px)" }}
         exit={{ opacity: 0, scale: 0.5 }}
         transition={{ duration: 1 }}
-        className="absolute left-1/2 w-2/3 -translate-x-1/2 top-[30vh] h-[400px] rounded-[100%] bg-indigo-500 dark:bg-indigo-600 opacity-10 blur-[90px] pointer-events-none -translate-y-1/2"
+        className="absolute left-1/2 w-2/3 -translate-x-1/2 top-[50vh] h-[400px] rounded-[100%] bg-indigo-500 dark:bg-indigo-600 opacity-10 blur-[90px] pointer-events-none -translate-y-1/2"
       ></motion.div>
 
       <div className="mt-[15vh] mx-auto max-w-xl">
@@ -73,15 +173,44 @@ function RouteComponent() {
         </h2>
         <div className="space-y-2 p-2.5 bg-indigo-900/10 dark:bg-indigo-100/5 rounded-3xl backdrop-blur-md">
           <p className="px-2 text-sm text-indigo-950/70 dark:text-indigo-100/70 select-none">
-            <p>AI is generating questions...</p>
+            {/* <TextShimmer>AI is generating questions...</TextShimmer> */}
+            <p>
+              Hello 👋
+            </p>
           </p>
           <div className="p-4 flex flex-col bg-background rounded-2xl shadow-2xl shadow-indigo-900/20 dark:shadow-indigo-300/10">
-            <Label className="mt-2">Type your questions here</Label>
+            <Label className="mt-2">Type something...</Label>
+            {/* Show selected PDF file if any */}
+            {selectedPdfFile && (
+              <Item variant={"outline"} size={"sm"} className="mt-4">
+                <ItemMedia variant={"icon"}>
+                  <FilePdfIcon className="size-6 text-red-500" />
+                </ItemMedia>
+                <ItemContent>
+                  <ItemTitle>{selectedPdfFile.file.name}</ItemTitle>
+                  <ItemDescription>
+                    {formatPageRange(selectedPdfFile.pages)}
+                  </ItemDescription>
+                </ItemContent>
+
+                <ItemActions>
+                  <Button
+                    variant={"secondary-outline"}
+                    size={"icon-sm"}
+                    onClick={handleRemovePdf}
+                  >
+                    <TrashIcon className="size-4" />
+                  </Button>
+                </ItemActions>
+              </Item>
+            )}
             <textarea
               autoFocus
               className="mt-2 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none resize-none overflow-y-scroll min-h-[100px] max-h-[40vh] placeholder:font-medium"
-              placeholder="Type or paste your questions here..."
+              placeholder={selectedPdfFile ? "Add some extra context..." : "Type or paste your questions here..."}
               rows={1}
+              value={textInput}
+              onChange={(e) => setTextInput(e.target.value)}
               onInput={(e) => {
                 const target = e.target as HTMLTextAreaElement;
                 target.style.height = "auto";
@@ -95,15 +224,23 @@ function RouteComponent() {
 
             <div className="mt-4 flex flex-row justify-between items-center">
               <div className="flex flex-row items-center gap-2">
-                <DialogImportFile />
-                <Button variant={"secondary-outline"} size={"sm"}>
+                <DialogImportFile onImport={handlePdfImport} existingPdf={selectedPdfFile} />
+                {/* <Button disabled={selectedPdfFile !== null} variant={"secondary-outline"} size={"sm"}>
                   <BrowserIcon />
                   Import from URL
-                </Button>
+                </Button> */}
               </div>
               <div className="flex flex-row justify-end">
-                <Button size={"icon-sm"}>
-                  <ArrowUpIcon weight="bold" />
+                <Button
+                  size={"icon-sm"}
+                  onClick={handleSubmit}
+                  disabled={isProcessing || (!textInput.trim() && !selectedPdfFile)}
+                >
+                  {isProcessing ? (
+                    <SpinnerIcon className="animate-spin" />
+                  ) : (
+                    <ArrowUpIcon weight="bold" />
+                  )}
                 </Button>
               </div>
             </div>
@@ -114,7 +251,12 @@ function RouteComponent() {
   );
 }
 
-const DialogImportFile = () => {
+interface DialogImportFileProps {
+  onImport: (file: File, pages: number[]) => void;
+  existingPdf: { file: File; pages: number[] } | null;
+}
+
+const DialogImportFile = ({ onImport, existingPdf }: DialogImportFileProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -123,15 +265,18 @@ const DialogImportFile = () => {
   const [showPdfPageSelector, setShowPdfPageSelector] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Supported file types
+  // If user opens dialog with existing PDF, pre-populate it
+  useEffect(() => {
+    if (isOpen && existingPdf) {
+      setSelectedFile(existingPdf.file);
+      setSelectedPages(existingPdf.pages);
+      setShowPdfPageSelector(true);
+    }
+  }, [isOpen, existingPdf]);
+
+  // Only support PDF for now
   const SUPPORTED_FORMATS = {
-    'application/pdf': { icon: FilePdfIcon, color: 'text-red-500' },
-    'application/vnd.ms-excel': { icon: FileXlsIcon, color: 'text-green-500' },
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': { icon: FileXlsIcon, color: 'text-green-500' },
-    'application/msword': { icon: FileDocIcon, color: 'text-blue-500' },
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': { icon: FileDocIcon, color: 'text-blue-500' },
-    'text/plain': { icon: FileTextIcon, color: 'text-gray-500' },
-    'text/csv': { icon: FileTextIcon, color: 'text-gray-500' }
+    'application/pdf': { icon: FilePdfIcon, color: 'text-red-500' }
   };
 
   const getFileIcon = (file: File) => {
@@ -164,9 +309,9 @@ const DialogImportFile = () => {
       return false;
     }
 
-    const supportedTypes = Object.keys(SUPPORTED_FORMATS);
-    if (!supportedTypes.includes(file.type) && !file.name.match(/\.(txt|pdf|doc|docx|xls|xlsx|csv)$/i)) {
-      setFileError("Unsupported file format. Please upload PDF, Word, Excel, CSV, or text files.");
+    // Only accept PDF files
+    if (!isPDF(file)) {
+      setFileError("Please upload a PDF file");
       return false;
     }
 
@@ -231,40 +376,12 @@ const DialogImportFile = () => {
   };
 
   const handleImport = async () => {
-    if (selectedFile) {
+    if (selectedFile && selectedPages.length > 0) {
       try {
-        let fileToProcess = selectedFile;
+        // Call the parent's onImport callback with the file and selected pages
+        onImport(selectedFile, selectedPages);
 
-        // If it's a PDF and pages are selected, extract those pages
-        if (isPDF(selectedFile) && selectedPages.length > 0) {
-          const arrayBuffer = await selectedFile.arrayBuffer();
-          const pdfDoc = await PDFDocument.load(arrayBuffer);
-
-          // Create new PDF with selected pages
-          const newPdfDoc = await PDFDocument.create();
-
-          // Sort selected pages to maintain order
-          const sortedPages = [...selectedPages].sort((a, b) => a - b);
-
-          for (const pageNum of sortedPages) {
-            // PDF pages are 0-indexed in pdf-lib
-            const [copiedPage] = await newPdfDoc.copyPages(pdfDoc, [pageNum - 1]);
-            newPdfDoc.addPage(copiedPage);
-          }
-
-          // Save the new PDF
-          const pdfBytes = await newPdfDoc.save();
-          const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-          fileToProcess = new File([blob], `${selectedFile.name}-pages-${selectedPages.join(',')}.pdf`, {
-            type: 'application/pdf'
-          });
-        }
-
-        // TODO: Implement actual file processing/upload logic here
-        console.log("Importing file:", fileToProcess);
-        console.log("Selected pages:", selectedPages);
-
-        // For now, just close the dialog
+        // Close the dialog and reset
         setIsOpen(false);
         resetDialog();
       } catch (error) {
@@ -295,13 +412,13 @@ const DialogImportFile = () => {
       <DialogTrigger asChild>
         <Button variant={"secondary-outline"} size={"sm"}>
           <FilePdfIcon />
-          Import from File
+          {existingPdf ? "Change selected PDF" : "Import PDF"}
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-4xl">
         <DialogHeader>
           <DialogTitle>
-            {showPdfPageSelector ? "Select PDF Pages" : "Import your File"}
+            {showPdfPageSelector ? "Select PDF Pages" : "Import PDF File"}
           </DialogTitle>
         </DialogHeader>
 
@@ -358,7 +475,7 @@ const DialogImportFile = () => {
                   ref={fileInputRef}
                   type="file"
                   className="hidden"
-                  accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"
+                  accept=".pdf,application/pdf"
                   onChange={handleFileInputChange}
                 />
 
@@ -418,7 +535,7 @@ const DialogImportFile = () => {
                         or <span className="text-primary font-medium">click to browse</span>
                       </p>
                       <p className="text-sm mt-4 text-muted-foreground">
-                        Supports PDF, Word, Excel, CSV, and text files (max 10MB)
+                        Supports PDF files up to 10MB
                       </p>
                     </div>
                   </div>

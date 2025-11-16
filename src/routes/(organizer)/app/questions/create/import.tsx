@@ -8,7 +8,6 @@ import { ArrowUpIcon } from "@phosphor-icons/react/dist/csr/ArrowUp";
 import TextType from "@/components/TextType";
 import { FilePdfIcon } from "@phosphor-icons/react/dist/csr/FilePdf";
 import { BrowserIcon } from "@phosphor-icons/react/dist/csr/Browser";
-import { AlertDialog, AlertDialogTitle, AlertDialogHeader, AlertDialogContent, AlertDialogTrigger, AlertDialogCancel, AlertDialogAction, AlertDialogFooter } from "@/components/ui/alert-dialog";
 import { useState, useRef } from "react";
 import type { DragEvent, ChangeEvent } from "react";
 import { UploadIcon } from "@phosphor-icons/react/dist/csr/Upload";
@@ -396,29 +395,29 @@ const DialogImportFile = () => {
                 ) : (
                   // Upload Prompt View
                   <div
-                    className="p-8 text-center cursor-pointer"
+                    className="p-20 text-center cursor-pointer"
                     onClick={() => fileInputRef.current?.click()}
                   >
                     <div className="flex justify-center mb-4">
                       <div className={cn(
-                        "rounded-full p-3 transition-colors",
+                        "rounded-2xl p-6 transition-colors",
                         isDragging ? "bg-primary/10" : "bg-secondary"
                       )}>
                         <UploadIcon className={cn(
-                          "size-6 transition-colors",
+                          "size-10 transition-colors",
                           isDragging ? "text-primary" : "text-muted-foreground"
                         )} />
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <p className="text-sm font-medium">
+                      <p className="font-medium">
                         {isDragging ? "Drop your file here" : "Drag and drop your file here"}
                       </p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-muted-foreground">
                         or <span className="text-primary font-medium">click to browse</span>
                       </p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="text-sm mt-4 text-muted-foreground">
                         Supports PDF, Word, Excel, CSV, and text files (max 10MB)
                       </p>
                     </div>

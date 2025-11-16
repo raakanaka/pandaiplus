@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import type { FC } from "react";
 import * as pdfjs from "pdfjs-dist";
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
@@ -7,8 +7,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
 import { SpinnerIcon } from "@phosphor-icons/react/dist/csr/Spinner";
+import { MagnifyingGlassPlusIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlassPlus";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 // Configure PDF.js worker
 // Use local worker file for better reliability
@@ -42,7 +48,8 @@ export const PDFPageSelector: FC<PDFPageSelectorProps> = ({
   const [error, setError] = useState<string>("");
   const [totalPages, setTotalPages] = useState(0);
   const [pageRangeInput, setPageRangeInput] = useState<string>("");
-  const canvasRefs = useRef<Map<number, HTMLCanvasElement>>(new Map());
+  const [zoomPageNumber, setZoomPageNumber] = useState<number | null>(null);
+  const [zoomPagePreview, setZoomPagePreview] = useState<string>("");
 
   // Maximum pages allowed for selection
   const MAX_PAGES = 20;
@@ -125,6 +132,7 @@ export const PDFPageSelector: FC<PDFPageSelectorProps> = ({
     const renderContext = {
       canvasContext: context,
       viewport: viewport,
+      canvas: canvas,
     };
 
     await page.render(renderContext).promise;
@@ -160,6 +168,37 @@ export const PDFPageSelector: FC<PDFPageSelectorProps> = ({
   const deselectAll = () => {
     setSelectedPages(new Set());
     onPagesSelected([]);
+  };
+
+  const handleZoomPage = async (pageNumber: number) => {
+    if (!pdfDocument) return;
+
+    try {
+      const page = await pdfDocument.getPage(pageNumber);
+      const viewport = page.getViewport({ scale: 1.5 }); // Larger scale for zoom view
+
+      const canvas = document.createElement("canvas");
+      const context = canvas.getContext("2d");
+
+      if (!context) return;
+
+      canvas.height = viewport.height;
+      canvas.width = viewport.width;
+
+      const renderContext = {
+        canvasContext: context,
+        viewport: viewport,
+        canvas: canvas,
+      };
+
+      await page.render(renderContext).promise;
+      const dataUrl = canvas.toDataURL("image/png");
+
+      setZoomPagePreview(dataUrl);
+      setZoomPageNumber(pageNumber);
+    } catch (err) {
+      console.error("Error generating zoom preview:", err);
+    }
   };
 
   const handlePageRangeBlur = () => {
@@ -284,6 +323,19 @@ export const PDFPageSelector: FC<PDFPageSelectorProps> = ({
                 />
               </div>
 
+              {/* Zoom Button */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute rounded-md top-2 right-2 z-10 h-7 w-7 bg-background/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleZoomPage(preview.pageNumber);
+                }}
+              >
+                <MagnifyingGlassPlusIcon className="h-4 w-4" />
+              </Button>
+
               {/* Page Preview */}
               <div className="relative aspect-[3/4] bg-muted rounded-lg overflow-hidden">
                 <img
@@ -319,6 +371,43 @@ export const PDFPageSelector: FC<PDFPageSelectorProps> = ({
           <strong>Tip:</strong> Select up to {MAX_PAGES} pages containing questions. This limit ensures optimal AI processing and better question extraction quality.
         </p>
       </div>
+
+      {/* Zoom Dialog */}
+      <Dialog open={zoomPageNumber !== null} onOpenChange={(open) => {
+        if (!open) {
+          setZoomPageNumber(null);
+          setZoomPagePreview("");
+        }
+      }}>
+        <DialogContent className="max-w-4xl min-h-[95vh]">
+          <DialogHeader>
+            <DialogTitle className="flex items-center justify-between">
+              <span>Page {zoomPageNumber} Preview</span>
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  checked={zoomPageNumber ? selectedPages.has(zoomPageNumber) : false}
+                  onCheckedChange={() => zoomPageNumber && togglePage(zoomPageNumber)}
+                  disabled={zoomPageNumber ? (!selectedPages.has(zoomPageNumber) && selectedPages.size >= MAX_PAGES) : true}
+                />
+                <span className="text-sm font-normal">
+                  {zoomPageNumber && selectedPages.has(zoomPageNumber) ? "Selected" : "Select this page"}
+                </span>
+              </div>
+            </DialogTitle>
+          </DialogHeader>
+          <ScrollArea className="h-[calc(85vh)] rounded-xl">
+            <div className="">
+              {zoomPagePreview && (
+                <img
+                  src={zoomPagePreview}
+                  alt={`Page ${zoomPageNumber} full preview`}
+                  className="w-full h-auto roundemd"
+                />
+              )}
+            </div>
+          </ScrollArea>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

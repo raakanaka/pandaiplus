@@ -123,7 +123,7 @@ function RouteComponent() {
             </CardContent>
           </Card>
 
-          <Link to="/app/questions/create/ai">
+          <Link to="/app/questions/create/import">
             <Card className="hover:border-primary/50 cursor-pointer transition-all group">
               <CardContent className="p-4">
                 <div className="flex items-center gap-4">

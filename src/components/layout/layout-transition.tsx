@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import { motion } from 'motion/react'
 import React from 'react'
 
@@ -8,7 +9,7 @@ const LayoutTransition = ({ children, className }: { children: React.ReactNode, 
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3}}
-      className={className}
+      className={cn(className)}
     >
       {children}
     </motion.div>

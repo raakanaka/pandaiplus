@@ -37,7 +37,7 @@ import { Route as organizerAppTestsTestIdResultsRouteImport } from './routes/(or
 import { Route as organizerAppTestsTestIdQuestionsRouteImport } from './routes/(organizer)/app/tests/$testId/questions'
 import { Route as organizerAppTestsTestIdMonitorRouteImport } from './routes/(organizer)/app/tests/$testId/monitor'
 import { Route as organizerAppTestsTestIdAccessRouteImport } from './routes/(organizer)/app/tests/$testId/access'
-import { Route as organizerAppQuestionsCreateAiRouteImport } from './routes/(organizer)/app/questions/create/ai'
+import { Route as organizerAppQuestionsCreateImportRouteImport } from './routes/(organizer)/app/questions/create/import'
 import { Route as organizerAppTestspublishTestIdPublishRouteImport } from './routes/(organizer)/app/tests/(publish)/$testId.publish'
 
 const UseCasesRoute = UseCasesRouteImport.update({
@@ -197,10 +197,10 @@ const organizerAppTestsTestIdAccessRoute =
     path: '/access',
     getParentRoute: () => organizerAppTestsTestIdRouteRoute,
   } as any)
-const organizerAppQuestionsCreateAiRoute =
-  organizerAppQuestionsCreateAiRouteImport.update({
-    id: '/questions/create/ai',
-    path: '/questions/create/ai',
+const organizerAppQuestionsCreateImportRoute =
+  organizerAppQuestionsCreateImportRouteImport.update({
+    id: '/questions/create/import',
+    path: '/questions/create/import',
     getParentRoute: () => organizerAppRouteRoute,
   } as any)
 const organizerAppTestspublishTestIdPublishRoute =
@@ -230,7 +230,7 @@ export interface FileRoutesByFullPath {
   '/app/tests': typeof organizerAppTestsIndexRoute
   '/app/user-groups': typeof organizerAppUserGroupsIndexRoute
   '/s/$testId/': typeof participantSTestIdIndexRoute
-  '/app/questions/create/ai': typeof organizerAppQuestionsCreateAiRoute
+  '/app/questions/create/import': typeof organizerAppQuestionsCreateImportRoute
   '/app/tests/$testId/access': typeof organizerAppTestsTestIdAccessRoute
   '/app/tests/$testId/monitor': typeof organizerAppTestsTestIdMonitorRoute
   '/app/tests/$testId/questions': typeof organizerAppTestsTestIdQuestionsRoute
@@ -259,7 +259,7 @@ export interface FileRoutesByTo {
   '/app/tests': typeof organizerAppTestsIndexRoute
   '/app/user-groups': typeof organizerAppUserGroupsIndexRoute
   '/s/$testId': typeof participantSTestIdIndexRoute
-  '/app/questions/create/ai': typeof organizerAppQuestionsCreateAiRoute
+  '/app/questions/create/import': typeof organizerAppQuestionsCreateImportRoute
   '/app/tests/$testId/access': typeof organizerAppTestsTestIdAccessRoute
   '/app/tests/$testId/monitor': typeof organizerAppTestsTestIdMonitorRoute
   '/app/tests/$testId/questions': typeof organizerAppTestsTestIdQuestionsRoute
@@ -292,7 +292,7 @@ export interface FileRoutesById {
   '/(organizer)/app/tests/': typeof organizerAppTestsIndexRoute
   '/(organizer)/app/user-groups/': typeof organizerAppUserGroupsIndexRoute
   '/(participant)/s/$testId/': typeof participantSTestIdIndexRoute
-  '/(organizer)/app/questions/create/ai': typeof organizerAppQuestionsCreateAiRoute
+  '/(organizer)/app/questions/create/import': typeof organizerAppQuestionsCreateImportRoute
   '/(organizer)/app/tests/$testId/access': typeof organizerAppTestsTestIdAccessRoute
   '/(organizer)/app/tests/$testId/monitor': typeof organizerAppTestsTestIdMonitorRoute
   '/(organizer)/app/tests/$testId/questions': typeof organizerAppTestsTestIdQuestionsRoute
@@ -326,7 +326,7 @@ export interface FileRouteTypes {
     | '/app/tests'
     | '/app/user-groups'
     | '/s/$testId/'
-    | '/app/questions/create/ai'
+    | '/app/questions/create/import'
     | '/app/tests/$testId/access'
     | '/app/tests/$testId/monitor'
     | '/app/tests/$testId/questions'
@@ -355,7 +355,7 @@ export interface FileRouteTypes {
     | '/app/tests'
     | '/app/user-groups'
     | '/s/$testId'
-    | '/app/questions/create/ai'
+    | '/app/questions/create/import'
     | '/app/tests/$testId/access'
     | '/app/tests/$testId/monitor'
     | '/app/tests/$testId/questions'
@@ -387,7 +387,7 @@ export interface FileRouteTypes {
     | '/(organizer)/app/tests/'
     | '/(organizer)/app/user-groups/'
     | '/(participant)/s/$testId/'
-    | '/(organizer)/app/questions/create/ai'
+    | '/(organizer)/app/questions/create/import'
     | '/(organizer)/app/tests/$testId/access'
     | '/(organizer)/app/tests/$testId/monitor'
     | '/(organizer)/app/tests/$testId/questions'
@@ -607,11 +607,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof organizerAppTestsTestIdAccessRouteImport
       parentRoute: typeof organizerAppTestsTestIdRouteRoute
     }
-    '/(organizer)/app/questions/create/ai': {
-      id: '/(organizer)/app/questions/create/ai'
-      path: '/questions/create/ai'
-      fullPath: '/app/questions/create/ai'
-      preLoaderRoute: typeof organizerAppQuestionsCreateAiRouteImport
+    '/(organizer)/app/questions/create/import': {
+      id: '/(organizer)/app/questions/create/import'
+      path: '/questions/create/import'
+      fullPath: '/app/questions/create/import'
+      preLoaderRoute: typeof organizerAppQuestionsCreateImportRouteImport
       parentRoute: typeof organizerAppRouteRoute
     }
     '/(organizer)/app/tests/(publish)/$testId/publish': {
@@ -665,7 +665,7 @@ interface organizerAppRouteRouteChildren {
   organizerAppSettingsIndexRoute: typeof organizerAppSettingsIndexRoute
   organizerAppTestsIndexRoute: typeof organizerAppTestsIndexRoute
   organizerAppUserGroupsIndexRoute: typeof organizerAppUserGroupsIndexRoute
-  organizerAppQuestionsCreateAiRoute: typeof organizerAppQuestionsCreateAiRoute
+  organizerAppQuestionsCreateImportRoute: typeof organizerAppQuestionsCreateImportRoute
   organizerAppQuestionsCreateIndexRoute: typeof organizerAppQuestionsCreateIndexRoute
   organizerAppTestspublishTestIdPublishRoute: typeof organizerAppTestspublishTestIdPublishRoute
 }
@@ -683,7 +683,8 @@ const organizerAppRouteRouteChildren: organizerAppRouteRouteChildren = {
   organizerAppSettingsIndexRoute: organizerAppSettingsIndexRoute,
   organizerAppTestsIndexRoute: organizerAppTestsIndexRoute,
   organizerAppUserGroupsIndexRoute: organizerAppUserGroupsIndexRoute,
-  organizerAppQuestionsCreateAiRoute: organizerAppQuestionsCreateAiRoute,
+  organizerAppQuestionsCreateImportRoute:
+    organizerAppQuestionsCreateImportRoute,
   organizerAppQuestionsCreateIndexRoute: organizerAppQuestionsCreateIndexRoute,
   organizerAppTestspublishTestIdPublishRoute:
     organizerAppTestspublishTestIdPublishRoute,

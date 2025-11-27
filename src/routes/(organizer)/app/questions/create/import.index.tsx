@@ -17,7 +17,13 @@ import { cn } from "@/lib/utils";
 import { PDFPageSelector } from "@/components/shared/pdf-page-selector";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
+import { useAction, useQuery, useMutation } from "convex/react";
+import { api } from "@convex/_generated/api";
+import { toast } from "sonner";
+import { PDFDocument } from "pdf-lib";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { TextShimmer } from "@/components/ui/text-shimmer";
+import { Checkbox } from "@/components/ui/checkbox";
 
 
 export const Route = createFileRoute("/(organizer)/app/questions/create/import/")({
@@ -41,12 +47,19 @@ export const Route = createFileRoute("/(organizer)/app/questions/create/import/"
 
 function RouteComponent() {
   const navigate = useNavigate();
+  const generateQuestions = useAction(api.ai.questionGenerator.generateQuestions);
+  const user = useQuery(api.organizer.profile.getProfile);
+  const generateUploadUrl = useMutation(api.organizer.aiQuestions.generateAiQuestionPdfUploadUrl);
+
   const [selectedPdfFile, setSelectedPdfFile] = useState<{
     file: File;
     pages: number[];
   } | null>(null);
   const [textInput, setTextInput] = useState<string>("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [processingStatus, setProcessingStatus] = useState<string>("");
+  const [questionCount, setQuestionCount] = useState<string>("10");
+  const [includeMultipleChoice, setIncludeMultipleChoice] = useState(false);
 
   const handlePdfImport = (file: File, pages: number[]) => {
     setSelectedPdfFile({ file, pages });
@@ -61,29 +74,98 @@ function RouteComponent() {
       return; // Nothing to submit
     }
 
+    // Check if user is authenticated and has organization
+    if (!user || !user._id || !user.selectedOrganizationId) {
+      toast.error("Please select an organization first");
+      return;
+    }
+
     setIsProcessing(true);
 
     try {
-      // TODO: Send to backend and get thread ID
-      // const response = await api.generateQuestions({
-      //   text: textInput,
-      //   pdfFile: selectedPdfFile?.file,
-      //   selectedPages: selectedPdfFile?.pages
-      // });
+      let fileUrl: string | undefined;
 
-      // For now, create a mock thread ID and navigate
-      const mockThreadId = `thread-${Date.now()}`;
+      // If PDF file selected, extract pages and upload to R2
+      if (selectedPdfFile) {
+        setProcessingStatus("Processing PDF...");
 
-      // Navigate to the thread page
-      navigate({
-        to: "/app/questions/create/import/$threadId",
-        params: { threadId: mockThreadId }
+        try {
+          // Step 1: Extract selected pages from PDF
+          const arrayBuffer = await selectedPdfFile.file.arrayBuffer();
+          const pdfDoc = await PDFDocument.load(arrayBuffer);
+
+          // Create a new PDF with only selected pages
+          const newPdfDoc = await PDFDocument.create();
+          const sortedPages = [...selectedPdfFile.pages].sort((a, b) => a - b);
+
+          for (const pageNum of sortedPages) {
+            // PDF pages are 0-indexed internally, but user sees 1-indexed
+            const [copiedPage] = await newPdfDoc.copyPages(pdfDoc, [pageNum - 1]);
+            newPdfDoc.addPage(copiedPage);
+          }
+
+          const pdfBytes = await newPdfDoc.save();
+          const newPdfBlob = new Blob([pdfBytes], { type: "application/pdf" });
+
+          // Step 2: Get upload URL from Convex
+          setProcessingStatus("Uploading PDF...");
+          const { url: uploadUrl, key: storageKey } = await generateUploadUrl();
+
+          // Step 3: Upload the new PDF to R2
+          const uploadResponse = await fetch(uploadUrl, {
+            method: "PUT",
+            body: newPdfBlob,
+            headers: {
+              "Content-Type": "application/pdf",
+            },
+          });
+
+          if (!uploadResponse.ok) {
+            throw new Error("Failed to upload file to R2");
+          }
+
+          // Step 4: Construct public URL (key already has ai-questions/ prefix)
+          const cdnUrl = "https://assets.evaly.io";
+          fileUrl = `${cdnUrl}/${storageKey}`;
+
+          setProcessingStatus("Generating questions...");
+        } catch (uploadError) {
+          console.error("PDF upload failed:", uploadError);
+          toast.error("Failed to upload PDF. Please try again.");
+          setIsProcessing(false);
+          setProcessingStatus("");
+          return;
+        }
+      } else {
+        setProcessingStatus("Generating questions...");
+      }
+
+      // Call the AI generation action with auth context
+      const result = await generateQuestions({
+        prompt: textInput || "Generate questions from the uploaded content",
+        fileUrl: fileUrl,
+        selectedPages: selectedPdfFile?.pages,
+        userId: user._id,
+        organizationId: user.selectedOrganizationId,
+        maxQuestions: parseInt(questionCount),
+        includeMultipleChoice: includeMultipleChoice,
       });
 
+      if (result.success && result.threadId) {
+        navigate({
+          to: "/app/questions/create/import/$threadId",
+          params: { threadId: result.threadId }
+        });
+      } else {
+        throw new Error("Failed to start generation");
+      }
+
     } catch (error) {
-      console.error("Error processing submission:", error);
+      console.error("Failed to process content:", error);
+      toast.error("Failed to generate questions. Please try again.");
     } finally {
       setIsProcessing(false);
+      setProcessingStatus("");
     }
   };
 
@@ -141,12 +223,30 @@ function RouteComponent() {
           Import questions from text, files, or URLs using AI
         </h2>
         <div className="space-y-2 p-2.5 bg-indigo-900/10 dark:bg-indigo-100/5 rounded-3xl backdrop-blur-md">
-          <p className="px-2 text-sm text-indigo-950/70 dark:text-indigo-100/70 select-none">
-            {/* <TextShimmer>AI is generating questions...</TextShimmer> */}
-            <p>
-              Hello 👋
-            </p>
-          </p>
+          <div className="px-2 flex items-center justify-between">
+            <div className="text-sm text-indigo-950/70 dark:text-indigo-100/70 select-none">
+              {processingStatus ? (
+                <TextShimmer>{processingStatus}</TextShimmer>
+              ) : (
+                <p>Hello 👋</p>
+              )}
+            </div>
+            {(textInput.trim() || selectedPdfFile) && !isProcessing && (
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="multiple-choice"
+                  checked={includeMultipleChoice}
+                  onCheckedChange={(checked) => setIncludeMultipleChoice(checked as boolean)}
+                />
+                <label
+                  htmlFor="multiple-choice"
+                  className="text-xs text-indigo-950/70 dark:text-indigo-100/70 cursor-pointer select-none"
+                >
+                  Multiple choice questions
+                </label>
+              </div>
+            )}
+          </div>
           <div className="p-4 flex flex-col bg-background rounded-2xl shadow-2xl shadow-indigo-900/20 dark:shadow-indigo-300/10">
             <Label className="mt-2">Type something...</Label>
             {/* Show selected PDF file if any */}
@@ -173,6 +273,7 @@ function RouteComponent() {
                 </ItemActions>
               </Item>
             )}
+
             <textarea
               autoFocus
               className="mt-2 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none resize-none overflow-y-scroll min-h-[50px] max-h-[40vh] placeholder:font-medium"
@@ -199,7 +300,18 @@ function RouteComponent() {
                   Import from URL
                 </Button> */}
               </div>
-              <div className="flex flex-row justify-end">
+              <div className="flex flex-row justify-end items-center gap-2">
+                <Select value={questionCount} onValueChange={setQuestionCount}>
+                  <SelectTrigger className="w-[140px] h-9">
+                    <SelectValue placeholder="Questions" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="5">5 Questions</SelectItem>
+                    <SelectItem value="10">10 Questions</SelectItem>
+                    <SelectItem value="15">15 Questions</SelectItem>
+                    <SelectItem value="20">20 Questions</SelectItem>
+                  </SelectContent>
+                </Select>
                 <Button
                   size={"icon-sm"}
                   onClick={handleSubmit}
@@ -270,11 +382,11 @@ const DialogImportFile = ({ onImport, existingPdf }: DialogImportFileProps) => {
   };
 
   const validateFile = (file: File): boolean => {
-    // Max file size: 10MB
-    const MAX_SIZE = 10 * 1024 * 1024;
+    // Max file size: 20MB
+    const MAX_SIZE = 20 * 1024 * 1024;
 
     if (file.size > MAX_SIZE) {
-      setFileError("File size must be less than 10MB");
+      setFileError("File size must be less than 20MB");
       return false;
     }
 
@@ -502,7 +614,7 @@ const DialogImportFile = ({ onImport, existingPdf }: DialogImportFileProps) => {
                         or <span className="text-primary font-medium">click to browse</span>
                       </p>
                       <p className="text-sm mt-4 text-muted-foreground">
-                        Supports PDF files up to 10MB
+                        Supports PDF files up to 20MB
                       </p>
                     </div>
                   </div>)

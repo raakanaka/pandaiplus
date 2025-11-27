@@ -38,7 +38,7 @@ import { ShieldCheckIcon } from "@phosphor-icons/react/dist/csr/ShieldCheck";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { formatDistanceToNow } from "date-fns";
 import { Image } from "@/components/ui/image";
-import { ConvexError } from "convex/values";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 interface Member {
   organizerId: Id<"organizer">;
@@ -60,6 +60,7 @@ export const MembersTable = ({
   members,
   isOwner,
 }: MembersTableProps) => {
+  const { handleError } = useConvexErrorHandler();
   const removeOrganizationMember = useMutation(api.organizer.organization.removeOrganizationMember);
   const updateMemberRole = useMutation(api.organizer.organization.updateMemberRole);
 
@@ -77,14 +78,7 @@ export const MembersTable = ({
       toast.success("Member removed successfully");
       setMemberToRemove(null);
     } catch (error) {
-      const errorMessage =
-        error instanceof ConvexError
-          ? (error.data as { message: string }).message
-          : error instanceof Error
-          ? error.message
-          : "Failed to remove member";
-      toast.error(errorMessage);
-      console.error("Error removing member:", error);
+      handleError(error);
     }
   };
 
@@ -99,14 +93,7 @@ export const MembersTable = ({
       toast.success(`Member role changed to ${memberToChangeRole.newRole}`);
       setMemberToChangeRole(null);
     } catch (error) {
-      const errorMessage =
-        error instanceof ConvexError
-          ? (error.data as { message: string }).message
-          : error instanceof Error
-          ? error.message
-          : "Failed to change member role";
-      toast.error(errorMessage);
-      console.error("Error changing role:", error);
+      handleError(error);
     }
   };
 

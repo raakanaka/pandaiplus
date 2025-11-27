@@ -26,9 +26,9 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { useState } from "react";
 import { toast } from "sonner";
-import { getErrorMessage } from "@/lib/utils";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useNavigate } from "@tanstack/react-router";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 type DialogStartNowProps = {
   testId: string;
@@ -37,6 +37,7 @@ type DialogStartNowProps = {
 
 export function DialogStartNow({ testId, children }: DialogStartNowProps) {
   const navigate = useNavigate();
+  const { handleError } = useConvexErrorHandler();
   const [open, setOpen] = useState(false);
   const [customDuration, setCustomDuration] = useState<string>("");
   const [isPublishing, setIsPublishing] = useState(false);
@@ -191,9 +192,7 @@ export function DialogStartNow({ testId, children }: DialogStartNowProps) {
       setOpen(false);
       navigate({ to: "/app/tests/$testId/monitor", params: { testId } });
     } catch (error) {
-      const errorMessage = getErrorMessage(error, "Failed to publish test");
-      toast.error(errorMessage);
-      console.error("Error publishing test:", error);
+      handleError(error);
     } finally {
       setIsPublishing(false);
     }

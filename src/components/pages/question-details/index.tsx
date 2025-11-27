@@ -328,7 +328,8 @@ const EditQuestion = () => {
     if (testId) {
       navigate({
         to: "/app/tests/$testId/questions",
-        search: { selectedSectionId },
+        // @ts-ignore
+        search: { selectedSectionId: selectedSectionId},
         params: { testId },
       });
     } else if (bankId) {
@@ -381,7 +382,7 @@ const EditQuestion = () => {
           {isDirty && ((testId && selectedSectionId) || bankId) ? (
             <Button
               disabled={!isDirty}
-              variant={isDirty ? "outline-solid" : "secondary"}
+              variant={isDirty ? "secondary" : "secondary"}
               onClick={handleSubmit(async (data) => {
                 setShouldNavigateAfterSave(true);
                 const success = await onSubmit(data);

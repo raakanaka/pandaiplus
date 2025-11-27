@@ -4,11 +4,11 @@ import SettingsPage from "@/components/pages/settings";
 import LayoutTransition from "@/components/layout/layout-transition";
 
 const settingsSearchSchema = z.object({
-  tab: z.enum(["general", "members"]).default("general"),
+  tab: z.enum(["general", "billing", "members"]).default("general"),
 });
 
 export const Route = createFileRoute('/(organizer)/app/settings/')({
-  component: ()=> <LayoutTransition className="container max-w-screen-md"><SettingsPage /></LayoutTransition>,
+  component: () => <LayoutTransition className="container max-w-screen-lg"><SettingsPage /></LayoutTransition>,
   validateSearch: settingsSearchSchema,
   head: () => ({
     meta: [

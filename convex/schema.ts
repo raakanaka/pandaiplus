@@ -4,6 +4,8 @@ import { users } from "./schemas/users";
 import { organization } from "./schemas/organization";
 import { organizer } from "./schemas/organizer";
 import { organizationInvitationSchema } from "./schemas/organizationInvitation";
+import { organizationPlan } from "./schemas/organizationPlan";
+import { organizationUsage } from "./schemas/organizationUsage";
 import { test } from "./schemas/test";
 import { question } from "./schemas/question";
 import { questionLibrary } from "./schemas/questionLibrary";
@@ -15,6 +17,7 @@ import { userGroup } from "./schemas/userGroup";
 import { userGroupMember } from "./schemas/userGroupMember";
 import { questionGrade } from "./schemas/questionGrade";
 import { testSession } from "./schemas/testSession";
+import { aiThreads, aiThreadMessages } from "./schemas/aiThreads";
 
 export default defineSchema({
   ...authTables,
@@ -22,6 +25,8 @@ export default defineSchema({
   organization,
   organizer,
   organizationInvitation: organizationInvitationSchema,
+  organizationPlan,
+  organizationUsage,
   test,
   testSection,
   question,
@@ -35,4 +40,6 @@ export default defineSchema({
   userGroupMember,
   questionGrade,
   testSession,
+  aiThreads,
+  aiThreadMessages,
 });

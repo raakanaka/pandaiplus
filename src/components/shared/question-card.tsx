@@ -25,6 +25,7 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@convex/_generated/api";
+import type { MenuAction } from "./question-card.types";
 
 type Question = FunctionReturnType<
   typeof api.organizer.testSection.getByTestId
@@ -41,6 +42,9 @@ interface QuestionCardProps {
   onMoveDown?: (index: number) => void;
   onEdit?: () => void;
   onDelete?: () => void;
+
+  // Adaptive menu system (new)
+  menus?: MenuAction[];
 
   // Display mode
   mode?: "editable" | "readonly";
@@ -63,6 +67,7 @@ export default function QuestionCard({
   onMoveDown,
   onEdit,
   onDelete,
+  menus,
   mode = "editable",
   isDeleting = false,
   hoverText,
@@ -70,6 +75,9 @@ export default function QuestionCard({
   className,
 }: QuestionCardProps) {
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [currentAlert, setCurrentAlert] = useState<MenuAction["alert"] | null>(null);
+  const [pendingAction, setPendingAction] = useState<(() => void | Promise<void>) | null>(null);
+
   const isReadonly = mode === "readonly";
   const canMoveUp = index > 0;
   const canMoveDown = index < totalQuestions - 1;
@@ -88,13 +96,49 @@ export default function QuestionCard({
     }
   };
 
+  const handleMenuAction = (action: MenuAction) => {
+    if (action.alert) {
+      // Show alert confirmation
+      setCurrentAlert(action.alert);
+      setPendingAction(() => action.onClick);
+    } else {
+      // Execute immediately
+      action.onClick();
+    }
+  };
+
+  const handleAlertConfirm = () => {
+    if (pendingAction) {
+      pendingAction();
+    }
+    setCurrentAlert(null);
+    setPendingAction(null);
+  };
+
+  const handleAlertCancel = () => {
+    setCurrentAlert(null);
+    setPendingAction(null);
+  };
+
+  // Filter menus based on showWhen and hidden
+  const visibleMenus = menus?.filter((menu) => {
+    if (menu.hidden) return false;
+    if (menu.showWhen) return menu.showWhen(question);
+    return true;
+  }) ?? [];
+
+  // Determine if we should show menu (custom menus or legacy handlers)
+  const hasLegacyActions = onEdit || onDelete;
+  const hasCustomMenus = visibleMenus.length > 0;
+  const showMenu = !isReadonly && (hasLegacyActions || hasCustomMenus);
+
   return (
     <motion.div
       onClick={onCardClick}
       layout
       exit={{ opacity: 0, y: -10 }}
       transition={{
-        layout: { duration: 0.3, ease: "easeInOut" },
+        layout: { duration: 0.3, ease: "easeOut" },
         opacity: { duration: 0.2 },
         y: { duration: 0.2 },
       }}
@@ -156,7 +200,7 @@ export default function QuestionCard({
             </Button>
           )}
 
-          {!isReadonly && (onEdit || onDelete) && (
+          {showMenu && (
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -169,6 +213,26 @@ export default function QuestionCard({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-48" align="end">
+                {/* Custom menus from menus prop */}
+                {visibleMenus.map((menu, idx) => {
+                  const Icon = menu.icon;
+                  return (
+                    <DropdownMenuItem
+                      key={idx}
+                      variant={menu.variant}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleMenuAction(menu);
+                      }}
+                      disabled={menu.disabled}
+                    >
+                      <Icon className="mr-2" size={16} />
+                      {menu.title}
+                    </DropdownMenuItem>
+                  );
+                })}
+
+                {/* Legacy handlers for backward compatibility */}
                 {onEdit && (
                   <DropdownMenuItem
                     onClick={(e) => {
@@ -254,6 +318,26 @@ export default function QuestionCard({
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {isDeleting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Custom Menu Action Alert Dialog */}
+      <AlertDialog open={!!currentAlert} onOpenChange={(open) => !open && handleAlertCancel()}>
+        <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{currentAlert?.title}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {currentAlert?.description}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={handleAlertCancel}>
+              {currentAlert?.cancelButton || "Cancel"}
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={handleAlertConfirm}>
+              {currentAlert?.confirmButton || "Confirm"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

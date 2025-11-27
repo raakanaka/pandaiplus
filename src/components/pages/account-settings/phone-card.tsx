@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { PhoneIcon } from "@phosphor-icons/react/dist/csr/Phone";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 type UserProfile = FunctionReturnType<typeof api.organizer.profile.getProfile>;
 
@@ -20,6 +21,7 @@ interface PhoneCardProps {
 
 export const PhoneCard = ({ user }: PhoneCardProps) => {
   const updateProfile = useMutation(api.organizer.profile.updateProfile);
+  const { handleError } = useConvexErrorHandler();
   const [isUpdating, setIsUpdating] = useState(false);
   const [phone, setPhone] = useState(user.phone || "");
 
@@ -30,9 +32,8 @@ export const PhoneCard = ({ user }: PhoneCardProps) => {
     try {
       await updateProfile({ phone });
       toast.success("Phone number updated successfully");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to update phone number");
-      console.error("Error updating phone number:", error);
+    } catch (error) {
+      handleError(error, "Failed to update phone number");
     } finally {
       setIsUpdating(false);
     }

@@ -10,6 +10,7 @@ import type { FunctionReturnType } from "convex/server";
 import { toast } from "sonner";
 import { useState } from "react";
 import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 type UserProfile = FunctionReturnType<typeof api.organizer.profile.getProfile>;
 
@@ -19,6 +20,7 @@ interface BioCardProps {
 
 export const BioCard = ({ user }: BioCardProps) => {
   const updateProfile = useMutation(api.organizer.profile.updateProfile);
+  const { handleError } = useConvexErrorHandler();
   const [isUpdating, setIsUpdating] = useState(false);
   const [bio, setBio] = useState(user.bio || "");
 
@@ -29,9 +31,8 @@ export const BioCard = ({ user }: BioCardProps) => {
     try {
       await updateProfile({ bio });
       toast.success("Bio updated successfully");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to update bio");
-      console.error("Error updating bio:", error);
+    } catch (error) {
+      handleError(error, "Failed to update bio");
     } finally {
       setIsUpdating(false);
     }

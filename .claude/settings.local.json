@@ -45,7 +45,9 @@
       "mcp__convex__status",
       "WebFetch(domain:raw.githubusercontent.com)",
       "WebFetch(domain:phosphoricons.com)",
-      "Bash(bun typecheck:*)"
+      "Bash(bun typecheck:*)",
+      "Bash(wc:*)",
+      "Skill(frontend-design)"
     ],
     "deny": [],
     "ask": [],

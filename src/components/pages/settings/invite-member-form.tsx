@@ -10,7 +10,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ConvexError } from "convex/values";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
@@ -18,12 +17,14 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { EnvelopeIcon } from "@phosphor-icons/react/dist/csr/Envelope";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 interface InviteMemberFormProps {
   organizationId: Id<"organization">;
 }
 
 export const InviteMemberForm = ({ organizationId }: InviteMemberFormProps) => {
+  const { handleError } = useConvexErrorHandler();
   const createInvitation = useMutation(api.organizer.invitation.createInvitation);
 
   const [isInviting, setIsInviting] = useState(false);
@@ -57,15 +58,7 @@ export const InviteMemberForm = ({ organizationId }: InviteMemberFormProps) => {
         role: "admin",
       });
     } catch (error) {
-      const errorMessage =
-        error instanceof ConvexError
-          ? (error.data as { message: string }).message
-          : error instanceof Error
-          ? error.message
-          : "Unexpected error occurred";
-
-      toast.error(errorMessage);
-      console.error("Error creating invitation:", error);
+      handleError(error);
     } finally {
       setIsInviting(false);
     }

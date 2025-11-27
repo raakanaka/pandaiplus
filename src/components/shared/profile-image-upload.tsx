@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { useProfileImageUpload, validateImageFile, fileToDataUrl } from "@/lib/upload-image";
 import { toast } from "sonner";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 interface ProfileImageUploadProps {
   value?: string;
@@ -25,6 +26,7 @@ export function ProfileImageUpload({
   const [preview, setPreview] = React.useState<string | undefined>(undefined);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { uploadImage } = useProfileImageUpload();
+  const { handleError } = useConvexErrorHandler();
 
     // Update preview when value or imageUrlFromKey changes
   React.useEffect(() => {
@@ -55,8 +57,7 @@ export function ProfileImageUpload({
 
       toast.success("Profile image uploaded successfully");
     } catch (error) {
-      console.error("Upload error:", error);
-      toast.error(error instanceof Error ? error.message : "Failed to upload image");
+      handleError(error, "Failed to upload image");
 
       // Revert preview on error
       if (value?.startsWith("http") || value?.startsWith("data:")) {

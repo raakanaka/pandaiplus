@@ -1,11 +1,84 @@
 import { ConvexError, v } from "convex/values";
-import { mutation, query, type QueryCtx } from "../_generated/server";
+import { mutation, query, type QueryCtx, type MutationCtx } from "../_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { type Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
 import { finishTestWithReason } from "../internal/test";
 import { validateSectionDurationsAgainstTestWindow } from "./testSection";
 import { paginationOptsValidator } from "convex/server";
+import { checkActiveTestsLimit, getOrganizationPlan, getEffectiveLimits } from "../common/usage";
+import { isUnlimited } from "../common/planLimits";
+
+/**
+ * Check if scheduling a test in a time window would exceed the active tests limit
+ * by counting overlapping tests during that window
+ */
+async function checkScheduledTestsOverlap(
+  ctx: MutationCtx,
+  organizationId: Id<"organization">,
+  testId: Id<"test">,
+  scheduledStartAt: number,
+  scheduledEndAt?: number
+): Promise<{ allowed: boolean; maxConcurrent: number; limit: number; conflictingTests: string[] }> {
+  const planRecord = await getOrganizationPlan(ctx, organizationId);
+  const limits = getEffectiveLimits(planRecord);
+  const limit = limits.activeTests;
+
+  // If unlimited, always allow
+  if (isUnlimited(limit)) {
+    return { allowed: true, maxConcurrent: 0, limit, conflictingTests: [] };
+  }
+
+  // Get all other published tests for this organization (excluding the current test)
+  const otherTests = await ctx.db
+    .query("test")
+    .withIndex("by_organization_id", (q) => q.eq("organizationId", organizationId))
+    .filter((q) =>
+      q.and(
+        q.neq(q.field("_id"), testId),
+        q.eq(q.field("deletedAt"), undefined),
+        q.eq(q.field("isPublished"), true),
+        q.eq(q.field("finishedAt"), undefined)
+      )
+    )
+    .collect();
+
+  // Find tests that would overlap with the scheduled window
+  // A test overlaps if: testStart < newEnd AND testEnd > newStart (or no end time)
+  const overlappingTests = otherTests.filter((t) => {
+    const testStart = t.scheduledStartAt || t._creationTime;
+    const testEnd = t.scheduledEndAt;
+
+    // New test's effective end (if no end, assume it runs indefinitely)
+    const newStart = scheduledStartAt;
+    const newEnd = scheduledEndAt;
+
+    // Check overlap:
+    // - If both have end times: overlap if testStart < newEnd AND testEnd > newStart
+    // - If new test has no end: overlap if testEnd > newStart OR test has no end
+    // - If existing test has no end: overlap if newEnd > testStart OR new has no end
+
+    if (newEnd && testEnd) {
+      // Both have end times
+      return testStart < newEnd && testEnd > newStart;
+    } else if (!newEnd && testEnd) {
+      // New test has no end, existing has end
+      return testEnd > newStart;
+    } else if (newEnd && !testEnd) {
+      // New test has end, existing has no end
+      return testStart < newEnd;
+    } else {
+      // Neither has end - they will overlap at some point
+      return true;
+    }
+  });
+
+  const maxConcurrent = overlappingTests.length + 1; // +1 for the new test
+  const allowed = maxConcurrent <= limit;
+  const conflictingTests = overlappingTests.slice(0, 3).map(t => t.title || "Untitled Test");
+
+  return { allowed, maxConcurrent, limit, conflictingTests };
+}
 
 export const createTest = mutation({
   args: {},
@@ -489,6 +562,49 @@ export const publishTest = mutation({
     }
 
     const now = Date.now();
+
+    // Check active tests limit
+    if (args.startOption === "now") {
+      // For immediate publishing, check current active tests
+      const activeTestsCheck = await checkActiveTestsLimit(ctx, test.organizationId);
+      if (!activeTestsCheck.allowed) {
+        throw new ConvexError({
+          message: `You've reached the maximum of ${activeTestsCheck.limit} active tests on your current plan. Finish or unpublish existing tests to publish new ones.`,
+          code: "ACTIVE_TESTS_LIMIT_EXCEEDED",
+          title: "Active Tests Limit Reached",
+          display: "dialog",
+          action: "Upgrade Plan",
+          redirect: "/app/settings?tab=billing",
+          current: activeTestsCheck.current,
+          limit: activeTestsCheck.limit,
+          plan: activeTestsCheck.plan,
+        });
+      }
+    } else if (args.startOption === "schedule" && scheduledStartAt) {
+      // For scheduled tests, check if the time window would overlap with too many other tests
+      const overlapCheck = await checkScheduledTestsOverlap(
+        ctx,
+        test.organizationId,
+        testId,
+        scheduledStartAt,
+        scheduledEndAt
+      );
+      if (!overlapCheck.allowed) {
+        const conflictList = overlapCheck.conflictingTests.length > 0
+          ? `\n\nConflicting tests:\n• ${overlapCheck.conflictingTests.join("\n• ")}`
+          : "";
+        throw new ConvexError({
+          message: `This schedule conflicts with ${overlapCheck.maxConcurrent - 1} other test(s), exceeding your limit of ${overlapCheck.limit} simultaneous active tests.${conflictList}`,
+          code: "SCHEDULED_TESTS_OVERLAP_LIMIT_EXCEEDED",
+          title: "Schedule Conflict",
+          display: "dialog",
+          action: "Upgrade Plan",
+          redirect: "/app/settings?tab=billing",
+          maxConcurrent: overlapCheck.maxConcurrent,
+          limit: overlapCheck.limit,
+        });
+      }
+    }
 
     // Get all sections for validation
     const allSections = await ctx.db

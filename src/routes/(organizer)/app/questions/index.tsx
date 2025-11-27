@@ -1,6 +1,13 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from "@/components/ui/table";
 import {
   Empty,
   EmptyHeader,
@@ -9,7 +16,7 @@ import {
   EmptyDescription,
   EmptyContent,
 } from "@/components/ui/empty";
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { MagicWandIcon } from "@phosphor-icons/react/dist/csr/MagicWand";
 import { FolderOpenIcon } from "@phosphor-icons/react/dist/csr/FolderOpen";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
@@ -25,7 +32,7 @@ import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import LayoutTransition from "@/components/layout/layout-transition";
 import { Input } from "@/components/ui/input";
-import { debounce, useDebouncedCallback } from "@tanstack/react-pacer";
+import { debounce } from "@tanstack/react-pacer";
 
 dayjs.extend(relativeTime);
 
@@ -86,11 +93,6 @@ function RouteComponent() {
     }
   };
 
-  const formatTags = (tags: string[]) => {
-    if (!tags || tags.length === 0) return null;
-    return tags.slice(0, 3).join(", ") + (tags.length > 3 ? "..." : "");
-  };
-
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -114,8 +116,8 @@ function RouteComponent() {
           />
         </div>
         <div className="flex flex-row gap-2 ml-auto">
-          <Button variant={"outline"} disabled>
-            <MagicWandIcon /> Generate with AI
+          <Button variant={"outline"} onClick={() => navigate({ to: "/app/questions/create/import" })}>
+            <MagicWandIcon /> Import
           </Button>
           <Button
             onClick={() => {
@@ -132,104 +134,89 @@ function RouteComponent() {
       {/* List Content */}
       {questionLibraries === undefined ? (
         <LoadingScreen />
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {questionLibraries.length === 0 ? (
-          <div className="col-span-full">
-            <Empty className="border-2">
-              <EmptyHeader>
-                <EmptyMedia variant="icon">
-                  {debouncedSearchQuery ? <MagnifyingGlassIcon /> : <PackageIcon />}
-                </EmptyMedia>
-                <EmptyTitle>
-                  {debouncedSearchQuery ? "No results found" : "No question banks yet"}
-                </EmptyTitle>
-                <EmptyDescription>
-                  {debouncedSearchQuery
-                    ? `No question banks match "${debouncedSearchQuery}". Try a different search term.`
-                    : "Create your first question bank to organize and reuse questions across multiple tests."}
-                </EmptyDescription>
-              </EmptyHeader>
-              {!debouncedSearchQuery && (
-                <EmptyContent>
-                  <Button
-                    onClick={() => {
-                      navigate({
-                        to: "/app/questions/create",
-                      });
-                    }}
-                  >
-                    Create Question Bank
-                  </Button>
-                </EmptyContent>
-              )}
-            </Empty>
-          </div>
-        ) : (
-          questionLibraries.map((library) => {
-            return (
-              <Link
-                key={library._id}
-                to="/app/questions/$id"
-                params={{ id: library._id }}
+      ) : questionLibraries.length === 0 ? (
+        <Empty className="border-2">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              {debouncedSearchQuery ? <MagnifyingGlassIcon /> : <PackageIcon />}
+            </EmptyMedia>
+            <EmptyTitle>
+              {debouncedSearchQuery ? "No results found" : "No question banks yet"}
+            </EmptyTitle>
+            <EmptyDescription>
+              {debouncedSearchQuery
+                ? `No question banks match "${debouncedSearchQuery}". Try a different search term.`
+                : "Create your first question bank to organize and reuse questions across multiple tests."}
+            </EmptyDescription>
+          </EmptyHeader>
+          {!debouncedSearchQuery && (
+            <EmptyContent>
+              <Button
+                onClick={() => {
+                  navigate({
+                    to: "/app/questions/create",
+                  });
+                }}
               >
-                <Card className="hover:border-primary/30 group relative cursor-pointer transition-colors">
-                  <CardHeader className="pb-3">
-                    <div className="flex justify-between items-start">
-                      <div className="flex-1">
-                        <CardTitle className="text-lg flex items-center gap-2">
-                          <FolderOpenIcon className="h-5 w-5 text-primary" />
-                          {library.title}
-                        </CardTitle>
-                        {library.description && (
-                          <p className="text-sm text-muted-foreground mt-1">
-                            {library.description.length > 80
-                              ? library.description.substring(0, 80) + "..."
-                              : library.description}
-                          </p>
-                        )}
-                      </div>
-                      <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                        <Button
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            handleDeleteQuestionLibrary(library._id);
-                          }}
-                          disabled={deletingLibraryId === library._id}
-                        >
-                          <TrashIcon className="h-4 w-4 text-destructive" />
-                        </Button>
-                      </div>
+                Create Question Bank
+              </Button>
+            </EmptyContent>
+          )}
+        </Empty>
+      ) : (
+        <div className="border rounded-lg overflow-clip">
+          <Table>
+            <TableHeader className="bg-muted overflow-clip">
+              <TableRow className="">
+                <TableHead className="pl-4">Bank Name</TableHead>
+                <TableHead>Questions</TableHead>
+                <TableHead>Created</TableHead>
+                <TableHead className="w-[50px] pr-4"></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {questionLibraries.map((library) => (
+                <TableRow
+                  key={library._id}
+                  className="cursor-pointer"
+                  onClick={() => {
+                    navigate({
+                      to: "/app/questions/$id",
+                      params: { id: library._id },
+                    });
+                  }}
+                >
+                  <TableCell className="font-medium pl-4">
+                    <div className="flex items-center gap-2">
+                      <FolderOpenIcon className="h-4 w-4 text-primary flex-shrink-0" />
+                      <span className="truncate max-w-[400px]">{library.title}</span>
                     </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="flex flex-wrap gap-2 mb-3">
-                      <Badge variant="secondary">
-                        {library.questionCount} questions
-                      </Badge>
-                      {library.isPublic && (
-                        <Badge variant="outline">Public</Badge>
-                      )}
-                      {formatTags(library.tags || []) && (
-                        <Badge variant="outline">
-                          {formatTags(library.tags || [])}
-                        </Badge>
-                      )}
-                    </div>
-                    <div className="flex justify-between items-center">
-                      <span className="text-xs text-muted-foreground">
-                        Created {dayjs(library._creationTime).fromNow()}
-                      </span>
-                    </div>
-                  </CardContent>
-                </Card>
-              </Link>
-            );
-          })
-        )}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="secondary">
+                      {library.questionCount}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="text-muted-foreground text-sm">
+                    {dayjs(library._creationTime).fromNow()}
+                  </TableCell>
+                  <TableCell className="pr-4">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteQuestionLibrary(library._id);
+                      }}
+                      disabled={deletingLibraryId === library._id}
+                    >
+                      <TrashIcon className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </div>
       )}
     </div>

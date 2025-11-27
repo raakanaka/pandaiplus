@@ -1,4 +1,3 @@
-;
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -21,7 +20,9 @@ import { X as XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { useState } from "react";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
+import { toast } from "sonner";
 import { utcToLocalDateTimeString, localDateTimeStringToUtc, formatLocalDateTime } from "@/lib/date-utils";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 dayjs.extend(relativeTime);
 
@@ -32,6 +33,7 @@ const DialogEditSchedule = ({
   test: DataModel["test"]["document"];
   onUpdated?: () => void;
 }) => {
+  const { handleError } = useConvexErrorHandler();
   const [isOpen, setIsOpen] = useState(false);
   const [scheduledStartAt, setScheduledStartAt] = useState(
     utcToLocalDateTimeString(test.scheduledStartAt)
@@ -115,21 +117,26 @@ const DialogEditSchedule = ({
     }
   };
   
-  const handleSave = () => {
-    // Convert local datetime strings to UTC timestamps for backend
-    const scheduledStartTimestamp = localDateTimeStringToUtc(scheduledStartAt);
-    const scheduledEndTimestamp = localDateTimeStringToUtc(scheduledEndAt);
-    
-    // Use publishTest to handle rescheduling (it cancels old jobs and creates new ones)
-    publishTest({
-      testId: test._id,
-      startOption: "schedule", // Keep it scheduled
-      scheduledStartAt: scheduledStartTimestamp,
-      scheduledEndAt: scheduledEndTimestamp,
-    });
-    
-    onUpdated?.();
-    setIsOpen(false);
+  const handleSave = async () => {
+    try {
+      // Convert local datetime strings to UTC timestamps for backend
+      const scheduledStartTimestamp = localDateTimeStringToUtc(scheduledStartAt);
+      const scheduledEndTimestamp = localDateTimeStringToUtc(scheduledEndAt);
+
+      // Use publishTest to handle rescheduling (it cancels old jobs and creates new ones)
+      await publishTest({
+        testId: test._id,
+        startOption: "schedule", // Keep it scheduled
+        scheduledStartAt: scheduledStartTimestamp,
+        scheduledEndAt: scheduledEndTimestamp,
+      });
+
+      toast.success("Schedule updated successfully!");
+      onUpdated?.();
+      setIsOpen(false);
+    } catch (error) {
+      handleError(error);
+    }
   };
 
   const currentEndTime = formatLocalDateTime(test.scheduledEndAt);

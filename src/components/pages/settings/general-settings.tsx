@@ -28,12 +28,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { LeaveOrganization } from "./leave-organization";
 import { OrganizationLogoUpload } from "./organization-logo-upload";
 import { Image } from "@/components/ui/image";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 interface GeneralSettingsProps {
   organizationId: Id<"organization">;
 }
 
 export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
+  const { handleError } = useConvexErrorHandler();
   const organizations = useQuery(
     api.organizer.organization.getUserOrganizations
   );
@@ -74,9 +76,8 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
         type: formData.type,
       });
       toast.success("Organization updated successfully");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to update organization");
-      console.error("Error updating organization:", error);
+    } catch (error) {
+      handleError(error);
     } finally {
       setIsUpdating(false);
     }

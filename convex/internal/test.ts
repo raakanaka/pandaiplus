@@ -2,6 +2,7 @@ import { internalMutation } from "../_generated/server";
 import { v } from "convex/values";
 import type { MutationCtx } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
+import { checkActiveTestsLimit } from "../common/usage";
 
 /**
  * Shared helper function to finish all active test attempts for a test
@@ -83,6 +84,17 @@ export const activateTest = internalMutation({
       return;
     }
 
+    // Check active tests limit - log warning if exceeded but still activate
+    // since the test was already scheduled and committed to
+    const activeTestsCheck = await checkActiveTestsLimit(ctx, test.organizationId);
+    if (!activeTestsCheck.allowed) {
+      console.warn(
+        `Scheduled activation for test ${testId} proceeding despite limit exceeded ` +
+        `(${activeTestsCheck.current}/${activeTestsCheck.limit} active tests). ` +
+        `Organization ${test.organizationId} on ${activeTestsCheck.plan} plan.`
+      );
+    }
+
     // Activate the test and clear the activation job ID
     await ctx.db.patch(testId, {
       isPublished: true,
@@ -108,8 +120,7 @@ export const finishTest = internalMutation({
 
     // Only finish if the test is currently published and not already finished
     if (test.isPublished && !test.finishedAt) {
-      const result = await finishTestWithReason(ctx, testId, "Stopped on schedule");
-      console.log(`Scheduled finish for test ${testId}: finished ${result.finishedCount} active test attempts`);
+      await finishTestWithReason(ctx, testId, "Stopped on schedule");
     }
   }
 });

@@ -12,6 +12,7 @@ import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 type AccessTypeSectionProps = {
   testId: string;
@@ -30,6 +31,7 @@ export function AccessTypeSection({
   const updateAccessSettings = useMutation(
     api.organizer.testAccess.updateAccessSettings,
   );
+  const { handleError } = useConvexErrorHandler();
 
   useEffect(() => {
     setAccessType(initialValue);
@@ -43,8 +45,8 @@ export function AccessTypeSection({
         access: value,
       });
       toast.success("Access type updated");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to update");
+    } catch (error) {
+      handleError(error, "Failed to update access type");
       setAccessType(initialValue); // Revert on error
     }
   };

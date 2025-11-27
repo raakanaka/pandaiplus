@@ -28,8 +28,7 @@ import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
 import { X as XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { formatDistanceToNow } from "date-fns";
-import { ConvexError } from "convex/values";
-import { getErrorMessage } from "@/lib/utils";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 interface Invitation {
   _id: Id<"organizationInvitation">;
@@ -54,6 +53,7 @@ interface PendingInvitationsListProps {
 export const PendingInvitationsList = ({
   invitations,
 }: PendingInvitationsListProps) => {
+  const { handleError } = useConvexErrorHandler();
   const revokeInvitation = useMutation(api.organizer.invitation.revokeInvitation);
   const resendInvitation = useMutation(api.organizer.invitation.resendInvitation);
 
@@ -62,7 +62,7 @@ export const PendingInvitationsList = ({
       await revokeInvitation({ invitationId });
       toast.success("Invitation revoked");
     } catch (error) {
-      toast.error(getErrorMessage(error, "Failed to revoke invitation"));
+      handleError(error);
     }
   };
 
@@ -71,12 +71,7 @@ export const PendingInvitationsList = ({
       await resendInvitation({ invitationId });
       toast.success(`Invitation resent to ${email}`);
     } catch (error) {
-      const errorMessage =
-        error instanceof ConvexError
-          ? (error.data as { message: string }).message
-          : "Failed to resend invitation";
-      toast.error(errorMessage);
-      console.error("Error resending invitation:", error);
+      handleError(error);
     }
   };
 

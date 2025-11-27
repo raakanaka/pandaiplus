@@ -10,14 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
-import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
 import { MagicWandIcon } from "@phosphor-icons/react/dist/csr/MagicWand";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { useState } from "react";
 import LayoutTransition from "@/components/layout/layout-transition";
-import { LockIcon } from "@phosphor-icons/react/dist/csr/Lock";
 
 export const Route = createFileRoute("/(organizer)/app/questions/create/")({
   component: ()=> (
@@ -109,7 +107,7 @@ function RouteComponent() {
               <CardContent className="p-4">
                 <div className="flex items-center gap-4">
                   <div className="h-12 w-12 rounded-lg  flex items-center justify-center bg-indigo-500/10 transition-colors flex-shrink-0">
-                    <MagicWandIcon className="h-6 w-6 text-indigo-600" weight="bold" />
+                    <MagicWandIcon className="h-6 w-6 text-indigo-500" weight="bold" />
                   </div>
                   <div className="flex-1">
                     <h3 className="font-semibold mb-1">Import & Generate with AI</h3>

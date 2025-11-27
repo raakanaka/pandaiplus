@@ -6,15 +6,30 @@ import {
 import LayoutTransition from "@/components/layout/layout-transition";
 import { Button } from "@/components/ui/button";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
-import { ArrowUpIcon } from "@phosphor-icons/react/dist/csr/ArrowUp";
+import { SpinnerIcon } from "@phosphor-icons/react/dist/csr/Spinner";
 import QuestionCard from "@/components/shared/question-card";
-import type { FunctionReturnType } from "convex/server";
-import type { api } from "@convex/_generated/api";
+import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
-import { Input } from "@/components/ui/input";
+import { useQuery } from "convex/react";
+import { TextShimmer } from "@/components/ui/text-shimmer";
+import { toast } from "sonner";
+import type { MenuAction } from "@/components/shared/question-card.types";
+import { useMutation } from "convex/react";
+import { ArrowsClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowsClockwise";
+import { TranslateIcon } from "@phosphor-icons/react/dist/csr/Translate";
+import { PlusCircleIcon } from "@phosphor-icons/react/dist/csr/PlusCircle";
+import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useState } from "react";
-import { LoadingCard } from "@/components/ui/loading-states";
-import { Skeleton } from "@/components/ui/skeleton";
+import DialogTranslateQuestion from "@/components/shared/dialog-translate-question";
+import DialogRegenerateOptions from "@/components/shared/dialog-regenerate-options";
+import DialogAddOptions from "@/components/shared/dialog-add-options";
+import DialogGenerateMoreQuestions from "@/components/shared/dialog-generate-more-questions";
 
 export const Route = createFileRoute(
   "/(organizer)/app/questions/create/import/$threadId"
@@ -43,313 +58,265 @@ function RouteComponent() {
     from: "/(organizer)/app/questions/create/import/$threadId",
   });
 
-  const [isGenerating, setIsGenerating] = useState(true);
+  // Dialog state
+  const [translateDialogOpen, setTranslateDialogOpen] = useState(false);
+  const [regenerateDialogOpen, setRegenerateDialogOpen] = useState(false);
+  const [addOptionsDialogOpen, setAddOptionsDialogOpen] = useState(false);
+  const [generateMoreDialogOpen, setGenerateMoreDialogOpen] = useState(false);
+  const [selectedQuestionIds, setSelectedQuestionIds] = useState<Id<"question">[]>([]);
+  const [selectedQuestionId, setSelectedQuestionId] = useState<Id<"question"> | null>(null);
+
+  // Fetch thread and questions from Convex
+  const thread = useQuery(api.organizer.aiQuestions.getThread, {
+    threadId: threadId as Id<"aiThreads">,
+  });
+
+  const questions = useQuery(api.organizer.aiQuestions.getThreadQuestions, {
+    threadId: threadId as Id<"aiThreads">,
+  });
+
+  const library = useQuery(api.organizer.aiQuestions.getThreadLibrary, {
+    threadId: threadId as Id<"aiThreads">,
+  });
+
+  // Check if generation is still in progress
+  const isGenerating = thread?.status === "initializing" || thread?.status === "generating" || thread?.status === "refining";
+
+  const handleQuestionClick = (questionId: Id<"question">) => {
+    navigate({
+      to: "/app/questions/details",
+      search: {
+        questionId: questionId,
+        bankId: library?._id,
+      },
+    });
+  };
+
+  const handleFinish = () => {
+    if (library?._id) {
+      navigate({
+        to: "/app/questions/$id",
+        params: { id: library._id },
+      });
+    }
+  };
+
+  // AI action handlers
+  const handleTranslate = (questionId: Id<"question">) => {
+    setSelectedQuestionIds([questionId]);
+    setTranslateDialogOpen(true);
+  };
+
+  const handleRegenerateOptions = (questionId: Id<"question">) => {
+    setSelectedQuestionIds([questionId]);
+    setRegenerateDialogOpen(true);
+  };
+
+  const handleAddOptions = (questionId: Id<"question">) => {
+    setSelectedQuestionId(questionId);
+    setAddOptionsDialogOpen(true);
+  };
+
+  // Library-level batch AI action handlers
+  const handleTranslateAll = () => {
+    if (!questions || questions.length === 0) {
+      toast.info("No questions to translate");
+      return;
+    }
+    setSelectedQuestionIds(questions.map((q: any) => q._id));
+    setTranslateDialogOpen(true);
+  };
+
+  const handleGenerateMore = () => {
+    if (!questions || questions.length === 0) {
+      toast.info("Need at least one question to analyze before generating more");
+      return;
+    }
+    if (!library?._id) {
+      toast.error("Question library not found");
+      return;
+    }
+    setGenerateMoreDialogOpen(true);
+  };
+
+  // Helper function to create AI menu actions for a question
+  const createAIActions = (question: any): MenuAction[] => [
+    {
+      title: "Translate",
+      icon: TranslateIcon,
+      onClick: () => handleTranslate(question._id),
+    },
+    {
+      title: "Regenerate Options",
+      icon: ArrowsClockwiseIcon,
+      onClick: () => handleRegenerateOptions(question._id),
+      showWhen: (q) => q.type === "multiple-choice" || q.type === "yes-or-no",
+    },
+    {
+      title: "Add Options",
+      icon: PlusCircleIcon,
+      onClick: () => handleAddOptions(question._id),
+      showWhen: (q) => q.type === "text-field",
+    },
+  ];
 
   return (
     <div className="relative">
-      <Button
-        variant={"ghost"}
-        className="mb-4"
-        onClick={() => navigate({ to: "/app/questions/create" })}
-      >
-        <ArrowLeftIcon />
-        Back
-      </Button>
-      <div className="mt-6 max-w-screen-md mx-auto space-y-6">
-        {!isGenerating ? (
-          dummyQuestions.map((question, index) => (
-            <QuestionCard
-              key={question._id}
-              index={index}
-              totalQuestions={dummyQuestions.length}
-              question={question}
-              onCardClick={() => {}}
-            />
-          ))
-        ) : (
-          < >
-            <Skeleton className="h-40 w-full"/>
-            <Skeleton className="h-40 w-full"/>
-            <Skeleton className="h-40 w-full"/>
-            <Skeleton className="h-40 w-full"/>
-          </>
-        )}
-      </div>
-      {!isGenerating ? (
-        <div className="sticky bottom-0 left-0 right-0 bg-gradient-to-t from-background via-background/50 via-90% to-transparent h-40 flex items-end">
-          <div className="flex flex-row items-center max-w-md mx-auto w-full mb-4 gap-2">
-            <Input
-              placeholder="Modify the results..."
-              className="flex-1 px-4 text-base h-10"
-            />
-            <Button variant={"default"} size={"lg"}>
-              <ArrowUpIcon />
+      <div className="flex items-center justify-between mb-4">
+        <Button
+          variant={"ghost"}
+          onClick={() => navigate({ to: "/app/questions/create" })}
+        >
+          <ArrowLeftIcon />
+          Back
+        </Button>
+
+        {!isGenerating && questions && questions.length > 0 && (
+          <div className="flex items-center gap-2">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon">
+                  <SparkleIcon size={16} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuItem onClick={handleGenerateMore}>
+                  <SparkleIcon className="mr-2" size={16} />
+                  Generate More Questions
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={handleTranslateAll}>
+                  <TranslateIcon className="mr-2" size={16} />
+                  Translate All
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+            <Button
+              variant={"default"}
+              onClick={handleFinish}
+            >
+              Finish
             </Button>
           </div>
+        )}
+      </div>
+
+      {thread?.status === "failed" && (
+        <div className="max-w-screen-md mx-auto mb-6 p-4 border border-red-500 rounded-md">
+          <p className="text-red-500">Failed to generate questions. Error: {thread.error || "Unknown error"}</p>
         </div>
-      ) : null}
+      )}
+
+      <div className="mt-6 max-w-screen-md mx-auto space-y-6">
+        {/* Show shimmer loading state when generating */}
+        {isGenerating && (
+          <div className="mb-8 mt-20">
+            <div className="flex items-center gap-3 mb-4">
+              <SpinnerIcon className="animate-spin text-primary w-5 h-5" />
+              <TextShimmer className="text-lg font-semibold">
+                AI is generating your questions...
+              </TextShimmer>
+            </div>
+            <div className="space-y-2 text-sm text-muted-foreground">
+             {library?.title && library.title !== "Generating..." && (
+                <p className="mt-4 font-medium text-foreground">Topic: {library.title}</p>
+              )}
+              {thread?.progress && thread.progress > 0 && (
+                <div className="mt-4">
+                  <div className="flex justify-between text-xs mb-1">
+                    <span>Progress</span>
+                    <span>{Math.round(thread.progress)}%</span>
+                  </div>
+                  <div className="w-full bg-muted rounded-full h-2">
+                    <div
+                      className="bg-primary h-2 rounded-full transition-all duration-300"
+                      style={{ width: `${thread.progress}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Show completed questions */}
+        {!isGenerating && questions && questions.length > 0 ? (
+          <>
+            <div className="mb-4">
+              <h2 className="text-2xl font-bold">{library?.title || "Generated Questions"}</h2>
+              <p className="text-sm text-muted-foreground mt-1">{library?.description}</p>
+            </div>
+            {questions.map((question: any, index: number) => (
+              <QuestionCard
+                key={question._id}
+                index={index}
+                totalQuestions={questions.length}
+                question={question}
+                onCardClick={() => handleQuestionClick(question._id)}
+                menus={createAIActions(question)}
+              />
+            ))}
+          </>
+        ) : !isGenerating && (!questions || questions.length === 0) ? (
+          <div className="text-center text-muted-foreground py-12">
+            No questions generated yet.
+          </div>
+        ) : null}
+      </div>
+
+      {/* Translate Dialog */}
+      <DialogTranslateQuestion
+        open={translateDialogOpen}
+        onOpenChange={setTranslateDialogOpen}
+        questionIds={selectedQuestionIds}
+        questions={
+          selectedQuestionIds.length <= 3
+            ? questions?.filter((q: any) => selectedQuestionIds.includes(q._id))
+            : undefined
+        }
+        onSuccess={() => {
+          // Questions will be automatically updated via Convex reactivity
+        }}
+      />
+
+      {/* Regenerate Options Dialog */}
+      <DialogRegenerateOptions
+        open={regenerateDialogOpen}
+        onOpenChange={setRegenerateDialogOpen}
+        questionIds={selectedQuestionIds}
+        questions={
+          selectedQuestionIds.length <= 3
+            ? questions?.filter((q: any) => selectedQuestionIds.includes(q._id))
+            : undefined
+        }
+        onSuccess={() => {
+          // Questions will be automatically updated via Convex reactivity
+        }}
+      />
+
+      {/* Add Options Dialog */}
+      {selectedQuestionId && (
+        <DialogAddOptions
+          open={addOptionsDialogOpen}
+          onOpenChange={setAddOptionsDialogOpen}
+          questionId={selectedQuestionId}
+          question={questions?.find((q: any) => q._id === selectedQuestionId)}
+          onSuccess={() => {
+            // Questions will be automatically updated via Convex reactivity
+          }}
+        />
+      )}
+
+      {/* Generate More Questions Dialog */}
+      {library?._id && (
+        <DialogGenerateMoreQuestions
+          open={generateMoreDialogOpen}
+          onOpenChange={setGenerateMoreDialogOpen}
+          questionLibraryId={library._id}
+          onSuccess={() => {
+            // Questions will be automatically updated via Convex reactivity
+          }}
+        />
+      )}
     </div>
   );
 }
-
-type Question = FunctionReturnType<
-  typeof api.organizer.testSection.getByTestId
->[number]["questions"][number];
-
-const dummyQuestions: Question[] = [
-  {
-    _id: "dummy-question-1" as any,
-    _creationTime: Date.now(),
-    question: "What is the capital of France?",
-    type: "multiple-choice",
-    options: [
-      { id: "opt-1", text: "London", isCorrect: false },
-      { id: "opt-2", text: "Paris", isCorrect: true },
-      { id: "opt-3", text: "Berlin", isCorrect: false },
-      { id: "opt-4", text: "Madrid", isCorrect: false },
-    ],
-    pointValue: 1,
-    allowMultipleAnswers: false,
-    order: 1,
-    organizationId: "org_123" as Id<"organization">,
-    referenceId: "ref_123" as Id<"question">,
-  },
-  {
-    _id: "dummy-question-2" as any,
-    _creationTime: Date.now(),
-    question: "Which planet is known as the Red Planet?",
-    type: "multiple-choice",
-    options: [
-      { id: "opt-1", text: "Venus", isCorrect: false },
-      { id: "opt-2", text: "Mars", isCorrect: true },
-      { id: "opt-3", text: "Jupiter", isCorrect: false },
-      { id: "opt-4", text: "Saturn", isCorrect: false },
-    ],
-    pointValue: 1,
-    allowMultipleAnswers: false,
-    order: 2,
-    organizationId: "org_123" as Id<"organization">,
-    referenceId: "ref_123" as Id<"question">,
-  },
-  {
-    _id: "dummy-question-3" as any,
-    _creationTime: Date.now(),
-    question: "What is the largest ocean on Earth?",
-    type: "multiple-choice",
-    options: [
-      { id: "opt-1", text: "Atlantic Ocean", isCorrect: false },
-      { id: "opt-2", text: "Indian Ocean", isCorrect: false },
-      { id: "opt-3", text: "Pacific Ocean", isCorrect: true },
-      { id: "opt-4", text: "Arctic Ocean", isCorrect: false },
-    ],
-    pointValue: 1,
-    allowMultipleAnswers: false,
-    order: 3,
-    organizationId: "org_123" as Id<"organization">,
-    referenceId: "ref_123" as Id<"question">,
-  },
-  {
-    _id: "dummy-question-4" as any,
-    _creationTime: Date.now(),
-    question: "Who wrote 'Romeo and Juliet'?",
-    type: "multiple-choice",
-    options: [
-      { id: "opt-1", text: "Charles Dickens", isCorrect: false },
-      { id: "opt-2", text: "William Shakespeare", isCorrect: true },
-      { id: "opt-3", text: "Jane Austen", isCorrect: false },
-      { id: "opt-4", text: "Mark Twain", isCorrect: false },
-    ],
-    pointValue: 1,
-    allowMultipleAnswers: false,
-    order: 4,
-    organizationId: "org_123" as Id<"organization">,
-    referenceId: "ref_123" as Id<"question">,
-  },
-  {
-    _id: "dummy-question-5" as any,
-    _creationTime: Date.now(),
-    question: "What is the chemical symbol for gold?",
-    type: "multiple-choice",
-    options: [
-      { id: "opt-1", text: "Go", isCorrect: false },
-      { id: "opt-2", text: "Au", isCorrect: true },
-      { id: "opt-3", text: "Gd", isCorrect: false },
-      { id: "opt-4", text: "Ag", isCorrect: false },
-    ],
-    pointValue: 1,
-    allowMultipleAnswers: false,
-    order: 5,
-    organizationId: "org_123" as Id<"organization">,
-    referenceId: "ref_123" as Id<"question">,
-  },
-  {
-    _id: "dummy-question-6" as any,
-    _creationTime: Date.now(),
-    question: "How many continents are there?",
-    type: "multiple-choice",
-    options: [
-      { id: "opt-1", text: "5", isCorrect: false },
-      { id: "opt-2", text: "6", isCorrect: false },
-      { id: "opt-3", text: "7", isCorrect: true },
-      { id: "opt-4", text: "8", isCorrect: false },
-    ],
-    pointValue: 1,
-    allowMultipleAnswers: false,
-    order: 6,
-    organizationId: "org_123" as Id<"organization">,
-    referenceId: "ref_123" as Id<"question">,
-  },
-  {
-    _id: "dummy-question-7" as any,
-    _creationTime: Date.now(),
-    question: "What is the speed of light?",
-    type: "multiple-choice",
-    options: [
-      { id: "opt-1", text: "299,792,458 m/s", isCorrect: true },
-      { id: "opt-2", text: "150,000,000 m/s", isCorrect: false },
-      { id: "opt-3", text: "500,000,000 m/s", isCorrect: false },
-      { id: "opt-4", text: "100,000,000 m/s", isCorrect: false },
-    ],
-    pointValue: 1,
-    allowMultipleAnswers: false,
-    order: 7,
-    organizationId: "org_123" as Id<"organization">,
-    referenceId: "ref_123" as Id<"question">,
-  },
-  {
-    _id: "dummy-question-8" as any,
-    _creationTime: Date.now(),
-    question: "Who painted the Mona Lisa?",
-    type: "multiple-choice",
-    options: [
-      { id: "opt-1", text: "Vincent van Gogh", isCorrect: false },
-      { id: "opt-2", text: "Leonardo da Vinci", isCorrect: true },
-      { id: "opt-3", text: "Pablo Picasso", isCorrect: false },
-      { id: "opt-4", text: "Michelangelo", isCorrect: false },
-    ],
-    pointValue: 1,
-    allowMultipleAnswers: false,
-    order: 8,
-    organizationId: "org_123" as Id<"organization">,
-    referenceId: "ref_123" as Id<"question">,
-  },
-  {
-    _id: "dummy-question-9" as any,
-    _creationTime: Date.now(),
-    question: "What is the smallest prime number?",
-    type: "multiple-choice",
-    options: [
-      { id: "opt-1", text: "0", isCorrect: false },
-      { id: "opt-2", text: "1", isCorrect: false },
-      { id: "opt-3", text: "2", isCorrect: true },
-      { id: "opt-4", text: "3", isCorrect: false },
-    ],
-    pointValue: 1,
-    allowMultipleAnswers: false,
-    order: 9,
-    organizationId: "org_123" as Id<"organization">,
-    referenceId: "ref_123" as Id<"question">,
-  },
-  {
-    _id: "dummy-question-10" as any,
-    _creationTime: Date.now(),
-    question: "What is the capital of Japan?",
-    type: "multiple-choice",
-    options: [
-      { id: "opt-1", text: "Osaka", isCorrect: false },
-      { id: "opt-2", text: "Kyoto", isCorrect: false },
-      { id: "opt-3", text: "Tokyo", isCorrect: true },
-      { id: "opt-4", text: "Hiroshima", isCorrect: false },
-    ],
-    pointValue: 1,
-    allowMultipleAnswers: false,
-    order: 10,
-    organizationId: "org_123" as Id<"organization">,
-    referenceId: "ref_123" as Id<"question">,
-  },
-  {
-    _id: "dummy-question-11" as any,
-    _creationTime: Date.now(),
-    question: "How many bones are in the adult human body?",
-    type: "multiple-choice",
-    options: [
-      { id: "opt-1", text: "186", isCorrect: false },
-      { id: "opt-2", text: "206", isCorrect: true },
-      { id: "opt-3", text: "226", isCorrect: false },
-      { id: "opt-4", text: "246", isCorrect: false },
-    ],
-    pointValue: 1,
-    allowMultipleAnswers: false,
-    order: 11,
-    organizationId: "org_123" as Id<"organization">,
-    referenceId: "ref_123" as Id<"question">,
-  },
-  {
-    _id: "dummy-question-12" as any,
-    _creationTime: Date.now(),
-    question: "What is the largest mammal in the world?",
-    type: "multiple-choice",
-    options: [
-      { id: "opt-1", text: "African Elephant", isCorrect: false },
-      { id: "opt-2", text: "Blue Whale", isCorrect: true },
-      { id: "opt-3", text: "Giraffe", isCorrect: false },
-      { id: "opt-4", text: "Polar Bear", isCorrect: false },
-    ],
-    pointValue: 1,
-    allowMultipleAnswers: false,
-    order: 12,
-    organizationId: "org_123" as Id<"organization">,
-    referenceId: "ref_123" as Id<"question">,
-  },
-  {
-    _id: "dummy-question-13" as any,
-    _creationTime: Date.now(),
-    question: "In what year did World War II end?",
-    type: "multiple-choice",
-    options: [
-      { id: "opt-1", text: "1943", isCorrect: false },
-      { id: "opt-2", text: "1944", isCorrect: false },
-      { id: "opt-3", text: "1945", isCorrect: true },
-      { id: "opt-4", text: "1946", isCorrect: false },
-    ],
-    pointValue: 1,
-    allowMultipleAnswers: false,
-    order: 13,
-    organizationId: "org_123" as Id<"organization">,
-    referenceId: "ref_123" as Id<"question">,
-  },
-  {
-    _id: "dummy-question-14" as any,
-    _creationTime: Date.now(),
-    question: "What is the hardest natural substance on Earth?",
-    type: "multiple-choice",
-    options: [
-      { id: "opt-1", text: "Gold", isCorrect: false },
-      { id: "opt-2", text: "Iron", isCorrect: false },
-      { id: "opt-3", text: "Diamond", isCorrect: true },
-      { id: "opt-4", text: "Platinum", isCorrect: false },
-    ],
-    pointValue: 1,
-    allowMultipleAnswers: false,
-    order: 14,
-    organizationId: "org_123" as Id<"organization">,
-    referenceId: "ref_123" as Id<"question">,
-  },
-  {
-    _id: "dummy-question-15" as any,
-    _creationTime: Date.now(),
-    question: "What is the boiling point of water at sea level?",
-    type: "multiple-choice",
-    options: [
-      { id: "opt-1", text: "90°C", isCorrect: false },
-      { id: "opt-2", text: "100°C", isCorrect: true },
-      { id: "opt-3", text: "110°C", isCorrect: false },
-      { id: "opt-4", text: "120°C", isCorrect: false },
-    ],
-    pointValue: 1,
-    allowMultipleAnswers: false,
-    order: 15,
-    organizationId: "org_123" as Id<"organization">,
-    referenceId: "ref_123" as Id<"question">,
-  },
-];

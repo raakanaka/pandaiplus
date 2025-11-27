@@ -43,7 +43,7 @@ const SectionQuestions = ({
   return (
     <div
       className={cn(
-        "flex flex-col gap-20 container max-w-screen-lg",
+        "flex flex-col gap-20 container max-w-screen-md",
         className
       )}
     >

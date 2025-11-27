@@ -42,7 +42,7 @@ export const questionTypes = {
     label: "Text Field",
     icon: AlignLeftIcon,
     group: "input",
-    isHidden: true
+    isHidden: false
   },
   "file-upload": {
     value: "file-upload",

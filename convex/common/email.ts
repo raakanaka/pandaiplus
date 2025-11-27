@@ -32,14 +32,6 @@ export async function sendEmail(params: SendEmailParams): Promise<{
 }> {
   const { to, subject, htmlBody, from, replyTo, senderName } = params;
 
-  // Log email data for debugging
-  console.log("📧 Preparing to send email:", {
-    to,
-    subject,
-    from: from || process.env.PLUNK_FROM_EMAIL || "(Plunk default)",
-    senderName: senderName || "Evaly",
-  });
-
   const plunkApiKey = process.env.PLUNK_SECRET_API_KEY;
   const plunkApiUrl = process.env.PLUNK_API_URL
   
@@ -76,10 +68,9 @@ export async function sendEmail(params: SendEmailParams): Promise<{
       console.error("Plunk API Error:", response.status, errorData);
       throw new ConvexError({ message: `Failed to send email: ${response.status}` });
     }
-  
-    const result = await response.json();
-    console.log("✅ Email sent successfully via Plunk:", result);
-  
+
+    await response.json();
+
     return { success: true, emailSent: true };
   } catch (error) {
     console.error("Error sending email:", error);

@@ -30,9 +30,9 @@ import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
+  DialogFooter,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -114,12 +114,6 @@ export default function ReviewPage() {
     }
   };
 
-  const handleQuickScore = (percentage: number) => {
-    if (!currentQuestion) return;
-    const maxScore = currentQuestion.question.pointValue || 1;
-    const score = (maxScore * percentage) / 100;
-    setLocalScore(score.toString());
-  };
 
   const handleCloseDialog = () => {
     setSelectedParticipantId(null);
@@ -304,41 +298,38 @@ export default function ReviewPage() {
         open={!!selectedParticipantId}
         onOpenChange={(open) => !open && handleCloseDialog()}
       >
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
-              Review Submission - {submission?.participant.name}
-            </DialogTitle>
-            <DialogDescription>
-              Question {currentQuestionIndex + 1} of {allQuestions.length}
-            </DialogDescription>
-          </DialogHeader>
-
-          {currentQuestion && (
-            <div className="space-y-6 mt-4">
-              {/* Question Navigation */}
-              <div className="flex items-center justify-between pb-4 border-b">
+        <DialogContent className="max-w-4xl max-h-[90vh] p-0 flex flex-col gap-0">
+          <DialogHeader className="px-6 py-4 border-b shrink-0">
+            <div className="flex items-center justify-between">
+              <div className="flex flex-col gap-1">
+                <DialogTitle className="text-lg">Review Submission</DialogTitle>
+                {submission?.participant.name && (
+                  <Badge variant="outline" className="text-xs font-normal w-fit">
+                    {submission.participant.name}
+                  </Badge>
+                )}
+              </div>
+              <div className="flex items-center gap-2 bg-muted/30 px-2 py-1 rounded-md border">
                 <Button
-                  variant="outline"
-                  size="sm"
+                  variant="ghost"
+                  size="icon"
+                  className="size-6"
                   onClick={() =>
-                    setCurrentQuestionIndex(
-                      Math.max(0, currentQuestionIndex - 1)
-                    )
+                    setCurrentQuestionIndex(Math.max(0, currentQuestionIndex - 1))
                   }
                   disabled={currentQuestionIndex === 0}
                 >
                   <CaretLeftIcon className="size-4" />
-                  Previous
                 </Button>
 
-                <div className="text-sm text-muted-foreground">
-                  {currentQuestionIndex + 1} / {allQuestions.length}
-                </div>
+                <span className="text-xs text-muted-foreground font-medium min-w-[100px] text-center">
+                  Question {currentQuestionIndex + 1} of {allQuestions.length}
+                </span>
 
                 <Button
-                  variant="outline"
-                  size="sm"
+                  variant="ghost"
+                  size="icon"
+                  className="size-6"
                   onClick={() =>
                     setCurrentQuestionIndex(
                       Math.min(
@@ -349,190 +340,218 @@ export default function ReviewPage() {
                   }
                   disabled={currentQuestionIndex === allQuestions.length - 1}
                 >
-                  Next
                   <CaretRightIcon className="size-4" />
                 </Button>
               </div>
+            </div>
+          </DialogHeader>
 
-              {/* Question Display */}
-              <div className="space-y-3">
-                <div>
-                  <div className="text-xs font-medium text-muted-foreground mb-2">
-                    Question ({currentQuestion.question.pointValue || 1} points)
-                  </div>
-                  <div
-                    className="prose prose-sm max-w-none"
-                    dangerouslySetInnerHTML={{
-                      __html: currentQuestion.question.question,
-                    }}
-                  />
-                </div>
-
-                {/* Show correct answer for MC */}
-                {currentQuestion.question.type === "multiple-choice" &&
-                  currentQuestion.question.options && (
-                    <div className="bg-muted/50 p-3 rounded-lg">
-                      <div className="text-xs font-medium text-muted-foreground mb-2">
-                        Correct Answer(s):
+          {currentQuestion && (
+            <>
+              <div className="flex-1 overflow-y-auto">
+                {/* Content Container */}
+                <div className="p-4 space-y-6">
+                  {/* Question Card - Full Width */}
+                  <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label>
+                          Question
+                        </Label>
+                        <span className="text-sm text-muted-foreground font-medium">
+                          {currentQuestion.question.pointValue || 1} points
+                        </span>
                       </div>
-                      <div className="space-y-1">
-                        {currentQuestion.question.options
-                          .filter((opt) => opt.isCorrect)
-                          .map((opt) => (
-                            <div
-                              key={opt.id}
-                              className="flex items-center gap-2 text-sm"
-                            >
-                              <CheckIcon className="size-3 text-green-600" />
-                              <div
-                                dangerouslySetInnerHTML={{ __html: opt.text }}
-                              />
-                            </div>
-                          ))}
-                      </div>
-                    </div>
-                  )}
-              </div>
+                      <div
+                        className="custom-prose max-w-none text-sm"
+                        dangerouslySetInnerHTML={{
+                          __html: currentQuestion.question.question,
+                        }}
+                      />
 
-              {/* Participant's Answer */}
-              <div className="space-y-3">
-                <div className="text-xs font-medium text-muted-foreground">
-                  Participant's Answer:
-                </div>
-
-                {currentQuestion.answer ? (
-                  <div className="border rounded-lg p-4 bg-muted/20">
-                    {/* Multiple Choice Answer */}
-                    {currentQuestion.question.type === "multiple-choice" &&
-                      currentQuestion.answer.answerOptions &&
-                      currentQuestion.question.options && (
-                        <div className="space-y-2">
-                          {currentQuestion.answer.answerOptions.map(
-                            (optionId) => {
-                              const option =
-                                currentQuestion.question.options?.find(
-                                  (o) => o.id === optionId
-                                );
-                              if (!option) return null;
-
-                              const isCorrect = option.isCorrect;
-
-                              return (
-                                <div
-                                  key={optionId}
-                                  className="flex items-center gap-2 text-sm"
-                                >
-                                  {isCorrect ? (
-                                    <CheckIcon className="size-4 text-green-600" />
-                                  ) : (
-                                    <XIcon className="size-4 text-red-600" />
-                                  )}
+                      {/* Correct Answer for MC */}
+                      {currentQuestion.question.type === "multiple-choice" &&
+                        currentQuestion.question.options && (
+                          <div className="mt-3 pt-3 border-t">
+                            <Label className="mb-2 block">
+                              Correct Answer(s):
+                            </Label>
+                            <div className="space-y-1.5 mt-2">
+                              {currentQuestion.question.options
+                                .filter((opt) => opt.isCorrect)
+                                .map((opt) => (
                                   <div
-                                    dangerouslySetInnerHTML={{
-                                      __html: option.text,
-                                    }}
-                                  />
-                                </div>
-                              );
-                            }
+                                    key={opt.id}
+                                    className="flex items-center gap-2 text-xs bg-green-50/50 dark:bg-green-900/20 p-1.5 rounded border border-green-100 dark:border-green-900/30"
+                                  >
+                                    <CheckIcon className="size-3.5 text-green-600" />
+                                    <div
+                                      dangerouslySetInnerHTML={{
+                                        __html: opt.text,
+                                      }}
+                                    />
+                                  </div>
+                                ))}
+                            </div>
+                          </div>
+                        )}
+                  </div>
+
+                  {/* Combined Participant Answer & Grading Card */}
+                  <div className="space-y-6">
+                      {/* Participant's Answer */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <Label>
+                            Participant&apos;s Answer
+                          </Label>
+                          {currentQuestion.grade?.autoScore !== undefined && (
+                            <Badge
+                              variant={
+                                currentQuestion.grade.finalScore ===
+                                currentQuestion.grade.maxScore
+                                  ? "success"
+                                  : "destructive"
+                              }
+                              className="text-xs font-normal px-2 py-0.5"
+                            >
+                              {currentQuestion.grade.finalScore ===
+                              currentQuestion.grade.maxScore
+                                ? "Auto-Correct"
+                                : "Auto-Incorrect"}
+                            </Badge>
                           )}
                         </div>
-                      )}
 
-                    {/* Text Answer */}
-                    {(currentQuestion.question.type === "text-field" ||
-                      currentQuestion.question.type === "fill-the-blank") &&
-                      currentQuestion.answer.answerText && (
-                        <div className="prose prose-sm max-w-none">
-                          {currentQuestion.answer.answerText}
-                        </div>
-                      )}
+                        {currentQuestion.answer ? (
+                          <div className="text-base">
+                            {/* Multiple Choice Answer */}
+                            {currentQuestion.question.type ===
+                              "multiple-choice" &&
+                              currentQuestion.answer.answerOptions &&
+                              currentQuestion.question.options && (
+                                <div className="space-y-3">
+                                  {currentQuestion.answer.answerOptions.map(
+                                    (optionId) => {
+                                      const option =
+                                        currentQuestion.question.options?.find(
+                                          (o) => o.id === optionId
+                                        );
+                                      if (!option) return null;
 
-                    {/* Auto-graded indicator */}
-                    {currentQuestion.grade?.autoScore !== undefined && (
-                      <div className="mt-3 pt-3 border-t">
-                        <Badge
-                          variant={
-                            currentQuestion.grade.finalScore ===
-                            currentQuestion.grade.maxScore
-                              ? "success"
-                              : "destructive"
-                          }
-                        >
-                          {currentQuestion.grade.finalScore ===
-                          currentQuestion.grade.maxScore
-                            ? "Correct"
-                            : "Incorrect"}
-                        </Badge>
+                                      const isCorrect = option.isCorrect;
+
+                                      return (
+                                        <div
+                                          key={optionId}
+                                          className={`flex items-center gap-3 p-3 rounded-md border ${
+                                            isCorrect
+                                              ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-900/30"
+                                              : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-900/30"
+                                          }`}
+                                        >
+                                          {isCorrect ? (
+                                            <CheckIcon className="size-5 text-green-600 shrink-0" />
+                                          ) : (
+                                            <XIcon className="size-5 text-red-600 shrink-0" />
+                                          )}
+                                          <div
+                                            dangerouslySetInnerHTML={{
+                                              __html: option.text,
+                                            }}
+                                            className="font-medium"
+                                          />
+                                        </div>
+                                      );
+                                    }
+                                  )}
+                                </div>
+                              )}
+
+                            {/* Text Answer */}
+                            {(currentQuestion.question.type === "text-field" ||
+                              currentQuestion.question.type ===
+                                "fill-the-blank") &&
+                              currentQuestion.answer.answerText && (
+                                <div>
+                                  {currentQuestion.answer.answerText}
+                                </div>
+                              )}
+                          </div>
+                        ) : (
+                          <div className="text-sm text-muted-foreground italic py-2">
+                            No answer provided
+                          </div>
+                        )}
                       </div>
-                    )}
+
+                      {/* Score Input */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between">
+                          <Label htmlFor="score">
+                            Score (Max:{" "}
+                            {currentQuestion.question.pointValue || 1})
+                          </Label>
+                        </div>
+                        
+                        <div className="flex gap-4 items-center">
+                            <Input
+                              id="score"
+                              type="number"
+                              value={localScore}
+                              onChange={(e) => setLocalScore(e.target.value)}
+                              max={currentQuestion.question.pointValue || 1}
+                              min={0}
+                              step={0.5}
+                              className="font-mono h-10 w-32 text-lg"
+                            />
+                            
+                            {/* Quick Buttons */}
+                            <div className="flex gap-2">
+                              {[0, 0.5, 1].map((multiplier) => {
+                                const max =
+                                  currentQuestion.question.pointValue || 1;
+                                const val = max * multiplier;
+                                return (
+                                  <Button
+                                    key={multiplier}
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => setLocalScore(val.toString())}
+                                  >
+                                    {multiplier * 100}%
+                                  </Button>
+                                );
+                              })}
+                            </div>
+                        </div>
+                      </div>
+
+                      {/* Feedback Input */}
+                      <div className="space-y-2">
+                        <Label htmlFor="feedback">
+                          Feedback
+                        </Label>
+                        <Textarea
+                          id="feedback"
+                          value={localFeedback}
+                          onChange={(e) => setLocalFeedback(e.target.value)}
+                          placeholder="Enter feedback for the student..."
+                          className="min-h-[120px] text-base"
+                        />
+                      </div>
                   </div>
-                ) : (
-                  <div className="text-sm text-muted-foreground italic">
-                    No answer provided
-                  </div>
-                )}
+                </div>
               </div>
 
-              {/* Grading Section */}
-              <div className="space-y-4 pt-4 border-t">
-                <div className="text-sm font-medium">Grade This Answer</div>
-
-                {/* Quick Score Buttons */}
-                <div className="flex gap-2">
-                  {[0, 25, 50, 75, 100].map((percentage) => (
-                    <Button
-                      key={percentage}
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleQuickScore(percentage)}
-                    >
-                      {percentage}%
-                    </Button>
-                  ))}
-                </div>
-
-                {/* Manual Score Input */}
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="score">
-                      Score (max: {currentQuestion.question.pointValue || 1})
-                    </Label>
-                    <Input
-                      id="score"
-                      type="number"
-                      value={localScore}
-                      onChange={(e) => setLocalScore(e.target.value)}
-                      max={currentQuestion.question.pointValue || 1}
-                      min={0}
-                      step={0.5}
-                    />
-                  </div>
-                </div>
-
-                {/* Feedback */}
-                <div className="space-y-2">
-                  <Label htmlFor="feedback">Feedback (Optional)</Label>
-                  <Textarea
-                    id="feedback"
-                    value={localFeedback}
-                    onChange={(e) => setLocalFeedback(e.target.value)}
-                    placeholder="Add comments or feedback for the participant..."
-                    rows={3}
-                  />
-                </div>
-
-                {/* Save Button */}
-                <div className="flex gap-2">
-                  <Button onClick={handleGradeSubmit} className="flex-1">
-                    Save & Next
-                  </Button>
-                  <Button variant="outline" onClick={handleCloseDialog}>
-                    Close
-                  </Button>
-                </div>
-              </div>
-            </div>
+              <DialogFooter className="p-4 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+                <Button variant="outline" size="sm" onClick={handleCloseDialog}>
+                  Close
+                </Button>
+                <Button size="sm" onClick={handleGradeSubmit}>
+                  Save Grade & Next
+                </Button>
+              </DialogFooter>
+            </>
           )}
         </DialogContent>
       </Dialog>

@@ -20,9 +20,9 @@ import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { format } from "date-fns";
 import { useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
-import { getErrorMessage } from "@/lib/utils";
 import { DateTimeRangePicker } from "@/components/pages/test-details/access/components/date-time-range-picker";
 import { useNavigate } from "@tanstack/react-router";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 type DialogScheduleLaterProps = {
   testId: string;
@@ -38,6 +38,7 @@ export function DialogScheduleLater({
   onSaveSuccess,
 }: DialogScheduleLaterProps) {
   const navigate = useNavigate();
+  const { handleError } = useConvexErrorHandler();
   const [open, setOpen] = useState(false);
   const [startDateTime, setStartDateTime] = useState<Date | undefined>(undefined);
   const [endDateTime, setEndDateTime] = useState<Date | undefined>(undefined);
@@ -160,12 +161,7 @@ export function DialogScheduleLater({
         navigate({ to: "/app/tests/$testId/monitor", params: { testId } });
       }
     } catch (error) {
-      const errorMessage = getErrorMessage(
-        error,
-        showSaveOnly ? "Failed to save schedule" : "Failed to schedule test"
-      );
-      toast.error(errorMessage);
-      console.error("Error saving/scheduling:", error);
+      handleError(error);
     } finally {
       setIsPublishing(false);
     }

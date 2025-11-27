@@ -2,13 +2,25 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Textarea } from "@/components/ui/textarea";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { api } from "@convex/_generated/api";
 import type { DataModel, Id } from "@convex/_generated/dataModel";
 import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
-import { useMutation } from "convex/react";
+import { FlagIcon } from "@phosphor-icons/react/dist/csr/Flag";
+import { XIcon } from "@phosphor-icons/react/dist/csr/X";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { useMutation } from "@tanstack/react-query";
+import { useConvexMutation } from "@convex-dev/react-query";
+import { useEffect, useState } from "react";
 import type { NonUndefined } from "react-hook-form";
 import { toast } from "sonner";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const SectionQuestionItem = ({
   question,
@@ -19,42 +31,80 @@ const SectionQuestionItem = ({
   answer?: DataModel["testAttemptAnswer"]["document"];
   testAttemptId: Id<"testAttempt">;
 }) => {
-  const setAnswer = useMutation(
-    api.participant.testAttemptAnswer.setAnswer
-  ).withOptimisticUpdate((localStorage, args) => {
-    if (!answer?.testAttemptId) return;
-
-    const answers = localStorage.getQuery(
-      api.participant.testAttemptAnswer.getByAttemptId,
-      {
-        testAttemptId: answer?.testAttemptId,
-      }
-    );
-    if (!answers) return;
-
-    const newAnswers = answers.filter((a) => a._id !== answer._id);
-    newAnswers.push({
-      ...answer,
-      ...args,
-    });
-    localStorage.setQuery(
-      api.participant.testAttemptAnswer.getByAttemptId,
-      {
-        testAttemptId: answer.testAttemptId,
-      },
-      newAnswers
-    );
+  // Using TanStack Query mutations for all answer operations
+  const { mutate: setAnswerMutation, isPending: isAnswerPending } = useMutation({
+    mutationFn: useConvexMutation(api.participant.testAttemptAnswer.setAnswer),
+    onError: (error) => {
+      toast.error(getErrorMessage(error, "Failed to save answer"));
+    }
   });
+
+  const { mutate: toggleFlagMutation, isPending: isFlagPending } = useMutation({
+    mutationFn: useConvexMutation(api.participant.testAttemptAnswer.toggleFlag),
+    onError: (error) => {
+      toast.error(getErrorMessage(error, "Failed to toggle flag"));
+    }
+  });
+
+  const isFlagged = answer?.isFlagged;
 
   return (
     <div className="group">
       {/* Header */}
       <div className="flex flex-row items-center mb-1 justify-between">
-        <Label>Question {question.order}</Label>
-        <div className="flex flex-row gap-2 items-start opacity-0 group-hover:opacity-100 transition-opacity duration-100">
-          <Button variant={"ghost"} size={"icon-xs"}>
-            <DotsThreeIcon className="size-5" weight="bold" />
-          </Button>
+        <Label className="flex items-center gap-2">
+          Question {question.order}
+          {isFlagged && (
+            <button
+              type="button"
+              onClick={() => {
+                toggleFlagMutation({
+                  questionId: question._id,
+                  testAttemptId: testAttemptId,
+                });
+              }}
+              disabled={isFlagPending}
+              className="flex items-center gap-1 text-xs font-medium text-orange-600 bg-orange-100 px-2 py-0.5 rounded-full hover:bg-orange-200 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {isFlagPending ? (
+                <CircleNotchIcon className="size-3 animate-spin" />
+              ) : (
+                <FlagIcon weight="fill" className="size-3" />
+              )}
+              Marked
+              {!isFlagPending && <XIcon className="size-3 ml-1" />}
+            </button>
+          )}
+        </Label>
+        <div className={cn(
+          "flex flex-row gap-2 items-start transition-opacity duration-100",
+          isFlagged ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+        )}>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant={"ghost"} size={"icon-xs"} disabled={isFlagPending}>
+                <DotsThreeIcon className="size-5" weight="bold" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                onClick={() => {
+                  toggleFlagMutation({
+                    questionId: question._id,
+                    testAttemptId: testAttemptId,
+                  });
+                }}
+                disabled={isFlagPending}
+              >
+                {isFlagPending ? (
+                  <CircleNotchIcon className="mr-2 size-4 animate-spin" />
+                ) : (
+                  <FlagIcon className="mr-2 size-4" weight={isFlagged ? "fill" : "regular"} />
+                )}
+                {isFlagged ? "Unmark" : "Mark for Review"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
@@ -77,13 +127,12 @@ const SectionQuestionItem = ({
             <MultipleChoiceMultiOptions
               options={question.options ?? []}
               answer={answer}
+              isDisabled={isAnswerPending}
               onAnswerChange={(options) => {
-                setAnswer({
+                setAnswerMutation({
                   questionId: question._id,
                   testAttemptId: testAttemptId,
                   answerOptions: options.map((option) => option.id),
-                }).catch((error) => {
-                  toast.error(getErrorMessage(error, "Failed to save answer"));
                 });
               }}
             />
@@ -91,19 +140,106 @@ const SectionQuestionItem = ({
             <MultipleChoiceSingleOption
               options={question.options}
               answer={answer}
+              isDisabled={isAnswerPending}
               onAnswerChange={(option) => {
-                setAnswer({
+                setAnswerMutation({
                   questionId: question._id,
                   testAttemptId: testAttemptId,
                   answerOptions: [option.id],
-                }).catch((error) => {
-                  toast.error(getErrorMessage(error, "Failed to save answer"));
                 });
               }}
             />
           )}
         </div>
       ) : null}
+
+      {/* Type: Text Field */}
+      {question.type === "text-field" ? (
+        <div className="mt-2">
+          <Label className="text-muted-foreground text-xs font-normal">
+            Type your answer below
+          </Label>
+          <TextFieldAnswer
+            answer={answer}
+            questionId={question._id}
+            testAttemptId={testAttemptId}
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
+const TextFieldAnswer = ({
+  answer,
+  questionId,
+  testAttemptId,
+}: {
+  answer?: DataModel["testAttemptAnswer"]["document"];
+  questionId: Id<"question">;
+  testAttemptId: Id<"testAttempt">;
+}) => {
+  const [localText, setLocalText] = useState(answer?.answerText || "");
+  
+  // Use TanStack Query mutation for better state management
+  const { mutate: saveAnswer, isPending: isSaving } = useMutation({
+    mutationFn: useConvexMutation(api.participant.testAttemptAnswer.setAnswer),
+    onSuccess: () => {
+      toast.success("Answer saved");
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error, "Failed to save answer"));
+    }
+  });
+
+  // Update local state if answer changes from outside (e.g. initial load or navigation)
+  useEffect(() => {
+    setLocalText(answer?.answerText || "");
+  }, [answer?.answerText]);
+
+  const handleSave = () => {
+    saveAnswer({
+      questionId,
+      testAttemptId,
+      answerText: localText,
+    });
+  };
+
+  const hasChanges = localText !== (answer?.answerText || "");
+
+  return (
+    <div className="mt-2 relative">
+      <Textarea
+        value={localText}
+        onChange={(e) => setLocalText(e.target.value)}
+        onBlur={() => {
+          if (hasChanges) {
+            handleSave();
+          }
+        }}
+        placeholder="Type your answer here..."
+        className="min-h-[120px] pb-10"
+        disabled={isSaving}
+      />
+      {hasChanges && (
+        <div className="absolute bottom-3 right-3">
+          <Button
+            onClick={handleSave}
+            disabled={isSaving}
+            size="sm"
+            className="h-7"
+          >
+            {isSaving ? (
+              <>
+                <CircleNotchIcon className="animate-spin mr-2" />
+                Saving...
+              </>
+            ) : (
+              "Save Answer"
+            )}
+          </Button>
+        </div>
+      )}
     </div>
   );
 };
@@ -112,12 +248,14 @@ const MultipleChoiceMultiOptions = ({
   options,
   answer,
   onAnswerChange,
+  isDisabled,
 }: {
   options: NonUndefined<DataModel["question"]["document"]["options"]>;
   answer?: DataModel["testAttemptAnswer"]["document"];
   onAnswerChange: (
     options: NonUndefined<DataModel["question"]["document"]["options"]>
   ) => void;
+  isDisabled?: boolean;
 }) => {
   const handleCheckboxChange = (
     option: NonUndefined<DataModel["question"]["document"]["options"]>[number]
@@ -155,10 +293,14 @@ const MultipleChoiceMultiOptions = ({
               }
             }}
             className="group-hover/checkboxes:border-primary/50 transition-colors"
+            disabled={isDisabled}
           />
           <Label
             htmlFor={option.id}
-            className="text-primary/70 leading-7 group-hover/checkboxes:text-primary -mt-0.5 transition-colors text-[15px] w-full"
+            className={cn(
+              "text-primary/70 leading-7 group-hover/checkboxes:text-primary -mt-0.5 transition-colors text-[15px] w-full",
+              isDisabled && "opacity-50"
+            )}
           >
             {option.text}
           </Label>
@@ -172,12 +314,14 @@ const MultipleChoiceSingleOption = ({
   options,
   answer,
   onAnswerChange,
+  isDisabled,
 }: {
   options: DataModel["question"]["document"]["options"];
   answer?: DataModel["testAttemptAnswer"]["document"];
   onAnswerChange: (
     option: NonUndefined<DataModel["question"]["document"]["options"]>[number]
   ) => void;
+  isDisabled?: boolean;
 }) => {
   return (
     <RadioGroup
@@ -189,6 +333,7 @@ const MultipleChoiceSingleOption = ({
 
         onAnswerChange(option);
       }}
+      disabled={isDisabled}
     >
       {options?.map((option) => (
         <div key={option.id} className="flex flex-row gap-3 group/radiogroup">
@@ -201,6 +346,7 @@ const MultipleChoiceSingleOption = ({
                 ? "border-primary"
                 : "border-border"
             )}
+            disabled={isDisabled}
           />
           <Label
             htmlFor={option.id}
@@ -208,7 +354,8 @@ const MultipleChoiceSingleOption = ({
               "leading-7 group-hover/radiogroup:text-primary -mt-1 transition-colors text-[15px] w-full",
               answer?.answerOptions?.[0] === option.id
                 ? "text-primary"
-                : "text-primary/70"
+                : "text-primary/70",
+              isDisabled && "opacity-50"
             )}
           >
             {option.text}

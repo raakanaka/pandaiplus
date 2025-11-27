@@ -35,9 +35,9 @@ import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { toast } from "sonner";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
-import { getErrorMessage } from "@/lib/utils";
 import { useState } from "react";
 import { LightningIcon } from "@phosphor-icons/react/dist/ssr";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 dayjs.extend(relativeTime);
 
@@ -51,6 +51,7 @@ type TestWithStats = DataModel["test"]["document"] & {
 };
 
 const TableTest = ({ data }: { data: TestWithStats }) => {
+  const { handleError } = useConvexErrorHandler();
   const navigate = useNavigate();
   const duplicateTest = useMutation(api.organizer.test.duplicateTest);
   const deleteTest = useMutation(api.organizer.test.deleteTest);
@@ -107,8 +108,7 @@ const TableTest = ({ data }: { data: TestWithStats }) => {
       toast.success("Test duplicated successfully");
       navigate({ to: `/app/tests/${newTestId}/questions` });
     } catch (error) {
-      const errorMessage = getErrorMessage(error, "Failed to duplicate test");
-      toast.error(errorMessage);
+      handleError(error);
     }
   };
 
@@ -158,8 +158,7 @@ const TableTest = ({ data }: { data: TestWithStats }) => {
       toast.success("Test deleted successfully");
       setDeleteDialogOpen(false);
     } catch (error) {
-      const errorMessage = getErrorMessage(error, "Failed to delete test");
-      toast.error(errorMessage);
+      handleError(error);
     }
   };
 
@@ -272,7 +271,7 @@ const TableTest = ({ data }: { data: TestWithStats }) => {
                   e.stopPropagation();
                 }}
               >
-                <DotsThreeIcon />
+                <DotsThreeIcon className="size-5" weight="bold"/>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">

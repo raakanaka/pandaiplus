@@ -193,7 +193,7 @@ a {
 
 @layer components {
   .custom-prose {
-    @apply prose prose-base dark:prose-invert prose-neutral
+    @apply max-w-full prose prose-base dark:prose-invert prose-neutral
        prose-li:leading-normal prose-li:m-0  
        prose-headings:mb-3 prose-headings:mt-0 
        prose-h1:text-xl prose-h1:mt-8 prose-h1:mb-5

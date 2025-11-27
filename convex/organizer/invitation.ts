@@ -3,6 +3,7 @@ import { mutation, query, action } from "../_generated/server";
 import { ConvexError, v } from "convex/values";
 import { api } from "../_generated/api";
 import { requireAuth, requireCanManageOrganization } from "../common/permissions";
+import { checkMembersLimit } from "../common/usage";
 
 /**
  * Generate a random invite token
@@ -47,6 +48,22 @@ export const createInvitation = mutation({
       if (user?.email?.toLowerCase() === args.email.toLowerCase()) {
         throw new ConvexError({ message: "This user is already a member of the organization" });
       }
+    }
+
+    // Check members limit before allowing new invitation
+    const membersCheck = await checkMembersLimit(ctx, args.organizationId);
+    if (!membersCheck.allowed) {
+      throw new ConvexError({
+        message: `Your team has reached the maximum of ${membersCheck.limit} member(s) on your current plan. Upgrade to add more team members.`,
+        code: "MEMBERS_LIMIT_EXCEEDED",
+        title: "Team Member Limit Reached",
+        display: "dialog",
+        action: "Upgrade Plan",
+        redirect: "/app/settings?tab=billing",
+        current: membersCheck.current,
+        limit: membersCheck.limit,
+        plan: membersCheck.plan,
+      });
     }
 
     // Check if there's already a pending invitation for this email

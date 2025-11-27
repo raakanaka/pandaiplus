@@ -1,6 +1,6 @@
 ;
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,6 +10,7 @@ import type { FunctionReturnType } from "convex/server";
 import { toast } from "sonner";
 import { useState } from "react";
 import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 type UserProfile = FunctionReturnType<typeof api.organizer.profile.getProfile>;
 
@@ -19,6 +20,7 @@ interface DisplayNameCardProps {
 
 export const DisplayNameCard = ({ user }: DisplayNameCardProps) => {
   const updateProfile = useMutation(api.organizer.profile.updateProfile);
+  const { handleError } = useConvexErrorHandler();
   const [isUpdating, setIsUpdating] = useState(false);
   const [name, setName] = useState(user.name || "");
 
@@ -29,9 +31,8 @@ export const DisplayNameCard = ({ user }: DisplayNameCardProps) => {
     try {
       await updateProfile({ name });
       toast.success("Display name updated successfully");
-    } catch (error: any) {
-      toast.error(error.message || "Failed to update display name");
-      console.error("Error updating display name:", error);
+    } catch (error) {
+      handleError(error, "Failed to update display name");
     } finally {
       setIsUpdating(false);
     }

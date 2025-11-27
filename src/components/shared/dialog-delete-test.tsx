@@ -18,6 +18,7 @@ import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import type { VariantProps } from "class-variance-authority";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 const DialogDeleteTest = ({
   className,
@@ -32,19 +33,18 @@ const DialogDeleteTest = ({
   size?: VariantProps<typeof buttonVariants>["size"];
   variant?: VariantProps<typeof buttonVariants>["variant"];
 }) => {
+  const { handleError } = useConvexErrorHandler();
   const [open, setOpen] = useState(false);
   const deleteTest = useMutation(api.organizer.test.deleteTest);
 
   const onDeleteTest = async () => {
     try {
-      deleteTest({ testId });
+      await deleteTest({ testId });
       toast.success("Test deleted successfully");
       onDelete?.();
       setOpen(false);
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Failed to delete test"
-      );
+      handleError(error);
     }
   };
 

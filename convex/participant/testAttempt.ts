@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query } from "../_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { internal } from "../_generated/api";
+import { checkConcurrentParticipantsLimit } from "../common/usage";
 
 export const start = mutation({
   args: {
@@ -161,6 +162,19 @@ export const start = mutation({
 
     if (currentTestAttempt) {
       return currentTestAttempt;
+    }
+
+    // Check concurrent participants limit before creating new attempt
+    const participantsCheck = await checkConcurrentParticipantsLimit(ctx, test.organizationId);
+    if (!participantsCheck.allowed) {
+      throw new ConvexError({
+        message: "This test is currently at capacity. Please wait a few minutes and try again, or contact the test organizer.",
+        code: "CONCURRENT_PARTICIPANTS_LIMIT_EXCEEDED",
+        title: "Test at Capacity",
+        display: "dialog",
+        current: participantsCheck.current,
+        limit: participantsCheck.limit,
+      });
     }
 
     // If not, create a new test attempt

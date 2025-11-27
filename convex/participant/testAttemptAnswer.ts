@@ -111,6 +111,57 @@ export const setAnswer = mutation({
   },
 });
 
+export const toggleFlag = mutation({
+  args: {
+    testAttemptId: v.id("testAttempt"),
+    questionId: v.id("question"),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) {
+      throw new ConvexError({ message: "Unauthorized" });
+    }
+
+    // Check if test attempt exists and belongs to user
+    const testAttempt = await ctx.db.get(args.testAttemptId);
+    if (!testAttempt) {
+      throw new ConvexError({ message: "Test attempt not found" });
+    }
+
+    if (testAttempt.participantId !== userId) {
+      throw new ConvexError({ message: "Unauthorized" });
+    }
+
+    // Check if attempt is already finished
+    if (testAttempt.finishedAt) {
+      throw new ConvexError({ message: "This test attempt has already been submitted" });
+    }
+
+    const existingAnswer = await ctx.db
+      .query("testAttemptAnswer")
+      .withIndex("by_attempt_and_question", (q) =>
+        q
+          .eq("testAttemptId", args.testAttemptId)
+          .eq("questionId", args.questionId)
+      )
+      .first();
+
+    if (existingAnswer) {
+      await ctx.db.patch(existingAnswer._id, {
+        isFlagged: !existingAnswer.isFlagged,
+      });
+    } else {
+      await ctx.db.insert("testAttemptAnswer", {
+        testId: testAttempt.testId,
+        testAttemptId: args.testAttemptId,
+        questionId: args.questionId,
+        testSectionId: testAttempt.testSectionId,
+        isFlagged: true,
+      });
+    }
+  },
+});
+
 export const getByAttemptId = query({
   args: {
     testAttemptId: v.id("testAttempt"),

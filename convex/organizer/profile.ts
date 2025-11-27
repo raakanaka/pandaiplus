@@ -99,7 +99,6 @@ export const createInitialOrganization = mutation({
       type: args.organizationType,
     });
 
-    console.log("organization", organization);
     if (!organization){
       throw new ConvexError({ message: "Failed to create organization" });
     }

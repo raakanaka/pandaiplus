@@ -14,6 +14,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { cn } from "@/lib/utils.ts";
 import type { ReactNode } from "react";
 import { ThemeProvider } from "@/components/theme-provider";
+import { ConvexErrorProvider } from "@/components/providers/convex-error-provider";
 import { SpinnerGapIcon } from "@phosphor-icons/react/dist/ssr";
 import { motion } from "motion/react";
 
@@ -95,24 +96,24 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
       </head>
       <body className={cn("antialiased")}>
         <ThemeProvider defaultTheme="system" storageKey="evaly-ui-theme">
-          {status.isLoading ? (
-            <motion.div
-              initial={{ opacity: 0, scale: 0.5 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.5 }}
-              transition={{ duration: 0.3 }}
-              className="fixed top-4 right-4 z-[9999]"
-            >
-              <SpinnerGapIcon className="size-6 animate-spin" />
-            </motion.div>
-          ) : null}
-          {children}
-          <Toaster
-            position="top-center"
-            style={{
-              backgroundColor: "var(--background)",
-            }}
-          />
+          <ConvexErrorProvider>
+            {status.isLoading ? (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.5 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.5 }}
+                transition={{ duration: 0.3 }}
+                className="fixed top-4 right-4 z-[9999]"
+              >
+                <SpinnerGapIcon className="size-6 animate-spin" />
+              </motion.div>
+            ) : null}
+            {children}
+            <Toaster
+              position="top-center"
+              invert
+            />
+          </ConvexErrorProvider>
           {/* <TanStackRouterDevtools /> */}
         </ThemeProvider>
         <Scripts />

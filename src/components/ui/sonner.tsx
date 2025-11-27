@@ -15,8 +15,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       className="toaster group"
-      position="bottom-center"
-      theme={theme === "dark" ? "dark" : "light"}
+      position="top-center"
+      theme={theme === "dark" ? "light" : "light"}
       icons={{
         success: <CheckCircleIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,
@@ -24,20 +24,14 @@ const Toaster = ({ ...props }: ToasterProps) => {
         error: <XCircleIcon className="size-4" />,
         loading: <CircleNotchIcon className="size-4 animate-spin" />,
       }}
-      style={
-        {
-          "--normal-bg": "var(--popover)",
-          "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
-          "--border-radius": "var(--radius)",
-        } as React.CSSProperties
-      }
       toastOptions={{
         style: {
           backgroundColor: "var(--background)",
           color: "var(--foreground)",
-          border: "1px solid var(--secondary)",
+          border: "1px solid var(--border)",
           borderRadius: "var(--radius)",
+          boxShadow: "none",
+          fontSize: "14px",
         }
       }}
       {...props}

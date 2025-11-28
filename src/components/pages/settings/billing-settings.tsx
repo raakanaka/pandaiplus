@@ -406,85 +406,21 @@ export const BillingSettings = ({
       </Item>
 
 
-      {/* Monthly Usage Section */}
-      <UsageSection
-        title="Monthly Usage"
-        description="These limits reset at the start of each billing cycle"
-        variant="monthly"
-        resetDate={resetDate}
-      >
-        <div className="grid gap-6 md:grid-cols-2">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <SparkleIcon className="size-4 text-primary" />
-                AI Credits
-              </CardTitle>
-              <CardDescription>AI-powered features</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              <UsageItem
-                usageKey="aiQuestionGeneration"
-                label="Question Generation"
-                icon={<LightningIcon className="size-4" />}
-                current={billingInfo.usage.aiQuestionGeneration.current}
-                limit={billingInfo.usage.aiQuestionGeneration.limit}
-              />
-              <UsageItem
-                usageKey="aiTranslation"
-                label="Translation"
-                icon={<TranslateIcon className="size-4" />}
-                current={billingInfo.usage.aiTranslation.current}
-                limit={billingInfo.usage.aiTranslation.limit}
-              />
-              <UsageItem
-                usageKey="aiOptions"
-                label="Options Generation"
-                icon={<ListBulletsIcon className="size-4" />}
-                current={billingInfo.usage.aiOptions.current}
-                limit={billingInfo.usage.aiOptions.limit}
-              />
-              {billingInfo.plan !== "free" && (
-                <UsageItem
-                  usageKey="aiAnalysis"
-                  label="AI Analysis"
-                  icon={<RocketIcon className="size-4" />}
-                  current={billingInfo.usage.aiAnalysis.current}
-                  limit={billingInfo.usage.aiAnalysis.limit}
-                />
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <ChartBarIcon className="size-4 text-primary" />
-                Test Results
-              </CardTitle>
-              <CardDescription>Completed test submissions</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              <UsageItem
-                usageKey="results"
-                label="Results this month"
-                icon={<ClipboardTextIcon className="size-4" />}
-                current={billingInfo.usage.results.current}
-                limit={billingInfo.usage.results.limit}
-              />
-            </CardContent>
-          </Card>
-        </div>
-      </UsageSection>
-
-      {/* Real-time Account Limits Section */}
+      {/* Account Limits Section */}
       <UsageSection
         title="Account Limits"
-        description="These limits are enforced in real-time and do not reset monthly"
+        description="Current usage across your organization"
         variant="realtime"
       >
         <Card>
           <CardContent className="pt-6 space-y-5">
+            <UsageItem
+              usageKey="results"
+              label="Results this month"
+              icon={<ChartBarIcon className="size-4" />}
+              current={billingInfo.usage.results.current}
+              limit={billingInfo.usage.results.limit}
+            />
             <UsageItem
               usageKey="members"
               label="Team Members"
@@ -509,6 +445,49 @@ export const BillingSettings = ({
               limit={billingInfo.usage.concurrentParticipants.limit}
               isRealtime
             />
+          </CardContent>
+        </Card>
+      </UsageSection>
+
+      {/* AI Credits Section */}
+      <UsageSection
+        title="AI Credits"
+        description="AI-powered features that reset each billing cycle"
+        variant="monthly"
+        resetDate={resetDate}
+      >
+        <Card>
+          <CardContent className="pt-6 space-y-5">
+            <UsageItem
+              usageKey="aiQuestionGeneration"
+              label="Question Generation"
+              icon={<LightningIcon className="size-4" />}
+              current={billingInfo.usage.aiQuestionGeneration.current}
+              limit={billingInfo.usage.aiQuestionGeneration.limit}
+            />
+            <UsageItem
+              usageKey="aiTranslation"
+              label="Translation"
+              icon={<TranslateIcon className="size-4" />}
+              current={billingInfo.usage.aiTranslation.current}
+              limit={billingInfo.usage.aiTranslation.limit}
+            />
+            <UsageItem
+              usageKey="aiOptions"
+              label="Options Generation"
+              icon={<ListBulletsIcon className="size-4" />}
+              current={billingInfo.usage.aiOptions.current}
+              limit={billingInfo.usage.aiOptions.limit}
+            />
+            {billingInfo.plan !== "free" && (
+              <UsageItem
+                usageKey="aiAnalysis"
+                label="AI Analysis"
+                icon={<RocketIcon className="size-4" />}
+                current={billingInfo.usage.aiAnalysis.current}
+                limit={billingInfo.usage.aiAnalysis.limit}
+              />
+            )}
           </CardContent>
         </Card>
       </UsageSection>

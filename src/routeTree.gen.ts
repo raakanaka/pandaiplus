@@ -18,8 +18,10 @@ import { Route as CustomersRouteImport } from './routes/customers'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SolutionsIndexRouteImport } from './routes/solutions/index'
 import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
+import { Route as SolutionsSlugRouteImport } from './routes/solutions/$slug'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as DocsSlugRouteImport } from './routes/docs/$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
@@ -96,6 +98,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SolutionsIndexRoute = SolutionsIndexRouteImport.update({
+  id: '/solutions/',
+  path: '/solutions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DocsIndexRoute = DocsIndexRouteImport.update({
   id: '/docs/',
   path: '/docs/',
@@ -104,6 +111,11 @@ const DocsIndexRoute = DocsIndexRouteImport.update({
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SolutionsSlugRoute = SolutionsSlugRouteImport.update({
+  id: '/solutions/$slug',
+  path: '/solutions/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InviteTokenRoute = InviteTokenRouteImport.update({
@@ -291,8 +303,10 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/docs/$slug': typeof DocsSlugRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/solutions/$slug': typeof SolutionsSlugRoute
   '/blog': typeof BlogIndexRoute
   '/docs': typeof DocsIndexRoute
+  '/solutions': typeof SolutionsIndexRoute
   '/app/account': typeof organizerAppAccountRoute
   '/s/$testId': typeof participantSTestIdRouteWithChildren
   '/app/': typeof organizerAppIndexRoute
@@ -333,8 +347,10 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/docs/$slug': typeof DocsSlugRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/solutions/$slug': typeof SolutionsSlugRoute
   '/blog': typeof BlogIndexRoute
   '/docs': typeof DocsIndexRoute
+  '/solutions': typeof SolutionsIndexRoute
   '/app/account': typeof organizerAppAccountRoute
   '/app': typeof organizerAppIndexRoute
   '/app/questions/$id': typeof organizerAppQuestionsIdRoute
@@ -375,8 +391,10 @@ export interface FileRoutesById {
   '/blog/$slug': typeof BlogSlugRoute
   '/docs/$slug': typeof DocsSlugRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/solutions/$slug': typeof SolutionsSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/docs/': typeof DocsIndexRoute
+  '/solutions/': typeof SolutionsIndexRoute
   '/(organizer)/app/account': typeof organizerAppAccountRoute
   '/(participant)/s/$testId': typeof participantSTestIdRouteWithChildren
   '/(organizer)/app/': typeof organizerAppIndexRoute
@@ -420,8 +438,10 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/docs/$slug'
     | '/invite/$token'
+    | '/solutions/$slug'
     | '/blog'
     | '/docs'
+    | '/solutions'
     | '/app/account'
     | '/s/$testId'
     | '/app/'
@@ -462,8 +482,10 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/docs/$slug'
     | '/invite/$token'
+    | '/solutions/$slug'
     | '/blog'
     | '/docs'
+    | '/solutions'
     | '/app/account'
     | '/app'
     | '/app/questions/$id'
@@ -503,8 +525,10 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/docs/$slug'
     | '/invite/$token'
+    | '/solutions/$slug'
     | '/blog/'
     | '/docs/'
+    | '/solutions/'
     | '/(organizer)/app/account'
     | '/(participant)/s/$testId'
     | '/(organizer)/app/'
@@ -547,8 +571,10 @@ export interface RootRouteChildren {
   BlogSlugRoute: typeof BlogSlugRoute
   DocsSlugRoute: typeof DocsSlugRoute
   InviteTokenRoute: typeof InviteTokenRoute
+  SolutionsSlugRoute: typeof SolutionsSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
   DocsIndexRoute: typeof DocsIndexRoute
+  SolutionsIndexRoute: typeof SolutionsIndexRoute
   participantSTestIdRoute: typeof participantSTestIdRouteWithChildren
 }
 
@@ -617,6 +643,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/solutions/': {
+      id: '/solutions/'
+      path: '/solutions'
+      fullPath: '/solutions'
+      preLoaderRoute: typeof SolutionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/docs/': {
       id: '/docs/'
       path: '/docs'
@@ -629,6 +662,13 @@ declare module '@tanstack/react-router' {
       path: '/blog'
       fullPath: '/blog'
       preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solutions/$slug': {
+      id: '/solutions/$slug'
+      path: '/solutions/$slug'
+      fullPath: '/solutions/$slug'
+      preLoaderRoute: typeof SolutionsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/invite/$token': {
@@ -943,8 +983,10 @@ const rootRouteChildren: RootRouteChildren = {
   BlogSlugRoute: BlogSlugRoute,
   DocsSlugRoute: DocsSlugRoute,
   InviteTokenRoute: InviteTokenRoute,
+  SolutionsSlugRoute: SolutionsSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
   DocsIndexRoute: DocsIndexRoute,
+  SolutionsIndexRoute: SolutionsIndexRoute,
   participantSTestIdRoute: participantSTestIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport

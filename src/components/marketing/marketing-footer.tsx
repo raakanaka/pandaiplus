@@ -8,7 +8,7 @@ const footerLinks = {
     links: [
       { name: "Features", href: "/features" },
       { name: "Pricing", href: "/pricing" },
-      { name: "Use Cases", href: "/use-cases" },
+      { name: "Solutions", href: "/solutions" },
     ],
   },
   resources: {

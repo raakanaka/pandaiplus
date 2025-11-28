@@ -4,6 +4,7 @@ import tsConfigPaths from "vite-tsconfig-paths";
 import tailwindcss from "@tailwindcss/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import viteReact from '@vitejs/plugin-react'
+import contentCollections from "@content-collections/vite";
 
 export default defineConfig({
   server: {
@@ -21,5 +22,6 @@ export default defineConfig({
         plugins: [["babel-plugin-react-compiler", {}]],
       },
     }),
+    contentCollections(),
   ],
 });

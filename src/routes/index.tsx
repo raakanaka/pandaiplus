@@ -1,16 +1,16 @@
-import LandingPage from "@/components/pages/landing-page";
+import HomePage from "@/components/pages/home-page";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/")({
-  component: LandingPage,
+  component: HomePage,
   head: () => ({
     meta: [
       {
-        title: "Evaly - Coming Soon",
+        title: "Evaly - Modern Online Assessment Platform",
       },
       {
         name: "description",
-        content: "Something amazing is brewing. Join our waitlist to be the first to know when we launch.",
+        content: "Create, distribute, and analyze tests with ease. Built for educators, trainers, and HR teams who want powerful features without the complexity.",
       },
     ],
   }),

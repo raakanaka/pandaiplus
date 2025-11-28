@@ -33,7 +33,6 @@ import { useQuery } from "convex-helpers/react/cache";
 import { useAction, useQuery as useConvexQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
-import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { LightningIcon } from "@phosphor-icons/react/dist/csr/Lightning";
 import { TranslateIcon } from "@phosphor-icons/react/dist/csr/Translate";
 import { ListBulletsIcon } from "@phosphor-icons/react/dist/csr/ListBullets";

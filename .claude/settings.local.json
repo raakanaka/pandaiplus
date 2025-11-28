@@ -47,7 +47,10 @@
       "WebFetch(domain:phosphoricons.com)",
       "Bash(bun typecheck:*)",
       "Bash(wc:*)",
-      "Skill(frontend-design)"
+      "Skill(frontend-design)",
+      "WebFetch(domain:testlify.com)",
+      "WebFetch(domain:synap.ac)",
+      "WebFetch(domain:www.testportal.net)"
     ],
     "deny": [],
     "ask": [],

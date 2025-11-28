@@ -62,99 +62,93 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
                     Solutions
                   </NavigationMenuTrigger>
                   <NavigationMenuContent>
-                    <div className="grid grid-cols-[1fr_1fr_200px] gap-4 p-4 w-[680px]">
+                    <div className="flex flex-col gap-4 p-4 w-[820px]">
                       {/* By User Type */}
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2 mb-1 px-1">
+                      <div>
+                        <div className="flex items-center gap-2 mb-2 px-1">
                           <div className="h-px flex-1 bg-border/50"></div>
                           <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">
                             By User Type
                           </p>
                           <div className="h-px flex-1 bg-border/50"></div>
                         </div>
-                        <ul className="grid gap-1">
+                        <div className="grid grid-cols-4 gap-2">
                           {solutionsByUserType.map((solution) => (
-                            <li key={solution.slug}>
-                              <NavigationMenuLink asChild>
-                                <Link
-                                  to="/solutions/$slug"
-                                  params={{ slug: solution.slug }}
-                                  className="group flex items-start gap-3 rounded-lg p-2 hover:bg-muted/50"
-                                >
-                                  <div className="flex-shrink-0 mt-0.5 p-1 rounded-md bg-primary/5 text-primary">
-                                    <solution.icon className="size-4" />
+                            <NavigationMenuLink key={solution.slug} asChild>
+                              <Link
+                                to="/solutions/$slug"
+                                params={{ slug: solution.slug }}
+                                className="group flex flex-row items-start gap-2.5 rounded-lg p-2 hover:bg-muted/50"
+                              >
+                                <div className="flex-shrink-0 p-1.5 rounded-md bg-primary/5 text-primary">
+                                  <solution.icon className="size-4" />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="text-sm font-medium leading-tight mb-0.5 group-hover:text-primary">
+                                    {solution.shortTitle}
                                   </div>
-                                  <div className="min-w-0">
-                                    <div className="text-sm font-medium leading-none mb-0.5 group-hover:text-primary truncate">
-                                      {solution.shortTitle}
-                                    </div>
-                                    <p className="text-[10px] text-muted-foreground line-clamp-1 leading-tight opacity-80">
-                                      {solution.description}
-                                    </p>
-                                  </div>
-                                </Link>
-                              </NavigationMenuLink>
-                            </li>
+                                  <p className="text-[10px] text-muted-foreground leading-tight opacity-80">
+                                    {solution.description}
+                                  </p>
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
                           ))}
-                        </ul>
+                        </div>
                       </div>
 
                       {/* By Use Case */}
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2 mb-1 px-1">
+                      <div>
+                        <div className="flex items-center gap-2 mb-2 px-1">
                           <div className="h-px flex-1 bg-border/50"></div>
                           <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">
                             By Use Case
                           </p>
                           <div className="h-px flex-1 bg-border/50"></div>
                         </div>
-                        <ul className="grid gap-1">
+                        <div className="grid grid-cols-4 gap-2">
                           {solutionsByUseCase.map((solution) => (
-                            <li key={solution.slug}>
-                              <NavigationMenuLink asChild>
-                                <Link
-                                  to="/solutions/$slug"
-                                  params={{ slug: solution.slug }}
-                                  className="group flex items-start gap-3 rounded-lg p-2 hover:bg-muted/50"
-                                >
-                                  <div className="flex-shrink-0 mt-0.5 p-1 rounded-md bg-primary/5 text-primary">
-                                    <solution.icon />
+                            <NavigationMenuLink key={solution.slug} asChild>
+                              <Link
+                                to="/solutions/$slug"
+                                params={{ slug: solution.slug }}
+                                className="group flex flex-row items-start gap-2.5 rounded-lg p-2 hover:bg-muted/50"
+                              >
+                                <div className="flex-shrink-0 p-1.5 rounded-md bg-primary/5 text-primary">
+                                  <solution.icon className="size-4" />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="text-sm font-medium leading-tight mb-0.5 group-hover:text-primary">
+                                    {solution.shortTitle}
                                   </div>
-                                  <div className="min-w-0">
-                                    <div className="text-sm font-medium leading-none mb-0.5 group-hover:text-primary truncate">
-                                      {solution.shortTitle}
-                                    </div>
-                                    <p className="text-[10px] text-muted-foreground line-clamp-1 leading-tight opacity-80">
-                                      {solution.description}
-                                    </p>
-                                  </div>
-                                </Link>
-                              </NavigationMenuLink>
-                            </li>
+                                  <p className="text-[10px] text-muted-foreground leading-tight opacity-80">
+                                    {solution.description}
+                                  </p>
+                                </div>
+                              </Link>
+                            </NavigationMenuLink>
                           ))}
-                        </ul>
+                        </div>
                       </div>
 
-                      {/* CTA Card */}
-                      <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-primary/90 to-primary p-4 text-primary-foreground flex flex-col justify-between shadow-md">
-                        <div className="absolute top-0 right-0 -mt-4 -mr-4 h-20 w-20 rounded-full bg-white/10 blur-2xl"></div>
-                        <div className="absolute bottom-0 left-0 -mb-4 -ml-4 h-20 w-20 rounded-full bg-black/10 blur-2xl"></div>
-
-                        <div className="relative z-10">
-                          <div className="h-8 w-8 rounded-md bg-white/10 flex items-center justify-center mb-3 backdrop-blur-sm border border-white/20">
+                      {/* CTA */}
+                      <div className="relative overflow-hidden rounded-lg bg-primary text-primary-foreground p-4 flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                          <div className="h-9 w-9 rounded-lg bg-white/10 flex items-center justify-center backdrop-blur-sm border border-white/20">
                             <SparkleIcon className="h-4 w-4 text-white" weight="fill" />
                           </div>
-                          <h3 className="font-semibold text-base mb-1">Try Evaly Free</h3>
-                          <p className="text-xs text-primary-foreground/90 leading-relaxed mb-4">
-                            Create your first test in minutes.
-                          </p>
+                          <div>
+                            <h3 className="font-semibold text-sm">Try Evaly Free</h3>
+                            <p className="text-xs text-primary-foreground/80">
+                              Create your first test in minutes.
+                            </p>
+                          </div>
                         </div>
-
-                        <Link to="/app" className="relative z-10">
+                        <Link to="/app">
                           <Button
                             size="sm"
                             variant="secondary"
-                            className="w-full h-8 text-xs bg-white text-primary hover:bg-white/90 border-0 shadow-sm font-medium"
+                            className="h-8 text-xs bg-white text-primary hover:bg-white/90 border-0 shadow-sm font-medium"
                           >
                             Get Started
                             <ArrowRightIcon className="ml-1.5 h-3 w-3" />

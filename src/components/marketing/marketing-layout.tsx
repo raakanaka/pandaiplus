@@ -7,7 +7,6 @@ interface MarketingLayoutProps {
   className?: string;
   showHeader?: boolean;
   showFooter?: boolean;
-  maxWidth?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "full";
 }
 
 const maxWidthClasses = {
@@ -28,15 +27,12 @@ export function MarketingLayout({
   className,
   showHeader = true,
   showFooter = true,
-  maxWidth = "6xl",
 }: MarketingLayoutProps) {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       {showHeader && <MarketingHeader />}
       <main className={cn("flex-1", className)}>
-        <div className={cn("mx-auto px-6", maxWidthClasses[maxWidth])}>
-          {children}
-        </div>
+        {children}
       </main>
       {showFooter && <MarketingFooter />}
     </div>
@@ -52,6 +48,7 @@ interface SectionProps {
   bordered?: boolean;
   variant?: "default" | "muted";
   id?: string;
+  maxWidth?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "full";
 }
 
 export function Section({
@@ -60,6 +57,7 @@ export function Section({
   bordered = false,
   variant = "default",
   id,
+  maxWidth = "6xl",
 }: SectionProps) {
   return (
     <section
@@ -71,7 +69,9 @@ export function Section({
         className
       )}
     >
-      {children}
+      <div className={cn("mx-auto px-6", maxWidthClasses[maxWidth])}>
+        {children}
+      </div>
     </section>
   );
 }

@@ -39,19 +39,13 @@ function DocsPage() {
 
   return (
     <MarketingLayout>
-      <Section className="pt-16 pb-8">
+      <Section className="!py-10">
         <div className="max-w-3xl">
-          <div className="inline-block border px-3 py-1 text-xs text-muted-foreground mb-6">
-            DOCUMENTATION
-          </div>
-
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-6">
-            Learn how to use
-            <br />
-            <span className="text-primary">Evaly</span>
+          <h1 className="text-2xl md:text-3xl font-medium tracking-tight mb-3">
+            Learn how to use <span className="text-primary">Evaly</span>
           </h1>
 
-          <p className="text-lg text-muted-foreground">
+          <p className="text-muted-foreground">
             Everything you need to know about creating, managing, and analyzing
             your assessments.
           </p>

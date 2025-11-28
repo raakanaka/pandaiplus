@@ -40,7 +40,7 @@ function DocPage() {
   const MDXContent = useMDXComponent(doc.mdx);
 
   return (
-    <MarketingLayout maxWidth="6xl">
+    <MarketingLayout>
       <div className="flex">
         {/* Sidebar */}
         <aside className="hidden lg:block w-64 flex-shrink-0 border-r">
@@ -70,26 +70,26 @@ function DocPage() {
 
         {/* Main content */}
         <main className="flex-1 min-w-0">
-          <Section className="pt-16 pb-8">
+          <Section className="!py-8">
             <Link
               to="/docs"
-              className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-8 lg:hidden"
+              className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4 lg:hidden"
             >
               <ArrowLeftIcon className="h-4 w-4" />
               Back to docs
             </Link>
 
             {doc.category && (
-              <div className="inline-block px-2 py-0.5 text-xs bg-primary/10 text-primary rounded mb-4">
+              <div className="inline-block px-2 py-0.5 text-xs bg-primary/10 text-primary rounded mb-3">
                 {doc.category}
               </div>
             )}
 
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+            <h1 className="text-2xl md:text-3xl font-medium tracking-tight mb-2">
               {doc.title}
             </h1>
 
-            <p className="text-lg text-muted-foreground">{doc.description}</p>
+            <p className="text-muted-foreground">{doc.description}</p>
           </Section>
 
           <Section className="py-8 border-t">

@@ -82,7 +82,7 @@ export function HomePage() {
     <MarketingLayout>
 
       {/* Hero Section */}
-      <section className="relative pt-32 pb-20 md:pt-40 md:pb-32 overflow-hidden">
+      <section className="relative pt-20 pb-16 md:pt-28 md:pb-20 overflow-hidden">
         {/* Animated Squares Background */}
         <div className="absolute inset-0">
           <SquaresBackground
@@ -134,7 +134,7 @@ export function HomePage() {
             </p>
 
             {/* CTAs */}
-            <div className="animate-slide-up delay-300 flex flex-row gap-3 mb-12">
+            <div className="animate-slide-up delay-300 flex flex-row gap-3 mb-8">
               <Link to="/app">
                 <Button size={"lg"} rounded>
                   Get started
@@ -162,7 +162,7 @@ export function HomePage() {
           </div>
 
           {/* Hero Visual */}
-          <div className="animate-scale-in delay-500 mt-16 md:mt-20">
+          <div className="animate-scale-in delay-500 mt-12 md:mt-14">
             <div className="relative rounded-xl border bg-card shadow-2xl shadow-black/5 overflow-hidden">
               <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/5" />
               <div className="relative aspect-[16/9] md:aspect-[2/1] flex items-center justify-center bg-muted/30">

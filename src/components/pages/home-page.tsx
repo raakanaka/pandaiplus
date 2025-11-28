@@ -76,12 +76,6 @@ const features = [
   },
 ];
 
-const stats = [
-  { value: "50K+", label: "Tests Created" },
-  { value: "1M+", label: "Responses" },
-  { value: "99.9%", label: "Uptime" },
-  { value: "4.9/5", label: "Rating" },
-];
 
 export function HomePage() {
   return (
@@ -117,7 +111,7 @@ export function HomePage() {
             </div>
 
             {/* Headline */}
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-6">
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-medium tracking-tight leading-[1.1] mb-6">
               <BlurText
                 text="Monitor tests live."
                 delay={50}
@@ -128,30 +122,28 @@ export function HomePage() {
               <BlurText
                 text="Get results instantly."
                 delay={50}
-                className="block text-muted-foreground"
+                className="block"
                 animateBy="words"
                 direction="bottom"
               />
             </h1>
 
             {/* Subheadline */}
-            <p className="animate-slide-up delay-200 text-lg md:text-xl text-muted-foreground max-w-xl mb-8 leading-relaxed">
-              See who's taking your test right now. Watch results come in live.
+            <p className="animate-slide-up delay-200 text-base text-muted-foreground max-w-md mb-8">
               The real-time assessment platform for educators and businesses.
             </p>
 
             {/* CTAs */}
-            <div className="animate-slide-up delay-300 flex flex-col sm:flex-row gap-3 mb-12">
+            <div className="animate-slide-up delay-300 flex flex-row gap-3 mb-12">
               <Link to="/app">
-                <Button size="lg" className="btn-marketing h-12 px-6 text-base">
-                  Start for Free
-                  <ArrowRightIcon className="ml-2 h-4 w-4" />
+                <Button size={"lg"} rounded>
+                  Get started
+                  <ArrowRightIcon className="h-4 w-4" />
                 </Button>
               </Link>
               <Link to="/features">
-                <Button variant="outline" size="lg" className="h-12 px-6 text-base group">
-                  <PlayIcon className="mr-2 h-4 w-4 group-hover:scale-110 transition-transform" />
-                  See How It Works
+                <Button variant="secondary-outline" size={"lg"} rounded>
+                  See how it works
                 </Button>
               </Link>
             </div>
@@ -186,27 +178,11 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Stats Section */}
-      <section className="py-16 border-y border-border/50 bg-muted/20">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {stats.map((stat, i) => (
-              <div key={stat.label} className={`text-center animate-slide-up delay-${i * 100}`}>
-                <div className="text-3xl md:text-4xl font-bold tracking-tight mb-1">
-                  {stat.value}
-                </div>
-                <div className="text-sm text-muted-foreground">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Real-time Section - The Hero Feature */}
       <section className="py-24 md:py-32">
         <div className="max-w-6xl mx-auto px-6">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+            <h2 className="text-3xl md:text-4xl font-normal tracking-tight mb-4">
               Everything happens in real-time
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -281,11 +257,10 @@ export function HomePage() {
                             style={{ width: `${participant.progress}%` }}
                           />
                         </div>
-                        <span className={`text-xs font-medium px-2 py-1 rounded-full ${
-                          participant.status === 'Submitted'
-                            ? 'bg-primary/10 text-primary'
-                            : 'bg-muted text-muted-foreground'
-                        }`}>
+                        <span className={`text-xs font-medium px-2 py-1 rounded-full ${participant.status === 'Submitted'
+                          ? 'bg-primary/10 text-primary'
+                          : 'bg-muted text-muted-foreground'
+                          }`}>
                           {participant.status}
                         </span>
                       </div>
@@ -311,7 +286,7 @@ export function HomePage() {
               <SparkleIcon className="h-3.5 w-3.5 text-primary" weight="fill" />
               <span className="text-xs font-medium">Powerful Features</span>
             </div>
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+            <h2 className="text-3xl md:text-4xl font-normal tracking-tight mb-4">
               Plus everything else you need
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -341,7 +316,7 @@ export function HomePage() {
             <Link to="/features">
               <Button variant="outline" className="group">
                 Explore All Features
-                <ArrowRightIcon className="ml-2 h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+                <ArrowRightIcon className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
               </Button>
             </Link>
           </div>
@@ -352,7 +327,7 @@ export function HomePage() {
       <section className="py-24 md:py-32 bg-muted/30 border-y border-border/50">
         <div className="max-w-6xl mx-auto px-6">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+            <h2 className="text-3xl md:text-4xl font-normal tracking-tight mb-4">
               Get started in minutes
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
@@ -402,7 +377,7 @@ export function HomePage() {
             <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
 
             <div className="relative max-w-2xl">
-              <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+              <h2 className="text-3xl md:text-4xl font-normal tracking-tight mb-4">
                 Ready to get started?
               </h2>
               <p className="text-lg opacity-90 mb-8">
@@ -411,9 +386,9 @@ export function HomePage() {
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
                 <Link to="/app">
-                  <Button size="lg" variant="secondary" className="h-12 px-6 text-base">
+                  <Button size="lg" variant="outline" className="h-12 px-6 text-base">
                     Start for Free
-                    <ArrowRightIcon className="ml-2 h-4 w-4" />
+                    <ArrowRightIcon className="h-4 w-4" />
                   </Button>
                 </Link>
                 <Link to="/contact">

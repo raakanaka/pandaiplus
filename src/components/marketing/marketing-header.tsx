@@ -51,7 +51,7 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
                 <NavigationMenuItem>
                   <Link
                     to="/features"
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-2"
+                    className="text-sm text-muted-foreground hover:text-foreground px-3 py-2"
                   >
                     Features
                   </Link>
@@ -79,13 +79,13 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
                                 <Link
                                   to="/solutions/$slug"
                                   params={{ slug: solution.slug }}
-                                  className="group flex items-start gap-3 rounded-lg p-2 hover:bg-muted/50 transition-all duration-200"
+                                  className="group flex items-start gap-3 rounded-lg p-2 hover:bg-muted/50"
                                 >
-                                  <div className="flex-shrink-0 mt-0.5 p-1 rounded-md bg-primary/5 text-primary transition-colors">
+                                  <div className="flex-shrink-0 mt-0.5 p-1 rounded-md bg-primary/5 text-primary">
                                     <solution.icon className="size-4" />
                                   </div>
                                   <div className="min-w-0">
-                                    <div className="text-sm font-medium leading-none mb-0.5 group-hover:text-primary transition-colors truncate">
+                                    <div className="text-sm font-medium leading-none mb-0.5 group-hover:text-primary truncate">
                                       {solution.shortTitle}
                                     </div>
                                     <p className="text-[10px] text-muted-foreground line-clamp-1 leading-tight opacity-80">
@@ -115,13 +115,13 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
                                 <Link
                                   to="/solutions/$slug"
                                   params={{ slug: solution.slug }}
-                                  className="group flex items-start gap-3 rounded-lg p-2 hover:bg-muted/50 transition-all duration-200"
+                                  className="group flex items-start gap-3 rounded-lg p-2 hover:bg-muted/50"
                                 >
-                                  <div className="flex-shrink-0 mt-0.5 p-1 rounded-md bg-primary/5 text-primary transition-colors">
+                                  <div className="flex-shrink-0 mt-0.5 p-1 rounded-md bg-primary/5 text-primary">
                                     <solution.icon />
                                   </div>
                                   <div className="min-w-0">
-                                    <div className="text-sm font-medium leading-none mb-0.5 group-hover:text-primary transition-colors truncate">
+                                    <div className="text-sm font-medium leading-none mb-0.5 group-hover:text-primary truncate">
                                       {solution.shortTitle}
                                     </div>
                                     <p className="text-[10px] text-muted-foreground line-clamp-1 leading-tight opacity-80">
@@ -168,7 +168,7 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
                 <NavigationMenuItem>
                   <Link
                     to="/pricing"
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-2"
+                    className="text-sm text-muted-foreground hover:text-foreground px-3 py-2"
                   >
                     Pricing
                   </Link>
@@ -177,7 +177,7 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
                 <NavigationMenuItem>
                   <Link
                     to="/docs"
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-2"
+                    className="text-sm text-muted-foreground hover:text-foreground px-3 py-2"
                   >
                     Docs
                   </Link>
@@ -186,7 +186,7 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
                 <NavigationMenuItem>
                   <Link
                     to="/blog"
-                    className="text-sm text-muted-foreground hover:text-foreground transition-colors px-3 py-2"
+                    className="text-sm text-muted-foreground hover:text-foreground px-3 py-2"
                   >
                     Blog
                   </Link>
@@ -226,7 +226,7 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
                 <Link
                   to="/features"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-muted transition-colors"
+                  className="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-muted"
                 >
                   Features
                 </Link>
@@ -241,7 +241,7 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
                     to="/solutions/$slug"
                     params={{ slug: solution.slug }}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg hover:bg-muted transition-colors"
+                    className="flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg hover:bg-muted"
                   >
                     <solution.icon className="h-4 w-4 text-primary" />
                     {solution.shortTitle}
@@ -258,7 +258,7 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
                     to="/solutions/$slug"
                     params={{ slug: solution.slug }}
                     onClick={() => setMobileMenuOpen(false)}
-                    className="flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg hover:bg-muted transition-colors"
+                    className="flex items-center gap-3 px-3 py-2.5 text-sm rounded-lg hover:bg-muted"
                   >
                     <solution.icon className="size-4" />
                     {solution.shortTitle}
@@ -270,21 +270,21 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
                 <Link
                   to="/pricing"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-muted transition-colors"
+                  className="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-muted"
                 >
                   Pricing
                 </Link>
                 <Link
                   to="/docs"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-muted transition-colors"
+                  className="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-muted"
                 >
                   Docs
                 </Link>
                 <Link
                   to="/blog"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-muted transition-colors"
+                  className="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-muted"
                 >
                   Blog
                 </Link>

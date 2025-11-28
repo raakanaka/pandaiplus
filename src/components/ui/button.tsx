@@ -6,7 +6,7 @@ import { SpinnerGapIcon } from "@phosphor-icons/react/dist/csr/SpinnerGap";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center duration-100 border border-transparent whitespace-nowrap text-sm disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 transition-all active:opacity-90 font-medium",
+  "inline-flex cursor-pointer items-center justify-center duration-100 border border-transparent whitespace-nowrap text-sm disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 transition-all active:opacity-90 font-medium",
   {
     variants: {
       variant: {
@@ -15,9 +15,9 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive/10 text-destructive  hover:bg-destructive/20",
         outline:
-          "border border-border bg-card hover:text-muted-foreground",
+          "border border-border bg-card text-primary hover:text-muted-foreground",
         "outline-solid":
-          "border border-primary bg-card hover:border-primary/50",
+          "border border-primary bg-card text-primary hover:border-primary/50",
         secondary:
           "bg-primary/5 text-primary  hover:bg-foreground/10 hover:bg-primary/10",
         "secondary-outline":

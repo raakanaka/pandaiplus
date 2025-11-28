@@ -19,7 +19,6 @@ import { BroadcastIcon } from "@phosphor-icons/react/dist/csr/Broadcast";
 import { PulseIcon } from "@phosphor-icons/react/dist/csr/Pulse";
 import { GridNineIcon } from "@phosphor-icons/react/dist/csr/GridNine";
 import { useRef, useState } from "react";
-import { motion } from "motion/react";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/features")({
@@ -239,11 +238,7 @@ function FeatureCard({ feature, reversed = false }: FeatureCardProps) {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-100px" }}
-      transition={{ duration: 0.5 }}
+    <div
       className={cn(
         "group grid gap-6 p-6 rounded-xl border border-border bg-card hover:border-primary/30 hover:shadow-lg transition-all duration-300",
         "md:grid-cols-2 md:gap-8 md:p-8"
@@ -301,7 +296,7 @@ function FeatureCard({ feature, reversed = false }: FeatureCardProps) {
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -311,42 +306,22 @@ function FeaturesPage() {
       {/* Hero */}
       <Section className="pt-16 pb-8">
         <div className="max-w-3xl">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-block border px-3 py-1 text-xs text-muted-foreground mb-6"
-          >
+          <div className="inline-block border px-3 py-1 text-xs text-muted-foreground mb-6">
             FEATURES
-          </motion.div>
+          </div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-6"
-          >
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-6">
             Everything you need to
             <br />
             <span className="text-muted-foreground">create better assessments</span>
-          </motion.h1>
+          </h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="text-lg text-muted-foreground mb-8 max-w-2xl"
-          >
+          <p className="text-lg text-muted-foreground mb-8 max-w-2xl">
             Real-time monitoring, instant results, AI-powered questions, and
             all the tools you need to assess with confidence.
-          </motion.p>
+          </p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="flex flex-col sm:flex-row gap-4"
-          >
+          <div className="flex flex-col sm:flex-row gap-4">
             <Link to="/app">
               <Button size="lg">
                 Start for Free
@@ -358,7 +333,7 @@ function FeaturesPage() {
                 View Pricing
               </Button>
             </Link>
-          </motion.div>
+          </div>
         </div>
       </Section>
 
@@ -462,9 +437,9 @@ function FeaturesPage() {
                   <ArrowRightIcon className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
-              <Link to="/use-cases">
+              <Link to="/solutions">
                 <Button variant="secondary" size="lg" >
-                  Explore Use Cases
+                  Explore Solutions
                 </Button>
               </Link>
             </div>

@@ -2,41 +2,22 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { cn } from "@/lib/utils";
 
-const navigation = {
-  main: [
-    { name: "Features", href: "/features" },
-    {
-      name: "Use Cases",
-      href: "/use-cases",
-      children: [
-        { name: "For Educators", href: "/use-cases#educators" },
-        { name: "For Companies", href: "/use-cases#companies" },
-        { name: "For Training Centers", href: "/use-cases#training-centers" },
-        { name: "For Certifications", href: "/use-cases#certifications" },
-      ],
-    },
-    { name: "Pricing", href: "/pricing" },
-    { name: "Blog", href: "/blog" },
-    { name: "Docs", href: "/docs" },
-  ],
-  cta: { name: "Get Started", href: "/app" },
-};
+const navigation = [
+  { name: "Features", href: "/features" },
+  { name: "Pricing", href: "/pricing" },
+  { name: "Docs", href: "/docs" },
+  { name: "Blog", href: "/blog" },
+];
 
 interface MarketingHeaderProps {
   className?: string;
@@ -46,59 +27,44 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className={cn("border-b border-border bg-background", className)}>
-      <div className="container max-w-6xl mx-auto px-4">
+    <header
+      className={cn(
+        "sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50",
+        className
+      )}
+    >
+      <div className="max-w-6xl mx-auto px-6">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2">
-            <span className="text-xl font-bold">evaly</span>
+          <Link to="/" className="font-semibold text-xl tracking-tight">
+            Evaly
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
-            {navigation.main.map((item) =>
-              item.children ? (
-                <DropdownMenu key={item.name}>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm">
-                      {item.name}
-                      <CaretDownIcon className="h-3 w-3 ml-1" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="w-48">
-                    <DropdownMenuItem asChild>
-                      <Link to={item.href} className="text-sm font-medium">
-                        All {item.name}
-                      </Link>
-                    </DropdownMenuItem>
-                    {item.children.map((child) => (
-                      <DropdownMenuItem key={child.name} asChild>
-                        <a href={child.href} className="text-sm">
-                          {child.name}
-                        </a>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              ) : (
-                <Link key={item.name} to={item.href}>
-                  <Button variant="ghost" size="sm">
-                    {item.name}
-                  </Button>
-                </Link>
-              )
-            )}
+          <nav className="hidden md:flex items-center gap-8">
+            {navigation.map((item) => (
+              <Link
+                key={item.name}
+                to={item.href}
+                className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+              >
+                {item.name}
+              </Link>
+            ))}
           </nav>
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center gap-3">
             <Link to="/app">
               <Button variant="ghost" size="sm">
-                Login
+                Sign In
               </Button>
             </Link>
-            <Link to={navigation.cta.href}>
-              <Button size="sm">{navigation.cta.name}</Button>
+            <Link to="/app">
+              <Button size="sm" className="btn-marketing">
+                Get Started
+                <ArrowRightIcon className="ml-1.5 h-3.5 w-3.5" />
+              </Button>
             </Link>
           </div>
 
@@ -112,60 +78,39 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
             </SheetTrigger>
             <SheetContent side="right" className="w-full max-w-xs">
               <SheetHeader>
-                <SheetTitle className="text-left">Menu</SheetTitle>
+                <SheetTitle className="text-left font-semibold">Menu</SheetTitle>
               </SheetHeader>
-              <nav className="flex flex-col gap-1 mt-4">
-                {navigation.main.map((item) =>
-                  item.children ? (
-                    <div key={item.name} className="space-y-1">
-                      <Link
-                        to={item.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className="flex items-center px-3 py-2 text-sm font-medium rounded-md hover:bg-accent"
-                      >
-                        {item.name}
-                      </Link>
-                      <div className="pl-4 space-y-1">
-                        {item.children.map((child) => (
-                          <a
-                            key={child.name}
-                            href={child.href}
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="flex items-center px-3 py-2 text-sm text-muted-foreground rounded-md hover:bg-accent hover:text-foreground"
-                          >
-                            {child.name}
-                          </a>
-                        ))}
-                      </div>
-                    </div>
-                  ) : (
-                    <Link
-                      key={item.name}
-                      to={item.href}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="flex items-center px-3 py-2 text-sm font-medium rounded-md hover:bg-accent"
-                    >
-                      {item.name}
-                    </Link>
-                  )
-                )}
+              <nav className="flex flex-col gap-1 mt-6">
+                {navigation.map((item) => (
+                  <Link
+                    key={item.name}
+                    to={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center px-3 py-2.5 text-sm font-medium rounded-lg hover:bg-muted transition-colors"
+                  >
+                    {item.name}
+                  </Link>
+                ))}
               </nav>
-              <div className="mt-6 pt-6 border-t space-y-2">
+              <div className="mt-8 pt-6 border-t space-y-3">
                 <Link
                   to="/app"
                   onClick={() => setMobileMenuOpen(false)}
                   className="block"
                 >
                   <Button variant="outline" className="w-full">
-                    Login
+                    Sign In
                   </Button>
                 </Link>
                 <Link
-                  to={navigation.cta.href}
+                  to="/app"
                   onClick={() => setMobileMenuOpen(false)}
                   className="block"
                 >
-                  <Button className="w-full">{navigation.cta.name}</Button>
+                  <Button className="w-full">
+                    Get Started
+                    <ArrowRightIcon className="ml-1.5 h-3.5 w-3.5" />
+                  </Button>
                 </Link>
               </div>
             </SheetContent>

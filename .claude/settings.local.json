@@ -50,7 +50,8 @@
       "Skill(frontend-design)",
       "WebFetch(domain:testlify.com)",
       "WebFetch(domain:synap.ac)",
-      "WebFetch(domain:www.testportal.net)"
+      "WebFetch(domain:www.testportal.net)",
+      "WebFetch(domain:reactbits.dev)"
     ],
     "deny": [],
     "ask": [],

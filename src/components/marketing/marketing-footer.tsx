@@ -29,19 +29,11 @@ const footerLinks = {
   legal: {
     title: "Legal",
     links: [
-      { name: "Privacy Policy", href: "/privacy" },
-      { name: "Terms of Service", href: "/terms" },
+      { name: "Privacy", href: "/privacy" },
+      { name: "Terms", href: "/terms" },
     ],
   },
 };
-
-const socialLinks = [
-  {
-    name: "X (Twitter)",
-    href: "https://x.com/evaborateHQ",
-    icon: XLogoIcon,
-  },
-];
 
 interface MarketingFooterProps {
   className?: string;
@@ -49,40 +41,38 @@ interface MarketingFooterProps {
 
 export function MarketingFooter({ className }: MarketingFooterProps) {
   return (
-    <footer className={cn("border-t border-border bg-background", className)}>
-      <div className="container max-w-6xl mx-auto px-4 py-12">
+    <footer className={cn("border-t border-border/50 bg-muted/20", className)}>
+      <div className="max-w-6xl mx-auto px-6 py-16">
         {/* Main Footer Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-8">
           {/* Brand Column */}
-          <div className="col-span-2 md:col-span-1">
-            <Link to="/" className="flex items-center gap-2 mb-4">
-              <span className="text-xl font-bold">evaly</span>
+          <div className="col-span-2">
+            <Link to="/" className="font-semibold text-xl tracking-tight">
+              Evaly
             </Link>
-            <p className="text-sm text-muted-foreground mb-4">
-              Modern testing platform for educators and businesses.
+            <p className="text-sm text-muted-foreground mt-3 max-w-xs leading-relaxed">
+              The modern platform for online assessments. Create, distribute,
+              and analyze tests with ease.
             </p>
             {/* Social Links */}
-            <div className="flex items-center gap-3">
-              {socialLinks.map((social) => (
-                <a
-                  key={social.name}
-                  href={social.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-foreground transition-colors"
-                  aria-label={social.name}
-                >
-                  <social.icon className="h-5 w-5" />
-                </a>
-              ))}
+            <div className="flex items-center gap-3 mt-6">
+              <a
+                href="https://x.com/evaborateHQ"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center w-8 h-8 rounded-lg bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors"
+                aria-label="X (Twitter)"
+              >
+                <XLogoIcon className="h-4 w-4" />
+              </a>
             </div>
           </div>
 
           {/* Link Columns */}
           {Object.values(footerLinks).map((section) => (
             <div key={section.title}>
-              <h3 className="font-semibold text-sm mb-3">{section.title}</h3>
-              <ul className="space-y-2">
+              <h3 className="font-medium text-sm mb-4">{section.title}</h3>
+              <ul className="space-y-3">
                 {section.links.map((link) => (
                   <li key={link.name}>
                     <Link
@@ -99,14 +89,10 @@ export function MarketingFooter({ className }: MarketingFooterProps) {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-12 pt-8 border-t border-border">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-sm text-muted-foreground">
-              &copy; {new Date().getFullYear()} Evaly. All rights reserved.
-            </p>
-            <p className="text-sm text-muted-foreground">
-              Made with care for better assessments
-            </p>
+        <div className="mt-16 pt-8 border-t border-border/50">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+            <p>© {new Date().getFullYear()} Evaly. All rights reserved.</p>
+            <p>Built for better assessments.</p>
           </div>
         </div>
       </div>

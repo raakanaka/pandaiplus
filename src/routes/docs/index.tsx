@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MarketingLayout, Section } from "@/components/marketing";
+import { Button } from "@/components/ui/button";
 import { allDocs } from "content-collections";
 import { BookOpenIcon } from "@phosphor-icons/react/dist/csr/BookOpen";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
@@ -107,10 +108,10 @@ function DocsPage() {
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link to="/contact">
-              <button className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+              <Button>
                 Contact Support
                 <ArrowRightIcon className="ml-2 h-4 w-4" />
-              </button>
+              </Button>
             </Link>
           </div>
         </div>

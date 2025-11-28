@@ -28,35 +28,35 @@ const useCases = [
   {
     id: "educators",
     icon: GraduationCapIcon,
-    title: "educators",
-    description: "streamline classroom assessments and track student progress",
+    title: "Educators",
+    description: "Streamline classroom assessments and track student progress",
     columns: [
       {
-        title: "classroom testing",
-        items: ["quick pop quizzes", "midterm exams", "final assessments"],
+        title: "Classroom Testing",
+        items: ["Quick pop quizzes", "Midterm exams", "Final assessments"],
       },
       {
-        title: "student management",
-        items: ["progress tracking", "grade analytics", "parent reports"],
+        title: "Student Management",
+        items: ["Progress tracking", "Grade analytics", "Parent reports"],
       },
     ],
   },
   {
     id: "companies",
     icon: BuildingsIcon,
-    title: "companies",
-    description: "enhance employee training and validate skills across teams",
+    title: "Companies",
+    description: "Enhance employee training and validate skills across teams",
     columns: [
       {
-        title: "training & development",
-        items: ["onboarding tests", "skills assessments", "compliance training"],
+        title: "Training & Development",
+        items: ["Onboarding tests", "Skills assessments", "Compliance training"],
       },
       {
-        title: "hr & recruitment",
+        title: "HR & Recruitment",
         items: [
-          "candidate screening",
-          "performance reviews",
-          "certification tracking",
+          "Candidate screening",
+          "Performance reviews",
+          "Certification tracking",
         ],
       },
     ],
@@ -64,36 +64,36 @@ const useCases = [
   {
     id: "training-centers",
     icon: UsersIcon,
-    title: "training centers",
-    description: "manage courses and certifications with professional testing",
+    title: "Training Centers",
+    description: "Manage courses and certifications with professional testing",
     columns: [
       {
-        title: "course management",
+        title: "Course Management",
         items: [
-          "module completion tests",
-          "skill validations",
-          "progress monitoring",
+          "Module completion tests",
+          "Skill validations",
+          "Progress monitoring",
         ],
       },
       {
-        title: "certifications",
-        items: ["certification exams", "badge tracking", "renewal tests"],
+        title: "Certifications",
+        items: ["Certification exams", "Badge tracking", "Renewal tests"],
       },
     ],
   },
   {
     id: "self-learners",
     icon: BookOpenIcon,
-    title: "self-learners",
-    description: "practice and validate knowledge at your own pace",
+    title: "Self-Learners",
+    description: "Practice and validate knowledge at your own pace",
     columns: [
       {
-        title: "practice & study",
-        items: ["knowledge checks", "practice tests", "flashcard quizzes"],
+        title: "Practice & Study",
+        items: ["Knowledge checks", "Practice tests", "Flashcard quizzes"],
       },
       {
-        title: "progress tracking",
-        items: ["study progress", "skill building", "performance analytics"],
+        title: "Progress Tracking",
+        items: ["Study progress", "Skill building", "Performance analytics"],
       },
     ],
   },
@@ -116,9 +116,9 @@ function UseCasesPage() {
           </h1>
 
           <p className="text-muted-foreground max-w-xl">
-            from classrooms to corporate training,
+            From classrooms to corporate training,
             <br />
-            evaly adapts to your specific requirements.
+            Evaly adapts to your specific requirements.
           </p>
         </div>
       </Section>
@@ -166,14 +166,14 @@ function UseCasesPage() {
       {/* CTA */}
       <Section bordered className="py-16">
         <div className="text-center space-y-4">
-          <h2 className="text-2xl font-bold">ready for your use case?</h2>
+          <h2 className="text-2xl font-bold">Ready for your use case?</h2>
           <p className="text-muted-foreground">
-            start testing today - completely free during alpha
+            Start testing today - completely free during alpha
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
             <Link to="/app">
               <Button size="lg">
-                get started now
+                Get Started Now
                 <ArrowRightIcon className="h-4 w-4 ml-2" />
               </Button>
             </Link>

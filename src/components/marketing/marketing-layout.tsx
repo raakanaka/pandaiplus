@@ -5,11 +5,8 @@ import { cn } from "@/lib/utils";
 interface MarketingLayoutProps {
   children: React.ReactNode;
   className?: string;
-  /** Whether to show the header */
   showHeader?: boolean;
-  /** Whether to show the footer */
   showFooter?: boolean;
-  /** Maximum width of the content container */
   maxWidth?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "full";
 }
 
@@ -37,7 +34,7 @@ export function MarketingLayout({
     <div className="min-h-screen flex flex-col bg-background">
       {showHeader && <MarketingHeader />}
       <main className={cn("flex-1", className)}>
-        <div className={cn("container mx-auto px-4", maxWidthClasses[maxWidth])}>
+        <div className={cn("mx-auto px-6", maxWidthClasses[maxWidth])}>
           {children}
         </div>
       </main>
@@ -52,9 +49,7 @@ export function MarketingLayout({
 interface SectionProps {
   children: React.ReactNode;
   className?: string;
-  /** Add top border */
   bordered?: boolean;
-  /** Background variant */
   variant?: "default" | "muted";
 }
 
@@ -67,9 +62,9 @@ export function Section({
   return (
     <section
       className={cn(
-        "py-16 md:py-24",
-        bordered && "border-t border-border",
-        variant === "muted" && "bg-muted/30",
+        "py-20 md:py-28",
+        bordered && "border-t border-border/50",
+        variant === "muted" && "bg-muted/20",
         className
       )}
     >
@@ -99,7 +94,7 @@ export function SectionHeader({
   return (
     <div
       className={cn(
-        "mb-12",
+        "mb-12 md:mb-16",
         align === "center" && "text-center",
         className
       )}
@@ -107,20 +102,20 @@ export function SectionHeader({
       {badge && (
         <div
           className={cn(
-            "inline-block border px-3 py-1 text-xs text-muted-foreground mb-4",
+            "inline-block px-3 py-1 text-xs font-medium text-muted-foreground bg-muted rounded-full mb-4",
             align === "center" && "mx-auto"
           )}
         >
           {badge}
         </div>
       )}
-      <h2 className="text-2xl md:text-3xl font-bold tracking-tight mb-4">
+      <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
         {title}
       </h2>
       {description && (
         <p
           className={cn(
-            "text-muted-foreground max-w-2xl",
+            "text-lg text-muted-foreground max-w-2xl leading-relaxed",
             align === "center" && "mx-auto"
           )}
         >

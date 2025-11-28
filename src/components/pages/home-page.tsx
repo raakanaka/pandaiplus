@@ -1,479 +1,333 @@
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import {
-  MarketingLayout,
-  Section,
-  SectionHeader,
-} from "@/components/marketing";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
-import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { LightningIcon } from "@phosphor-icons/react/dist/csr/Lightning";
-import { TranslateIcon } from "@phosphor-icons/react/dist/csr/Translate";
 import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar";
 import { ShieldCheckIcon } from "@phosphor-icons/react/dist/csr/ShieldCheck";
+import { TranslateIcon } from "@phosphor-icons/react/dist/csr/Translate";
 import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
-import { GraduationCapIcon } from "@phosphor-icons/react/dist/csr/GraduationCap";
-import { BuildingsIcon } from "@phosphor-icons/react/dist/csr/Buildings";
-import { CertificateIcon } from "@phosphor-icons/react/dist/csr/Certificate";
-import { ChalkboardTeacherIcon } from "@phosphor-icons/react/dist/csr/ChalkboardTeacher";
-import { StarIcon } from "@phosphor-icons/react/dist/csr/Star";
-import { QuotesIcon } from "@phosphor-icons/react/dist/csr/Quotes";
+import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
+import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
 
-// Features data
 const features = [
   {
     icon: LightningIcon,
-    title: "AI Question Generation",
-    description:
-      "Generate high-quality questions instantly with AI. Create variations, translate, and refine with a single click.",
-  },
-  {
-    icon: TranslateIcon,
-    title: "Multi-language Support",
-    description:
-      "Translate your tests to any language. Reach global audiences without manual translation work.",
+    title: "AI-Powered Questions",
+    description: "Generate high-quality questions instantly. Multiple choice, essays, and more.",
   },
   {
     icon: ChartBarIcon,
-    title: "Real-time Analytics",
-    description:
-      "Monitor test progress live. Get instant insights on participant performance and question effectiveness.",
+    title: "Live Analytics",
+    description: "Watch results come in real-time. Identify patterns and insights immediately.",
   },
   {
     icon: ShieldCheckIcon,
-    title: "Anti-cheating Measures",
-    description:
-      "Randomized questions, time limits, and proctoring features to ensure test integrity.",
+    title: "Anti-Cheating",
+    description: "Randomization, time limits, and monitoring to ensure test integrity.",
+  },
+  {
+    icon: TranslateIcon,
+    title: "Multi-Language",
+    description: "Translate tests to any language with one click. Reach global audiences.",
   },
   {
     icon: UsersIcon,
     title: "Team Collaboration",
-    description:
-      "Work together with your team. Share question banks, collaborate on tests, manage permissions.",
+    description: "Share question banks, collaborate on tests, manage permissions together.",
   },
   {
     icon: ClockIcon,
-    title: "Flexible Scheduling",
-    description:
-      "Schedule tests in advance. Set start/end times, time limits, and auto-publish results.",
+    title: "Smart Scheduling",
+    description: "Schedule tests in advance. Auto-publish results when ready.",
   },
 ];
 
-// How it works steps
-const steps = [
-  {
-    number: "01",
-    title: "Create Your Test",
-    description:
-      "Build questions from scratch or use AI to generate them. Organize into sections, set scoring rules.",
-  },
-  {
-    number: "02",
-    title: "Share & Monitor",
-    description:
-      "Distribute test links to participants. Watch progress in real-time, see who's taking the test.",
-  },
-  {
-    number: "03",
-    title: "Analyze Results",
-    description:
-      "Get automatic grading and detailed analytics. Export results, identify knowledge gaps.",
-  },
-];
-
-// Use cases
-const useCases = [
-  {
-    icon: GraduationCapIcon,
-    title: "Educators",
-    description: "Create quizzes, exams, and assessments for your students.",
-    href: "/use-cases#educators",
-  },
-  {
-    icon: BuildingsIcon,
-    title: "Companies",
-    description: "Screen candidates, train employees, certify skills.",
-    href: "/use-cases#companies",
-  },
-  {
-    icon: ChalkboardTeacherIcon,
-    title: "Training Centers",
-    description: "Deliver professional certifications and skill assessments.",
-    href: "/use-cases#training-centers",
-  },
-  {
-    icon: CertificateIcon,
-    title: "Certifications",
-    description: "Issue verifiable certificates upon test completion.",
-    href: "/use-cases#certifications",
-  },
-];
-
-// Testimonials (placeholder)
-const testimonials = [
-  {
-    quote:
-      "Evaly transformed how we assess our students. The AI question generation saves us hours of work.",
-    author: "Sarah Johnson",
-    role: "High School Teacher",
-    company: "Lincoln High School",
-  },
-  {
-    quote:
-      "We use Evaly for all our technical interviews. The analytics help us make better hiring decisions.",
-    author: "Michael Chen",
-    role: "Head of Recruitment",
-    company: "TechCorp Inc.",
-  },
-  {
-    quote:
-      "The real-time monitoring feature is a game-changer for our certification exams. Highly recommended!",
-    author: "Emily Rodriguez",
-    role: "Training Director",
-    company: "Professional Academy",
-  },
-];
-
-// Pricing preview
-const plans = [
-  {
-    name: "Free",
-    price: "$0",
-    description: "For individuals and small teams",
-    features: ["Up to 3 active tests", "25 results/month", "Basic analytics"],
-    cta: "Get Started",
-    href: "/app",
-    highlighted: false,
-  },
-  {
-    name: "Pro",
-    price: "$29",
-    description: "For growing teams",
-    features: [
-      "Unlimited active tests",
-      "1,000 results/month",
-      "Advanced analytics",
-      "AI features",
-    ],
-    cta: "Start Free Trial",
-    href: "/app",
-    highlighted: true,
-  },
-  {
-    name: "Enterprise",
-    price: "Custom",
-    description: "For large organizations",
-    features: [
-      "Unlimited everything",
-      "Custom branding",
-      "SSO & API access",
-      "Dedicated support",
-    ],
-    cta: "Contact Sales",
-    href: "/contact",
-    highlighted: false,
-  },
-];
-
-// Trusted by logos (placeholder)
-const trustedBy = [
-  "Company A",
-  "Company B",
-  "Company C",
-  "Company D",
-  "Company E",
+const stats = [
+  { value: "50K+", label: "Tests Created" },
+  { value: "1M+", label: "Responses" },
+  { value: "99.9%", label: "Uptime" },
+  { value: "4.9/5", label: "Rating" },
 ];
 
 export function HomePage() {
   return (
-    <MarketingLayout>
-      {/* Hero Section */}
-      <Section className="pt-20 md:pt-32 pb-16">
-        <div className="text-center max-w-4xl mx-auto">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border bg-muted/50 mb-8">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-            </span>
-            <span className="text-sm font-medium">
-              Now in Public Beta - Free to use
-            </span>
-          </div>
-
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-            The modern platform for
-            <br />
-            <span className="text-primary">online assessments</span>
-          </h1>
-
-          <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
-            Create, distribute, and analyze tests with ease. Built for
-            educators, trainers, and HR teams who want powerful features without
-            the complexity.
-          </p>
-
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/app">
-              <Button size="lg" className="h-12 px-8">
-                Start for Free
-                <ArrowRightIcon className="ml-2 h-4 w-4" />
-              </Button>
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="flex items-center justify-between h-16">
+            <Link to="/" className="font-semibold text-xl tracking-tight">
+              Evaly
             </Link>
-            <a href="/features">
-              <Button variant="outline" size="lg" className="h-12 px-8">
-                See Features
-              </Button>
-            </a>
+
+            <nav className="hidden md:flex items-center gap-8">
+              <Link to="/features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                Features
+              </Link>
+              <Link to="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                Pricing
+              </Link>
+              <Link to="/docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                Docs
+              </Link>
+              <Link to="/blog" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                Blog
+              </Link>
+            </nav>
+
+            <div className="flex items-center gap-3">
+              <Link to="/app">
+                <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
+                  Sign In
+                </Button>
+              </Link>
+              <Link to="/app">
+                <Button size="sm" className="btn-marketing">
+                  Get Started
+                  <ArrowRightIcon className="ml-1.5 h-3.5 w-3.5" />
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Hero Section */}
+      <section className="relative pt-32 pb-20 md:pt-40 md:pb-32 overflow-hidden">
+        {/* Background Elements */}
+        <div className="absolute inset-0 bg-grid-subtle" />
+        <div className="absolute top-20 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 right-1/4 w-96 h-96 bg-primary/3 rounded-full blur-3xl" />
+
+        <div className="relative max-w-6xl mx-auto px-6">
+          <div className="max-w-3xl">
+            {/* Badge */}
+            <div className="animate-slide-up delay-0">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/5 border border-primary/10 mb-8">
+                <SparkleIcon className="h-3.5 w-3.5 text-primary" weight="fill" />
+                <span className="text-xs font-medium">Now with AI Question Generation</span>
+              </div>
+            </div>
+
+            {/* Headline */}
+            <h1 className="animate-slide-up delay-100 text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-6">
+              The modern way to
+              <br />
+              <span className="text-muted-foreground">create assessments</span>
+            </h1>
+
+            {/* Subheadline */}
+            <p className="animate-slide-up delay-200 text-lg md:text-xl text-muted-foreground max-w-xl mb-8 leading-relaxed">
+              Build tests in minutes, not hours. AI-powered question generation,
+              real-time analytics, and everything you need to assess with confidence.
+            </p>
+
+            {/* CTAs */}
+            <div className="animate-slide-up delay-300 flex flex-col sm:flex-row gap-3 mb-12">
+              <Link to="/app">
+                <Button size="lg" className="btn-marketing h-12 px-6 text-base">
+                  Start for Free
+                  <ArrowRightIcon className="ml-2 h-4 w-4" />
+                </Button>
+              </Link>
+              <Link to="/features">
+                <Button variant="outline" size="lg" className="h-12 px-6 text-base group">
+                  <PlayIcon className="mr-2 h-4 w-4 group-hover:scale-110 transition-transform" />
+                  See How It Works
+                </Button>
+              </Link>
+            </div>
+
+            {/* Social Proof */}
+            <div className="animate-slide-up delay-400 flex items-center gap-6 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2">
+                <CheckIcon className="h-4 w-4 text-primary" weight="bold" />
+                <span>No credit card required</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckIcon className="h-4 w-4 text-primary" weight="bold" />
+                <span>Free during beta</span>
+              </div>
+            </div>
           </div>
 
-          <p className="text-sm text-muted-foreground mt-4">
-            No credit card required. Free forever plan available.
-          </p>
+          {/* Hero Visual */}
+          <div className="animate-scale-in delay-500 mt-16 md:mt-20">
+            <div className="relative rounded-xl border bg-card shadow-2xl shadow-black/5 overflow-hidden">
+              <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-primary/5" />
+              <div className="relative aspect-[16/9] md:aspect-[2/1] flex items-center justify-center bg-muted/30">
+                <div className="text-center p-8">
+                  <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-4">
+                    <ChartBarIcon className="h-8 w-8 text-primary" />
+                  </div>
+                  <p className="text-muted-foreground">Dashboard Preview</p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
-      </Section>
+      </section>
 
-      {/* Trusted By Section */}
-      <Section className="py-12 border-y border-border">
-        <div className="text-center">
-          <p className="text-sm text-muted-foreground mb-8">
-            Trusted by educators and businesses worldwide
-          </p>
-          <div className="flex flex-wrap items-center justify-center gap-8 md:gap-16 opacity-50">
-            {trustedBy.map((company) => (
-              <div
-                key={company}
-                className="text-lg font-semibold text-muted-foreground"
-              >
-                {company}
+      {/* Stats Section */}
+      <section className="py-16 border-y border-border/50 bg-muted/20">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            {stats.map((stat, i) => (
+              <div key={stat.label} className={`text-center animate-slide-up delay-${i * 100}`}>
+                <div className="text-3xl md:text-4xl font-bold tracking-tight mb-1">
+                  {stat.value}
+                </div>
+                <div className="text-sm text-muted-foreground">{stat.label}</div>
               </div>
             ))}
           </div>
         </div>
-      </Section>
+      </section>
 
       {/* Features Section */}
-      <Section>
-        <SectionHeader
-          badge="FEATURES"
-          title="Everything you need to create better assessments"
-          description="Powerful features that help you create, deliver, and analyze tests with confidence."
-          align="center"
-        />
+      <section className="py-24 md:py-32">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+              Everything you need to assess
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Powerful features designed to help you create, deliver, and analyze
+              assessments with confidence.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {features.map((feature) => (
-            <div
-              key={feature.title}
-              className="group p-6 border rounded-lg hover:border-primary/50 hover:bg-muted/30 transition-all"
-            >
-              <feature.icon className="h-10 w-10 text-primary mb-4" />
-              <h3 className="font-semibold text-lg mb-2">{feature.title}</h3>
-              <p className="text-muted-foreground text-sm">
-                {feature.description}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        <div className="text-center mt-12">
-          <a href="/features">
-            <Button variant="outline">
-              View All Features
-              <ArrowRightIcon className="ml-2 h-4 w-4" />
-            </Button>
-          </a>
-        </div>
-      </Section>
-
-      {/* How It Works Section */}
-      <Section bordered variant="muted">
-        <SectionHeader
-          badge="HOW IT WORKS"
-          title="Get started in minutes"
-          description="Three simple steps to transform your assessment workflow."
-          align="center"
-        />
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {steps.map((step) => (
-            <div key={step.number} className="text-center">
-              <div className="w-14 h-14 rounded-full border-2 border-primary flex items-center justify-center mx-auto mb-4">
-                <span className="text-lg font-bold text-primary">
-                  {step.number}
-                </span>
-              </div>
-              <h3 className="font-semibold text-lg mb-2">{step.title}</h3>
-              <p className="text-muted-foreground text-sm">
-                {step.description}
-              </p>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* Use Cases Section */}
-      <Section>
-        <SectionHeader
-          badge="USE CASES"
-          title="Built for everyone who needs assessments"
-          description="Whether you're teaching, hiring, or training - Evaly adapts to your needs."
-          align="center"
-        />
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {useCases.map((useCase) => (
-            <a
-              key={useCase.title}
-              href={useCase.href}
-              className="group p-6 border rounded-lg hover:border-primary/50 hover:bg-muted/30 transition-all"
-            >
-              <useCase.icon className="h-8 w-8 text-primary mb-4" />
-              <h3 className="font-semibold mb-2 group-hover:text-primary transition-colors">
-                {useCase.title}
-              </h3>
-              <p className="text-muted-foreground text-sm">
-                {useCase.description}
-              </p>
-            </a>
-          ))}
-        </div>
-
-        <div className="text-center mt-12">
-          <Link to="/use-cases">
-            <Button variant="outline">
-              Explore All Use Cases
-              <ArrowRightIcon className="ml-2 h-4 w-4" />
-            </Button>
-          </Link>
-        </div>
-      </Section>
-
-      {/* Testimonials Section */}
-      <Section bordered variant="muted">
-        <SectionHeader
-          badge="TESTIMONIALS"
-          title="Loved by educators and teams"
-          description="See what our users have to say about their experience with Evaly."
-          align="center"
-        />
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {testimonials.map((testimonial, index) => (
-            <div key={index} className="p-6 bg-background border rounded-lg">
-              <QuotesIcon className="h-8 w-8 text-primary/30 mb-4" />
-              <p className="text-sm mb-6">{testimonial.quote}</p>
-              <div className="flex items-center gap-1 mb-3">
-                {[...Array(5)].map((_, i) => (
-                  <StarIcon
-                    key={i}
-                    className="h-4 w-4 text-yellow-500"
-                    weight="fill"
-                  />
-                ))}
-              </div>
-              <div>
-                <p className="font-semibold text-sm">{testimonial.author}</p>
-                <p className="text-xs text-muted-foreground">
-                  {testimonial.role}, {testimonial.company}
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {features.map((feature, i) => (
+              <div
+                key={feature.title}
+                className="feature-card group p-6 rounded-xl"
+              >
+                <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-primary/10 mb-4 group-hover:bg-primary/15 transition-colors">
+                  <feature.icon className="h-5 w-5 text-primary" />
+                </div>
+                <h3 className="font-semibold mb-2">{feature.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {feature.description}
                 </p>
               </div>
-            </div>
-          ))}
-        </div>
-      </Section>
+            ))}
+          </div>
 
-      {/* Pricing Preview Section */}
-      <Section>
-        <SectionHeader
-          badge="PRICING"
-          title="Simple, transparent pricing"
-          description="Choose the plan that's right for you. All plans include core features."
-          align="center"
-        />
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-          {plans.map((plan) => (
-            <div
-              key={plan.name}
-              className={`p-6 border rounded-lg ${
-                plan.highlighted
-                  ? "border-primary bg-primary/5 ring-1 ring-primary"
-                  : ""
-              }`}
-            >
-              {plan.highlighted && (
-                <div className="text-xs font-medium text-primary mb-2">
-                  MOST POPULAR
-                </div>
-              )}
-              <h3 className="font-semibold text-lg">{plan.name}</h3>
-              <div className="mt-2 mb-4">
-                <span className="text-3xl font-bold">{plan.price}</span>
-                {plan.price !== "Custom" && (
-                  <span className="text-muted-foreground">/month</span>
-                )}
-              </div>
-              <p className="text-sm text-muted-foreground mb-6">
-                {plan.description}
-              </p>
-              <ul className="space-y-2 mb-6">
-                {plan.features.map((feature) => (
-                  <li key={feature} className="flex items-center gap-2 text-sm">
-                    <CheckCircleIcon className="h-4 w-4 text-primary" />
-                    {feature}
-                  </li>
-                ))}
-              </ul>
-              <Link to={plan.href} className="block">
-                <Button
-                  variant={plan.highlighted ? "default" : "outline"}
-                  className="w-full"
-                >
-                  {plan.cta}
-                </Button>
-              </Link>
-            </div>
-          ))}
-        </div>
-
-        <div className="text-center mt-8">
-          <Link
-            to="/pricing"
-            className="text-sm text-primary hover:underline inline-flex items-center gap-1"
-          >
-            View full pricing details
-            <ArrowRightIcon className="h-3 w-3" />
-          </Link>
-        </div>
-      </Section>
-
-      {/* Final CTA Section */}
-      <Section bordered variant="muted">
-        <div className="text-center max-w-2xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            Ready to transform your assessments?
-          </h2>
-          <p className="text-lg text-muted-foreground mb-8">
-            Join thousands of educators and businesses who trust Evaly for their
-            testing needs. Get started for free today.
-          </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link to="/app">
-              <Button size="lg" className="h-12 px-8">
-                Start for Free
-                <ArrowRightIcon className="ml-2 h-4 w-4" />
+          <div className="text-center mt-12">
+            <Link to="/features">
+              <Button variant="outline" className="group">
+                Explore All Features
+                <ArrowRightIcon className="ml-2 h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
               </Button>
             </Link>
-            <a href="/contact">
-              <Button variant="outline" size="lg" className="h-12 px-8">
-                Contact Sales
-              </Button>
-            </a>
           </div>
         </div>
-      </Section>
-    </MarketingLayout>
+      </section>
+
+      {/* How It Works */}
+      <section className="py-24 md:py-32 bg-muted/30 border-y border-border/50">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+              Get started in minutes
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              Three simple steps to transform your assessment workflow.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8 md:gap-12">
+            {[
+              {
+                step: "01",
+                title: "Create Your Test",
+                description: "Build questions from scratch or use AI to generate them. Organize into sections, set scoring rules.",
+              },
+              {
+                step: "02",
+                title: "Share & Monitor",
+                description: "Distribute test links to participants. Watch progress in real-time as responses come in.",
+              },
+              {
+                step: "03",
+                title: "Analyze Results",
+                description: "Get automatic grading and detailed analytics. Export results and identify knowledge gaps.",
+              },
+            ].map((item, i) => (
+              <div key={item.step} className="relative">
+                {i < 2 && (
+                  <div className="hidden md:block absolute top-8 left-full w-full h-px bg-border -translate-x-1/2" />
+                )}
+                <div className="text-6xl font-bold text-primary/10 mb-4">{item.step}</div>
+                <h3 className="text-lg font-semibold mb-2">{item.title}</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  {item.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CTA Section */}
+      <section className="py-24 md:py-32">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="relative rounded-2xl bg-primary text-primary-foreground p-12 md:p-16 overflow-hidden">
+            {/* Background Pattern */}
+            <div className="absolute inset-0 bg-grid-subtle opacity-10" />
+            <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+
+            <div className="relative max-w-2xl">
+              <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+                Ready to transform your assessments?
+              </h2>
+              <p className="text-lg opacity-90 mb-8">
+                Join thousands of educators and businesses who trust Evaly.
+                Get started for free today.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Link to="/app">
+                  <Button size="lg" variant="secondary" className="h-12 px-6 text-base">
+                    Start for Free
+                    <ArrowRightIcon className="ml-2 h-4 w-4" />
+                  </Button>
+                </Link>
+                <Link to="/contact">
+                  <Button size="lg" variant="ghost" className="h-12 px-6 text-base text-primary-foreground hover:bg-white/10">
+                    Contact Sales
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="py-12 border-t border-border">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-6">
+              <Link to="/" className="font-semibold">Evaly</Link>
+              <nav className="flex items-center gap-6 text-sm text-muted-foreground">
+                <Link to="/features" className="hover:text-foreground transition-colors">Features</Link>
+                <Link to="/pricing" className="hover:text-foreground transition-colors">Pricing</Link>
+                <Link to="/docs" className="hover:text-foreground transition-colors">Docs</Link>
+                <Link to="/blog" className="hover:text-foreground transition-colors">Blog</Link>
+              </nav>
+            </div>
+            <div className="flex items-center gap-6 text-sm text-muted-foreground">
+              <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
+              <Link to="/terms" className="hover:text-foreground transition-colors">Terms</Link>
+              <span>© {new Date().getFullYear()} Evaly</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </div>
   );
 }
 

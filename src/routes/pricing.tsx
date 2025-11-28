@@ -52,49 +52,49 @@ function PricingPage() {
           <div className="border rounded-lg p-6">
             <div className="mb-4">
               <div className="flex items-center justify-between mb-2">
-                <h2 className="text-xl font-bold">alpha</h2>
+                <h2 className="text-xl font-bold">Alpha</h2>
                 <div className="inline-block border border-primary px-2 py-1 text-xs text-primary rounded">
                   CURRENT
                 </div>
               </div>
               <div className="flex items-baseline gap-1 mb-2">
-                <span className="text-3xl font-bold">free</span>
+                <span className="text-3xl font-bold">Free</span>
               </div>
               <p className="text-sm text-muted-foreground">
-                full access during alpha testing
+                Full access during alpha testing
               </p>
             </div>
 
             <div className="space-y-3 mb-6">
               <div className="flex items-center gap-2">
                 <CheckCircleIcon className="h-4 w-4 text-primary" />
-                <span className="text-sm">unlimited tests</span>
+                <span className="text-sm">Unlimited tests</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircleIcon className="h-4 w-4 text-primary" />
-                <span className="text-sm">unlimited participants</span>
+                <span className="text-sm">Unlimited participants</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircleIcon className="h-4 w-4 text-primary" />
-                <span className="text-sm">question banks</span>
+                <span className="text-sm">Question banks</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircleIcon className="h-4 w-4 text-primary" />
-                <span className="text-sm">real-time analytics</span>
+                <span className="text-sm">Real-time analytics</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircleIcon className="h-4 w-4 text-primary" />
-                <span className="text-sm">csv exports</span>
+                <span className="text-sm">CSV exports</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircleIcon className="h-4 w-4 text-primary" />
-                <span className="text-sm">email support</span>
+                <span className="text-sm">Email support</span>
               </div>
             </div>
 
             <Link to="/app" className="block">
               <Button className="w-full">
-                start testing now
+                Start Testing Now
                 <ArrowRightIcon className="h-4 w-4 ml-2" />
               </Button>
             </Link>
@@ -104,18 +104,18 @@ function PricingPage() {
           <div className="border rounded-lg p-6 opacity-75">
             <div className="mb-4">
               <div className="flex items-center justify-between mb-2">
-                <h2 className="text-xl font-bold">future plans</h2>
+                <h2 className="text-xl font-bold">Future Plans</h2>
                 <div className="inline-block border px-2 py-1 text-xs text-muted-foreground rounded">
                   COMING SOON
                 </div>
               </div>
               <div className="flex items-baseline gap-1 mb-2">
                 <span className="text-3xl font-bold text-muted-foreground">
-                  tbd
+                  TBD
                 </span>
               </div>
               <p className="text-sm text-muted-foreground">
-                pricing will be announced before beta
+                Pricing will be announced before beta
               </p>
             </div>
 
@@ -123,43 +123,43 @@ function PricingPage() {
               <div className="flex items-center gap-2">
                 <CheckCircleIcon className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">
-                  everything in alpha
+                  Everything in Alpha
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircleIcon className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">
-                  priority support
+                  Priority support
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircleIcon className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">
-                  advanced integrations
+                  Advanced integrations
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircleIcon className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">
-                  custom branding
+                  Custom branding
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircleIcon className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">
-                  sla guarantees
+                  SLA guarantees
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircleIcon className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">
-                  dedicated support
+                  Dedicated support
                 </span>
               </div>
             </div>
 
             <Button disabled className="w-full">
-              coming soon
+              Coming Soon
             </Button>
           </div>
         </div>
@@ -168,13 +168,13 @@ function PricingPage() {
       {/* FAQ */}
       <Section bordered className="py-16">
         <div className="mb-10">
-          <h2 className="text-2xl font-bold mb-2">frequently asked</h2>
-          <p className="text-muted-foreground">common pricing questions</p>
+          <h2 className="text-2xl font-bold mb-2">Frequently Asked</h2>
+          <p className="text-muted-foreground">Common pricing questions</p>
         </div>
 
         <div className="space-y-6">
           <div className="border rounded-lg p-4">
-            <h3 className="font-bold mb-2">how long is alpha free?</h3>
+            <h3 className="font-bold mb-2">How long is Alpha free?</h3>
             <p className="text-sm text-muted-foreground">
               Alpha is free until we reach beta status. We'll announce pricing
               at least 30 days before any charges begin.
@@ -183,7 +183,7 @@ function PricingPage() {
 
           <div className="border rounded-lg p-4">
             <h3 className="font-bold mb-2">
-              will there be a free tier?
+              Will there be a free tier?
             </h3>
             <p className="text-sm text-muted-foreground">
               Yes, we're planning to offer a free tier with basic features for
@@ -192,7 +192,7 @@ function PricingPage() {
           </div>
 
           <div className="border rounded-lg p-4">
-            <h3 className="font-bold mb-2">what happens to my data?</h3>
+            <h3 className="font-bold mb-2">What happens to my data?</h3>
             <p className="text-sm text-muted-foreground">
               Your data is yours. You can export your tests and results anytime.
               We'll never sell your data.
@@ -200,7 +200,7 @@ function PricingPage() {
           </div>
 
           <div className="border rounded-lg p-4">
-            <h3 className="font-bold mb-2">can I cancel anytime?</h3>
+            <h3 className="font-bold mb-2">Can I cancel anytime?</h3>
             <p className="text-sm text-muted-foreground">
               Absolutely. No long-term contracts. Cancel your subscription at
               any time and keep access until the end of your billing period.

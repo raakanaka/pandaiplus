@@ -51,6 +51,7 @@ interface SectionProps {
   className?: string;
   bordered?: boolean;
   variant?: "default" | "muted";
+  id?: string;
 }
 
 export function Section({
@@ -58,9 +59,11 @@ export function Section({
   className,
   bordered = false,
   variant = "default",
+  id,
 }: SectionProps) {
   return (
     <section
+      id={id}
       className={cn(
         "py-20 md:py-28",
         bordered && "border-t border-border/50",

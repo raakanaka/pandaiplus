@@ -57,7 +57,7 @@ export function MarketingFooter({ className }: MarketingFooterProps) {
             {/* Social Links */}
             <div className="flex items-center gap-3 mt-6">
               <a
-                href="https://x.com/evaborateHQ"
+                href="https://x.com/evalyio"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center w-8 h-8 rounded-lg bg-muted hover:bg-muted/80 text-muted-foreground hover:text-foreground transition-colors"

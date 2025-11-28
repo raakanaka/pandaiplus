@@ -1,5 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
+import { SquaresBackground } from "@/components/ui/squares-background";
+import { BlurText } from "@/components/ui/blur-text";
+import { MarketingLayout } from "@/components/marketing";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { LightningIcon } from "@phosphor-icons/react/dist/csr/Lightning";
@@ -10,7 +13,36 @@ import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
+import { BroadcastIcon } from "@phosphor-icons/react/dist/csr/Broadcast";
+import { EyeIcon } from "@phosphor-icons/react/dist/csr/Eye";
+import { PulseIcon } from "@phosphor-icons/react/dist/csr/Pulse";
+import { UsersFourIcon } from "@phosphor-icons/react/dist/csr/UsersFour";
 
+// Real-time focused features - the core value proposition
+const realtimeFeatures = [
+  {
+    icon: BroadcastIcon,
+    title: "Live Monitoring",
+    description: "Watch participants take your test in real-time. See who's online, their progress, and time remaining.",
+  },
+  {
+    icon: PulseIcon,
+    title: "Instant Results",
+    description: "Results appear the moment someone submits. No waiting, no refreshing. Just instant insights.",
+  },
+  {
+    icon: EyeIcon,
+    title: "Real-time Proctoring",
+    description: "Monitor test-takers live. Detect tab switches, copy attempts, and suspicious activity as it happens.",
+  },
+  {
+    icon: UsersFourIcon,
+    title: "Presence Tracking",
+    description: "Know exactly who's active on your test. See join times, completion status, and engagement levels.",
+  },
+];
+
+// Additional powerful features
 const features = [
   {
     icon: LightningIcon,
@@ -20,7 +52,7 @@ const features = [
   {
     icon: ChartBarIcon,
     title: "Live Analytics",
-    description: "Watch results come in real-time. Identify patterns and insights immediately.",
+    description: "Watch trends emerge as responses come in. Identify patterns and insights immediately.",
   },
   {
     icon: ShieldCheckIcon,
@@ -53,75 +85,59 @@ const stats = [
 
 export function HomePage() {
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-border/50">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="flex items-center justify-between h-16">
-            <Link to="/" className="font-semibold text-xl tracking-tight">
-              Evaly
-            </Link>
-
-            <nav className="hidden md:flex items-center gap-8">
-              <Link to="/features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                Features
-              </Link>
-              <Link to="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                Pricing
-              </Link>
-              <Link to="/docs" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                Docs
-              </Link>
-              <Link to="/blog" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                Blog
-              </Link>
-            </nav>
-
-            <div className="flex items-center gap-3">
-              <Link to="/app">
-                <Button variant="ghost" size="sm" className="hidden sm:inline-flex">
-                  Sign In
-                </Button>
-              </Link>
-              <Link to="/app">
-                <Button size="sm" className="btn-marketing">
-                  Get Started
-                  <ArrowRightIcon className="ml-1.5 h-3.5 w-3.5" />
-                </Button>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+    <MarketingLayout>
 
       {/* Hero Section */}
       <section className="relative pt-32 pb-20 md:pt-40 md:pb-32 overflow-hidden">
-        {/* Background Elements */}
-        <div className="absolute inset-0 bg-grid-subtle" />
-        <div className="absolute top-20 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl" />
-        <div className="absolute bottom-20 right-1/4 w-96 h-96 bg-primary/3 rounded-full blur-3xl" />
+        {/* Animated Squares Background */}
+        <div className="absolute inset-0">
+          <SquaresBackground
+            direction="diagonal"
+            speed={0.3}
+            squareSize={50}
+            borderColor="rgba(0, 0, 0, 0.04)"
+            hoverFillColor="rgba(0, 0, 0, 0.02)"
+          />
+        </div>
+        {/* Gradient Orbs */}
+        <div className="absolute top-20 left-1/4 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute bottom-20 right-1/4 w-96 h-96 bg-primary/3 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative max-w-6xl mx-auto px-6">
           <div className="max-w-3xl">
             {/* Badge */}
             <div className="animate-slide-up delay-0">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/5 border border-primary/10 mb-8">
-                <SparkleIcon className="h-3.5 w-3.5 text-primary" weight="fill" />
-                <span className="text-xs font-medium">Now with AI Question Generation</span>
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 mb-8">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">Real-time Assessment Platform</span>
               </div>
             </div>
 
             {/* Headline */}
-            <h1 className="animate-slide-up delay-100 text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-6">
-              The modern way to
-              <br />
-              <span className="text-muted-foreground">create assessments</span>
+            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] mb-6">
+              <BlurText
+                text="Monitor tests live."
+                delay={50}
+                className="block"
+                animateBy="words"
+                direction="bottom"
+              />
+              <BlurText
+                text="Get results instantly."
+                delay={50}
+                className="block text-muted-foreground"
+                animateBy="words"
+                direction="bottom"
+              />
             </h1>
 
             {/* Subheadline */}
             <p className="animate-slide-up delay-200 text-lg md:text-xl text-muted-foreground max-w-xl mb-8 leading-relaxed">
-              Build tests in minutes, not hours. AI-powered question generation,
-              real-time analytics, and everything you need to assess with confidence.
+              See who's taking your test right now. Watch results come in live.
+              The real-time assessment platform for educators and businesses.
             </p>
 
             {/* CTAs */}
@@ -186,21 +202,126 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Features Section */}
+      {/* Real-time Section - The Hero Feature */}
       <section className="py-24 md:py-32">
         <div className="max-w-6xl mx-auto px-6">
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
-              Everything you need to assess
+              Everything happens in real-time
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Powerful features designed to help you create, deliver, and analyze
-              assessments with confidence.
+              No more refreshing. No more waiting. See everything as it happens,
+              from the moment participants join to the instant they submit.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            {realtimeFeatures.map((feature) => (
+              <div
+                key={feature.title}
+                className="group relative p-6 rounded-xl border border-border/50 bg-card hover:border-primary/30 hover:shadow-lg transition-all duration-300"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="flex-shrink-0 inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10 group-hover:bg-primary/15 transition-colors">
+                    <feature.icon className="h-6 w-6 text-primary" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold text-lg mb-1">{feature.title}</h3>
+                    <p className="text-muted-foreground leading-relaxed">
+                      {feature.description}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Real-time Demo Preview */}
+          <div className="mt-16">
+            <div className="relative rounded-xl border border-border bg-card overflow-hidden">
+              <div className="relative p-8 md:p-12">
+                <div className="flex items-center justify-between mb-8">
+                  <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10">
+                      <span className="relative flex h-2 w-2">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                      </span>
+                      <span className="text-sm font-medium">12 Active</span>
+                    </div>
+                  </div>
+                  <span className="text-sm text-muted-foreground">Final Exam - Mathematics</span>
+                </div>
+
+                {/* Mock participant list */}
+                <div className="space-y-3">
+                  {[
+                    { name: "Sarah Johnson", progress: 85, status: "In Progress", time: "12:34" },
+                    { name: "Michael Chen", progress: 100, status: "Submitted", time: "12:31" },
+                    { name: "Emily Davis", progress: 42, status: "In Progress", time: "15:22" },
+                  ].map((participant, i) => (
+                    <div
+                      key={participant.name}
+                      className="flex items-center justify-between p-4 rounded-lg bg-muted/50 animate-slide-up"
+                      style={{ animationDelay: `${i * 100}ms` }}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-sm font-medium">
+                          {participant.name.split(' ').map(n => n[0]).join('')}
+                        </div>
+                        <div>
+                          <div className="font-medium text-sm">{participant.name}</div>
+                          <div className="text-xs text-muted-foreground">{participant.time} remaining</div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <div className="w-24 h-1.5 rounded-full bg-muted overflow-hidden">
+                          <div
+                            className="h-full bg-primary rounded-full transition-all duration-500"
+                            style={{ width: `${participant.progress}%` }}
+                          />
+                        </div>
+                        <span className={`text-xs font-medium px-2 py-1 rounded-full ${
+                          participant.status === 'Submitted'
+                            ? 'bg-primary/10 text-primary'
+                            : 'bg-muted text-muted-foreground'
+                        }`}>
+                          {participant.status}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="mt-6 pt-6 border-t border-border/50 flex items-center justify-between text-sm text-muted-foreground">
+                  <span>Average completion: 68%</span>
+                  <span>3 submitted • 9 in progress</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features Section */}
+      <section className="py-24 md:py-32 border-t border-border/50 bg-muted/20">
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="text-center mb-16">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/5 border border-primary/10 mb-6">
+              <SparkleIcon className="h-3.5 w-3.5 text-primary" weight="fill" />
+              <span className="text-xs font-medium">Powerful Features</span>
+            </div>
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
+              Plus everything else you need
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+              AI-powered question generation, smart scheduling, multi-language support,
+              and more to make assessment effortless.
             </p>
           </div>
 
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {features.map((feature, i) => (
+            {features.map((feature) => (
               <div
                 key={feature.title}
                 className="feature-card group p-6 rounded-xl"
@@ -282,11 +403,11 @@ export function HomePage() {
 
             <div className="relative max-w-2xl">
               <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
-                Ready to transform your assessments?
+                Ready to get started?
               </h2>
               <p className="text-lg opacity-90 mb-8">
-                Join thousands of educators and businesses who trust Evaly.
-                Get started for free today.
+                Join educators and businesses who trust Evaly for live test monitoring,
+                instant results, and real-time insights. Start for free today.
               </p>
               <div className="flex flex-col sm:flex-row gap-3">
                 <Link to="/app">
@@ -306,28 +427,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-12 border-t border-border">
-        <div className="max-w-6xl mx-auto px-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-6">
-              <Link to="/" className="font-semibold">Evaly</Link>
-              <nav className="flex items-center gap-6 text-sm text-muted-foreground">
-                <Link to="/features" className="hover:text-foreground transition-colors">Features</Link>
-                <Link to="/pricing" className="hover:text-foreground transition-colors">Pricing</Link>
-                <Link to="/docs" className="hover:text-foreground transition-colors">Docs</Link>
-                <Link to="/blog" className="hover:text-foreground transition-colors">Blog</Link>
-              </nav>
-            </div>
-            <div className="flex items-center gap-6 text-sm text-muted-foreground">
-              <Link to="/privacy" className="hover:text-foreground transition-colors">Privacy</Link>
-              <Link to="/terms" className="hover:text-foreground transition-colors">Terms</Link>
-              <span>© {new Date().getFullYear()} Evaly</span>
-            </div>
-          </div>
-        </div>
-      </footer>
-    </div>
+    </MarketingLayout>
   );
 }
 

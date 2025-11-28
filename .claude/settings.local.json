@@ -51,7 +51,8 @@
       "WebFetch(domain:testlify.com)",
       "WebFetch(domain:synap.ac)",
       "WebFetch(domain:www.testportal.net)",
-      "WebFetch(domain:reactbits.dev)"
+      "WebFetch(domain:reactbits.dev)",
+      "WebFetch(domain:api.github.com)"
     ],
     "deny": [],
     "ask": [],

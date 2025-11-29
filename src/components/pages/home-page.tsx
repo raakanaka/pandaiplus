@@ -32,10 +32,12 @@ export function HomePage() {
               <TextLoop
                 className="text-primary"
                 interval={2.5}
+                mode="wait"
+                transition={{ duration: 0.4 }}
                 variants={{
-                  initial: { y: 20, opacity: 0, filter: 'blur(8px)' },
+                  initial: { y: 15, opacity: 0, filter: 'blur(6px)' },
                   animate: { y: 0, opacity: 1, filter: 'blur(0px)' },
-                  exit: { y: -20, opacity: 0, filter: 'blur(8px)' },
+                  exit: { y: -15, opacity: 0, filter: 'blur(6px)' },
                 }}
               >
                 <span>Testportal</span>
@@ -66,20 +68,24 @@ export function HomePage() {
               </Link>
               <Link to="/features">
                 <Button variant="outline" size="lg" className="rounded-full">
-                  <PlayIcon />
+                  <PlayIcon weight="fill" />
                   See how it works
                 </Button>
               </Link>
             </div>
 
-            <div className="mt-8 flex items-center gap-6 text-sm text-muted-foreground">
-              <div className="flex items-center gap-2">
-                <CheckCircleIcon className="h-4 w-4 text-primary" weight="fill" />
-                <span>No credit card required</span>
+            <div className="mt-8 flex items-center gap-4 text-sm text-muted-foreground">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-border">
+                <CheckCircleIcon className="h-4 w-4 text-green-500" weight="fill" />
+                <span>Free forever plan</span>
               </div>
-              <div className="flex items-center gap-2">
-                <CheckCircleIcon className="h-4 w-4 text-primary" weight="fill" />
-                <span>Free during beta</span>
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-border">
+                <CheckCircleIcon className="h-4 w-4 text-green-500" weight="fill" />
+                <span>GDPR-compliant</span>
+              </div>
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-border">
+                <CheckCircleIcon className="h-4 w-4 text-green-500" weight="fill" />
+                <span>No credit card required</span>
               </div>
             </div>
           </div>
@@ -328,15 +334,15 @@ export function HomePage() {
                   {/* Legend */}
                   <div className="flex items-center gap-4 px-3 py-2 border-b border-border">
                     <div className="flex items-center gap-1.5">
-                      <div className="w-4 h-4 rounded border bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800" />
+                      <div className="w-5 h-5 rounded border bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800" />
                       <span className="text-[9px] text-muted-foreground">Correct</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <div className="w-4 h-4 rounded border bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800" />
+                      <div className="w-5 h-5 rounded border bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800" />
                       <span className="text-[9px] text-muted-foreground">Wrong</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <div className="w-4 h-4 rounded border bg-secondary border-secondary" />
+                      <div className="w-5 h-5 rounded border bg-secondary border-secondary" />
                       <span className="text-[9px] text-muted-foreground">Unanswered</span>
                     </div>
                   </div>
@@ -345,22 +351,22 @@ export function HomePage() {
                   <div className="flex items-center gap-2 px-3 py-2 border-b border-border bg-muted/20">
                     <div className="w-28 text-[9px] text-muted-foreground">Participant</div>
                     <div className="flex gap-1">
-                      {Array.from({ length: 15 }, (_, i) => (
-                        <div key={i} className="w-6 text-center text-[8px] text-muted-foreground">Q{i + 1}</div>
+                      {Array.from({ length: 12 }, (_, i) => (
+                        <div key={i} className="w-7 text-center text-[8px] text-muted-foreground">Q{i + 1}</div>
                       ))}
                     </div>
                   </div>
 
                   {/* Grid Rows */}
                   {[
-                    { name: "Sarah Chen", initials: "SC", color: "bg-blue-500", answers: ["c","c","c","c","c","c","c","c","w","c","c","c","c","c","c"] },
-                    { name: "James Wilson", initials: "JW", color: "bg-green-500", answers: ["c","c","c","w","c","c","c","c","c","c","w","c","c","c","c"] },
-                    { name: "Emily Davis", initials: "ED", color: "bg-purple-500", answers: ["c","c","w","c","c","c","w","c","c","c","c","c","w","c","c"] },
-                    { name: "Michael Brown", initials: "MB", color: "bg-orange-500", answers: ["c","c","c","c","w","c","c","c","c","w","c","c","c","c","w"] },
-                    { name: "Lisa Anderson", initials: "LA", color: "bg-pink-500", answers: ["c","w","c","c","c","c","c","w","c","c","c","c","c","w","c"] },
-                    { name: "David Lee", initials: "DL", color: "bg-cyan-500", answers: ["c","c","c","c","c","w","c","c","c","c","c","w","c","c","c"] },
-                    { name: "Anna Martinez", initials: "AM", color: "bg-red-500", answers: ["c","c","c","c","c","c","c","c","c","c","u","u","u","u","u"] },
-                    { name: "Tom Johnson", initials: "TJ", color: "bg-yellow-600", answers: ["c","c","w","c","c","c","c","c","u","u","u","u","u","u","u"] },
+                    { name: "Sarah Chen", initials: "SC", color: "bg-blue-500", answers: ["c", "c", "c", "c", "c", "c", "c", "c", "w", "c", "c", "c"] },
+                    { name: "James Wilson", initials: "JW", color: "bg-green-500", answers: ["c", "c", "c", "w", "c", "c", "c", "c", "c", "c", "w", "c"] },
+                    { name: "Emily Davis", initials: "ED", color: "bg-purple-500", answers: ["c", "c", "w", "c", "c", "c", "w", "c", "c", "c", "c", "c"] },
+                    { name: "Michael Brown", initials: "MB", color: "bg-orange-500", answers: ["c", "c", "c", "c", "w", "c", "c", "c", "c", "w", "c", "c"] },
+                    { name: "Lisa Anderson", initials: "LA", color: "bg-pink-500", answers: ["c", "w", "c", "c", "c", "c", "c", "w", "c", "c", "c", "c"] },
+                    { name: "David Lee", initials: "DL", color: "bg-cyan-500", answers: ["c", "c", "c", "c", "c", "w", "c", "c", "c", "c", "c", "w"] },
+                    { name: "Anna Martinez", initials: "AM", color: "bg-red-500", answers: ["c", "c", "c", "c", "c", "c", "c", "c", "c", "c", "u", "u"] },
+                    { name: "Tom Johnson", initials: "TJ", color: "bg-yellow-600", answers: ["c", "c", "w", "c", "c", "c", "c", "c", "u", "u", "u", "u"] },
                   ].map((p) => (
                     <div key={p.name} className="flex items-center gap-2 px-3 py-1.5 border-b border-border/50 hover:bg-muted/20">
                       <div className="w-28 flex items-center gap-2">
@@ -373,11 +379,10 @@ export function HomePage() {
                         {p.answers.map((a, i) => (
                           <div
                             key={i}
-                            className={`w-6 h-6 rounded border ${
-                              a === "c" ? "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800" :
+                            className={`w-7 h-7 rounded border ${a === "c" ? "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800" :
                               a === "w" ? "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800" :
-                              "bg-secondary border-secondary"
-                            }`}
+                                "bg-secondary border-secondary"
+                              }`}
                           />
                         ))}
                       </div>

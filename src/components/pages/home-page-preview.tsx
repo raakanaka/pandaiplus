@@ -11,6 +11,7 @@ import { ChartLineIcon } from "@phosphor-icons/react/dist/csr/ChartLine";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { TrendUpIcon } from "@phosphor-icons/react/dist/csr/TrendUp";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
 import { cn } from "@/lib/utils";
 
 // Mock data
@@ -23,8 +24,8 @@ const mockParticipants = [
 
 // Grid data: participants with their answers (30 questions)
 const mockQuestionGrid = [
-  { name: "Sarah Chen", answers: ["correct", "correct", "correct", "wrong", "correct", "correct", "wrong", "correct", "correct", "correct", "correct", "wrong", "correct", "correct", "correct", "wrong", "correct", "correct", "correct", "correct", "wrong", "correct", "correct", "correct", "wrong", "correct", "correct", "correct", "correct", "correct"] },
-  { name: "James Wilson", answers: ["correct", "correct", "wrong", "correct", "correct", "wrong", "correct", "correct", "wrong", "correct", "correct", "correct", "correct", "wrong", "correct", "correct", "wrong", "correct", "correct", "correct", "correct", "wrong", "correct", "correct", "correct", "wrong", "correct", "correct", "correct", "correct"] },
+  { name: "Sarah Chen", answers: ["correct", "correct", "correct", "wrong", "correct", "correct", "wrong", "correct", "correct", "correct", "correct", "wrong", "correct", "correct", "correct", "wrong", "correct", "correct", "correct", "correct", "correct", "wrong", "correct", "correct", "correct", "correct", "wrong", "correct", "correct", "correct"] },
+  { name: "James Wilson", answers: ["correct", "correct", "wrong", "correct", "correct", "wrong", "correct", "correct", "wrong", "correct", "correct", "correct", "correct", "wrong", "correct", "correct", "wrong", "correct", "correct", "correct", "correct", "correct", "wrong", "correct", "correct", "correct", "correct", "wrong", "correct", "correct"] },
   { name: "Emily Davis", answers: ["correct", "wrong", "correct", "correct", "wrong", "correct", "correct", "wrong", "correct", "correct", "wrong", "correct", "correct", "correct", "wrong", "correct", "correct", "wrong", "correct", "correct", "correct", "correct", "wrong", "correct", "correct", "wrong", "correct", "correct", "correct", "correct"] },
   { name: "Michael Brown", answers: ["wrong", "correct", "correct", "wrong", "correct", "wrong", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered", "unanswered"] },
   { name: "Lisa Anderson", answers: ["correct", "correct", "correct", "correct", "wrong", "correct", "correct", "correct", "wrong", "correct", "correct", "correct", "correct", "wrong", "correct", "correct", "correct", "wrong", "correct", "correct", "correct", "correct", "wrong", "correct", "correct", "correct", "correct", "wrong", "correct", "correct"] },
@@ -276,32 +277,69 @@ export function HomePagePreview() {
                 {/* Results Header */}
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-base font-medium">Question Progress</h2>
+                    <h2 className="text-base font-medium">Test Results</h2>
                     <p className="text-[10px] text-muted-foreground">JavaScript Fundamentals</p>
                   </div>
-                  <div className="flex items-center gap-3 text-[9px] text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <span className="w-2.5 h-2.5 rounded-sm bg-green-500 dark:bg-green-600" />
-                      Correct
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <span className="w-2.5 h-2.5 rounded-sm bg-red-500 dark:bg-red-600" />
-                      Wrong
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <span className="w-2.5 h-2.5 rounded-sm bg-muted" />
-                      Unanswered
-                    </span>
+                  <div className="text-[10px] px-2.5 py-1.5 rounded border border-border bg-background flex items-center gap-1.5">
+                    <DownloadIcon className="size-3" />
+                    Export
                   </div>
                 </div>
 
-                {/* Contribution-style Grid */}
+                {/* Stats Cards */}
+                <div className="grid grid-cols-4 gap-3">
+                  {[
+                    { label: "Total Participants", value: "86", icon: UsersIcon, sub: "72 completed" },
+                    { label: "Average Score", value: "78%", icon: TrophyIcon, sub: "Median: 82%" },
+                    { label: "Completion Rate", value: "84%", icon: TargetIcon, sub: "72 of 86" },
+                    { label: "Average Time", value: "16m", icon: ClockIcon, sub: "Per participant" },
+                  ].map((stat, i) => (
+                    <motion.div
+                      key={stat.label}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.05 }}
+                    >
+                      <Card className="bg-secondary border-none">
+                        <CardHeader className="p-3 pb-1 flex flex-row items-center justify-between space-y-0">
+                          <CardTitle className="text-[10px] font-medium text-muted-foreground">{stat.label}</CardTitle>
+                          <stat.icon className="size-3 text-muted-foreground" />
+                        </CardHeader>
+                        <CardContent className="p-3 pt-0">
+                          <div className="text-lg font-bold">{stat.value}</div>
+                          <div className="text-[9px] text-muted-foreground">{stat.sub}</div>
+                        </CardContent>
+                      </Card>
+                    </motion.div>
+                  ))}
+                </div>
+
+                {/* Question Progress Card */}
                 <Card>
-                  <CardContent className="p-4">
+                  <CardHeader className="p-3 pb-2">
+                    <div className="flex items-center justify-between">
+                      <CardTitle className="text-xs font-medium">Question Progress</CardTitle>
+                      <div className="flex items-center gap-3 text-[9px] text-muted-foreground">
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-3 h-3 rounded border bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800" />
+                          Correct
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-3 h-3 rounded border bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800" />
+                          Wrong
+                        </span>
+                        <span className="flex items-center gap-1.5">
+                          <span className="w-3 h-3 rounded border bg-secondary border-secondary" />
+                          Unanswered
+                        </span>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="p-3 pt-0">
                     {/* Column headers (Questions) */}
                     <div className="flex gap-1 mb-1 ml-[104px]">
                       {Array.from({ length: 30 }, (_, i) => (
-                        <div key={i} className="w-3.5 text-center text-[8px] text-muted-foreground">
+                        <div key={i} className="w-5 text-center text-[8px] text-muted-foreground">
                           {i + 1}
                         </div>
                       ))}
@@ -328,12 +366,12 @@ export function HomePagePreview() {
                               key={colIndex}
                               initial={{ scale: 0 }}
                               animate={{ scale: 1 }}
-                              transition={{ delay: 0.15 + rowIndex * 0.02 + colIndex * 0.01 }}
+                              transition={{ delay: 0.15 + rowIndex * 0.02 + colIndex * 0.005 }}
                               className={cn(
-                                "w-3.5 h-3.5 rounded-sm",
-                                status === "correct" && "bg-green-500 dark:bg-green-600",
-                                status === "wrong" && "bg-red-500 dark:bg-red-600",
-                                status === "unanswered" && "bg-muted"
+                                "w-5 h-5 rounded border",
+                                status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
+                                status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
+                                status === "unanswered" && "bg-secondary border-secondary"
                               )}
                             />
                           ))}
@@ -341,18 +379,6 @@ export function HomePagePreview() {
                       ))}
                     </div>
 
-                    {/* Summary stats */}
-                    <div className="flex items-center justify-between mt-4 pt-3 border-t border-border">
-                      <div className="flex items-center gap-4 text-[10px]">
-                        <span className="text-muted-foreground">5 participants</span>
-                        <span className="text-muted-foreground">30 questions</span>
-                      </div>
-                      <div className="flex items-center gap-3 text-[10px]">
-                        <span className="text-green-600 dark:text-green-500 font-medium">95 correct</span>
-                        <span className="text-red-600 dark:text-red-500 font-medium">31 wrong</span>
-                        <span className="text-muted-foreground">24 unanswered</span>
-                      </div>
-                    </div>
                   </CardContent>
                 </Card>
               </motion.div>

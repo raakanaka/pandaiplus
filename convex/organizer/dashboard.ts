@@ -681,3 +681,368 @@ export const getRecentTests = query({
     }));
   },
 });
+
+// ============================================================================
+// NEW DASHBOARD QUERIES - ACTION-ORIENTED
+// ============================================================================
+
+/**
+ * Get count of pending reviews (questions needing manual grading)
+ * Returns total count and breakdown by test
+ */
+export const getPendingReviewCount = query({
+  args: {},
+  handler: async (ctx) => {
+    const { organizationId } = await getCurrentOrganizationContext(ctx);
+
+    // Get all tests for this organization
+    const tests = await ctx.db
+      .query("test")
+      .withIndex("by_organization_id", (q: any) =>
+        q.eq("organizationId", organizationId)
+      )
+      .filter((q: any) => q.eq(q.field("deletedAt"), undefined))
+      .collect();
+
+    const testIds = new Set(tests.map((t) => t._id));
+    const testMap = new Map(tests.map((t) => [t._id as string, t.title]));
+
+    // Get all question grades that need review
+    // (needsReview flag is true OR no manualScore for manual-grade question types)
+    const allGrades = await ctx.db
+      .query("questionGrade")
+      .filter((q: any) => q.eq(q.field("deletedAt"), undefined))
+      .collect();
+
+    // Filter for organization's tests and count pending reviews
+    const pendingByTest = new Map<string, number>();
+    let totalPending = 0;
+
+    for (const grade of allGrades) {
+      if (!testIds.has(grade.testId)) continue;
+
+      // Check if needs review
+      if (grade.needsReview === true) {
+        const current = pendingByTest.get(grade.testId) || 0;
+        pendingByTest.set(grade.testId, current + 1);
+        totalPending++;
+      }
+    }
+
+    // Also check for text-field questions without manual scores
+    // Get questions that are text-field type and need manual grading
+    const textQuestions = await ctx.db
+      .query("question")
+      .filter((q: any) =>
+        q.and(
+          q.eq(q.field("deletedAt"), undefined),
+          q.or(
+            q.eq(q.field("type"), "text-field"),
+            q.eq(q.field("type"), "file-upload"),
+            q.eq(q.field("type"), "audio-response"),
+            q.eq(q.field("type"), "video-response")
+          )
+        )
+      )
+      .collect();
+
+    const textQuestionIds = new Set(textQuestions.map((q) => q._id));
+
+    // Check if any grades for text questions don't have manualScore set
+    for (const grade of allGrades) {
+      if (!testIds.has(grade.testId)) continue;
+      if (!textQuestionIds.has(grade.questionId)) continue;
+      if (grade.needsReview === true) continue; // Already counted
+
+      // If it's a text question and hasn't been manually reviewed
+      if (grade.manualScore === undefined && grade.gradedBy === undefined) {
+        const current = pendingByTest.get(grade.testId) || 0;
+        pendingByTest.set(grade.testId, current + 1);
+        totalPending++;
+      }
+    }
+
+    // Convert to array with test names
+    const byTest = Array.from(pendingByTest.entries())
+      .map(([testId, count]) => ({
+        testId,
+        testName: testMap.get(testId) || "Untitled Test",
+        count,
+      }))
+      .sort((a, b) => b.count - a.count);
+
+    return {
+      total: totalPending,
+      byTest,
+    };
+  },
+});
+
+/**
+ * Get count of test completions for today
+ */
+export const getTodayCompletions = query({
+  args: {},
+  handler: async (ctx) => {
+    const { organizationId } = await getCurrentOrganizationContext(ctx);
+
+    // Get start of today (midnight)
+    const now = new Date();
+    const startOfToday = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate()
+    ).getTime();
+
+    // Get all tests for this organization
+    const tests = await ctx.db
+      .query("test")
+      .withIndex("by_organization_id", (q: any) =>
+        q.eq("organizationId", organizationId)
+      )
+      .filter((q: any) => q.eq(q.field("deletedAt"), undefined))
+      .collect();
+
+    const testIds = new Set(tests.map((t) => t._id));
+
+    // Get all attempts finished today
+    const todayAttempts = await ctx.db
+      .query("testAttempt")
+      .filter((q: any) =>
+        q.and(
+          q.gte(q.field("finishedAt"), startOfToday),
+          q.eq(q.field("deletedAt"), undefined)
+        )
+      )
+      .collect();
+
+    // Filter for organization's tests
+    const orgAttempts = todayAttempts.filter((a) => testIds.has(a.testId));
+
+    return {
+      count: orgAttempts.length,
+      since: startOfToday,
+    };
+  },
+});
+
+/**
+ * Get items that need attention (pending reviews, tests ending soon)
+ */
+export const getNeedsAttention = query({
+  args: {},
+  handler: async (ctx) => {
+    const { organizationId } = await getCurrentOrganizationContext(ctx);
+    const now = Date.now();
+    const next24Hours = now + 24 * 60 * 60 * 1000;
+
+    const items: Array<{
+      type: "pending_review" | "ending_soon";
+      priority: "high" | "medium";
+      testId: string;
+      testName: string;
+      message: string;
+      count?: number;
+      timeRemaining?: string;
+    }> = [];
+
+    // Get all tests for this organization
+    const tests = await ctx.db
+      .query("test")
+      .withIndex("by_organization_id", (q: any) =>
+        q.eq("organizationId", organizationId)
+      )
+      .filter((q: any) => q.eq(q.field("deletedAt"), undefined))
+      .collect();
+
+    // Check for tests ending soon
+    for (const test of tests) {
+      const status = getTestStatus(test, now);
+
+      // Check if test is ending soon (active and ends within 24 hours)
+      if (
+        status === "active" &&
+        test.scheduledEndAt &&
+        test.scheduledEndAt > now &&
+        test.scheduledEndAt <= next24Hours
+      ) {
+        const hoursRemaining = Math.floor(
+          (test.scheduledEndAt - now) / (1000 * 60 * 60)
+        );
+        const minutesRemaining = Math.floor(
+          ((test.scheduledEndAt - now) % (1000 * 60 * 60)) / (1000 * 60)
+        );
+
+        let timeString = "";
+        if (hoursRemaining > 0) {
+          timeString = `${hoursRemaining}h ${minutesRemaining}m`;
+        } else {
+          timeString = `${minutesRemaining}m`;
+        }
+
+        items.push({
+          type: "ending_soon",
+          priority: hoursRemaining < 2 ? "high" : "medium",
+          testId: test._id,
+          testName: test.title || "Untitled Test",
+          message: `Ends in ${timeString}`,
+          timeRemaining: timeString,
+        });
+      }
+    }
+
+    // Get pending reviews (simplified - check for needsReview flag)
+    const testIds = new Set(tests.map((t) => t._id));
+    const testMap = new Map(tests.map((t) => [t._id as string, t.title]));
+
+    const gradesNeedingReview = await ctx.db
+      .query("questionGrade")
+      .filter((q: any) =>
+        q.and(
+          q.eq(q.field("needsReview"), true),
+          q.eq(q.field("deletedAt"), undefined)
+        )
+      )
+      .collect();
+
+    // Count by test
+    const reviewCountByTest = new Map<string, number>();
+    for (const grade of gradesNeedingReview) {
+      if (!testIds.has(grade.testId)) continue;
+      const testIdStr = grade.testId as string;
+      const current = reviewCountByTest.get(testIdStr) || 0;
+      reviewCountByTest.set(testIdStr, current + 1);
+    }
+
+    // Add pending review items
+    for (const [testId, count] of reviewCountByTest.entries()) {
+      items.push({
+        type: "pending_review",
+        priority: "high",
+        testId,
+        testName: testMap.get(testId) || "Untitled Test",
+        message: `${count} pending review${count > 1 ? "s" : ""}`,
+        count,
+      });
+    }
+
+    // Sort by priority (high first) then by type (pending_review first)
+    items.sort((a, b) => {
+      if (a.priority !== b.priority) {
+        return a.priority === "high" ? -1 : 1;
+      }
+      if (a.type !== b.type) {
+        return a.type === "pending_review" ? -1 : 1;
+      }
+      return 0;
+    });
+
+    return items;
+  },
+});
+
+/**
+ * Get recent activity feed (completions, starts, etc.)
+ */
+export const getRecentActivity = query({
+  args: {},
+  handler: async (ctx) => {
+    const { organizationId } = await getCurrentOrganizationContext(ctx);
+    const now = Date.now();
+    const last24Hours = now - 24 * 60 * 60 * 1000;
+
+    // Get all tests for this organization
+    const tests = await ctx.db
+      .query("test")
+      .withIndex("by_organization_id", (q: any) =>
+        q.eq("organizationId", organizationId)
+      )
+      .filter((q: any) => q.eq(q.field("deletedAt"), undefined))
+      .collect();
+
+    const testIds = new Set(tests.map((t) => t._id));
+    const testMap = new Map(tests.map((t) => [t._id, t.title]));
+
+    const activities: Array<{
+      type: "completion" | "start" | "published";
+      timestamp: number;
+      timeAgo: string;
+      participantName?: string;
+      participantImage?: string;
+      testName: string;
+      testId: string;
+      score?: number;
+      count?: number;
+    }> = [];
+
+    // Get recent completions (individual)
+    const recentCompletions = await ctx.db
+      .query("testAttempt")
+      .filter((q: any) =>
+        q.and(
+          q.gte(q.field("finishedAt"), last24Hours),
+          q.eq(q.field("deletedAt"), undefined)
+        )
+      )
+      .collect();
+
+    // Filter for organization's tests and get participant info
+    for (const attempt of recentCompletions) {
+      if (!testIds.has(attempt.testId)) continue;
+      if (!attempt.finishedAt) continue;
+
+      // Get participant info
+      const participant = await ctx.db.get(attempt.participantId);
+      const participantName = participant?.name || participant?.email || "Anonymous";
+
+      // Calculate score for this attempt
+      const grades = await ctx.db
+        .query("questionGrade")
+        .withIndex("by_test_attempt", (q: any) =>
+          q.eq("testAttemptId", attempt._id)
+        )
+        .collect();
+
+      let score: number | undefined;
+      if (grades.length > 0) {
+        const totalScore = grades.reduce((sum, g) => sum + (g.finalScore || 0), 0);
+        const maxScore = grades.reduce((sum, g) => sum + (g.maxScore || 0), 0);
+        if (maxScore > 0) {
+          score = Math.round((totalScore / maxScore) * 100);
+        }
+      }
+
+      activities.push({
+        type: "completion",
+        timestamp: attempt.finishedAt,
+        timeAgo: formatTimeAgo(attempt.finishedAt, now),
+        participantName,
+        participantImage: participant?.image,
+        testName: testMap.get(attempt.testId) || "Untitled Test",
+        testId: attempt.testId,
+        score,
+      });
+    }
+
+    // Sort by timestamp descending (newest first)
+    activities.sort((a, b) => b.timestamp - a.timestamp);
+
+    // Return only first 15 activities
+    return activities.slice(0, 15);
+  },
+});
+
+/**
+ * Format timestamp to relative time (e.g., "2m ago", "1h ago")
+ */
+function formatTimeAgo(timestamp: number, now: number): string {
+  const diff = now - timestamp;
+  const minutes = Math.floor(diff / (1000 * 60));
+  const hours = Math.floor(diff / (1000 * 60 * 60));
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+  if (minutes < 1) return "just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  if (hours < 24) return `${hours}h ago`;
+  return `${days}d ago`;
+}

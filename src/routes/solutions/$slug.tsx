@@ -183,9 +183,9 @@ function SolutionPage() {
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link to="/app">
-                <Button size="lg" variant="secondary">
+                <Button size="lg" variant="outline">
                   Get Started Free
-                  <ArrowRightIcon className="ml-2 h-4 w-4" />
+                  <ArrowRightIcon />
                 </Button>
               </Link>
               <Link to="/pricing">

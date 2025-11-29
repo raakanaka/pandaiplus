@@ -17,6 +17,7 @@ import type * as common_permissions from "../common/permissions.js";
 import type * as common_planLimits from "../common/planLimits.js";
 import type * as common_storage from "../common/storage.js";
 import type * as common_usage from "../common/usage.js";
+import type * as contact from "../contact.js";
 import type * as http from "../http.js";
 import type * as internal_test from "../internal/test.js";
 import type * as migrations_convertKeysToPublicUrls from "../migrations/convertKeysToPublicUrls.js";
@@ -89,6 +90,7 @@ declare const fullApi: ApiFromModules<{
   "common/planLimits": typeof common_planLimits;
   "common/storage": typeof common_storage;
   "common/usage": typeof common_usage;
+  contact: typeof contact;
   http: typeof http;
   "internal/test": typeof internal_test;
   "migrations/convertKeysToPublicUrls": typeof migrations_convertKeysToPublicUrls;

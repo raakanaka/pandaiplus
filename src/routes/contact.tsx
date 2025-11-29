@@ -10,6 +10,8 @@ import { EnvelopeIcon } from "@phosphor-icons/react/dist/csr/Envelope";
 import { XLogoIcon } from "@phosphor-icons/react/dist/csr/XLogo";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { toast } from "sonner";
+import { useAction } from "convex/react";
+import { api } from "@convex/_generated/api";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 20 },
@@ -62,6 +64,8 @@ function ContactPage() {
     message: "",
   });
 
+  const sendContactMessage = useAction(api.contact.sendContactMessage);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -72,12 +76,22 @@ function ContactPage() {
 
     setIsSubmitting(true);
 
-    // Simulate form submission
-    await new Promise((resolve) => setTimeout(resolve, 1000));
+    try {
+      await sendContactMessage({
+        name: formData.name,
+        email: formData.email,
+        subject: formData.subject || undefined,
+        message: formData.message,
+      });
 
-    setIsSubmitting(false);
-    setIsSubmitted(true);
-    toast.success("Message sent! We'll get back to you soon.");
+      setIsSubmitting(false);
+      setIsSubmitted(true);
+      toast.success("Message sent! We'll get back to you soon.");
+    } catch (error) {
+      setIsSubmitting(false);
+      console.error("Failed to send message:", error);
+      toast.error("Failed to send message. Please try again.");
+    }
   };
 
   const handleChange = (

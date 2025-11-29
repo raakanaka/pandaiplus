@@ -95,15 +95,19 @@ const DashboardSidebar = () => {
       <SidebarFooter>
         <SidebarMenu className="gap-1">
           <SidebarMenuItem>
-            <SidebarMenuButton variant={"muted"} onClick={() => window.open("https://docs.evaly.app", "_blank")}>
-              <BookOpenIcon className="size-4" />
-              <span>Documentation</span>
+            <SidebarMenuButton variant={"muted"} asChild>
+              <Link to="/docs">
+                <BookOpenIcon className="size-4" />
+                <span>Documentation</span>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton variant={"muted"} onClick={() => window.open("https://feedback.evaly.app", "_blank")}>
-              <HeadsetIcon className="size-4" />
-              <span>Support</span>
+            <SidebarMenuButton variant={"muted"} asChild>
+              <Link to="/contact">
+                <HeadsetIcon className="size-4" />
+                <span>Support</span>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

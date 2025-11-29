@@ -9,14 +9,7 @@ import {
   EmptyTitle,
 } from "@/components/ui/empty";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from "@/components/ui/chart";
-import type { ChartConfig } from "@/components/ui/chart";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Bar, BarChart, XAxis } from "recharts";
 import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
 import { ClipboardTextIcon } from "@phosphor-icons/react/dist/csr/ClipboardText";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
@@ -27,17 +20,8 @@ import { ListChecksIcon } from "@phosphor-icons/react/dist/csr/ListChecks";
 import { BooksIcon } from "@phosphor-icons/react/dist/csr/Books";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
-import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar";
-import { useMemo } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
-
-const chartConfig = {
-  completions: {
-    label: "Completions",
-    color: "hsl(var(--primary))",
-  },
-} satisfies ChartConfig;
 
 export const Route = createFileRoute("/(organizer)/app/")({
   component: () => (
@@ -68,26 +52,6 @@ function RouteComponent() {
   const todayCompletions = useQuery(api.organizer.dashboard.getTodayCompletions);
   const needsAttention = useQuery(api.organizer.dashboard.getNeedsAttention);
   const recentActivity = useQuery(api.organizer.dashboard.getRecentActivity);
-  const chartData = useQuery(api.organizer.dashboard.getDashboardChartData, {
-    timeRange: "7",
-  });
-
-  // Transform chart data for the bar chart
-  const weeklyData = useMemo(() => {
-    if (!chartData) return [];
-
-    // Get last 7 days
-    const last7Days = chartData.slice(-7);
-
-    return last7Days.map((item) => ({
-      day: new Date(item.date).toLocaleDateString("en-US", { weekday: "short" }),
-      completions: item.attempts,
-    }));
-  }, [chartData]);
-
-  const totalWeeklyCompletions = useMemo(() => {
-    return weeklyData.reduce((sum, item) => sum + item.completions, 0);
-  }, [weeklyData]);
 
   return (
     <div className="space-y-6 pb-12">

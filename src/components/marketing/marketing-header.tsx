@@ -23,17 +23,17 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
         className
       )}
     >
-      <nav className="flex items-center gap-1 px-2 py-2 rounded-full bg-foreground backdrop-blur-md border border-border/20 shadow-lg">
+      <nav className="flex items-center gap-0.5 px-1.5 py-1.5 rounded-full bg-foreground backdrop-blur-md border border-border/20 shadow-lg">
         {/* Logo */}
-        <Link to="/" className="flex items-center justify-center w-10 h-10 rounded-full bg-background/10 border border-background/20 ml-1">
-          <span className="font-semibold text-base text-background">E</span>
+        <Link to="/" className="flex items-center px-3 py-1.5 rounded-full hover:bg-background/10 transition-colors">
+          <span className="font-semibold text-sm text-background">Evaly</span>
         </Link>
 
         {/* Nav Links */}
-        <div className="hidden md:flex items-center gap-1 px-2">
+        <div className="hidden md:flex items-center gap-0.5">
           <Popover open={solutionsOpen} onOpenChange={setSolutionsOpen}>
             <PopoverTrigger asChild>
-              <button className="text-sm text-background/80 hover:text-background px-4 py-2 rounded-full hover:bg-background/10 transition-colors">
+              <button className="text-xs text-background/80 hover:text-background px-3 py-1.5 rounded-full hover:bg-background/10 transition-colors">
                 Solutions
               </button>
             </PopoverTrigger>
@@ -104,26 +104,26 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
 
           <Link
             to="/pricing"
-            className="text-sm text-background/80 hover:text-background px-4 py-2 rounded-full hover:bg-background/10 transition-colors"
+            className="text-xs text-background/80 hover:text-background px-3 py-1.5 rounded-full hover:bg-background/10 transition-colors"
           >
             Pricing
           </Link>
           <Link
             to="/docs"
-            className="text-sm text-background/80 hover:text-background px-4 py-2 rounded-full hover:bg-background/10 transition-colors"
+            className="text-xs text-background/80 hover:text-background px-3 py-1.5 rounded-full hover:bg-background/10 transition-colors"
           >
             Docs
           </Link>
           <Link
             to="/app"
-            className="text-sm text-background/80 hover:text-background px-4 py-2 rounded-full hover:bg-background/10 transition-colors"
+            className="text-xs text-background/80 hover:text-background px-3 py-1.5 rounded-full hover:bg-background/10 transition-colors"
           >
             Login
           </Link>
         </div>
 
-        <Link to="/app" className="ml-1">
-          <Button size="sm" className="rounded-full h-10 px-6 bg-background text-foreground hover:bg-background/90">
+        <Link to="/app" className="ml-0.5">
+          <Button size="sm" className="rounded-full h-8 px-4 text-xs bg-background text-foreground hover:bg-background/90">
             Register
           </Button>
         </Link>

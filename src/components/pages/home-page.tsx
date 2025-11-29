@@ -66,31 +66,14 @@ export function HomePage() {
           <div className="relative mx-auto max-w-5xl">
             <div className="relative rounded-2xl border border-border/50 bg-card overflow-hidden aspect-[16/9] md:aspect-[2/1] flex items-center justify-center">
               <p className="text-muted-foreground text-sm">
-                Product demo video or screenshot will go here
+                Product demo video or screenshot
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Stats / Trusted By Section */}
-      <section className="py-12 border-y border-border/50 bg-muted/30">
-        <div className="container mx-auto px-4 md:px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-            {[
-              { label: "Real-time", value: "Sync" },
-              { label: "AI-Powered", value: "Smart" },
-              { label: "Multi-format", value: "Export" },
-              { label: "Flexible", value: "Setup" },
-            ].map((stat) => (
-              <div key={stat.label}>
-                <div className="text-3xl md:text-4xl font-medium text-foreground mb-1">{stat.value}</div>
-                <div className="text-sm text-muted-foreground font-medium uppercase tracking-wider">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+
 
       {/* Transform your workflow Section -> Real-time Features */}
       <section className="py-24 md:py-32 bg-background">
@@ -295,6 +278,136 @@ export function HomePage() {
                     <div className="h-28 bg-muted/20 rounded-lg border border-border/50" />
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Use Cases / Who It's For */}
+      <section className="py-24 md:py-32 bg-muted/20">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="max-w-3xl mx-auto text-center mb-16">
+            <h2 className="text-3xl md:text-5xl font-medium tracking-tight mb-6">
+              Built for everyone
+            </h2>
+            <p className="text-lg text-muted-foreground">
+              Whether you're teaching students or training teams, Evaly adapts to your needs.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            <div className="p-8 rounded-2xl border border-border/50 bg-card">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-6 text-primary">
+                <LightningIcon weight="fill" className="w-6 h-6" />
+              </div>
+              <h3 className="text-xl font-medium mb-3">Teachers & Educators</h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Create engaging assessments, monitor student progress in real-time, and provide instant feedback. Perfect for classrooms, online courses, and tutoring.
+              </p>
+            </div>
+
+            <div className="p-8 rounded-2xl border border-border/50 bg-card">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-6 text-primary">
+                <UsersIcon weight="fill" className="w-6 h-6" />
+              </div>
+              <h3 className="text-xl font-medium mb-3">HR & Recruitment</h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Screen candidates efficiently with skills assessments, track completion rates, and make data-driven hiring decisions with detailed analytics.
+              </p>
+            </div>
+
+            <div className="p-8 rounded-2xl border border-border/50 bg-card">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-6 text-primary">
+                <CheckCircleIcon weight="fill" className="w-6 h-6" />
+              </div>
+              <h3 className="text-xl font-medium mb-3">Training Programs</h3>
+              <p className="text-muted-foreground text-sm leading-relaxed">
+                Evaluate learning outcomes, ensure compliance training completion, and measure knowledge retention across your organization.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing / Beta Program */}
+      <section className="py-24 md:py-32 bg-background">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="max-w-3xl mx-auto text-center">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-6">
+              Beta Program
+            </div>
+            <h2 className="text-3xl md:text-5xl font-medium tracking-tight mb-6">
+              Free during beta
+            </h2>
+            <p className="text-lg text-muted-foreground mb-10">
+              We're currently in beta. Sign up now and get full access to all features at no cost.
+              Help us shape the future of assessments.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Link to="/app">
+                <Button size="lg" className="rounded-full">
+                  Get Started Free
+                  <ArrowRightIcon />
+                </Button>
+              </Link>
+            </div>
+            <p className="text-sm text-muted-foreground mt-6">
+              No credit card required • Early access to new features
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* FAQ Section */}
+      <section className="py-24 md:py-32 bg-muted/20">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="max-w-3xl mx-auto">
+            <h2 className="text-3xl md:text-5xl font-medium tracking-tight mb-12 text-center">
+              Frequently asked questions
+            </h2>
+
+            <div className="space-y-6">
+              <div className="p-6 rounded-2xl border border-border/50 bg-card">
+                <h3 className="text-lg font-medium mb-2">How does automatic grading work?</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  Multiple choice and true/false questions are graded instantly. For essay questions, you can set up AI-assisted grading or manually review submissions.
+                </p>
+              </div>
+
+              <div className="p-6 rounded-2xl border border-border/50 bg-card">
+                <h3 className="text-lg font-medium mb-2">Can I review and regrade submissions?</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  Yes. You can review any participant's answers, edit grades, add feedback, and regrade submissions at any time. Full control over the grading process.
+                </p>
+              </div>
+
+              <div className="p-6 rounded-2xl border border-border/50 bg-card">
+                <h3 className="text-lg font-medium mb-2">Can I integrate with my LMS?</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  We're working on integrations with popular learning management systems. During beta, you can export results as CSV or PDF for easy import.
+                </p>
+              </div>
+
+              <div className="p-6 rounded-2xl border border-border/50 bg-card">
+                <h3 className="text-lg font-medium mb-2">Is my data secure?</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  Yes. All data is encrypted in transit and at rest. We follow industry-standard security practices and never share your data with third parties.
+                </p>
+              </div>
+
+              <div className="p-6 rounded-2xl border border-border/50 bg-card">
+                <h3 className="text-lg font-medium mb-2">What happens after the beta?</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  Beta users will receive early access pricing and grandfathered rates. We'll notify you well in advance before any pricing changes.
+                </p>
+              </div>
+
+              <div className="p-6 rounded-2xl border border-border/50 bg-card">
+                <h3 className="text-lg font-medium mb-2">How many tests can I create?</h3>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  During beta, there are no limits on the number of tests, questions, or participants. Create as many assessments as you need.
+                </p>
               </div>
             </div>
           </div>

@@ -39,7 +39,7 @@ function DocsPage() {
 
   return (
     <MarketingLayout>
-      <Section className="!py-10">
+      <Section>
         <div className="max-w-3xl">
           <h1 className="text-2xl md:text-3xl font-medium tracking-tight mb-3">
             Learn how to use <span className="text-primary">Evaly</span>

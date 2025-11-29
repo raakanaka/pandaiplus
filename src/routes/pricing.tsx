@@ -83,12 +83,8 @@ function PricingPage() {
   return (
     <MarketingLayout>
       {/* Hero */}
-      <section className="pt-24 pb-8 px-6">
+      <section className="pt-40 pb-8 px-6">
         <div className="text-center max-w-3xl mx-auto">
-          <div className="inline-block border px-3 py-1 text-xs text-muted-foreground mb-4">
-            PRICING
-          </div>
-
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
             Simple, transparent pricing
           </h1>

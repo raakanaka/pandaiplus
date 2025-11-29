@@ -23,7 +23,7 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
         className
       )}
     >
-      <nav className="flex items-center gap-0.5 px-1.5 py-1.5 rounded-full bg-foreground backdrop-blur-md border border-border/20 shadow-lg">
+      <nav className="flex items-center gap-0.5 px-1.5 py-1.5 rounded-full bg-foreground backdrop-blur-md border border-border/20">
         {/* Logo */}
         <Link to="/" className="flex items-center px-3 py-1.5 rounded-full hover:bg-background/10 transition-colors">
           <span className="font-semibold text-sm text-background">Evaly</span>

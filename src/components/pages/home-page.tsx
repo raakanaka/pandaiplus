@@ -135,7 +135,7 @@ export function HomePage() {
             <div className="flex-1 w-full">
               <div className="relative rounded-xl border border-border/50 bg-muted/20 p-6 aspect-square md:aspect-[4/3] flex items-center justify-center">
                 {/* Abstract UI Element */}
-                <div className="w-full max-w-sm bg-card rounded-xl shadow-xl border border-border/50 overflow-hidden">
+                <div className="w-full max-w-sm bg-card rounded-xl border border-border overflow-hidden">
                   <div className="h-10 border-b border-border/50 flex items-center px-4 gap-2">
                     <div className="w-3 h-3 rounded-full bg-red-400/80" />
                     <div className="w-3 h-3 rounded-full bg-yellow-400/80" />
@@ -158,7 +158,7 @@ export function HomePage() {
                 </div>
 
                 {/* Floating Elements */}
-                <div className="absolute -right-4 top-1/4 bg-card p-4 rounded-lg shadow-lg border border-border/50 animate-bounce-slow">
+                <div className="absolute -right-4 top-1/4 bg-card p-4 rounded-lg border border-border animate-bounce-slow">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
                       <CheckCircleIcon weight="fill" className="w-6 h-6" />
@@ -192,7 +192,7 @@ export function HomePage() {
                 </div>
               </div>
               <div className="absolute right-0 bottom-0 w-1/2 h-full bg-gradient-to-l from-primary/5 to-transparent" />
-              <div className="absolute right-6 bottom-6 w-48 h-36 bg-background rounded-lg shadow-lg border border-border/50 p-4 rotate-3 group-hover:rotate-0 transition-transform duration-500">
+              <div className="absolute right-6 bottom-6 w-48 h-36 bg-background rounded-lg border border-border p-4 rotate-3 group-hover:rotate-0 transition-transform duration-500">
                 <div className="flex items-end justify-between h-full gap-2">
                   <LightningIcon className="w-full h-full text-primary/20" />
                 </div>
@@ -271,7 +271,7 @@ export function HomePage() {
           </div>
 
           <div className="relative max-w-4xl mx-auto">
-            <div className="relative rounded-xl border border-border/50 bg-background overflow-hidden shadow-2xl">
+            <div className="relative rounded-xl border border-border bg-background overflow-hidden">
               {/* Browser Chrome */}
               <div className="h-9 border-b border-border flex items-center px-4 gap-2 bg-muted/50">
                 <div className="flex gap-1.5">

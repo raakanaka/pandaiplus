@@ -14,7 +14,6 @@ const footerLinks = {
   resources: {
     title: "Resources",
     links: [
-      { name: "Blog", href: "/blog" },
       { name: "Documentation", href: "/docs" },
     ],
   },

@@ -41,7 +41,7 @@ export function HomePagePreview() {
 
   return (
     <div className="relative mx-auto max-w-4xl">
-      <div className="rounded-xl border border-border/50 bg-background overflow-hidden shadow-2xl">
+      <div className="rounded-xl border border-border bg-background overflow-hidden">
         {/* Browser Chrome */}
         <div className="h-9 border-b border-border flex items-center px-4 gap-2 bg-muted/50">
           <div className="flex gap-1.5">

@@ -14,15 +14,11 @@ export function HomePage() {
   return (
     <MarketingLayout>
       {/* Hero Section */}
-      <section className="relative pt-20 pb-16 md:pt-32 md:pb-24 overflow-hidden bg-background">
+      <section className="relative pt-20 pb-16 md:pt-40 md:pb-24 overflow-hidden bg-background">
         <div className="container mx-auto px-4 md:px-6">
           <div className="flex flex-col items-center text-center max-w-4xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/50 text-secondary-foreground text-xs font-medium mb-6">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-              </span>
-              An Alternative to xxxx
+            <div className="mb-4 text-sm font-medium text-muted-foreground">
+              An Alternative to <span className="text-primary">Testportal</span>
             </div>
 
             <h1 className="text-5xl tracking-tighter leading-14 font-medium md:text-balance mb-6">

@@ -6,9 +6,9 @@ import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { LightningIcon } from "@phosphor-icons/react/dist/csr/Lightning";
 import { ShieldCheckIcon } from "@phosphor-icons/react/dist/csr/ShieldCheck";
-import { TranslateIcon } from "@phosphor-icons/react/dist/csr/Translate";
 import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { ChartLineIcon } from "@phosphor-icons/react/dist/csr/ChartLine";
 
 export function HomePage() {
   return (
@@ -30,9 +30,9 @@ export function HomePage() {
               Get results instantly.
             </h1>
 
-            <p className="w-full max-w-sm font-medium text-muted-foreground mb-10 leading-relaxed">
-              The real-time assessment platform for educators and businesses.
-              Watch participants, get instant grades, and analyze performance.
+            <p className="w-full max-w-lg text-muted-foreground mb-10 leading-relaxed">
+              Bring your assessments to life. Watch understanding happen in real-time,
+              and give every student the feedback they deserve.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center gap-4">
@@ -64,54 +64,11 @@ export function HomePage() {
 
           {/* Hero Image / Dashboard Preview */}
           <div className="relative mx-auto max-w-5xl">
-            <div className="relative rounded-2xl border border-border/50 bg-card shadow-2xl overflow-hidden aspect-[16/9] md:aspect-[2/1]">
-              <div className="absolute inset-0 bg-gradient-to-br from-background via-muted/20 to-background" />
-
-              {/* Abstract Dashboard UI Representation */}
-              <div className="absolute inset-4 md:inset-8 flex flex-col gap-4 md:gap-6">
-                {/* Header */}
-                <div className="h-8 md:h-12 flex items-center justify-between border-b border-border/50 pb-4">
-                  <div className="flex items-center gap-4">
-                    <div className="w-20 md:w-32 h-4 bg-muted rounded-md animate-pulse" />
-                    <div className="hidden md:block w-16 h-4 bg-muted/50 rounded-md" />
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full bg-muted/50" />
-                  </div>
-                </div>
-
-                {/* Content */}
-                <div className="flex-1 grid grid-cols-12 gap-4 md:gap-6">
-                  {/* Sidebar */}
-                  <div className="hidden md:block col-span-2 space-y-3">
-                    {[1, 2, 3, 4].map(i => (
-                      <div key={i} className="w-full h-8 bg-muted/30 rounded-md" />
-                    ))}
-                  </div>
-
-                  {/* Main Chart Area */}
-                  <div className="col-span-12 md:col-span-7 space-y-4">
-                    <div className="w-full h-full bg-muted/10 rounded-xl border border-border/50 p-4 relative overflow-hidden">
-                      {/* Mock Chart Line */}
-                      <svg className="w-full h-full text-primary/20" viewBox="0 0 100 40" preserveAspectRatio="none">
-                        <path d="M0 30 Q 10 25, 20 30 T 40 20 T 60 25 T 80 15 T 100 20 V 40 H 0 Z" fill="currentColor" />
-                        <path d="M0 30 Q 10 25, 20 30 T 40 20 T 60 25 T 80 15 T 100 20" fill="none" stroke="currentColor" strokeWidth="0.5" className="text-primary" />
-                      </svg>
-                    </div>
-                  </div>
-
-                  {/* Right Panel */}
-                  <div className="hidden md:block col-span-3 space-y-4">
-                    <div className="w-full h-32 bg-muted/10 rounded-xl border border-border/50" />
-                    <div className="w-full h-32 bg-muted/10 rounded-xl border border-border/50" />
-                  </div>
-                </div>
-              </div>
+            <div className="relative rounded-2xl border border-border/50 bg-card overflow-hidden aspect-[16/9] md:aspect-[2/1] flex items-center justify-center">
+              <p className="text-muted-foreground text-sm">
+                Product demo video or screenshot will go here
+              </p>
             </div>
-
-            {/* Decorative elements */}
-            <div className="absolute -top-12 -right-12 w-64 h-64 bg-primary/10 rounded-full blur-3xl -z-10" />
-            <div className="absolute -bottom-12 -left-12 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl -z-10" />
           </div>
         </div>
       </section>
@@ -121,13 +78,13 @@ export function HomePage() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             {[
-              { label: "Active Users", value: "30k+" },
-              { label: "Tests Created", value: "100k+" },
-              { label: "Questions Answered", value: "5M+" },
-              { label: "Uptime", value: "99.9%" },
+              { label: "Real-time", value: "Sync" },
+              { label: "AI-Powered", value: "Smart" },
+              { label: "Multi-format", value: "Export" },
+              { label: "Flexible", value: "Setup" },
             ].map((stat) => (
               <div key={stat.label}>
-                <div className="text-3xl md:text-4xl font-bold text-foreground mb-1">{stat.value}</div>
+                <div className="text-3xl md:text-4xl font-medium text-foreground mb-1">{stat.value}</div>
                 <div className="text-sm text-muted-foreground font-medium uppercase tracking-wider">{stat.label}</div>
               </div>
             ))}
@@ -143,7 +100,7 @@ export function HomePage() {
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
                 Real-time
               </div>
-              <h2 className="text-3xl md:text-5xl font-bold tracking-tight">
+              <h2 className="text-3xl md:text-5xl font-medium tracking-tight">
                 Everything happens <br />
                 <span className="text-muted-foreground">in real-time.</span>
               </h2>
@@ -226,10 +183,10 @@ export function HomePage() {
             {/* Large Card */}
             <div className="md:col-span-2 rounded-3xl border border-border/50 bg-card p-8 md:p-12 relative overflow-hidden group">
               <div className="relative z-10">
-                <h3 className="text-2xl font-bold mb-4">AI-Powered Questions</h3>
+                <h3 className="text-2xl font-medium mb-4">AI Question Generation</h3>
                 <p className="text-muted-foreground max-w-md mb-8">
-                  Generate high-quality questions instantly. Multiple choice, essays, and more.
-                  Create variations automatically.
+                  Generate questions automatically with AI. Multiple choice, essays, and more.
+                  Save time on test creation.
                 </p>
                 <div className="flex items-center gap-2 text-primary font-medium cursor-pointer group-hover:gap-3 transition-all">
                   Try AI Generation <ArrowRightIcon />
@@ -249,9 +206,9 @@ export function HomePage() {
                 <ShieldCheckIcon weight="fill" className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-xl font-bold mb-2">Anti-Cheating</h3>
+                <h3 className="text-xl font-medium mb-2">Anti-Cheating</h3>
                 <p className="text-muted-foreground text-sm">
-                  Randomization, time limits, and monitoring to ensure test integrity.
+                  Randomization, time limits, and monitoring to maintain test integrity.
                 </p>
               </div>
             </div>
@@ -262,23 +219,36 @@ export function HomePage() {
                 <ClockIcon weight="fill" className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="text-xl font-bold mb-2">Smart Scheduling</h3>
+                <h3 className="text-xl font-medium mb-2">Smart Scheduling</h3>
                 <p className="text-muted-foreground text-sm">
                   Schedule tests in advance. Auto-publish results when ready.
                 </p>
               </div>
             </div>
 
-            {/* Medium Card */}
-            <div className="md:col-span-2 rounded-3xl border border-border/50 bg-card p-8 md:p-12 relative overflow-hidden flex items-center">
-              <div className="flex-1 z-10">
-                <h3 className="text-2xl font-bold mb-4">Team Collaboration</h3>
-                <p className="text-muted-foreground max-w-sm mb-6">
-                  Share question banks, collaborate on tests, and manage permissions together.
+            {/* Small Card 3 */}
+            <div className="rounded-3xl border border-border/50 bg-card p-8 flex flex-col justify-between group hover:border-primary/50 transition-colors">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-6 text-primary">
+                <UsersIcon weight="fill" className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-xl font-medium mb-2">Team Collaboration</h3>
+                <p className="text-muted-foreground text-sm">
+                  Share question banks and collaborate on tests with your team.
                 </p>
               </div>
-              <div className="flex-1 h-full min-h-[200px] relative flex items-center justify-center">
-                <UsersIcon className="w-32 h-32 text-primary/20" />
+            </div>
+
+            {/* Small Card 4 */}
+            <div className="rounded-3xl border border-border/50 bg-card p-8 flex flex-col justify-between group hover:border-primary/50 transition-colors">
+              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-6 text-primary">
+                <ChartLineIcon weight="fill" className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="text-xl font-medium mb-2">Instant Results</h3>
+                <p className="text-muted-foreground text-sm">
+                  Get automatic grading and detailed analytics as soon as tests are submitted.
+                </p>
               </div>
             </div>
           </div>
@@ -292,7 +262,7 @@ export function HomePage() {
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-6">
               Analytics
             </div>
-            <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-6">
+            <h2 className="text-3xl md:text-5xl font-medium tracking-tight mb-6">
               Live Analytics <br />
               <span className="text-muted-foreground">Instant Insights.</span>
             </h2>
@@ -302,9 +272,9 @@ export function HomePage() {
           </div>
 
           <div className="relative max-w-5xl mx-auto">
-            <div className="relative rounded-2xl border border-border/50 bg-card shadow-2xl overflow-hidden aspect-[16/9]">
+            <div className="relative rounded-2xl border border-border/50 bg-card overflow-hidden aspect-[16/9]">
               <div className="absolute inset-0 bg-muted/10" />
-              <div className="absolute inset-8 bg-background rounded-xl border border-border/50 shadow-sm p-6 flex flex-col gap-6">
+              <div className="absolute inset-8 bg-background rounded-xl border border-border/50 p-6 flex flex-col gap-6">
                 <div className="flex items-center justify-between">
                   <div className="w-48 h-6 bg-muted rounded" />
                   <div className="flex gap-2">
@@ -331,66 +301,20 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Globe Section -> Multi-Language */}
-      <section className="py-24 md:py-32 bg-background overflow-hidden">
-        <div className="container mx-auto px-4 md:px-6 text-center">
-          <div className="max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-6">
-              Global
-            </div>
-            <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-6">
-              Multi-Language Support <br />
-              <span className="text-muted-foreground">Reach global audiences.</span>
-            </h2>
-            <p className="text-lg text-muted-foreground">
-              Translate tests to any language with one click.
-            </p>
-          </div>
 
-          <div className="relative max-w-2xl mx-auto aspect-square md:aspect-[4/3] flex items-center justify-center">
-            {/* Globe Placeholder */}
-            <div className="w-64 h-64 md:w-96 md:h-96 rounded-full bg-gradient-to-br from-muted to-background border border-border/50 relative shadow-2xl flex items-center justify-center overflow-hidden">
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(0,0,0,0.05),transparent)]" />
-              {/* Simple Map Dots */}
-              <div className="absolute top-1/4 left-1/4 w-2 h-2 bg-primary rounded-full animate-ping" />
-              <div className="absolute top-1/3 right-1/3 w-2 h-2 bg-primary rounded-full animate-ping delay-300" />
-              <div className="absolute bottom-1/3 left-1/3 w-2 h-2 bg-primary rounded-full animate-ping delay-700" />
-
-              <div className="text-muted-foreground/20 font-bold text-9xl select-none">
-                <TranslateIcon />
-              </div>
-            </div>
-
-            {/* Floating Card */}
-            <div className="absolute bottom-12 left-1/2 -translate-x-1/2 bg-card/80 backdrop-blur-md border border-border/50 p-4 rounded-xl shadow-lg flex items-center gap-4">
-              <div className="flex -space-x-2">
-                {[1, 2, 3].map(i => (
-                  <div key={i} className="w-8 h-8 rounded-full bg-muted border-2 border-background flex items-center justify-center text-xs font-medium">
-                    {i}
-                  </div>
-                ))}
-              </div>
-              <div className="text-sm">
-                <div className="font-medium">Active Users</div>
-                <div className="text-muted-foreground text-xs">From 50+ countries</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Footer CTA */}
       <section className="py-24 md:py-32 bg-muted/30 border-t border-border/50">
         <div className="container mx-auto px-4 md:px-6">
-          <div className="max-w-4xl mx-auto text-center bg-card rounded-3xl p-12 md:p-24 border border-border/50 shadow-sm relative overflow-hidden">
+          <div className="max-w-4xl mx-auto text-center bg-card rounded-3xl p-8 md:p-12 border border-border/50 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary/20 via-primary to-primary/20" />
 
-            <h2 className="text-3xl md:text-5xl font-bold tracking-tight mb-6">
+            <h2 className="text-3xl md:text-5xl font-medium tracking-tight mb-6">
               Ready to get started?
             </h2>
             <p className="text-lg text-muted-foreground mb-10 max-w-xl mx-auto">
-              Join educators and businesses who trust Evaly for live test monitoring,
-              instant results, and real-time insights.
+              Experience the power of real-time assessments with Evaly.
+              Start building better tests today.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -412,32 +336,7 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Simple Footer Links */}
-          <div className="mt-24 grid grid-cols-2 md:grid-cols-4 gap-8 max-w-5xl mx-auto">
-            {[
-              { title: "Product", links: ["Features", "Pricing", "Security", "Roadmap"] },
-              { title: "Company", links: ["About", "Careers", "Blog", "Contact"] },
-              { title: "Resources", links: ["Documentation", "Help Center", "Community", "API"] },
-              { title: "Legal", links: ["Privacy", "Terms", "Cookie Policy", "Licenses"] },
-            ].map((column) => (
-              <div key={column.title}>
-                <h4 className="font-semibold mb-4">{column.title}</h4>
-                <ul className="space-y-2">
-                  {column.links.map((link) => (
-                    <li key={link}>
-                      <a href="#" className="text-muted-foreground hover:text-foreground transition-colors text-sm">
-                        {link}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
 
-          <div className="mt-16 pt-8 border-t border-border/50 text-center text-sm text-muted-foreground">
-            © 2024 Evaly. All rights reserved.
-          </div>
         </div>
       </section>
 

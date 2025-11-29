@@ -28,19 +28,13 @@ function BlogPage() {
 
   return (
     <MarketingLayout>
-      <Section className="pt-16 pb-8">
+      <Section className="!py-10">
         <div className="max-w-3xl">
-          <div className="inline-block border px-3 py-1 text-xs text-muted-foreground mb-6">
-            BLOG
-          </div>
-
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-6">
-            Latest updates and
-            <br />
-            <span className="text-primary">insights</span>
+          <h1 className="text-2xl md:text-3xl font-medium tracking-tight mb-3">
+            Latest updates and <span className="text-primary">insights</span>
           </h1>
 
-          <p className="text-lg text-muted-foreground">
+          <p className="text-muted-foreground">
             News, tips, and best practices for creating better online
             assessments.
           </p>

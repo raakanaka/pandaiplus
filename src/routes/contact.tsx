@@ -1,14 +1,28 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { MarketingLayout, Section } from "@/components/marketing";
+import { MarketingLayout } from "@/components/marketing";
 import { EnvelopeIcon } from "@phosphor-icons/react/dist/csr/Envelope";
 import { XLogoIcon } from "@phosphor-icons/react/dist/csr/XLogo";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { toast } from "sonner";
+
+const fadeInUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0 }
+};
+
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.08 }
+  }
+};
 
 export const Route = createFileRoute("/contact")({
   component: ContactPage,
@@ -38,8 +52,8 @@ const contactMethods = [
     icon: XLogoIcon,
     title: "X (Twitter)",
     description: "Follow us for updates",
-    value: "@evaborateHQ",
-    href: "https://x.com/evaborateHQ",
+    value: "@evalyio",
+    href: "https://x.com/evalyio",
   },
 ];
 
@@ -81,149 +95,186 @@ function ContactPage() {
   };
 
   return (
-    <MarketingLayout maxWidth="4xl">
+    <MarketingLayout>
       {/* Hero */}
-      <Section className="pt-16 pb-8">
-        <div className="text-center max-w-2xl mx-auto">
-          <div className="inline-block border px-3 py-1 text-xs text-muted-foreground mb-6">
-            CONTACT
-          </div>
+      <section className="pt-32 md:pt-40 pb-12 bg-background">
+        <div className="container mx-auto px-4 md:px-6 max-w-3xl">
+          <motion.div
+            className="text-center"
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer}
+          >
+            <motion.div
+              variants={fadeInUp}
+              transition={{ duration: 0.4 }}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4"
+            >
+              Contact
+            </motion.div>
 
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
-            Get in touch
-          </h1>
+            <motion.h1
+              variants={fadeInUp}
+              transition={{ duration: 0.4 }}
+              className="text-3xl md:text-4xl font-medium tracking-tight mb-4"
+            >
+              Get in touch
+            </motion.h1>
 
-          <p className="text-lg text-muted-foreground">
-            Have questions, feedback, or need help? We'd love to hear from you.
-          </p>
+            <motion.p
+              variants={fadeInUp}
+              transition={{ duration: 0.4 }}
+              className="text-sm text-muted-foreground"
+            >
+              Have questions, feedback, or need help? We'd love to hear from you.
+            </motion.p>
+          </motion.div>
         </div>
-      </Section>
+      </section>
 
       {/* Contact Methods */}
-      <Section className="py-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {contactMethods.map((method) => (
-            <a
-              key={method.title}
-              href={method.href}
-              target={method.href.startsWith("http") ? "_blank" : undefined}
-              rel={method.href.startsWith("http") ? "noopener noreferrer" : undefined}
-              className="p-6 border rounded-lg hover:border-primary/50 hover:bg-muted/30 transition-all text-center"
-            >
-              <method.icon className="h-8 w-8 mx-auto mb-3 text-primary" />
-              <h3 className="font-semibold mb-1">{method.title}</h3>
-              <p className="text-sm text-muted-foreground mb-2">
-                {method.description}
-              </p>
-              <p className="text-sm text-primary">{method.value}</p>
-            </a>
-          ))}
+      <section className="py-8 bg-background">
+        <div className="container mx-auto px-4 md:px-6 max-w-3xl">
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-2 gap-3"
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer}
+          >
+            {contactMethods.map((method) => (
+              <motion.a
+                key={method.title}
+                variants={fadeInUp}
+                transition={{ duration: 0.4 }}
+                href={method.href}
+                target={method.href.startsWith("http") ? "_blank" : undefined}
+                rel={method.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                className="p-5 rounded-2xl border border-border/50 bg-card hover:border-primary/50 transition-colors text-center"
+              >
+                <method.icon className="h-5 w-5 mx-auto mb-3 text-primary" weight="fill" />
+                <h3 className="text-sm font-medium mb-1">{method.title}</h3>
+                <p className="text-xs text-muted-foreground mb-2">
+                  {method.description}
+                </p>
+                <p className="text-xs text-primary font-medium">{method.value}</p>
+              </motion.a>
+            ))}
+          </motion.div>
         </div>
-      </Section>
+      </section>
 
       {/* Contact Form */}
-      <Section bordered className="py-16">
-        <div className="max-w-xl mx-auto">
-          <h2 className="text-2xl font-bold mb-2 text-center">
-            Send us a message
-          </h2>
-          <p className="text-muted-foreground text-center mb-8">
-            Fill out the form below and we'll get back to you as soon as
-            possible.
-          </p>
-
-          {isSubmitted ? (
-            <div className="text-center py-12">
-              <CheckCircleIcon className="h-16 w-16 mx-auto mb-4 text-primary" />
-              <h3 className="text-xl font-semibold mb-2">Message Sent!</h3>
-              <p className="text-muted-foreground mb-6">
-                Thanks for reaching out. We'll get back to you within 24-48
-                hours.
+      <section className="py-16 md:py-20 bg-muted/30">
+        <div className="container mx-auto px-4 md:px-6 max-w-xl">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="text-center mb-8">
+              <h2 className="text-lg font-medium mb-2">Send us a message</h2>
+              <p className="text-sm text-muted-foreground">
+                Fill out the form below and we'll get back to you as soon as possible.
               </p>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setIsSubmitted(false);
-                  setFormData({ name: "", email: "", subject: "", message: "" });
-                }}
-              >
-                Send Another Message
-              </Button>
             </div>
-          ) : (
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            {isSubmitted ? (
+              <div className="text-center py-12 rounded-2xl border border-border/50 bg-card">
+                <CheckCircleIcon className="h-12 w-12 mx-auto mb-4 text-primary" weight="fill" />
+                <h3 className="text-base font-medium mb-2">Message Sent!</h3>
+                <p className="text-sm text-muted-foreground mb-6">
+                  Thanks for reaching out. We'll get back to you within 24-48 hours.
+                </p>
+                <Button
+                  variant="outline"
+                  className="rounded-full"
+                  onClick={() => {
+                    setIsSubmitted(false);
+                    setFormData({ name: "", email: "", subject: "", message: "" });
+                  }}
+                >
+                  Send Another Message
+                </Button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="name" className="text-xs">
+                      Name <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="name"
+                      name="name"
+                      placeholder="Your name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      disabled={isSubmitting}
+                      required
+                      className="rounded-lg"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="email" className="text-xs">
+                      Email <span className="text-destructive">*</span>
+                    </Label>
+                    <Input
+                      id="email"
+                      name="email"
+                      type="email"
+                      placeholder="you@example.com"
+                      value={formData.email}
+                      onChange={handleChange}
+                      disabled={isSubmitting}
+                      required
+                      className="rounded-lg"
+                    />
+                  </div>
+                </div>
+
                 <div className="space-y-2">
-                  <Label htmlFor="name">
-                    Name <span className="text-destructive">*</span>
-                  </Label>
+                  <Label htmlFor="subject" className="text-xs">Subject</Label>
                   <Input
-                    id="name"
-                    name="name"
-                    placeholder="Your name"
-                    value={formData.name}
+                    id="subject"
+                    name="subject"
+                    placeholder="What's this about?"
+                    value={formData.subject}
+                    onChange={handleChange}
+                    disabled={isSubmitting}
+                    className="rounded-lg"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="message" className="text-xs">
+                    Message <span className="text-destructive">*</span>
+                  </Label>
+                  <Textarea
+                    id="message"
+                    name="message"
+                    placeholder="Tell us more..."
+                    rows={5}
+                    value={formData.message}
                     onChange={handleChange}
                     disabled={isSubmitting}
                     required
+                    className="rounded-lg"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="email">
-                    Email <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    placeholder="you@example.com"
-                    value={formData.email}
-                    onChange={handleChange}
-                    disabled={isSubmitting}
-                    required
-                  />
-                </div>
-              </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="subject">Subject</Label>
-                <Input
-                  id="subject"
-                  name="subject"
-                  placeholder="What's this about?"
-                  value={formData.subject}
-                  onChange={handleChange}
+                <Button
+                  type="submit"
+                  className="w-full rounded-full"
                   disabled={isSubmitting}
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="message">
-                  Message <span className="text-destructive">*</span>
-                </Label>
-                <Textarea
-                  id="message"
-                  name="message"
-                  placeholder="Tell us more..."
-                  rows={6}
-                  value={formData.message}
-                  onChange={handleChange}
-                  disabled={isSubmitting}
-                  required
-                />
-              </div>
-
-              <Button
-                type="submit"
-                className="w-full"
-                size="lg"
-                disabled={isSubmitting}
-              >
-                {isSubmitting ? "Sending..." : "Send Message"}
-              </Button>
-            </form>
-          )}
+                >
+                  {isSubmitting ? "Sending..." : "Send Message"}
+                </Button>
+              </form>
+            )}
+          </motion.div>
         </div>
-      </Section>
+      </section>
     </MarketingLayout>
   );
 }

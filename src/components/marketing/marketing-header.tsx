@@ -8,6 +8,8 @@ import {
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { solutionsByUserType, solutionsByUseCase } from "@/data/solutions";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
 
 interface MarketingHeaderProps {
   className?: string;
@@ -33,69 +35,68 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
         <div className="hidden md:flex items-center gap-0.5">
           <Popover open={solutionsOpen} onOpenChange={setSolutionsOpen}>
             <PopoverTrigger asChild>
-              <button className="text-xs text-background/80 hover:text-background px-3 py-1.5 rounded-full hover:bg-background/10 transition-colors">
+              <button className="text-xs text-background/80 hover:text-background px-3 py-1.5 rounded-full hover:bg-background/10 transition-colors flex items-center gap-1">
                 Solutions
+                <CaretDownIcon className={cn("w-3 h-3 transition-transform", solutionsOpen && "rotate-180")} />
               </button>
             </PopoverTrigger>
-            <PopoverContent className="w-[600px] p-6" align="start">
-              <div className="space-y-6">
-                {/* By User Type */}
-                <div>
-                  <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-                    By User Type
+            <PopoverContent className="w-[520px] p-0 rounded-2xl overflow-hidden" align="start" sideOffset={12}>
+              <div className="flex">
+                {/* Left Column - Featured */}
+                <div className="w-[200px] bg-muted/50 p-4 border-r border-border/50">
+                  <div className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mb-3">
+                    By User
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="space-y-1">
                     {solutionsByUserType.map((solution) => (
                       <Link
                         key={solution.slug}
                         to="/solutions/$slug"
                         params={{ slug: solution.slug }}
                         onClick={() => setSolutionsOpen(false)}
-                        className="group flex items-start gap-3 p-3 rounded-lg hover:bg-muted transition-colors"
+                        className="group flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-background transition-colors"
                       >
-                        <div className="flex-shrink-0 p-1.5 rounded-md bg-primary/10 text-primary mt-0.5">
-                          <solution.icon className="w-4 h-4" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm font-medium mb-1 group-hover:text-primary">
-                            {solution.shortTitle}
-                          </div>
-                          <p className="text-xs text-muted-foreground leading-relaxed">
-                            {solution.description}
-                          </p>
-                        </div>
+                        <solution.icon className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary" weight="fill" />
+                        <span className="text-xs font-medium group-hover:text-primary">
+                          {solution.shortTitle}
+                        </span>
                       </Link>
                     ))}
                   </div>
                 </div>
 
-                {/* By Use Case */}
-                <div>
-                  <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                {/* Right Column - Use Cases */}
+                <div className="flex-1 p-4">
+                  <div className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mb-3">
                     By Use Case
                   </div>
-                  <div className="grid grid-cols-2 gap-2">
+                  <div className="grid grid-cols-2 gap-1">
                     {solutionsByUseCase.map((solution) => (
                       <Link
                         key={solution.slug}
                         to="/solutions/$slug"
                         params={{ slug: solution.slug }}
                         onClick={() => setSolutionsOpen(false)}
-                        className="group flex items-start gap-3 p-3 rounded-lg hover:bg-muted transition-colors"
+                        className="group flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-muted transition-colors"
                       >
-                        <div className="flex-shrink-0 p-1.5 rounded-md bg-primary/10 text-primary mt-0.5">
-                          <solution.icon className="w-4 h-4" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-sm font-medium mb-1 group-hover:text-primary">
-                            {solution.shortTitle}
-                          </div>
-                          <p className="text-xs text-muted-foreground leading-relaxed">
-                            {solution.description}
-                          </p>
-                        </div>
+                        <solution.icon className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary" weight="fill" />
+                        <span className="text-xs font-medium group-hover:text-primary">
+                          {solution.shortTitle}
+                        </span>
                       </Link>
                     ))}
+                  </div>
+
+                  {/* View All Link */}
+                  <div className="mt-4 pt-3 border-t border-border/50">
+                    <Link
+                      to="/solutions"
+                      onClick={() => setSolutionsOpen(false)}
+                      className="group inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
+                    >
+                      View all solutions
+                      <ArrowRightIcon className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
+                    </Link>
                   </div>
                 </div>
               </div>

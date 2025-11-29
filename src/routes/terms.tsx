@@ -1,5 +1,19 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { MarketingLayout, Section } from "@/components/marketing";
+import { motion } from "motion/react";
+import { MarketingLayout } from "@/components/marketing";
+
+const fadeInUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0 }
+};
+
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.08 }
+  }
+};
 
 export const Route = createFileRoute("/terms")({
   component: TermsPage,
@@ -18,21 +32,55 @@ export const Route = createFileRoute("/terms")({
 
 function TermsPage() {
   return (
-    <MarketingLayout maxWidth="4xl">
-      <Section className="pt-16 pb-8">
-        <div className="inline-block border px-3 py-1 text-xs text-muted-foreground mb-6">
-          LEGAL
+    <MarketingLayout>
+      {/* Hero */}
+      <section className="pt-32 md:pt-40 pb-12 bg-background">
+        <div className="container mx-auto px-4 md:px-6 max-w-3xl">
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer}
+          >
+            <motion.div
+              variants={fadeInUp}
+              transition={{ duration: 0.4 }}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4"
+            >
+              Legal
+            </motion.div>
+            <motion.h1
+              variants={fadeInUp}
+              transition={{ duration: 0.4 }}
+              className="text-3xl md:text-4xl font-medium tracking-tight mb-4"
+            >
+              Terms of Service
+            </motion.h1>
+            <motion.p
+              variants={fadeInUp}
+              transition={{ duration: 0.4 }}
+              className="text-sm text-muted-foreground"
+            >
+              Last updated: {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+            </motion.p>
+          </motion.div>
         </div>
-        <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
-          Terms of Service
-        </h1>
-        <p className="text-muted-foreground">
-          Last updated: {new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
-        </p>
-      </Section>
+      </section>
 
-      <Section bordered className="py-12">
-        <div className="prose prose-neutral dark:prose-invert max-w-none">
+      {/* Content */}
+      <section className="py-12 md:py-16 bg-muted/30">
+        <div className="container mx-auto px-4 md:px-6 max-w-3xl">
+          <motion.div
+            className="prose prose-sm prose-neutral dark:prose-invert max-w-none
+              prose-headings:font-medium prose-headings:tracking-tight
+              prose-h2:text-base prose-h2:mt-8 prose-h2:mb-3
+              prose-h3:text-sm prose-h3:mt-6 prose-h3:mb-2
+              prose-p:text-muted-foreground prose-p:leading-relaxed
+              prose-li:text-muted-foreground prose-li:leading-relaxed
+              prose-strong:text-foreground prose-strong:font-medium"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
           <h2>1. Agreement to Terms</h2>
           <p>
             By accessing or using Evaly ("the Service"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, please do not use the Service.
@@ -141,10 +189,11 @@ function TermsPage() {
           </p>
           <ul>
             <li>Email: legal@evaly.io</li>
-            <li>Website: <Link to="/contact">Contact Page</Link></li>
+            <li>Website: <Link to="/contact" className="text-primary hover:underline">Contact Page</Link></li>
           </ul>
+          </motion.div>
         </div>
-      </Section>
+      </section>
     </MarketingLayout>
   );
 }

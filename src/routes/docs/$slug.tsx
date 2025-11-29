@@ -6,7 +6,22 @@ import { useMDXComponent } from "@content-collections/mdx/react";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { BookOpenIcon } from "@phosphor-icons/react/dist/csr/BookOpen";
+import { RocketLaunchIcon } from "@phosphor-icons/react/dist/csr/RocketLaunch";
+import { PencilLineIcon } from "@phosphor-icons/react/dist/csr/PencilLine";
+import { GearIcon } from "@phosphor-icons/react/dist/csr/Gear";
+import { UsersThreeIcon } from "@phosphor-icons/react/dist/csr/UsersThree";
+import { UserIcon } from "@phosphor-icons/react/dist/csr/User";
 import { getSeoMeta } from "@/lib/seo";
+import { useMemo } from "react";
+
+// Category configuration with icons and order
+const categoryConfig: Record<string, { icon: React.ComponentType<{ className?: string; weight?: "fill" | "regular" }>; order: number }> = {
+  "Getting Started": { icon: RocketLaunchIcon, order: 1 },
+  "Creating Tests": { icon: PencilLineIcon, order: 2 },
+  "Test Management": { icon: GearIcon, order: 3 },
+  "Administration": { icon: UsersThreeIcon, order: 4 },
+  "For Participants": { icon: UserIcon, order: 5 },
+};
 
 export const Route = createFileRoute("/docs/$slug")({
   component: DocPage,
@@ -35,45 +50,74 @@ function DocPage() {
   const { doc, prevDoc, nextDoc, allDocs: sortedDocs } = Route.useLoaderData();
   const MDXContent = useMDXComponent(doc.mdx);
 
+  // Group docs by category
+  const groupedDocs = useMemo(() => {
+    const groups: Record<string, typeof sortedDocs> = {};
+
+    sortedDocs.forEach((d) => {
+      const category = d.category || "General";
+      if (!groups[category]) {
+        groups[category] = [];
+      }
+      groups[category].push(d);
+    });
+
+    // Sort categories by configured order
+    return Object.entries(groups).sort(([a], [b]) => {
+      const orderA = categoryConfig[a]?.order ?? 99;
+      const orderB = categoryConfig[b]?.order ?? 99;
+      return orderA - orderB;
+    });
+  }, [sortedDocs]);
+
   return (
     <MarketingLayout>
       <div className="pt-24 md:pt-28">
         <div className="container mx-auto px-4 md:px-6 max-w-6xl">
           <div className="flex gap-10">
             {/* Sidebar */}
-            <aside className="hidden lg:block w-56 flex-shrink-0">
-              <div className="sticky top-28">
-                <div className="flex items-center gap-2 mb-4">
-                  <BookOpenIcon className="h-4 w-4 text-primary" weight="fill" />
-                  <span className="text-xs font-medium">Documentation</span>
-                </div>
-                <nav className="space-y-0.5">
-                  {sortedDocs.map((d) => (
-                    <Link
-                      key={d.slug}
-                      to="/docs/$slug"
-                      params={{ slug: d.slug }}
-                      className={`block px-3 py-1.5 text-xs rounded-lg transition-colors ${
-                        d.slug === doc.slug
-                          ? "bg-primary/10 text-primary font-medium"
-                          : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                      }`}
-                    >
-                      {d.title}
-                    </Link>
-                  ))}
-                </nav>
+            <aside className="hidden lg:block w-64 flex-shrink-0">
+              <Link
+                to="/docs"
+                className="flex items-center gap-2 mb-6 text-foreground hover:text-primary transition-colors"
+              >
+                <BookOpenIcon className="h-5 w-5" weight="fill" />
+                <span className="text-sm font-semibold">Documentation</span>
+              </Link>
 
-                <div className="mt-6 pt-6 border-t border-border/50">
-                  <Link
-                    to="/docs"
-                    className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-                  >
-                    <ArrowLeftIcon className="h-3 w-3" />
-                    All docs
-                  </Link>
-                </div>
-              </div>
+              <nav className="space-y-6">
+                {groupedDocs.map(([category, docs]) => {
+                  const config = categoryConfig[category];
+                  const Icon = config?.icon;
+
+                  return (
+                    <div key={category}>
+                      <div className="flex items-center gap-2 mb-2 px-2">
+                        {Icon && <Icon className="h-4 w-4 text-muted-foreground" />}
+                        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                          {category}
+                        </span>
+                      </div>
+                      <div className="space-y-0.5">
+                        {docs.map((d) => (
+                          <Link
+                            key={d.slug}
+                            to="/docs/$slug"
+                            params={{ slug: d.slug }}
+                            className={`block px-3 py-1.5 text-sm rounded-lg transition-colors ${
+                              d.slug === doc.slug
+                                ? "bg-primary/10 text-primary font-medium"
+                                : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                            }`}
+                          >
+                            {d.title}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+              </nav>
             </aside>
 
             {/* Main content */}

@@ -1,102 +1,122 @@
 ---
 title: "Test Settings"
-description: "Configure your tests with timing, access control, and display options."
-order: 3
-category: "Configuration"
+description: "Configure your tests with scheduling, access control, and display options."
+order: 20
+category: "Test Management"
 ---
 
-Evaly provides comprehensive settings to customize how your tests work.
+Evaly provides comprehensive settings to customize how your tests work. Access these from the **Settings** tab when editing a test.
 
-## Timing Options
+## Scheduling
 
-### Time Limit
+Control when your test is available to participants.
 
-Set a maximum duration for the entire test:
+### Start Date & Time
 
-- **No limit** - Participants can take as long as needed
-- **Fixed duration** - Set specific minutes/hours
-- **Per-question** - Different limits for each question
+Set when the test becomes accessible:
 
-### Scheduling
+- **Immediate** - Test is available as soon as you publish
+- **Scheduled** - Test opens at a specific date and time
 
-Control when tests are available:
+### End Date & Time
 
-- **Start date** - When the test becomes accessible
-- **End date** - When the test closes
-- **Time windows** - Specific availability periods
+Set when the test closes:
+
+- **No end date** - Test stays open indefinitely
+- **Scheduled end** - Test automatically closes at the specified time
+
+When a test ends:
+- Participants in progress are notified
+- No new attempts can be started
+- Existing submissions are preserved
 
 ## Access Control
 
-### Authentication
+### Visibility
 
-Choose who can take your test:
+- **Public** - Anyone with the link can access the test
+- **Private** - Only invited participants can access
 
-- **Public** - Anyone with the link
-- **Registration required** - Collect participant info
-- **Invitation only** - Specific email addresses
+### Password Protection
 
-### Attempts
+Add a password that participants must enter before starting the test. Useful for:
+- Classroom settings where you announce the password
+- Adding an extra layer of access control
+- Preventing link sharing
 
-Control how many times participants can take the test:
+### Email Domain Restrictions
 
-- **Single attempt** - One chance only
-- **Multiple attempts** - Specify maximum number
-- **Unlimited** - Practice mode
+Restrict access to specific email domains:
+- Only users with matching email domains can participate
+- Example: `@company.com` or `@university.edu`
+- Multiple domains can be specified
 
-## Display Settings
+### IP Address Restrictions
 
-### Question Order
+Limit test access to specific IP addresses:
+- Useful for in-office or on-campus testing
+- Ensures participants are at approved locations
+- Multiple IP addresses can be allowed
 
-- **Sequential** - Questions in defined order
-- **Random** - Shuffled for each participant
+## Section Durations
 
-### Answer Order
+You can configure timing in two ways:
 
-- **Fixed** - Answers in defined order
-- **Random** - Shuffled to prevent pattern memorization
+### Test-Level Duration
 
-### Navigation
+A single time limit for the entire test. The timer starts when the participant begins and applies across all sections.
 
-- **Linear** - Must answer in order
-- **Free navigation** - Can skip and return
+### Per-Section Durations
 
-### Review
+Enable **Use Section Durations** to set individual time limits for each section:
+- Each section has its own countdown timer
+- When a section's time expires, the participant moves to the next section
+- Great for tests where different sections need different time allocations
 
-- **Immediate feedback** - Show correct answers after each question
-- **End of test** - Show results after submission
-- **No review** - Hide correct answers
+## Results Display
+
+### Show Results Immediately
+
+When enabled:
+- Participants see their score right after submission
+- Correct/incorrect answers are displayed
+- Useful for practice tests and learning assessments
+
+When disabled:
+- Participants only see a confirmation of submission
+- Results are only visible after you choose to release them
+- Better for formal assessments where you want to review first
 
 ## Scoring
 
-### Passing Score
+### Scoring Mode
 
-Set minimum score requirements:
+Each section can use a different scoring mode:
 
-- **Percentage** - e.g., 70% to pass
-- **Points** - e.g., 50/100 points
+- **Percentage** - Score shown as a percentage (e.g., 85%)
+- **Point-based** - Score shown as points (e.g., 17/20)
+- **Weighted** - Different questions have different point values
 
 ### Point Values
 
-Assign different weights to questions based on importance or difficulty.
+Assign custom point values to individual questions:
+- Default is 1 point per question
+- Increase points for harder questions
+- Set to 0 for survey questions that shouldn't affect the score
 
-### Negative Marking
+## Publishing
 
-Optional point deduction for incorrect answers to discourage guessing.
+### Draft vs Published
 
-## Security
+- **Draft** - Test is not accessible to participants, still being edited
+- **Published** - Test is live and accessible (subject to scheduling and access controls)
 
-### Browser Lockdown
+You can unpublish a test at any time to prevent new attempts while keeping existing data.
 
-Prevent participants from:
+### Stopping a Test
 
-- Opening other tabs
-- Copying text
-- Using keyboard shortcuts
-
-### Proctoring
-
-Enable monitoring features:
-
-- Webcam capture
-- Screen recording
-- Activity logging
+If you need to end a test early:
+- Use the **Stop Test** action
+- Optionally provide a reason
+- Participants in progress will be notified
+- No new attempts can be started

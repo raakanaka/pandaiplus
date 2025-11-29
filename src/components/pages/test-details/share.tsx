@@ -20,7 +20,7 @@ export default function SharePage() {
   const baseUrl =
     typeof window !== "undefined"
       ? window.location.origin
-      : "https://evaly.app";
+      : "https://evaly.io";
 
   // Generate test link
   const testLink = `${baseUrl}/s/${testId}`;

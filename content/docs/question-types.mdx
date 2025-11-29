@@ -1,8 +1,8 @@
 ---
 title: "Question Types"
 description: "Explore the different question types available in Evaly and when to use each one."
-order: 2
-category: "Basics"
+order: 10
+category: "Creating Tests"
 ---
 
 Evaly supports a variety of question types to help you assess different skills and knowledge levels.
@@ -19,68 +19,124 @@ The most common question type. Participants select one correct answer from sever
 **Tips:**
 - Include 4-5 answer choices
 - Make distractors plausible
-- Avoid "all of the above"
+- You can add images to options
 
-## Multiple Response
+## Yes or No
 
-Similar to multiple choice, but participants can select multiple correct answers.
-
-**Best for:**
-- Testing comprehensive understanding
-- "Select all that apply" scenarios
-
-## True/False
-
-Binary choice questions for quick fact-checking.
+Binary choice questions for quick fact-checking. A simplified version of multiple choice with just two options.
 
 **Best for:**
 - Rapid assessments
+- True/false style questions
 - Concept verification
-- Warm-up questions
 
-## Short Answer
+## Text Field
 
-Participants type a brief response that's matched against accepted answers.
-
-**Best for:**
-- Testing recall without cues
-- Vocabulary and definitions
-- Simple calculations
-
-## Essay
-
-Open-ended questions requiring longer written responses.
+Open-ended questions where participants type their response. These require manual grading.
 
 **Best for:**
 - Critical thinking assessment
 - Demonstrating understanding
-- Creative responses
+- Longer written responses
+- Short answer questions
 
-**Note:** Essay questions require manual grading.
+**Note:** Text field questions appear in your **Pending Reviews** and require manual scoring.
 
 ## Fill in the Blank
 
-Sentences with missing words that participants must complete.
+Sentences with missing words that participants must complete. The answer is matched against your accepted answers.
 
 **Best for:**
 - Language learning
 - Testing specific terminology
 - Contextual understanding
 
-## Matching
+## Dropdown
 
-Connect items from two columns.
+Participants select an answer from a dropdown menu. Similar to multiple choice but with a different UI.
+
+**Best for:**
+- Form-style assessments
+- When you have many options
+- Cleaner interface for simple selections
+
+## Matching Pairs
+
+Connect items from two columns. Great for testing relationships between concepts.
 
 **Best for:**
 - Vocabulary and definitions
 - Concepts and examples
 - Cause and effect relationships
 
+## Slider Scale
+
+Participants select a value on a sliding scale. Useful for rating or Likert-scale questions.
+
+**Best for:**
+- Opinion surveys
+- Rating assessments
+- Measuring agreement levels
+
+## File Upload
+
+Participants upload a file as their answer. Supports various file types.
+
+**Best for:**
+- Project submissions
+- Document-based assessments
+- Creative work evaluation
+
+**Note:** File upload questions require manual review.
+
+## Audio Response
+
+Participants record an audio response directly in the browser.
+
+**Best for:**
+- Language pronunciation tests
+- Verbal assessments
+- Interview-style questions
+
+**Note:** Audio responses require manual review.
+
+## Video Response
+
+Participants record a video response using their webcam.
+
+**Best for:**
+- Presentation assessments
+- Communication skills evaluation
+- Visual demonstrations
+
+**Note:** Video responses require manual review.
+
 ## Choosing the Right Type
 
 | Goal | Recommended Type |
 |------|------------------|
-| Quick knowledge check | Multiple choice, True/false |
+| Quick knowledge check | Multiple choice, Yes or No |
 | Comprehensive assessment | Mixed types |
-| Critical thinking | Essay, Short answer |
-| Language skills | Fill in blank, Matching |
+| Critical thinking | Text field |
+| Language skills | Fill in the blank, Audio response |
+| Practical skills | File upload, Video response |
+| Surveys & feedback | Slider scale, Dropdown |
+| Concept relationships | Matching pairs |
+
+## Auto-Grading vs Manual Grading
+
+**Auto-graded types:**
+- Multiple choice
+- Yes or No
+- Dropdown
+- Fill in the blank (exact match)
+- Matching pairs
+- Slider scale
+
+**Requires manual grading:**
+- Text field
+- File upload
+- Audio response
+- Video response
+
+Questions requiring manual grading will appear in your test's **Review** tab after participants submit.

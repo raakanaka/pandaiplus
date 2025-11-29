@@ -3,8 +3,22 @@ import { motion } from "motion/react";
 import { MarketingLayout } from "@/components/marketing";
 import { Button } from "@/components/ui/button";
 import { allDocs } from "content-collections";
-import { BookOpenIcon } from "@phosphor-icons/react/dist/csr/BookOpen";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { RocketLaunchIcon } from "@phosphor-icons/react/dist/csr/RocketLaunch";
+import { PencilLineIcon } from "@phosphor-icons/react/dist/csr/PencilLine";
+import { GearIcon } from "@phosphor-icons/react/dist/csr/Gear";
+import { UsersThreeIcon } from "@phosphor-icons/react/dist/csr/UsersThree";
+import { UserIcon } from "@phosphor-icons/react/dist/csr/User";
+import { getSeoMeta } from "@/lib/seo";
+
+// Category configuration with icons and order
+const categoryConfig: Record<string, { icon: React.ComponentType<{ className?: string; weight?: "fill" | "regular" }>; order: number }> = {
+  "Getting Started": { icon: RocketLaunchIcon, order: 1 },
+  "Creating Tests": { icon: PencilLineIcon, order: 2 },
+  "Test Management": { icon: GearIcon, order: 3 },
+  "Administration": { icon: UsersThreeIcon, order: 4 },
+  "For Participants": { icon: UserIcon, order: 5 },
+};
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 20 },
@@ -19,8 +33,6 @@ const staggerContainer = {
   }
 };
 
-import { getSeoMeta } from "@/lib/seo";
-
 export const Route = createFileRoute("/docs/")({
   component: DocsPage,
   head: () => getSeoMeta({
@@ -34,7 +46,7 @@ function DocsPage() {
   const docs = allDocs.sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 
   // Group docs by category
-  const categories = docs.reduce(
+  const categoriesMap = docs.reduce(
     (acc, doc) => {
       const category = doc.category || "General";
       if (!acc[category]) {
@@ -45,6 +57,13 @@ function DocsPage() {
     },
     {} as Record<string, typeof docs>
   );
+
+  // Sort categories by configured order
+  const sortedCategories = Object.entries(categoriesMap).sort(([a], [b]) => {
+    const orderA = categoryConfig[a]?.order ?? 99;
+    const orderB = categoryConfig[b]?.order ?? 99;
+    return orderA - orderB;
+  });
 
   return (
     <MarketingLayout>
@@ -100,40 +119,45 @@ function DocsPage() {
               viewport={{ once: true, margin: "-100px" }}
               variants={staggerContainer}
             >
-              {Object.entries(categories).map(([category, categoryDocs]) => (
-                <motion.div key={category} variants={fadeInUp} transition={{ duration: 0.4 }}>
-                  <h2 className="text-base font-medium mb-4 flex items-center gap-2">
-                    <BookOpenIcon className="h-4 w-4 text-primary" weight="fill" />
-                    {category}
-                  </h2>
-                  <motion.div
-                    className="grid gap-3 md:grid-cols-2"
-                    variants={staggerContainer}
-                  >
-                    {categoryDocs.map((doc) => (
-                      <motion.div key={doc.slug} variants={fadeInUp} transition={{ duration: 0.4 }}>
-                        <Link
-                          to="/docs/$slug"
-                          params={{ slug: doc.slug }}
-                          className="group block p-5 rounded-2xl border border-border/50 bg-card hover:border-primary/50 transition-colors h-full"
-                        >
-                          <div className="flex items-start justify-between gap-3">
-                            <div>
-                              <h3 className="text-sm font-medium mb-1 group-hover:text-primary transition-colors">
-                                {doc.title}
-                              </h3>
-                              <p className="text-xs text-muted-foreground leading-relaxed">
-                                {doc.description}
-                              </p>
+              {sortedCategories.map(([category, categoryDocs]) => {
+                const config = categoryConfig[category];
+                const Icon = config?.icon;
+
+                return (
+                  <motion.div key={category} variants={fadeInUp} transition={{ duration: 0.4 }}>
+                    <h2 className="text-base font-medium mb-4 flex items-center gap-2">
+                      {Icon && <Icon className="h-4 w-4 text-primary" weight="fill" />}
+                      {category}
+                    </h2>
+                    <motion.div
+                      className="grid gap-3 md:grid-cols-2"
+                      variants={staggerContainer}
+                    >
+                      {categoryDocs.map((doc) => (
+                        <motion.div key={doc.slug} variants={fadeInUp} transition={{ duration: 0.4 }}>
+                          <Link
+                            to="/docs/$slug"
+                            params={{ slug: doc.slug }}
+                            className="group block p-5 rounded-2xl border border-border/50 bg-card hover:border-primary/50 transition-colors h-full"
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div>
+                                <h3 className="text-sm font-medium mb-1 group-hover:text-primary transition-colors">
+                                  {doc.title}
+                                </h3>
+                                <p className="text-xs text-muted-foreground leading-relaxed">
+                                  {doc.description}
+                                </p>
+                              </div>
+                              <ArrowRightIcon className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0 mt-0.5" />
                             </div>
-                            <ArrowRightIcon className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0 mt-0.5" />
-                          </div>
-                        </Link>
-                      </motion.div>
-                    ))}
+                          </Link>
+                        </motion.div>
+                      ))}
+                    </motion.div>
                   </motion.div>
-                </motion.div>
-              ))}
+                );
+              })}
             </motion.div>
           )}
         </div>

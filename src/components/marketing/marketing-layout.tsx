@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Lenis from "lenis";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
 import { cn } from "@/lib/utils";
+import { useLocation } from "@tanstack/react-router";
 
 interface MarketingLayoutProps {
   children: React.ReactNode;
@@ -30,18 +31,18 @@ export function MarketingLayout({
   showHeader = true,
   showFooter = true,
 }: MarketingLayoutProps) {
-  useEffect(() => {
-    // Scroll to top on mount
-    window.scrollTo(0, 0);
+  const lenisRef = useRef<Lenis | null>(null);
+  const location = useLocation();
 
+  // Initialize Lenis
+  useEffect(() => {
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
 
-    // Also tell Lenis to scroll to top
-    lenis.scrollTo(0, { immediate: true });
+    lenisRef.current = lenis;
 
     function raf(time: number) {
       lenis.raf(time);
@@ -52,8 +53,15 @@ export function MarketingLayout({
 
     return () => {
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, []);
+
+  // Scroll to top on route change
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    lenisRef.current?.scrollTo(0, { immediate: true });
+  }, [location.pathname]);
 
   return (
     <div className="min-h-screen flex flex-col bg-background">

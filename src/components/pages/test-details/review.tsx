@@ -184,131 +184,132 @@ export default function ReviewPage() {
       </div>
 
       {/* Participants Table */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Participant Submissions</CardTitle>
-          <CardDescription>
+      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+        <div className="p-4 border-b border-border/50">
+          <h3 className="text-sm font-medium">Submissions</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
             Review and grade participant submissions
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </p>
+        </div>
+
+        {results.length === 0 ? (
+          <div className="p-12 text-center text-muted-foreground text-sm">
+            No submissions yet
+          </div>
+        ) : (
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>Participant</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Progress</TableHead>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-4">Participant</TableHead>
+                <TableHead className="text-center">Status</TableHead>
+                <TableHead className="text-center">Progress</TableHead>
                 <TableHead className="text-right">Score</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
+                <TableHead className="pr-4 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {results.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center py-8">
-                    <p className="text-sm text-muted-foreground">
-                      No submissions yet
-                    </p>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                results.map((result) => {
-                  const initials =
-                    result.participantName
-                      ?.split(" ")
-                      .map((n) => n[0])
-                      .join("")
-                      .toUpperCase() || "?";
+              {results.map((result) => {
+                const initials =
+                  result.participantName
+                    ?.split(" ")
+                    .map((n) => n[0])
+                    .join("")
+                    .toUpperCase() || "?";
 
-                  return (
-                    <TableRow key={result.participantId}>
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <Avatar className="size-8">
-                            <AvatarImage src={result.participantImage} />
-                            <AvatarFallback className="text-xs">
-                              {initials}
-                            </AvatarFallback>
-                          </Avatar>
-                          <div>
-                            <div className="font-medium text-sm">
-                              {result.participantName || "Anonymous"}
-                            </div>
-                            {result.completedAt && (
-                              <div className="text-xs text-muted-foreground">
-                                Submitted{" "}
-                                {new Date(
-                                  result.completedAt
-                                ).toLocaleDateString()}
-                              </div>
-                            )}
+                return (
+                  <TableRow key={result.participantId} className="group">
+                    <TableCell className="pl-4">
+                      <div className="flex items-center gap-3">
+                        <Avatar className="size-7">
+                          <AvatarImage src={result.participantImage} />
+                          <AvatarFallback className="text-xs">
+                            {initials}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <div className="text-sm font-medium truncate max-w-[180px]">
+                            {result.participantName || "Anonymous"}
                           </div>
+                          {result.completedAt && (
+                            <div className="text-xs text-muted-foreground">
+                              {new Date(result.completedAt).toLocaleDateString()}
+                            </div>
+                          )}
                         </div>
-                      </TableCell>
-                      <TableCell>
-                        {result.isCompleted ? (
-                          <Badge variant="success">Completed</Badge>
-                        ) : (
-                          <Badge variant="secondary">In Progress</Badge>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <div className="text-sm">
-                          {result.completedSectionsCount} /{" "}
-                          {result.attempts.length} sections
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <div className="font-medium">
-                          {result.totalScore} / {result.maxPossibleScore}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {result.percentage}%
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          disabled={!result.isCompleted}
-                          onClick={() =>
-                            setSelectedParticipantId(result.participantId)
-                          }
-                        >
-                          <FileTextIcon className="size-4" />
-                          Review
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <Badge
+                        variant={result.isCompleted ? "success" : "secondary"}
+                        className="text-xs"
+                      >
+                        {result.isCompleted ? "Done" : "In Progress"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <span className="text-sm tabular-nums">
+                        {result.completedSectionsCount}/{result.attempts.length}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="text-sm font-medium tabular-nums">
+                        {result.totalScore}/{result.maxPossibleScore}
+                      </div>
+                      <div className="text-xs text-muted-foreground tabular-nums">
+                        {result.percentage}%
+                      </div>
+                    </TableCell>
+                    <TableCell className="pr-4 text-right">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={!result.isCompleted}
+                        onClick={() =>
+                          setSelectedParticipantId(result.participantId)
+                        }
+                        className="h-8 text-xs"
+                      >
+                        <FileTextIcon className="size-4" />
+                        Review
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
-        </CardContent>
-      </Card>
+        )}
+      </div>
 
       {/* Review Dialog */}
       <Dialog
         open={!!selectedParticipantId}
         onOpenChange={(open) => !open && handleCloseDialog()}
       >
-        <DialogContent className="max-w-4xl max-h-[90vh] p-0 flex flex-col gap-0">
-          <DialogHeader className="px-6 py-4 border-b shrink-0">
+        <DialogContent className="max-w-4xl max-h-[90vh] p-0 flex flex-col gap-0 rounded-2xl">
+          <DialogHeader className="px-5 py-4 border-b border-border/50 shrink-0">
             <div className="flex items-center justify-between">
-              <div className="flex flex-col gap-1">
-                <DialogTitle className="text-lg">Review Submission</DialogTitle>
+              <div className="flex flex-col gap-1.5">
+                <DialogTitle className="text-base font-medium">Review Submission</DialogTitle>
                 {submission?.participant.name && (
-                  <Badge variant="outline" className="text-xs font-normal w-fit">
-                    {submission.participant.name}
-                  </Badge>
+                  <div className="flex items-center gap-2">
+                    <Avatar className="size-5">
+                      <AvatarImage src={submission.participant.image} />
+                      <AvatarFallback className="text-[10px]">
+                        {submission.participant.name.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="text-xs text-muted-foreground">
+                      {submission.participant.name}
+                    </span>
+                  </div>
                 )}
               </div>
-              <div className="flex items-center gap-2 bg-muted/30 px-2 py-1 rounded-md border">
+              <div className="flex items-center gap-1.5 bg-muted/50 px-1.5 py-1 rounded-lg">
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-6"
+                  className="size-7 rounded-md"
                   onClick={() =>
                     setCurrentQuestionIndex(Math.max(0, currentQuestionIndex - 1))
                   }
@@ -317,14 +318,14 @@ export default function ReviewPage() {
                   <CaretLeftIcon className="size-4" />
                 </Button>
 
-                <span className="text-xs text-muted-foreground font-medium min-w-[100px] text-center">
-                  Question {currentQuestionIndex + 1} of {allQuestions.length}
+                <span className="text-xs text-muted-foreground font-medium min-w-[90px] text-center tabular-nums">
+                  {currentQuestionIndex + 1} / {allQuestions.length}
                 </span>
 
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="size-6"
+                  className="size-7 rounded-md"
                   onClick={() =>
                     setCurrentQuestionIndex(
                       Math.min(
@@ -344,206 +345,206 @@ export default function ReviewPage() {
           {currentQuestion && (
             <>
               <div className="flex-1 overflow-y-auto">
-                {/* Content Container */}
-                <div className="p-4 space-y-6">
-                  {/* Question Card - Full Width */}
-                  <div className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <Label>
-                          Question
-                        </Label>
-                        <span className="text-sm text-muted-foreground font-medium">
-                          {currentQuestion.question.pointValue || 1} points
-                        </span>
-                      </div>
-                      <div
-                        className="custom-prose max-w-none text-sm"
-                        dangerouslySetInnerHTML={{
-                          __html: currentQuestion.question.question,
-                        }}
-                      />
+                <div className="p-5 space-y-6">
+                  {/* Question Section */}
+                  <div className="rounded-xl border border-border/50 bg-muted/30 p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                        Question
+                      </span>
+                      <Badge variant="secondary" className="text-xs">
+                        {currentQuestion.question.pointValue || 1} pts
+                      </Badge>
+                    </div>
+                    <div
+                      className="custom-prose max-w-none text-sm"
+                      dangerouslySetInnerHTML={{
+                        __html: currentQuestion.question.question,
+                      }}
+                    />
 
-                      {/* Correct Answer for MC */}
-                      {currentQuestion.question.type === "multiple-choice" &&
-                        currentQuestion.question.options && (
-                          <div className="mt-3 pt-3 border-t">
-                            <Label className="mb-2 block">
-                              Correct Answer(s):
-                            </Label>
-                            <div className="space-y-1.5 mt-2">
-                              {currentQuestion.question.options
-                                .filter((opt) => opt.isCorrect)
-                                .map((opt) => (
+                    {/* Correct Answer for MC */}
+                    {currentQuestion.question.type === "multiple-choice" &&
+                      currentQuestion.question.options && (
+                        <div className="pt-3 border-t border-border/50">
+                          <span className="text-xs font-medium text-muted-foreground">
+                            Correct Answer:
+                          </span>
+                          <div className="space-y-1.5 mt-2">
+                            {currentQuestion.question.options
+                              .filter((opt) => opt.isCorrect)
+                              .map((opt) => (
+                                <div
+                                  key={opt.id}
+                                  className="flex items-center gap-2 text-xs bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 p-2 rounded-lg"
+                                >
+                                  <CheckIcon className="size-3.5" />
                                   <div
-                                    key={opt.id}
-                                    className="flex items-center gap-2 text-xs bg-green-50/50 dark:bg-green-900/20 p-1.5 rounded border border-green-100 dark:border-green-900/30"
-                                  >
-                                    <CheckIcon className="size-3.5 text-green-600" />
-                                    <div
-                                      dangerouslySetInnerHTML={{
-                                        __html: opt.text,
-                                      }}
-                                    />
-                                  </div>
-                                ))}
-                            </div>
+                                    dangerouslySetInnerHTML={{
+                                      __html: opt.text,
+                                    }}
+                                  />
+                                </div>
+                              ))}
                           </div>
-                        )}
+                        </div>
+                      )}
                   </div>
 
-                  {/* Combined Participant Answer & Grading Card */}
-                  <div className="space-y-6">
-                      {/* Participant's Answer */}
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <Label>
-                            Participant&apos;s Answer
-                          </Label>
-                          {currentQuestion.grade?.autoScore !== undefined && (
-                            <Badge
-                              variant={
-                                currentQuestion.grade.finalScore ===
-                                currentQuestion.grade.maxScore
-                                  ? "success"
-                                  : "destructive"
-                              }
-                              className="text-xs font-normal px-2 py-0.5"
-                            >
-                              {currentQuestion.grade.finalScore ===
-                              currentQuestion.grade.maxScore
-                                ? "Auto-Correct"
-                                : "Auto-Incorrect"}
-                            </Badge>
-                          )}
-                        </div>
+                  {/* Participant's Answer */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                        Participant&apos;s Answer
+                      </span>
+                      {currentQuestion.grade?.autoScore !== undefined && (
+                        <Badge
+                          variant={
+                            currentQuestion.grade.finalScore ===
+                            currentQuestion.grade.maxScore
+                              ? "success"
+                              : "destructive"
+                          }
+                          className="text-xs"
+                        >
+                          {currentQuestion.grade.finalScore ===
+                          currentQuestion.grade.maxScore
+                            ? "Correct"
+                            : "Incorrect"}
+                        </Badge>
+                      )}
+                    </div>
 
-                        {currentQuestion.answer ? (
-                          <div className="text-base">
-                            {/* Multiple Choice Answer */}
-                            {currentQuestion.question.type ===
-                              "multiple-choice" &&
-                              currentQuestion.answer.answerOptions &&
-                              currentQuestion.question.options && (
-                                <div className="space-y-3">
-                                  {currentQuestion.answer.answerOptions.map(
-                                    (optionId) => {
-                                      const option =
-                                        currentQuestion.question.options?.find(
-                                          (o) => o.id === optionId
-                                        );
-                                      if (!option) return null;
+                    {currentQuestion.answer ? (
+                      <div className="text-sm">
+                        {/* Multiple Choice Answer */}
+                        {currentQuestion.question.type ===
+                          "multiple-choice" &&
+                          currentQuestion.answer.answerOptions &&
+                          currentQuestion.question.options && (
+                            <div className="space-y-2">
+                              {currentQuestion.answer.answerOptions.map(
+                                (optionId) => {
+                                  const option =
+                                    currentQuestion.question.options?.find(
+                                      (o) => o.id === optionId
+                                    );
+                                  if (!option) return null;
 
-                                      const isCorrect = option.isCorrect;
+                                  const isCorrect = option.isCorrect;
 
-                                      return (
-                                        <div
-                                          key={optionId}
-                                          className={`flex items-center gap-3 p-3 rounded-md border ${
-                                            isCorrect
-                                              ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-900/30"
-                                              : "bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-900/30"
-                                          }`}
-                                        >
-                                          {isCorrect ? (
-                                            <CheckIcon className="size-5 text-green-600 shrink-0" />
-                                          ) : (
-                                            <XIcon className="size-5 text-red-600 shrink-0" />
-                                          )}
-                                          <div
-                                            dangerouslySetInnerHTML={{
-                                              __html: option.text,
-                                            }}
-                                            className="font-medium"
-                                          />
-                                        </div>
-                                      );
-                                    }
-                                  )}
-                                </div>
+                                  return (
+                                    <div
+                                      key={optionId}
+                                      className={`flex items-center gap-3 p-3 rounded-xl border ${
+                                        isCorrect
+                                          ? "bg-emerald-500/10 border-emerald-500/20"
+                                          : "bg-red-500/10 border-red-500/20"
+                                      }`}
+                                    >
+                                      {isCorrect ? (
+                                        <CheckIcon className="size-4 text-emerald-600 shrink-0" />
+                                      ) : (
+                                        <XIcon className="size-4 text-red-600 shrink-0" />
+                                      )}
+                                      <div
+                                        dangerouslySetInnerHTML={{
+                                          __html: option.text,
+                                        }}
+                                        className="text-sm"
+                                      />
+                                    </div>
+                                  );
+                                }
                               )}
-
-                            {/* Text Answer */}
-                            {(currentQuestion.question.type === "text-field" ||
-                              currentQuestion.question.type ===
-                                "fill-the-blank") &&
-                              currentQuestion.answer.answerText && (
-                                <div>
-                                  {currentQuestion.answer.answerText}
-                                </div>
-                              )}
-                          </div>
-                        ) : (
-                          <div className="text-sm text-muted-foreground italic py-2">
-                            No answer provided
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Score Input */}
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between">
-                          <Label htmlFor="score">
-                            Score (Max:{" "}
-                            {currentQuestion.question.pointValue || 1})
-                          </Label>
-                        </div>
-                        
-                        <div className="flex gap-4 items-center">
-                            <Input
-                              id="score"
-                              type="number"
-                              value={localScore}
-                              onChange={(e) => setLocalScore(e.target.value)}
-                              max={currentQuestion.question.pointValue || 1}
-                              min={0}
-                              step={0.5}
-                              className="font-mono h-10 w-32 text-lg"
-                            />
-                            
-                            {/* Quick Buttons */}
-                            <div className="flex gap-2">
-                              {[0, 0.5, 1].map((multiplier) => {
-                                const max =
-                                  currentQuestion.question.pointValue || 1;
-                                const val = max * multiplier;
-                                return (
-                                  <Button
-                                    key={multiplier}
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={() => setLocalScore(val.toString())}
-                                  >
-                                    {multiplier * 100}%
-                                  </Button>
-                                );
-                              })}
                             </div>
+                          )}
+
+                        {/* Text Answer */}
+                        {(currentQuestion.question.type === "text-field" ||
+                          currentQuestion.question.type ===
+                            "fill-the-blank") &&
+                          currentQuestion.answer.answerText && (
+                            <div className="p-3 rounded-xl border border-border/50 bg-muted/30">
+                              {currentQuestion.answer.answerText}
+                            </div>
+                          )}
+                      </div>
+                    ) : (
+                      <div className="text-sm text-muted-foreground italic p-3 rounded-xl border border-border/50 bg-muted/30">
+                        No answer provided
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Grading Section */}
+                  <div className="rounded-xl border border-border/50 p-4 space-y-4">
+                    <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+                      Grading
+                    </span>
+
+                    {/* Score Input */}
+                    <div className="space-y-2">
+                      <Label htmlFor="score" className="text-xs">
+                        Score (Max: {currentQuestion.question.pointValue || 1})
+                      </Label>
+                      <div className="flex gap-3 items-center">
+                        <Input
+                          id="score"
+                          type="number"
+                          value={localScore}
+                          onChange={(e) => setLocalScore(e.target.value)}
+                          max={currentQuestion.question.pointValue || 1}
+                          min={0}
+                          step={0.5}
+                          className="font-mono h-9 w-24 text-base"
+                        />
+
+                        {/* Quick Buttons */}
+                        <div className="flex gap-1.5">
+                          {[0, 0.5, 1].map((multiplier) => {
+                            const max =
+                              currentQuestion.question.pointValue || 1;
+                            const val = max * multiplier;
+                            return (
+                              <Button
+                                key={multiplier}
+                                variant="outline"
+                                size="sm"
+                                onClick={() => setLocalScore(val.toString())}
+                                className="h-9 text-xs rounded-lg"
+                              >
+                                {multiplier * 100}%
+                              </Button>
+                            );
+                          })}
                         </div>
                       </div>
+                    </div>
 
-                      {/* Feedback Input */}
-                      <div className="space-y-2">
-                        <Label htmlFor="feedback">
-                          Feedback
-                        </Label>
-                        <Textarea
-                          id="feedback"
-                          value={localFeedback}
-                          onChange={(e) => setLocalFeedback(e.target.value)}
-                          placeholder="Enter feedback for the student..."
-                          className="min-h-[120px] text-base"
-                        />
-                      </div>
+                    {/* Feedback Input */}
+                    <div className="space-y-2">
+                      <Label htmlFor="feedback" className="text-xs">
+                        Feedback (optional)
+                      </Label>
+                      <Textarea
+                        id="feedback"
+                        value={localFeedback}
+                        onChange={(e) => setLocalFeedback(e.target.value)}
+                        placeholder="Enter feedback for the student..."
+                        className="min-h-[100px] text-sm rounded-xl"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <DialogFooter className="p-4 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-                <Button variant="outline" size="sm" onClick={handleCloseDialog}>
+              <DialogFooter className="px-5 py-3 border-t border-border/50">
+                <Button variant="outline" size="sm" onClick={handleCloseDialog} className="rounded-lg">
                   Close
                 </Button>
-                <Button size="sm" onClick={handleGradeSubmit}>
-                  Save Grade & Next
+                <Button size="sm" onClick={handleGradeSubmit} className="rounded-lg">
+                  Save & Next
                 </Button>
               </DialogFooter>
             </>

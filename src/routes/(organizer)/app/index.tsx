@@ -2,13 +2,6 @@ import LayoutTransition from "@/components/layout/layout-transition";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   Item,
   ItemActions,
   ItemContent,
@@ -53,9 +46,10 @@ import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
 import { TargetIcon } from "@phosphor-icons/react/dist/csr/Target";
 import { TrophyIcon } from "@phosphor-icons/react/dist/csr/Trophy";
 import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
-import { CaretUpIcon } from "@phosphor-icons/react/dist/csr/CaretUp";
-import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { TrendUpIcon } from "@phosphor-icons/react/dist/csr/TrendUp";
+import { TrendDownIcon } from "@phosphor-icons/react/dist/csr/TrendDown";
 import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import React, { useState } from "react";
 import { useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
@@ -156,223 +150,197 @@ function RouteComponent() {
       {/* Stats Overview */}
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         {/* Total Tests */}
-        <Card className="border-none bg-secondary">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Tests</CardTitle>
-            <TargetIcon className="size-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {stats === undefined ? (
-              <>
-                <Skeleton className="h-8 w-16 mb-2" />
-                <Skeleton className="h-4 w-32" />
-              </>
-            ) : (
-              <>
-                <div className="text-2xl font-bold">{stats.totalTests}</div>
-                <div className="flex items-center gap-1 mt-1">
-                  {stats.trends.totalTests.direction === "up" ? (
-                    <>
-                      <CaretUpIcon className="size-3 text-green-500" />
-                      <p className="text-xs text-green-500">
-                        {stats.trends.totalTests.value}%{" "}
-                        <span className="text-muted-foreground">
-                          vs last period
-                        </span>
-                      </p>
-                    </>
-                  ) : stats.trends.totalTests.direction === "down" ? (
-                    <>
-                      <CaretDownIcon className="size-3 text-red-500" />
-                      <p className="text-xs text-red-500">
-                        {stats.trends.totalTests.value}%{" "}
-                        <span className="text-muted-foreground">
-                          vs last period
-                        </span>
-                      </p>
-                    </>
-                  ) : (
-                    <p className="text-xs text-muted-foreground">
-                      No change vs last period
-                    </p>
-                  )}
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
+        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center">
+              <TargetIcon className="size-5 text-primary" weight="fill" />
+            </div>
+            <span className="text-xs text-muted-foreground font-medium">Total Tests</span>
+          </div>
+          {stats === undefined ? (
+            <>
+              <Skeleton className="h-8 w-16 mb-2" />
+              <Skeleton className="h-4 w-24" />
+            </>
+          ) : (
+            <>
+              <div className="text-3xl font-semibold tracking-tight tabular-nums">{stats.totalTests}</div>
+              <div className="flex items-center gap-1.5 mt-2">
+                {stats.trends.totalTests.direction === "up" ? (
+                  <>
+                    <div className="flex items-center gap-1 text-emerald-600 bg-emerald-500/10 px-1.5 py-0.5 rounded-md">
+                      <TrendUpIcon className="size-3" weight="bold" />
+                      <span className="text-xs font-medium">{stats.trends.totalTests.value}%</span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">vs last period</span>
+                  </>
+                ) : stats.trends.totalTests.direction === "down" ? (
+                  <>
+                    <div className="flex items-center gap-1 text-red-600 bg-red-500/10 px-1.5 py-0.5 rounded-md">
+                      <TrendDownIcon className="size-3" weight="bold" />
+                      <span className="text-xs font-medium">{stats.trends.totalTests.value}%</span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">vs last period</span>
+                  </>
+                ) : (
+                  <span className="text-xs text-muted-foreground">No change vs last period</span>
+                )}
+              </div>
+            </>
+          )}
+        </div>
 
         {/* Active Tests */}
-        <Card className="border-none bg-secondary">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Tests</CardTitle>
-            <PlayIcon className="size-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {stats === undefined ? (
-              <>
-                <Skeleton className="h-8 w-12 mb-2" />
-                <Skeleton className="h-4 w-32" />
-              </>
-            ) : (
-              <>
-                <div className="text-2xl font-bold">{stats.activeTests}</div>
-                <div className="flex items-center gap-1 mt-1">
-                  {stats.trends.activeTests.direction === "up" ? (
-                    <>
-                      <CaretUpIcon className="size-3 text-green-500" />
-                      <p className="text-xs text-green-500">
-                        {stats.trends.activeTests.value}%{" "}
-                        <span className="text-muted-foreground">
-                          vs last period
-                        </span>
-                      </p>
-                    </>
-                  ) : stats.trends.activeTests.direction === "down" ? (
-                    <>
-                      <CaretDownIcon className="size-3 text-red-500" />
-                      <p className="text-xs text-red-500">
-                        {stats.trends.activeTests.value}%{" "}
-                        <span className="text-muted-foreground">
-                          vs last period
-                        </span>
-                      </p>
-                    </>
-                  ) : (
-                    <p className="text-xs text-muted-foreground">
-                      No change vs last period
-                    </p>
-                  )}
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
+        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="size-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+              <PlayIcon className="size-5 text-emerald-600" weight="fill" />
+            </div>
+            <span className="text-xs text-muted-foreground font-medium">Active Tests</span>
+          </div>
+          {stats === undefined ? (
+            <>
+              <Skeleton className="h-8 w-12 mb-2" />
+              <Skeleton className="h-4 w-24" />
+            </>
+          ) : (
+            <>
+              <div className="text-3xl font-semibold tracking-tight tabular-nums">{stats.activeTests}</div>
+              <div className="flex items-center gap-1.5 mt-2">
+                {stats.trends.activeTests.direction === "up" ? (
+                  <>
+                    <div className="flex items-center gap-1 text-emerald-600 bg-emerald-500/10 px-1.5 py-0.5 rounded-md">
+                      <TrendUpIcon className="size-3" weight="bold" />
+                      <span className="text-xs font-medium">{stats.trends.activeTests.value}%</span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">vs last period</span>
+                  </>
+                ) : stats.trends.activeTests.direction === "down" ? (
+                  <>
+                    <div className="flex items-center gap-1 text-red-600 bg-red-500/10 px-1.5 py-0.5 rounded-md">
+                      <TrendDownIcon className="size-3" weight="bold" />
+                      <span className="text-xs font-medium">{stats.trends.activeTests.value}%</span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">vs last period</span>
+                  </>
+                ) : (
+                  <span className="text-xs text-muted-foreground">No change vs last period</span>
+                )}
+              </div>
+            </>
+          )}
+        </div>
 
         {/* Total Participants */}
-        <Card className="border-none bg-secondary">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">
-              Total Participants
-            </CardTitle>
-            <UsersIcon className="size-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {stats === undefined ? (
-              <>
-                <Skeleton className="h-8 w-20 mb-2" />
-                <Skeleton className="h-4 w-32" />
-              </>
-            ) : (
-              <>
-                <div className="text-2xl font-bold">
-                  {stats.totalParticipants.toLocaleString()}
-                </div>
-                <div className="flex items-center gap-1 mt-1">
-                  {stats.trends.totalParticipants.direction === "up" ? (
-                    <>
-                      <CaretUpIcon className="size-3 text-green-500" />
-                      <p className="text-xs text-green-500">
-                        {stats.trends.totalParticipants.value}%{" "}
-                        <span className="text-muted-foreground">
-                          vs last period
-                        </span>
-                      </p>
-                    </>
-                  ) : stats.trends.totalParticipants.direction === "down" ? (
-                    <>
-                      <CaretDownIcon className="size-3 text-red-500" />
-                      <p className="text-xs text-red-500">
-                        {stats.trends.totalParticipants.value}%{" "}
-                        <span className="text-muted-foreground">
-                          vs last period
-                        </span>
-                      </p>
-                    </>
-                  ) : (
-                    <p className="text-xs text-muted-foreground">
-                      No change vs last period
-                    </p>
-                  )}
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
+        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="size-10 rounded-xl bg-violet-500/10 flex items-center justify-center">
+              <UsersIcon className="size-5 text-violet-600" weight="fill" />
+            </div>
+            <span className="text-xs text-muted-foreground font-medium">Total Participants</span>
+          </div>
+          {stats === undefined ? (
+            <>
+              <Skeleton className="h-8 w-20 mb-2" />
+              <Skeleton className="h-4 w-24" />
+            </>
+          ) : (
+            <>
+              <div className="text-3xl font-semibold tracking-tight tabular-nums">
+                {stats.totalParticipants.toLocaleString()}
+              </div>
+              <div className="flex items-center gap-1.5 mt-2">
+                {stats.trends.totalParticipants.direction === "up" ? (
+                  <>
+                    <div className="flex items-center gap-1 text-emerald-600 bg-emerald-500/10 px-1.5 py-0.5 rounded-md">
+                      <TrendUpIcon className="size-3" weight="bold" />
+                      <span className="text-xs font-medium">{stats.trends.totalParticipants.value}%</span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">vs last period</span>
+                  </>
+                ) : stats.trends.totalParticipants.direction === "down" ? (
+                  <>
+                    <div className="flex items-center gap-1 text-red-600 bg-red-500/10 px-1.5 py-0.5 rounded-md">
+                      <TrendDownIcon className="size-3" weight="bold" />
+                      <span className="text-xs font-medium">{stats.trends.totalParticipants.value}%</span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">vs last period</span>
+                  </>
+                ) : (
+                  <span className="text-xs text-muted-foreground">No change vs last period</span>
+                )}
+              </div>
+            </>
+          )}
+        </div>
 
         {/* Average Score */}
-        <Card className="border-none bg-secondary">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Average Score</CardTitle>
-            <TrophyIcon className="size-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            {stats === undefined ? (
-              <>
-                <Skeleton className="h-8 w-16 mb-2" />
-                <Skeleton className="h-4 w-32" />
-              </>
-            ) : (
-              <>
-                <div className="text-2xl font-bold">{stats.avgScore}%</div>
-                <div className="flex items-center gap-1 mt-1">
-                  {stats.trends.avgScore.direction === "up" ? (
-                    <>
-                      <CaretUpIcon className="size-3 text-green-500" />
-                      <p className="text-xs text-green-500">
-                        {stats.trends.avgScore.value}%{" "}
-                        <span className="text-muted-foreground">
-                          vs last period
-                        </span>
-                      </p>
-                    </>
-                  ) : stats.trends.avgScore.direction === "down" ? (
-                    <>
-                      <CaretDownIcon className="size-3 text-red-500" />
-                      <p className="text-xs text-red-500">
-                        {stats.trends.avgScore.value}%{" "}
-                        <span className="text-muted-foreground">
-                          vs last period
-                        </span>
-                      </p>
-                    </>
-                  ) : (
-                    <p className="text-xs text-muted-foreground">
-                      No change vs last period
-                    </p>
-                  )}
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
+        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="size-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
+              <TrophyIcon className="size-5 text-amber-600" weight="fill" />
+            </div>
+            <span className="text-xs text-muted-foreground font-medium">Average Score</span>
+          </div>
+          {stats === undefined ? (
+            <>
+              <Skeleton className="h-8 w-16 mb-2" />
+              <Skeleton className="h-4 w-24" />
+            </>
+          ) : (
+            <>
+              <div className="text-3xl font-semibold tracking-tight tabular-nums">{stats.avgScore}%</div>
+              <div className="flex items-center gap-1.5 mt-2">
+                {stats.trends.avgScore.direction === "up" ? (
+                  <>
+                    <div className="flex items-center gap-1 text-emerald-600 bg-emerald-500/10 px-1.5 py-0.5 rounded-md">
+                      <TrendUpIcon className="size-3" weight="bold" />
+                      <span className="text-xs font-medium">{stats.trends.avgScore.value}%</span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">vs last period</span>
+                  </>
+                ) : stats.trends.avgScore.direction === "down" ? (
+                  <>
+                    <div className="flex items-center gap-1 text-red-600 bg-red-500/10 px-1.5 py-0.5 rounded-md">
+                      <TrendDownIcon className="size-3" weight="bold" />
+                      <span className="text-xs font-medium">{stats.trends.avgScore.value}%</span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">vs last period</span>
+                  </>
+                ) : (
+                  <span className="text-xs text-muted-foreground">No change vs last period</span>
+                )}
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Performance Chart & Recent Activity */}
-      <div className="grid gap-4 grid-cols-1 lg:grid-cols-[1fr_380px]">
+      <div className="grid gap-4 grid-cols-1 lg:grid-cols-[1fr_400px]">
         {/* Test Activity Chart */}
-        <Card className="py-0 h-[360px] flex flex-col">
-          <CardHeader className="flex flex-col items-stretch border-b !p-0 sm:flex-row shrink-0">
-            <div className="flex flex-1 flex-col justify-center gap-1 px-6 pt-4 pb-3 sm:!py-6">
-              <CardTitle>Performance Trends</CardTitle>
-              <CardDescription>
+        <div className="rounded-2xl border border-border/50 bg-card h-[360px] flex flex-col overflow-hidden">
+          <div className="flex flex-col sm:flex-row shrink-0">
+            <div className="flex flex-1 flex-col justify-center gap-1 p-4 sm:p-6 border-b sm:border-b-0">
+              <h3 className="text-sm font-medium">Performance Trends</h3>
+              <p className="text-xs text-muted-foreground">
                 Average scores and attempt volume over time
-              </CardDescription>
+              </p>
             </div>
-            <div className="flex">
+            <div className="flex border-t sm:border-t-0 sm:border-l border-border/50">
               {(["avgScore", "attempts"] as const).map((key) => {
                 const chart = key as keyof typeof CHART_CONFIG;
                 return (
                   <button
                     key={chart}
                     data-active={activeChart === chart}
-                    className="data-[active=true]:bg-muted/50 relative z-30 flex flex-1 flex-col justify-center gap-1 border-t px-6 py-4 text-left even:border-l sm:border-t-0 sm:border-l sm:px-8 sm:py-6"
+                    className="data-[active=true]:bg-muted/50 relative flex flex-1 flex-col justify-center gap-1 px-4 py-3 sm:px-6 sm:py-4 text-left border-l first:border-l-0 border-border/50 transition-colors hover:bg-muted/30"
                     onClick={() => setActiveChart(chart)}
                   >
-                    <span className="text-muted-foreground text-xs w-20">
+                    <span className="text-muted-foreground text-xs">
                       {CHART_CONFIG[chart].label}
                     </span>
-                    <span className="text-lg leading-none font-bold sm:text-3xl">
+                    <span className="text-xl leading-none font-semibold sm:text-2xl tabular-nums">
                       {key === "avgScore"
                         ? `${chartTotals[key as keyof typeof chartTotals]}%`
                         : chartTotals[
@@ -383,11 +351,11 @@ function RouteComponent() {
                 );
               })}
             </div>
-          </CardHeader>
-          <CardContent className="px-2 sm:p-6 flex-1 overflow-hidden">
+          </div>
+          <div className="px-2 sm:px-4 pb-4 flex-1 overflow-hidden border-t border-border/50">
             {chartData === undefined ? (
               <div className="w-full h-full flex items-center justify-center">
-                <Skeleton className="w-full h-full" />
+                <Skeleton className="w-full h-full rounded-xl" />
               </div>
             ) : chartData.length === 0 ? (
               <Empty className="border-0 h-full">
@@ -406,9 +374,10 @@ function RouteComponent() {
                   margin={{
                     left: 12,
                     right: 12,
+                    top: 12,
                   }}
                 >
-                  <CartesianGrid vertical={false} />
+                  <CartesianGrid vertical={false} strokeDasharray="3 3" className="stroke-border/50" />
                   <XAxis
                     dataKey="date"
                     tickLine={false}
@@ -447,22 +416,31 @@ function RouteComponent() {
                 </LineChart>
               </ChartContainer>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Active & Upcoming Tests */}
-        <Card className="h-[360px] flex flex-col">
-          <CardHeader className="shrink-0">
+        <div className="rounded-2xl border border-border/50 bg-card h-[360px] flex flex-col overflow-hidden">
+          <div className="p-4 border-b border-border/50 shrink-0">
             <div className="flex items-start justify-between gap-4">
-              <div className="flex-1">
-                <CardTitle className="text-base">
-                  {testsView === "active" ? "Active Tests" : "Upcoming Tests"}
-                </CardTitle>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {testsView === "active"
-                    ? "Tests running right now"
-                    : "Scheduled tests"}
-                </p>
+              <div className="flex items-center gap-3">
+                <div className={`size-9 rounded-xl flex items-center justify-center ${testsView === "active" ? "bg-emerald-500/10" : "bg-primary/10"}`}>
+                  {testsView === "active" ? (
+                    <PlayIcon className="size-4 text-emerald-600" weight="fill" />
+                  ) : (
+                    <CalendarIcon className="size-4 text-primary" weight="fill" />
+                  )}
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium">
+                    {testsView === "active" ? "Active Tests" : "Upcoming Tests"}
+                  </h3>
+                  <p className="text-xs text-muted-foreground">
+                    {testsView === "active"
+                      ? "Tests running right now"
+                      : "Scheduled tests"}
+                  </p>
+                </div>
               </div>
               <Select
                 value={testsView}
@@ -470,7 +448,7 @@ function RouteComponent() {
                   setTestsView(value as "active" | "upcoming")
                 }
               >
-                <SelectTrigger className="w-[140px] h-9">
+                <SelectTrigger className="w-[120px] h-8 text-xs">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -479,38 +457,38 @@ function RouteComponent() {
                 </SelectContent>
               </Select>
             </div>
-          </CardHeader>
-          <CardContent className="space-y-2 flex-1 overflow-y-auto">
+          </div>
+          <div className="p-4 space-y-2 flex-1 overflow-y-auto">
             {/* Active Tests */}
             {testsView === "active" && (
               <>
                 {activeTests == undefined ? (
                   <div className="space-y-2">
                     {[1, 2, 3].map((i) => (
-                      <Skeleton key={i} className="h-16 w-full" />
+                      <Skeleton key={i} className="h-16 w-full rounded-xl" />
                     ))}
                   </div>
                 ) : activeTests.length > 0 ? (
                   <>
                     {activeTests.map((test) => (
-                      <Item key={test.id} variant="muted" size="sm">
+                      <Item key={test.id} variant="muted" size="sm" className="rounded-xl">
                         <ItemMedia>
-                          <div className="flex size-8 items-center justify-center rounded-full bg-green-500/10">
+                          <div className="flex size-9 items-center justify-center rounded-xl bg-emerald-500/10">
                             <div className="size-2 rounded-full bg-emerald-500 animate-pulse" />
                           </div>
                         </ItemMedia>
                         <ItemContent>
-                          <ItemTitle className="line-clamp-1">
+                          <ItemTitle className="line-clamp-1 text-sm">
                             {test.name || "Untitled Test"}
                           </ItemTitle>
-                          <ItemDescription>
+                          <ItemDescription className="text-xs">
                             {test.participants} in progress
                             {test.timeRemaining &&
                               ` • ${test.timeRemaining} left`}
                           </ItemDescription>
                         </ItemContent>
                         <ItemActions>
-                          <Button variant="ghost" size="sm">
+                          <Button variant="ghost" size="sm" className="h-7 text-xs rounded-lg">
                             Monitor
                           </Button>
                         </ItemActions>
@@ -518,18 +496,18 @@ function RouteComponent() {
                     ))}
                   </>
                 ) : (
-                  <Empty className="border-0">
+                  <Empty className="border-0 py-8">
                     <EmptyHeader>
                       <EmptyMedia variant="icon">
                         <PlayIcon />
                       </EmptyMedia>
-                      <EmptyTitle>No active tests</EmptyTitle>
-                      <EmptyDescription>
+                      <EmptyTitle className="text-sm">No active tests</EmptyTitle>
+                      <EmptyDescription className="text-xs">
                         No tests are currently running
                       </EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>
-                      <Button onClick={() => navigate({ to: "/app/tests" })}>
+                      <Button size="sm" className="rounded-lg" onClick={() => navigate({ to: "/app/tests" })}>
                         Create new test
                       </Button>
                     </EmptyContent>
@@ -544,23 +522,23 @@ function RouteComponent() {
                 {upcomingTests === undefined ? (
                   <div className="space-y-2">
                     {[1, 2, 3].map((i) => (
-                      <Skeleton key={i} className="h-16 w-full" />
+                      <Skeleton key={i} className="h-16 w-full rounded-xl" />
                     ))}
                   </div>
                 ) : upcomingTests.length > 0 ? (
                   <>
                     {upcomingTests.map((test) => (
-                      <Item key={test.id} variant="muted" size="sm">
+                      <Item key={test.id} variant="muted" size="sm" className="rounded-xl">
                         <ItemMedia>
-                          <div className="flex size-12 items-center justify-center rounded-lg bg-primary/10 text-primary font-semibold text-sm">
+                          <div className="flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary font-semibold text-xs">
                             {test.daysUntil}d
                           </div>
                         </ItemMedia>
                         <ItemContent>
-                          <ItemTitle className="line-clamp-1">
+                          <ItemTitle className="line-clamp-1 text-sm">
                             {test.name || "Untitled Test"}
                           </ItemTitle>
-                          <ItemDescription>
+                          <ItemDescription className="text-xs">
                             {new Date(test.scheduledDate).toLocaleDateString(
                               "en-US",
                               {
@@ -576,18 +554,18 @@ function RouteComponent() {
                     ))}
                   </>
                 ) : (
-                  <Empty className="border-0">
+                  <Empty className="border-0 py-8">
                     <EmptyHeader>
                       <EmptyMedia variant="icon">
                         <CalendarIcon />
                       </EmptyMedia>
-                      <EmptyTitle>No upcoming tests</EmptyTitle>
-                      <EmptyDescription>
+                      <EmptyTitle className="text-sm">No upcoming tests</EmptyTitle>
+                      <EmptyDescription className="text-xs">
                         Schedule tests to see them here
                       </EmptyDescription>
                     </EmptyHeader>
                     <EmptyContent>
-                      <Button onClick={() => navigate({ to: "/app/tests" })}>
+                      <Button size="sm" className="rounded-lg" onClick={() => navigate({ to: "/app/tests" })}>
                         Create new test
                       </Button>
                     </EmptyContent>
@@ -595,17 +573,18 @@ function RouteComponent() {
                 )}
               </>
             )}
-          </CardContent>
+          </div>
 
           {/* Footer with View All Button - Only show when there are tests */}
           {((testsView === "active" && activeTests && activeTests.length > 0) ||
             (testsView === "upcoming" &&
               upcomingTests &&
               upcomingTests.length > 0)) && (
-            <div className="border-t px-6 py-3 shrink-0 flex justify-center">
+            <div className="border-t border-border/50 px-4 py-3 shrink-0 flex justify-center bg-muted/30">
               <Button
                 variant="ghost"
-                className="w-max"
+                size="sm"
+                className="h-8 text-xs gap-1.5"
                 onClick={() =>
                   navigate({
                     to: "/app/tests",
@@ -616,108 +595,107 @@ function RouteComponent() {
                 }
               >
                 View all {testsView} tests
+                <ArrowRightIcon className="size-3" />
               </Button>
             </div>
           )}
-        </Card>
+        </div>
       </div>
 
       {/* Recent Tests */}
-      <div className="space-y-4 mt-10">
+      <div className="space-y-4 mt-8">
         {/* Header Section */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-medium">Recent Tests</h2>
-            <p className="text-xs text-muted-foreground mt-1">
+            <h2 className="text-base font-medium">Recent Tests</h2>
+            <p className="text-xs text-muted-foreground mt-0.5">
               25 most recent finished tests
             </p>
           </div>
           <Button
             variant="outline"
             size="sm"
+            className="rounded-lg gap-1.5"
             onClick={() => navigate({ to: "/app/tests", search: {tab: "finished"} })}
           >
             See all
+            <ArrowRightIcon className="size-3" />
           </Button>
         </div>
 
         {/* Table Card */}
-        <Card>
-          <CardContent className="p-0">
-            {recentTests === undefined ? (
-              <div className="p-6 space-y-4">
-                {[1, 2, 3, 4, 5].map((i) => (
-                  <Skeleton key={i} className="h-12 w-full" />
-                ))}
-              </div>
-            ) : recentTests.length === 0 ? (
-              <Empty>
-                <EmptyHeader>
-                  <EmptyMedia variant="icon">
-                    <TargetIcon />
-                  </EmptyMedia>
-                  <EmptyTitle>No finished tests yet</EmptyTitle>
-                  <EmptyDescription>
-                    Tests will appear here once they're completed
-                  </EmptyDescription>
-                </EmptyHeader>
-              </Empty>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow className="bg-secondary">
-                    <TableHead className="pl-6">Test Name</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Participants</TableHead>
-                    <TableHead>Avg Score</TableHead>
-                    <TableHead className="text-right pr-6">Actions</TableHead>
+        <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+          {recentTests === undefined ? (
+            <div className="p-6 space-y-4">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <Skeleton key={i} className="h-12 w-full rounded-lg" />
+              ))}
+            </div>
+          ) : recentTests.length === 0 ? (
+            <Empty className="py-12">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <TargetIcon />
+                </EmptyMedia>
+                <EmptyTitle className="text-sm">No finished tests yet</EmptyTitle>
+                <EmptyDescription className="text-xs">
+                  Tests will appear here once they're completed
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/30 hover:bg-muted/30">
+                  <TableHead className="pl-4 text-xs font-medium">Test Name</TableHead>
+                  <TableHead className="text-xs font-medium">Status</TableHead>
+                  <TableHead className="text-xs font-medium">Date</TableHead>
+                  <TableHead className="text-xs font-medium">Participants</TableHead>
+                  <TableHead className="text-xs font-medium">Avg Score</TableHead>
+                  <TableHead className="text-right pr-4 text-xs font-medium">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {recentTests.map((test) => (
+                  <TableRow key={test.id} className="hover:bg-muted/30">
+                    <TableCell className="pl-4">
+                      <div className="font-medium text-sm min-w-0">
+                        <div className="truncate">{test.name || "Untitled Test"}</div>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="success" className="text-xs">Finished</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <span className="text-xs text-muted-foreground tabular-nums">
+                        {new Date(test.date).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <span className="text-xs tabular-nums">{test.participants}</span>
+                    </TableCell>
+                    <TableCell>
+                      {test.avgScore !== null ? (
+                        <span className="text-sm font-medium tabular-nums">{test.avgScore}%</span>
+                      ) : (
+                        <span className="text-muted-foreground text-xs">-</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-right pr-4">
+                      <Button variant="ghost" size="icon-sm" className="size-7 rounded-lg">
+                        <DotsThreeIcon className="size-4" />
+                      </Button>
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {recentTests.map((test) => (
-                    <TableRow key={test.id}>
-                      <TableCell className="pl-6">
-                        <div className="font-medium min-w-0">
-                          <div className="truncate">{test.name || "Untitled Test"}</div>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant="success">Finished</Badge>
-                      </TableCell>
-                      <TableCell>
-                        <span className="text-sm">
-                          {new Date(test.date).toLocaleDateString("en-US", {
-                            month: "short",
-                            day: "numeric",
-                            year: "numeric",
-                          })}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <span className="text-sm">{test.participants}</span>
-                      </TableCell>
-                      <TableCell>
-                        {test.avgScore !== null ? (
-                          <span className="font-medium">{test.avgScore}%</span>
-                        ) : (
-                          <span className="text-muted-foreground text-sm">
-                            -
-                          </span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-right pr-6">
-                        <Button variant="ghost" size="icon-sm">
-                          <DotsThreeIcon className="size-4" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </div>
       </div>
     </div>
   );

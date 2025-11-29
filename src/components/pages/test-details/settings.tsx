@@ -1,7 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
   SelectContent,
@@ -20,6 +19,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
+import { NoteIcon } from "@phosphor-icons/react/dist/csr/Note";
+import { GearIcon } from "@phosphor-icons/react/dist/csr/Gear";
+import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
 import { getErrorMessage } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -190,14 +192,21 @@ export default function SettingsPage() {
       <div className="flex flex-col gap-6">
         {/* Basic Information */}
         <form onSubmit={basicInfoForm.handleSubmit(onSubmitBasicInfo)}>
-          <Card>
-            <CardHeader>
-              <CardTitle>Basic Information</CardTitle>
-              <CardDescription>
-                Configure the basic details of your test
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+            <div className="p-4 border-b border-border/50">
+              <div className="flex items-center gap-3">
+                <div className="size-9 rounded-xl bg-primary/10 flex items-center justify-center">
+                  <NoteIcon className="size-4 text-primary" weight="fill" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium">Basic Information</h3>
+                  <p className="text-xs text-muted-foreground">
+                    Configure the basic details of your test
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="p-4 space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="title">Test Title</Label>
                 <Controller
@@ -243,29 +252,37 @@ export default function SettingsPage() {
                   )}
                 />
               </div>
-            </CardContent>
-            <CardFooter className="px-6 py-4 flex justify-end">
+            </div>
+            <div className="px-4 py-3 border-t border-border/50 flex justify-end bg-muted/30">
               <Button
                 disabled={!isBasicInfoDirty}
                 type="submit"
                 variant={isBasicInfoDirty ? "default" : "secondary"}
+                className="rounded-lg"
               >
                 Save Changes
               </Button>
-            </CardFooter>
-          </Card>
+            </div>
+          </div>
         </form>
 
         {/* Test Configuration */}
         <form onSubmit={configForm.handleSubmit(onSubmitConfig)}>
-          <Card>
-            <CardHeader>
-              <CardTitle>Test Configuration</CardTitle>
-              <CardDescription>
-                Configure how participants will take this test
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+            <div className="p-4 border-b border-border/50">
+              <div className="flex items-center gap-3">
+                <div className="size-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+                  <GearIcon className="size-4 text-emerald-600" weight="fill" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-medium">Test Configuration</h3>
+                  <p className="text-xs text-muted-foreground">
+                    Configure how participants will take this test
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="p-4 space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="showResultImmediately">Show Results</Label>
                 <Controller
@@ -290,17 +307,18 @@ export default function SettingsPage() {
                   Choose when participants can view their test results.
                 </p>
               </div>
-            </CardContent>
-            <CardFooter className="px-6 py-4 flex justify-end">
+            </div>
+            <div className="px-4 py-3 border-t border-border/50 flex justify-end bg-muted/30">
               <Button
                 disabled={!isConfigDirty}
                 type="submit"
                 variant={isConfigDirty ? "default" : "secondary"}
+                className="rounded-lg"
               >
                 Save Changes
               </Button>
-            </CardFooter>
-          </Card>
+            </div>
+          </div>
         </form>
 
         {/* Test Scheduling */}
@@ -320,31 +338,39 @@ export default function SettingsPage() {
         />
 
         {/* Danger Zone */}
-        <Card className="border-destructive">
-          <CardHeader>
-            <CardTitle className="text-destructive">Danger Zone</CardTitle>
-            <CardDescription>
-              Irreversible actions that will affect this test
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+        <div className="rounded-2xl border border-destructive/50 bg-card overflow-hidden">
+          <div className="p-4 border-b border-destructive/30">
+            <div className="flex items-center gap-3">
+              <div className="size-9 rounded-xl bg-destructive/10 flex items-center justify-center">
+                <WarningIcon className="size-4 text-destructive" weight="fill" />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium text-destructive">Danger Zone</h3>
+                <p className="text-xs text-muted-foreground">
+                  Irreversible actions that will affect this test
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="p-4">
             <div className="flex items-start justify-between gap-4">
               <div className="flex-1">
                 <h4 className="text-sm font-medium mb-1">Delete this test</h4>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Once you delete a test, there is no going back. Please be certain.
                 </p>
               </div>
               <Button
                 variant="destructive"
+                className="rounded-lg"
                 onClick={() => setShowDeleteDialog(true)}
               >
                 <TrashIcon className="size-4" />
                 Delete Test
               </Button>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
       </div>
 
       {/* Delete Confirmation Dialog */}

@@ -1,12 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
@@ -93,32 +86,32 @@ export default function SharePage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Share Options */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Share Options</CardTitle>
-          <CardDescription>
+      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+        <div className="p-4 border-b border-border/50">
+          <h3 className="text-sm font-medium">Share Options</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
             Share your test link with participants
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex gap-4 items-start">
+          </p>
+        </div>
+        <div className="p-4">
+          <div className="flex gap-6 items-start">
             {/* QR Code - Left Side */}
-            <div className="space-y-2 shrink-0">
-              <div className="flex items-center justify-center p-2 border-2 border-dashed rounded-lg bg-muted/30">
+            <div className="space-y-3 shrink-0">
+              <div className="flex items-center justify-center p-3 rounded-xl bg-muted/30 border border-border/50">
                 <div
                   ref={qrCodeRef}
-                  className="p-1.5 bg-white border rounded-lg"
+                  className="p-2 bg-white rounded-lg shadow-sm"
                 >
                   <QRCodeSVG value={testLink} size={120} level="H" />
                 </div>
               </div>
-              <div className="flex gap-1.5">
+              <div className="flex gap-2">
                 <Button
                   variant="outline"
                   size="sm"
-                  className="flex-1 h-8"
+                  className="flex-1 h-8 rounded-lg"
                   onClick={() => handleDownloadQR("png")}
                 >
                   <DownloadIcon className="size-3" />
@@ -127,7 +120,7 @@ export default function SharePage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  className="flex-1 h-8"
+                  className="flex-1 h-8 rounded-lg"
                   onClick={() => handleDownloadQR("svg")}
                 >
                   <DownloadIcon className="size-3" />
@@ -137,59 +130,44 @@ export default function SharePage() {
             </div>
 
             {/* Test Link - Right Side */}
-            <div className="flex-1">
-              <h3 className="text-xs font-medium text-muted-foreground">
-                Test Link
-              </h3>
-              <div className="flex gap-2 flex-row items-center">
-                <Input
-                  type="text"
-                  value={testLink}
-                  readOnly
-                  className="max-w-md"
-                />
-                <Button
-                  size={"icon"}
-                  onClick={handleCopyLink}
-                  variant="outline"
-                >
-                  {copiedLink ? <CheckIcon /> : <CopyIcon />}
-                </Button>
-                <Button
-                  variant="outline"
-                  size={"icon"}
-                  onClick={() => window.open(testLink, "_blank")}
-                >
-                  <ArrowSquareOutIcon />
-                </Button>
+            <div className="flex-1 space-y-3">
+              <div>
+                <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
+                  Test Link
+                </h4>
+                <div className="flex gap-2 flex-row items-center">
+                  <Input
+                    type="text"
+                    value={testLink}
+                    readOnly
+                    className="max-w-md font-mono text-sm"
+                  />
+                  <Button
+                    size="icon"
+                    onClick={handleCopyLink}
+                    variant="outline"
+                    className="rounded-lg shrink-0"
+                  >
+                    {copiedLink ? <CheckIcon className="size-4" /> : <CopyIcon className="size-4" />}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="rounded-lg shrink-0"
+                    onClick={() => window.open(testLink, "_blank")}
+                  >
+                    <ArrowSquareOutIcon className="size-4" />
+                  </Button>
+                </div>
               </div>
+              <p className="text-xs text-muted-foreground">
+                Share this link directly or let participants scan the QR code to access your test.
+              </p>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      {/* Share Stats */}
-      <Card className="bg-muted/50">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Statistics</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-3 gap-4">
-            <div className="space-y-0.5">
-              <p className="text-2xl font-semibold">0</p>
-              <p className="text-xs text-muted-foreground">Link Clicks</p>
-            </div>
-            <div className="space-y-0.5">
-              <p className="text-2xl font-semibold">0</p>
-              <p className="text-xs text-muted-foreground">QR Scans</p>
-            </div>
-            <div className="space-y-0.5">
-              <p className="text-2xl font-semibold">0</p>
-              <p className="text-xs text-muted-foreground">Embeds</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

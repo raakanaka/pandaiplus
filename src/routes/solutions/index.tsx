@@ -1,8 +1,22 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
-import { MarketingLayout, Section } from "@/components/marketing";
+import { MarketingLayout } from "@/components/marketing";
 import { solutionsByUserType, solutionsByUseCase } from "@/data/solutions";
+
+const fadeInUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0 }
+};
+
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.08 }
+  }
+};
 
 export const Route = createFileRoute("/solutions/")({
   component: SolutionsPage,
@@ -24,120 +38,186 @@ function SolutionsPage() {
   return (
     <MarketingLayout>
       {/* Hero */}
-      <Section className="pt-16 pb-8">
-        <div className="max-w-3xl">
-          <div className="inline-block border px-3 py-1 text-xs text-muted-foreground mb-6">
-            SOLUTIONS
-          </div>
+      <section className="pt-32 md:pt-40 pb-16 bg-background">
+        <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+          <motion.div
+            className="max-w-2xl"
+            initial="hidden"
+            animate="visible"
+            variants={staggerContainer}
+          >
+            <motion.div
+              variants={fadeInUp}
+              transition={{ duration: 0.4 }}
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4"
+            >
+              Solutions
+            </motion.div>
 
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-6">
-            The right solution
-            <br />
-            <span className="text-muted-foreground">for every testing need</span>
-          </h1>
+            <motion.h1
+              variants={fadeInUp}
+              transition={{ duration: 0.4 }}
+              className="text-3xl md:text-4xl font-medium tracking-tight mb-4"
+            >
+              The right solution <br />
+              <span className="text-muted-foreground">for every testing need</span>
+            </motion.h1>
 
-          <p className="text-lg text-muted-foreground mb-8 max-w-2xl">
-            Whether you're an educator, enterprise team, or individual learner,
-            Evaly adapts to your workflow with real-time monitoring and instant results.
-          </p>
+            <motion.p
+              variants={fadeInUp}
+              transition={{ duration: 0.4 }}
+              className="text-sm text-muted-foreground max-w-lg leading-relaxed"
+            >
+              Whether you're an educator, enterprise team, or individual learner,
+              Evaly adapts to your workflow with real-time monitoring and instant results.
+            </motion.p>
+          </motion.div>
         </div>
-      </Section>
+      </section>
 
       {/* By User Type */}
-      <Section bordered>
-        <div>
-          <h2 className="text-xl font-semibold mb-2">By user type</h2>
-          <p className="text-muted-foreground mb-8">
-            Solutions tailored for who you are
-          </p>
+      <section className="py-16 md:py-20 bg-muted/30">
+        <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={staggerContainer}
+          >
+            <motion.h2
+              variants={fadeInUp}
+              transition={{ duration: 0.4 }}
+              className="text-lg font-medium mb-2"
+            >
+              By user type
+            </motion.h2>
+            <motion.p
+              variants={fadeInUp}
+              transition={{ duration: 0.4 }}
+              className="text-sm text-muted-foreground mb-8"
+            >
+              Solutions tailored for who you are
+            </motion.p>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {solutionsByUserType.map((solution) => (
-              <Link
-                key={solution.slug}
-                to="/solutions/$slug"
-                params={{ slug: solution.slug }}
-                className="group block p-6 rounded-xl border bg-card hover:border-primary/50 hover:shadow-sm transition-all"
-              >
-                <div className="p-2.5 rounded-lg bg-primary/10 w-fit mb-4">
-                  <solution.icon className="h-5 w-5 text-primary" />
-                </div>
-                <h3 className="font-medium mb-1 group-hover:text-primary transition-colors">
-                  {solution.title}
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  {solution.description}
-                </p>
-              </Link>
-            ))}
-          </div>
+            <motion.div
+              className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3"
+              variants={staggerContainer}
+            >
+              {solutionsByUserType.map((solution) => (
+                <motion.div key={solution.slug} variants={fadeInUp} transition={{ duration: 0.4 }}>
+                  <Link
+                    to="/solutions/$slug"
+                    params={{ slug: solution.slug }}
+                    className="group block p-5 rounded-2xl border border-border/50 bg-card hover:border-primary/50 transition-colors h-full"
+                  >
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
+                      <solution.icon className="h-5 w-5" weight="fill" />
+                    </div>
+                    <h3 className="text-sm font-medium mb-1 group-hover:text-primary transition-colors">
+                      {solution.title}
+                    </h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      {solution.description}
+                    </p>
+                  </Link>
+                </motion.div>
+              ))}
+            </motion.div>
+          </motion.div>
         </div>
-      </Section>
+      </section>
 
       {/* By Use Case */}
-      <Section bordered variant="muted">
-        <div>
-          <h2 className="text-xl font-semibold mb-2">By use case</h2>
-          <p className="text-muted-foreground mb-8">
-            Solutions designed for what you do
-          </p>
+      <section className="py-16 md:py-20 bg-background">
+        <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={staggerContainer}
+          >
+            <motion.h2
+              variants={fadeInUp}
+              transition={{ duration: 0.4 }}
+              className="text-lg font-medium mb-2"
+            >
+              By use case
+            </motion.h2>
+            <motion.p
+              variants={fadeInUp}
+              transition={{ duration: 0.4 }}
+              className="text-sm text-muted-foreground mb-8"
+            >
+              Solutions designed for what you do
+            </motion.p>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {solutionsByUseCase.map((solution) => (
-              <Link
-                key={solution.slug}
-                to="/solutions/$slug"
-                params={{ slug: solution.slug }}
-                className="group block p-6 rounded-xl border bg-card hover:border-primary/50 hover:shadow-sm transition-all"
-              >
-                <div className="p-2.5 rounded-lg bg-primary/10 w-fit mb-4">
-                  <solution.icon className="h-5 w-5 text-primary" />
-                </div>
-                <h3 className="font-medium mb-1 group-hover:text-primary transition-colors">
-                  {solution.title}
-                </h3>
-                <p className="text-sm text-muted-foreground">
-                  {solution.description}
-                </p>
-              </Link>
-            ))}
-          </div>
+            <motion.div
+              className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"
+              variants={staggerContainer}
+            >
+              {solutionsByUseCase.map((solution) => (
+                <motion.div key={solution.slug} variants={fadeInUp} transition={{ duration: 0.4 }}>
+                  <Link
+                    to="/solutions/$slug"
+                    params={{ slug: solution.slug }}
+                    className="group block p-5 rounded-2xl border border-border/50 bg-card hover:border-primary/50 transition-colors h-full"
+                  >
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
+                      <solution.icon className="h-5 w-5" weight="fill" />
+                    </div>
+                    <h3 className="text-sm font-medium mb-1 group-hover:text-primary transition-colors">
+                      {solution.title}
+                    </h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">
+                      {solution.description}
+                    </p>
+                  </Link>
+                </motion.div>
+              ))}
+            </motion.div>
+          </motion.div>
         </div>
-      </Section>
+      </section>
 
       {/* CTA */}
-      <Section bordered>
-        <div className="relative rounded-2xl bg-primary text-primary-foreground p-12 md:p-16 overflow-hidden">
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:24px_24px]" />
-          <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+      <section className="py-16 md:py-20 bg-muted/30 border-t border-border/50">
+        <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+          <motion.div
+            className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-6 md:p-8 border border-border/50 relative overflow-hidden"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5 }}
+          >
+            <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary/20 via-primary to-primary/20" />
 
-          <div className="relative text-center max-w-2xl mx-auto">
-            <h2 className="text-2xl md:text-3xl font-bold mb-4">
+            <h2 className="text-2xl md:text-3xl font-medium tracking-tight mb-4">
               Ready to get started?
             </h2>
-            <p className="opacity-90 mb-8">
+            <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
               Create your first test in minutes. No credit card required.
             </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link to="/app">
-                <Button size="lg" variant="secondary">
+                <Button className="rounded-full">
                   Get Started Free
-                  <ArrowRightIcon className="ml-2 h-4 w-4" />
+                  <ArrowRightIcon />
                 </Button>
               </Link>
               <Link to="/features">
-                <Button
-                  variant="ghost"
-                  size="lg"
-                  className="text-primary-foreground hover:bg-white/10"
-                >
+                <Button variant="outline" className="rounded-full">
                   Explore Features
                 </Button>
               </Link>
             </div>
-          </div>
+
+            <div className="mt-6 text-xs text-muted-foreground">
+              No credit card required • Free during beta
+            </div>
+          </motion.div>
         </div>
-      </Section>
+      </section>
     </MarketingLayout>
   );
 }

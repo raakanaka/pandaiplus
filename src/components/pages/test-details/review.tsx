@@ -4,13 +4,6 @@ import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
   Table,
   TableBody,
   TableCell,
@@ -22,6 +15,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
+import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { TrophyIcon } from "@phosphor-icons/react/dist/csr/Trophy";
 import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
 import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
@@ -122,70 +118,69 @@ export default function ReviewPage() {
 
   if (!results) {
     return (
-      <div className="space-y-6">
-        <h2 className="text-2xl font-medium tracking-tight">
-          Review Submissions
-        </h2>
-        <Card className="bg-secondary border-none">
-          <CardContent className="py-8">
-            <p className="text-sm text-muted-foreground text-center">
-              Loading...
-            </p>
-          </CardContent>
-        </Card>
+      <div className="space-y-8">
+        <div>
+          <h2 className="text-xl font-medium tracking-tight">Review</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Grade and provide feedback on submissions
+          </p>
+        </div>
+        <div className="rounded-2xl border border-border/50 bg-card p-12 text-center text-muted-foreground text-sm">
+          Loading...
+        </div>
       </div>
     );
   }
 
+  const completedCount = results.filter((r) => r.isCompleted).length;
+  const avgScore = results.length > 0
+    ? Math.round(results.reduce((sum, r) => sum + r.percentage, 0) / results.length)
+    : 0;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Page Header */}
-      <h2 className="text-2xl font-medium tracking-tight">
-        Review Submissions
-      </h2>
+      <div>
+        <h2 className="text-xl font-medium tracking-tight">Review</h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Grade and provide feedback on submissions
+        </p>
+      </div>
 
       {/* Stats Overview */}
-      <div className="grid grid-cols-3 gap-4">
-        <Card className="bg-secondary border-none">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Total Submissions
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-semibold">{results.length}</div>
-          </CardContent>
-        </Card>
-        <Card className="bg-secondary border-none">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Completed
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-semibold">
-              {results.filter((r) => r.isCompleted).length}
+      <div className="grid grid-cols-3 gap-3">
+        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="size-9 rounded-xl bg-primary/10 flex items-center justify-center">
+              <UsersIcon className="size-4 text-primary" weight="fill" />
             </div>
-          </CardContent>
-        </Card>
-        <Card className="bg-secondary border-none">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
-              Avg Score
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-semibold">
-              {results.length > 0
-                ? Math.round(
-                    results.reduce((sum, r) => sum + r.percentage, 0) /
-                      results.length
-                  )
-                : 0}
-              %
+            <span className="text-xs text-muted-foreground font-medium">Submissions</span>
+          </div>
+          <div className="text-2xl font-semibold tracking-tight">{results.length}</div>
+          <p className="text-xs text-muted-foreground mt-1">Total received</p>
+        </div>
+
+        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="size-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+              <CheckCircleIcon className="size-4 text-emerald-500" weight="fill" />
             </div>
-          </CardContent>
-        </Card>
+            <span className="text-xs text-muted-foreground font-medium">Completed</span>
+          </div>
+          <div className="text-2xl font-semibold tracking-tight">{completedCount}</div>
+          <p className="text-xs text-muted-foreground mt-1">Ready for review</p>
+        </div>
+
+        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="size-9 rounded-xl bg-amber-500/10 flex items-center justify-center">
+              <TrophyIcon className="size-4 text-amber-500" weight="fill" />
+            </div>
+            <span className="text-xs text-muted-foreground font-medium">Avg Score</span>
+          </div>
+          <div className="text-2xl font-semibold tracking-tight">{avgScore}%</div>
+          <p className="text-xs text-muted-foreground mt-1">Overall average</p>
+        </div>
       </div>
 
       {/* Participants Table */}

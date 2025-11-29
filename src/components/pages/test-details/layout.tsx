@@ -197,9 +197,9 @@ export default function TestDetailsLayout() {
           <TestStatusBadge
             status={
               isDraft ? "draft" :
-              isScheduledFuture ? "scheduled" :
-              isTestActive ? "active" :
-              isFinished ? "finished" : "draft"
+                isScheduledFuture ? "scheduled" :
+                  isTestActive ? "active" :
+                    isFinished ? "finished" : "draft"
             }
             scheduledStartAt={scheduledStartAt}
             scheduledEndAt={scheduledEndAt}
@@ -347,7 +347,7 @@ export default function TestDetailsLayout() {
                   <Button
                     key={item.path}
                     variant={"ghost"}
-                    className={cn("justify-start -ml-3 h-10 text-[15px] font-normal", isActive(item.path) ? "" : "text-muted-foreground")}
+                    className={cn("justify-start -ml-3 h-10 font-normal", isActive(item.path) ? "" : "text-muted-foreground")}
                     rounded={false}
                     onClick={() => navigate({
                       to: item.to,

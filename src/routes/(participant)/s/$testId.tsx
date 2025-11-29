@@ -1,20 +1,47 @@
-import LoginParticipantPage from "@/components/pages/login-participant";
 import { NotFound } from "@/components/pages/not-found";
 import SectionPasswordForm from "@/components/pages/~participants/landing-test/section-password-form";
 import LoadingScreen from "@/components/shared/loading-screen";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
-import { createFileRoute, Outlet, useParams } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useLocation } from "@tanstack/react-router";
 import { useQuery } from "convex-helpers/react/cache";
 import { Unauthenticated, useMutation } from "convex/react";
 import { Authenticated } from "convex/react";
 import { AuthLoading } from "convex/react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import SectionTestFinished from "@/components/pages/~participants/landing-test/section-test-finished";
 
 export const Route = createFileRoute("/(participant)/s/$testId")({
   component: RouteComponent,
 });
+
+function RedirectToLogin() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    // Prevent redirect loop - only redirect if not already on an auth page
+    if (location.pathname.startsWith('/login') ||
+        location.pathname.startsWith('/register') ||
+        location.pathname.startsWith('/forgot-password') ||
+        location.pathname.startsWith('/reset-password')) {
+      return;
+    }
+
+    // Build the callback URL from pathname and search string
+    const searchStr = location.searchStr || '';
+    const callbackUrl = location.pathname + searchStr;
+
+    navigate({
+      to: "/login",
+      search: { callbackUrl },
+      replace: true,
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Run only once on mount
+
+  return <LoadingScreen />;
+}
 
 function RouteComponent() {
   return (
@@ -23,7 +50,7 @@ function RouteComponent() {
         <LoadingScreen />
       </AuthLoading>
       <Unauthenticated>
-        <LoginParticipantPage />
+        <RedirectToLogin />
       </Unauthenticated>
       <Authenticated>
         <AuthedScreen />

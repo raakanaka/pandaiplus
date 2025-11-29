@@ -116,14 +116,14 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
             Docs
           </Link>
           <Link
-            to="/app"
+            to="/login"
             className="text-xs text-background/80 hover:text-background px-3 py-1.5 rounded-full hover:bg-background/10 transition-colors"
           >
             Login
           </Link>
         </div>
 
-        <Link to="/app" className="ml-0.5">
+        <Link to="/register" className="ml-0.5">
           <Button size="sm" className="rounded-full h-8 px-4 text-xs bg-background text-foreground hover:bg-background/90">
             Register
           </Button>

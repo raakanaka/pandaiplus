@@ -1,5 +1,6 @@
 import { defineCollection, defineConfig } from "@content-collections/core";
 import { compileMDX } from "@content-collections/mdx";
+import remarkGfm from "remark-gfm";
 import { z } from "zod";
 
 const posts = defineCollection({
@@ -16,7 +17,9 @@ const posts = defineCollection({
     published: z.boolean().default(true),
   }),
   transform: async (document, context) => {
-    const mdx = await compileMDX(context, document);
+    const mdx = await compileMDX(context, document, {
+      remarkPlugins: [remarkGfm],
+    });
     const slug = document._meta.path.replace(/\.mdx$/, "");
     return {
       ...document,
@@ -37,7 +40,9 @@ const docs = defineCollection({
     category: z.string().optional(),
   }),
   transform: async (document, context) => {
-    const mdx = await compileMDX(context, document);
+    const mdx = await compileMDX(context, document, {
+      remarkPlugins: [remarkGfm],
+    });
     const slug = document._meta.path.replace(/\.mdx$/, "");
     return {
       ...document,

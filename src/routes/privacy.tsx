@@ -15,18 +15,14 @@ const staggerContainer = {
   }
 };
 
+import { getSeoMeta } from "@/lib/seo";
+
 export const Route = createFileRoute("/privacy")({
   component: PrivacyPage,
-  head: () => ({
-    meta: [
-      {
-        title: "Privacy Policy - Evaly",
-      },
-      {
-        name: "description",
-        content: "Privacy Policy for Evaly testing platform.",
-      },
-    ],
+  head: () => getSeoMeta({
+    title: "Privacy Policy - Evaly",
+    description: "Privacy Policy for Evaly testing platform.",
+    path: "/privacy",
   }),
 });
 

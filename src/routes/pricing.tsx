@@ -21,19 +21,14 @@ const staggerContainer = {
   }
 };
 
+import { getSeoMeta } from "@/lib/seo";
+
 export const Route = createFileRoute("/pricing")({
   component: PricingPage,
-  head: () => ({
-    meta: [
-      {
-        title: "Pricing - Evaly",
-      },
-      {
-        name: "description",
-        content:
-          "Simple, transparent pricing. Start free and upgrade as you grow.",
-      },
-    ],
+  head: () => getSeoMeta({
+    title: "Pricing - Evaly",
+    description: "Simple, transparent pricing. Start free and upgrade as you grow.",
+    path: "/pricing",
   }),
 });
 

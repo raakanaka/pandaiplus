@@ -19,19 +19,14 @@ const staggerContainer = {
   }
 };
 
+import { getSeoMeta } from "@/lib/seo";
+
 export const Route = createFileRoute("/docs/")({
   component: DocsPage,
-  head: () => ({
-    meta: [
-      {
-        title: "Documentation - Evaly",
-      },
-      {
-        name: "description",
-        content:
-          "Learn how to use Evaly with our comprehensive documentation and guides.",
-      },
-    ],
+  head: () => getSeoMeta({
+    title: "Documentation - Evaly",
+    description: "Learn how to use Evaly with our comprehensive documentation and guides.",
+    path: "/docs",
   }),
 });
 

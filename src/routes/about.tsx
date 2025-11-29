@@ -24,19 +24,14 @@ const staggerContainer = {
   }
 };
 
+import { getSeoMeta } from "@/lib/seo";
+
 export const Route = createFileRoute("/about")({
   component: AboutPage,
-  head: () => ({
-    meta: [
-      {
-        title: "About - Evaly Testing Platform",
-      },
-      {
-        name: "description",
-        content:
-          "Learn about Evaly - our mission to make online assessments accessible, powerful, and easy to use.",
-      },
-    ],
+  head: () => getSeoMeta({
+    title: "About - Evaly Testing Platform",
+    description: "Learn about Evaly - our mission to make online assessments accessible, powerful, and easy to use.",
+    path: "/about",
   }),
 });
 

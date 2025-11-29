@@ -5,6 +5,7 @@ import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { MarketingLayout } from "@/components/marketing";
 import { getSolutionBySlug, allSolutions } from "@/data/solutions";
+import { getSeoMeta } from "@/lib/seo";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 20 },
@@ -37,16 +38,10 @@ export const Route = createFileRoute("/solutions/$slug")({
       benefits: solution.benefits,
     };
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      {
-        title: `${loaderData?.title || "Solution"} - Evaly Testing Platform`,
-      },
-      {
-        name: "description",
-        content: loaderData?.longDescription || "",
-      },
-    ],
+  head: ({ loaderData }) => getSeoMeta({
+    title: `${loaderData?.title || "Solution"} - Evaly Testing Platform`,
+    description: loaderData?.longDescription || "",
+    path: `/solutions/${loaderData?.slug}`,
   }),
 });
 

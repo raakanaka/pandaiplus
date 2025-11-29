@@ -35,6 +35,7 @@ export function getRouter() {
       routeTree,
       scrollRestoration: true,
       defaultPreload: "intent",
+      defaultScrollReset: true,
       context: { queryClient },
       Wrap: ({ children }) => (
         <ConvexAuthProvider client={convexQueryClient.convexClient}>

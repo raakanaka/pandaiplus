@@ -15,18 +15,14 @@ const staggerContainer = {
   }
 };
 
+import { getSeoMeta } from "@/lib/seo";
+
 export const Route = createFileRoute("/terms")({
   component: TermsPage,
-  head: () => ({
-    meta: [
-      {
-        title: "Terms of Service - Evaly",
-      },
-      {
-        name: "description",
-        content: "Terms of Service for Evaly testing platform.",
-      },
-    ],
+  head: () => getSeoMeta({
+    title: "Terms of Service - Evaly",
+    description: "Terms of Service for Evaly testing platform.",
+    path: "/terms",
   }),
 });
 

@@ -24,19 +24,14 @@ const staggerContainer = {
   }
 };
 
+import { getSeoMeta } from "@/lib/seo";
+
 export const Route = createFileRoute("/contact")({
   component: ContactPage,
-  head: () => ({
-    meta: [
-      {
-        title: "Contact - Evaly Testing Platform",
-      },
-      {
-        name: "description",
-        content:
-          "Get in touch with the Evaly team. We'd love to hear from you.",
-      },
-    ],
+  head: () => getSeoMeta({
+    title: "Contact - Evaly Testing Platform",
+    description: "Get in touch with the Evaly team. We'd love to hear from you.",
+    path: "/contact",
   }),
 });
 

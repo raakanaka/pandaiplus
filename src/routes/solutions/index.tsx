@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { MarketingLayout } from "@/components/marketing";
 import { solutionsByUserType, solutionsByUseCase } from "@/data/solutions";
+import { getSeoMeta } from "@/lib/seo";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 20 },
@@ -20,17 +21,10 @@ const staggerContainer = {
 
 export const Route = createFileRoute("/solutions/")({
   component: SolutionsPage,
-  head: () => ({
-    meta: [
-      {
-        title: "Solutions - Evaly Testing Platform",
-      },
-      {
-        name: "description",
-        content:
-          "Explore Evaly solutions for educators, companies, training centers, and individuals. Find the right testing solution for your needs.",
-      },
-    ],
+  head: () => getSeoMeta({
+    title: "Solutions - Evaly Testing Platform",
+    description: "Explore Evaly solutions for educators, companies, training centers, and individuals. Find the right testing solution for your needs.",
+    path: "/solutions",
   }),
 });
 

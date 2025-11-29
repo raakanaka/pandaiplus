@@ -85,7 +85,7 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   const status = useRouterState();
 
   return (
-    <html suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
         <script

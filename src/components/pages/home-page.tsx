@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { MarketingLayout } from "@/components/marketing";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
@@ -9,7 +10,20 @@ import { ShieldCheckIcon } from "@phosphor-icons/react/dist/csr/ShieldCheck";
 import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { ChartLineIcon } from "@phosphor-icons/react/dist/csr/ChartLine";
-import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
+
+// Reusable animation variants
+const fadeInUp = {
+  hidden: { opacity: 0, y: 20 },
+  visible: { opacity: 1, y: 0 }
+};
+
+const staggerContainer = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: { staggerChildren: 0.1 }
+  }
+};
 import {
   Accordion,
   AccordionContent,
@@ -101,20 +115,26 @@ export function HomePage() {
       <section className="py-16 md:py-20 bg-background">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <div className="flex flex-col md:flex-row items-center gap-10 md:gap-16">
-            <div className="flex-1 space-y-5">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
+            <motion.div
+              className="flex-1 space-y-5"
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-100px" }}
+              variants={staggerContainer}
+            >
+              <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
                 Real-time
-              </div>
-              <h2 className="text-2xl md:text-3xl font-medium tracking-tight">
+              </motion.div>
+              <motion.h2 variants={fadeInUp} transition={{ duration: 0.4 }} className="text-2xl md:text-3xl font-medium tracking-tight">
                 Everything happens <br />
                 <span className="text-muted-foreground">in real-time.</span>
-              </h2>
-              <p className="text-sm text-muted-foreground leading-relaxed">
+              </motion.h2>
+              <motion.p variants={fadeInUp} transition={{ duration: 0.4 }} className="text-sm text-muted-foreground leading-relaxed">
                 No more refreshing. No more waiting. See everything as it happens,
                 from the moment participants join to the instant they submit.
-              </p>
+              </motion.p>
 
-              <div className="space-y-3">
+              <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="space-y-3">
                 {[
                   "Live Monitoring Dashboard",
                   "Instant Auto-Grading",
@@ -128,15 +148,17 @@ export function HomePage() {
                     <span className="text-foreground/80 text-sm">{item}</span>
                   </div>
                 ))}
-              </div>
+              </motion.div>
 
-              <Link to="/features">
-                <Button variant="outline" className="rounded-full mt-2">
-                  Explore Features
-                  <ArrowRightIcon />
-                </Button>
-              </Link>
-            </div>
+              <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
+                <Link to="/features">
+                  <Button variant="outline" className="rounded-full mt-2">
+                    Explore Features
+                    <ArrowRightIcon />
+                  </Button>
+                </Link>
+              </motion.div>
+            </motion.div>
 
             <div className="flex-1 w-full">
               <div className="relative rounded-xl border border-border/50 bg-muted/20 p-6 aspect-square md:aspect-[4/3] flex items-center justify-center">
@@ -184,9 +206,15 @@ export function HomePage() {
       {/* Grid Section 1 -> Core Features */}
       <section className="py-16 md:py-20 bg-muted/30">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <motion.div
+            className="grid grid-cols-1 md:grid-cols-3 gap-4"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={staggerContainer}
+          >
             {/* Large Card */}
-            <div className="md:col-span-2 rounded-2xl border border-border/50 bg-card p-6 md:p-8 relative overflow-hidden group">
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="md:col-span-2 rounded-2xl border border-border/50 bg-card p-6 md:p-8 relative overflow-hidden group">
               <div className="relative z-10">
                 <h3 className="text-lg font-medium mb-3">AI Question Generation</h3>
                 <p className="text-muted-foreground text-sm max-w-sm mb-6">
@@ -203,10 +231,10 @@ export function HomePage() {
                   <LightningIcon className="w-full h-full text-primary/20" />
                 </div>
               </div>
-            </div>
+            </motion.div>
 
             {/* Small Card 1 */}
-            <div className="rounded-2xl border border-border/50 bg-card p-5 flex flex-col justify-between group hover:border-primary/50 transition-colors">
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="rounded-2xl border border-border/50 bg-card p-5 flex flex-col justify-between group hover:border-primary/50 transition-colors">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                 <ShieldCheckIcon weight="fill" className="w-5 h-5" />
               </div>
@@ -216,10 +244,10 @@ export function HomePage() {
                   Randomization, time limits, and monitoring to maintain test integrity.
                 </p>
               </div>
-            </div>
+            </motion.div>
 
             {/* Small Card 2 */}
-            <div className="rounded-2xl border border-border/50 bg-card p-5 flex flex-col justify-between group hover:border-primary/50 transition-colors">
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="rounded-2xl border border-border/50 bg-card p-5 flex flex-col justify-between group hover:border-primary/50 transition-colors">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                 <ClockIcon weight="fill" className="w-5 h-5" />
               </div>
@@ -229,10 +257,10 @@ export function HomePage() {
                   Schedule tests in advance. Auto-publish results when ready.
                 </p>
               </div>
-            </div>
+            </motion.div>
 
             {/* Small Card 3 */}
-            <div className="rounded-2xl border border-border/50 bg-card p-5 flex flex-col justify-between group hover:border-primary/50 transition-colors">
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="rounded-2xl border border-border/50 bg-card p-5 flex flex-col justify-between group hover:border-primary/50 transition-colors">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                 <UsersIcon weight="fill" className="w-5 h-5" />
               </div>
@@ -242,10 +270,10 @@ export function HomePage() {
                   Share question banks and collaborate on tests with your team.
                 </p>
               </div>
-            </div>
+            </motion.div>
 
             {/* Small Card 4 */}
-            <div className="rounded-2xl border border-border/50 bg-card p-5 flex flex-col justify-between group hover:border-primary/50 transition-colors">
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="rounded-2xl border border-border/50 bg-card p-5 flex flex-col justify-between group hover:border-primary/50 transition-colors">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                 <ChartLineIcon weight="fill" className="w-5 h-5" />
               </div>
@@ -255,28 +283,40 @@ export function HomePage() {
                   Get automatic grading and detailed analytics as soon as tests are submitted.
                 </p>
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
       {/* Analyze your data Section */}
       <section className="py-16 md:py-20 bg-background">
         <div className="container mx-auto px-4 md:px-6 text-center max-w-5xl">
-          <div className="max-w-2xl mx-auto mb-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4">
+          <motion.div
+            className="max-w-2xl mx-auto mb-10"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={staggerContainer}
+          >
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4">
               Analytics
-            </div>
-            <h2 className="text-2xl md:text-3xl font-medium tracking-tight mb-4">
+            </motion.div>
+            <motion.h2 variants={fadeInUp} transition={{ duration: 0.4 }} className="text-2xl md:text-3xl font-medium tracking-tight mb-4">
               Live Analytics <br />
               <span className="text-muted-foreground">Instant Insights.</span>
-            </h2>
-            <p className="text-sm text-muted-foreground">
+            </motion.h2>
+            <motion.p variants={fadeInUp} transition={{ duration: 0.4 }} className="text-sm text-muted-foreground">
               Watch trends emerge as responses come in. Identify patterns and insights immediately.
-            </p>
-          </div>
+            </motion.p>
+          </motion.div>
 
-          <div className="relative max-w-4xl mx-auto">
+          <motion.div
+            className="relative max-w-4xl mx-auto"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+          >
             <div className="relative rounded-xl border border-border bg-background overflow-hidden">
               {/* Browser Chrome */}
               <div className="h-9 border-b border-border flex items-center px-4 gap-2 bg-muted/50">
@@ -391,24 +431,36 @@ export function HomePage() {
                 </div>
               </div>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
       {/* Use Cases / Who It's For */}
       <section className="py-16 md:py-20 bg-muted/20">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
-          <div className="max-w-2xl mx-auto text-center mb-10">
-            <h2 className="text-2xl md:text-3xl font-medium tracking-tight mb-4">
+          <motion.div
+            className="max-w-2xl mx-auto text-center mb-10"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={staggerContainer}
+          >
+            <motion.h2 variants={fadeInUp} transition={{ duration: 0.4 }} className="text-2xl md:text-3xl font-medium tracking-tight mb-4">
               Built for everyone
-            </h2>
-            <p className="text-sm text-muted-foreground">
+            </motion.h2>
+            <motion.p variants={fadeInUp} transition={{ duration: 0.4 }} className="text-sm text-muted-foreground">
               Whether you're teaching students or training teams, Evaly adapts to your needs.
-            </p>
-          </div>
+            </motion.p>
+          </motion.div>
 
-          <div className="grid md:grid-cols-3 gap-4">
-            <div className="p-5 rounded-2xl border border-border/50 bg-card">
+          <motion.div
+            className="grid md:grid-cols-3 gap-4"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={staggerContainer}
+          >
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="p-5 rounded-2xl border border-border/50 bg-card">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                 <LightningIcon weight="fill" className="w-5 h-5" />
               </div>
@@ -416,9 +468,9 @@ export function HomePage() {
               <p className="text-muted-foreground text-xs leading-relaxed">
                 Create engaging assessments, monitor student progress in real-time, and provide instant feedback.
               </p>
-            </div>
+            </motion.div>
 
-            <div className="p-5 rounded-2xl border border-border/50 bg-card">
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="p-5 rounded-2xl border border-border/50 bg-card">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                 <UsersIcon weight="fill" className="w-5 h-5" />
               </div>
@@ -426,9 +478,9 @@ export function HomePage() {
               <p className="text-muted-foreground text-xs leading-relaxed">
                 Screen candidates efficiently with skills assessments and make data-driven hiring decisions.
               </p>
-            </div>
+            </motion.div>
 
-            <div className="p-5 rounded-2xl border border-border/50 bg-card">
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="p-5 rounded-2xl border border-border/50 bg-card">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                 <CheckCircleIcon weight="fill" className="w-5 h-5" />
               </div>
@@ -436,36 +488,42 @@ export function HomePage() {
               <p className="text-muted-foreground text-xs leading-relaxed">
                 Evaluate learning outcomes and measure knowledge retention across your organization.
               </p>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
       </section>
 
       {/* Pricing / Beta Program */}
       <section className="py-16 md:py-20 bg-background">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
-          <div className="max-w-2xl mx-auto text-center">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4">
+          <motion.div
+            className="max-w-2xl mx-auto text-center"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={staggerContainer}
+          >
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4">
               Beta Program
-            </div>
-            <h2 className="text-2xl md:text-3xl font-medium tracking-tight mb-4">
+            </motion.div>
+            <motion.h2 variants={fadeInUp} transition={{ duration: 0.4 }} className="text-2xl md:text-3xl font-medium tracking-tight mb-4">
               Free during beta
-            </h2>
-            <p className="text-sm text-muted-foreground mb-8">
+            </motion.h2>
+            <motion.p variants={fadeInUp} transition={{ duration: 0.4 }} className="text-sm text-muted-foreground mb-8">
               We're currently in beta. Sign up now and get full access to all features at no cost.
-            </p>
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            </motion.p>
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link to="/app">
                 <Button className="rounded-full">
                   Get Started Free
                   <ArrowRightIcon />
                 </Button>
               </Link>
-            </div>
-            <p className="text-xs text-muted-foreground mt-4">
+            </motion.div>
+            <motion.p variants={fadeInUp} transition={{ duration: 0.4 }} className="text-xs text-muted-foreground mt-4">
               No credit card required • Early access to new features
-            </p>
-          </div>
+            </motion.p>
+          </motion.div>
         </div>
       </section>
 
@@ -473,65 +531,90 @@ export function HomePage() {
       <section className="py-16 md:py-20 bg-muted/20">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <div className="max-w-2xl mx-auto">
-            <h2 className="text-2xl md:text-3xl font-medium tracking-tight mb-8 text-center">
+            <motion.h2
+              className="text-2xl md:text-3xl font-medium tracking-tight mb-8 text-center"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-100px" }}
+              transition={{ duration: 0.4 }}
+            >
               Frequently asked questions
-            </h2>
+            </motion.h2>
 
-            <Accordion type="single" collapsible className="space-y-2">
-              <AccordionItem value="item-1" className="rounded-xl border border-border/50 bg-card px-5">
-                <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
-                  How does automatic grading work?
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
-                  Multiple choice and true/false questions are graded instantly. For essay questions, you can set up AI-assisted grading or manually review submissions.
-                </AccordionContent>
-              </AccordionItem>
+            <motion.div
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true, margin: "-100px" }}
+              variants={staggerContainer}
+            >
+              <Accordion type="single" collapsible className="space-y-2">
+                <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
+                  <AccordionItem value="item-1" className="rounded-xl border border-border/50 bg-card px-5">
+                    <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
+                      How does automatic grading work?
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
+                      Multiple choice and true/false questions are graded instantly. For essay questions, you can set up AI-assisted grading or manually review submissions.
+                    </AccordionContent>
+                  </AccordionItem>
+                </motion.div>
 
-              <AccordionItem value="item-2" className="rounded-xl border border-border/50 bg-card px-5">
-                <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
-                  Can I review and regrade submissions?
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
-                  Yes. You can review any participant's answers, edit grades, add feedback, and regrade submissions at any time.
-                </AccordionContent>
-              </AccordionItem>
+                <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
+                  <AccordionItem value="item-2" className="rounded-xl border border-border/50 bg-card px-5">
+                    <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
+                      Can I review and regrade submissions?
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
+                      Yes. You can review any participant's answers, edit grades, add feedback, and regrade submissions at any time.
+                    </AccordionContent>
+                  </AccordionItem>
+                </motion.div>
 
-              <AccordionItem value="item-3" className="rounded-xl border border-border/50 bg-card px-5">
-                <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
-                  Can I integrate with my LMS?
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
-                  We're working on LMS integrations. During beta, you can export results as CSV or PDF for easy import.
-                </AccordionContent>
-              </AccordionItem>
+                <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
+                  <AccordionItem value="item-3" className="rounded-xl border border-border/50 bg-card px-5">
+                    <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
+                      Can I integrate with my LMS?
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
+                      We're working on LMS integrations. During beta, you can export results as CSV or PDF for easy import.
+                    </AccordionContent>
+                  </AccordionItem>
+                </motion.div>
 
-              <AccordionItem value="item-4" className="rounded-xl border border-border/50 bg-card px-5">
-                <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
-                  Is my data secure?
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
-                  Yes. All data is encrypted in transit and at rest. We follow industry-standard security practices.
-                </AccordionContent>
-              </AccordionItem>
+                <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
+                  <AccordionItem value="item-4" className="rounded-xl border border-border/50 bg-card px-5">
+                    <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
+                      Is my data secure?
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
+                      Yes. All data is encrypted in transit and at rest. We follow industry-standard security practices.
+                    </AccordionContent>
+                  </AccordionItem>
+                </motion.div>
 
-              <AccordionItem value="item-5" className="rounded-xl border border-border/50 bg-card px-5">
-                <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
-                  What happens after the beta?
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
-                  Beta users will receive early access pricing. We'll notify you well in advance before any pricing changes.
-                </AccordionContent>
-              </AccordionItem>
+                <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
+                  <AccordionItem value="item-5" className="rounded-xl border border-border/50 bg-card px-5">
+                    <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
+                      What happens after the beta?
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
+                      Beta users will receive early access pricing. We'll notify you well in advance before any pricing changes.
+                    </AccordionContent>
+                  </AccordionItem>
+                </motion.div>
 
-              <AccordionItem value="item-6" className="rounded-xl border border-border/50 bg-card px-5">
-                <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
-                  How many tests can I create?
-                </AccordionTrigger>
-                <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
-                  During beta, there are no limits on tests, questions, or participants.
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
+                <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
+                  <AccordionItem value="item-6" className="rounded-xl border border-border/50 bg-card px-5">
+                    <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
+                      How many tests can I create?
+                    </AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
+                      During beta, there are no limits on tests, questions, or participants.
+                    </AccordionContent>
+                  </AccordionItem>
+                </motion.div>
+              </Accordion>
+            </motion.div>
           </div>
         </div>
       </section>
@@ -541,7 +624,13 @@ export function HomePage() {
       {/* Footer CTA */}
       <section className="py-16 md:py-20 bg-muted/30 border-t border-border/50">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
-          <div className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-6 md:p-8 border border-border/50 relative overflow-hidden">
+          <motion.div
+            className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-6 md:p-8 border border-border/50 relative overflow-hidden"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5 }}
+          >
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary/20 via-primary to-primary/20" />
 
             <h2 className="text-2xl md:text-3xl font-medium tracking-tight mb-4">
@@ -568,7 +657,7 @@ export function HomePage() {
             <div className="mt-6 text-xs text-muted-foreground">
               No credit card required • Free during beta
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 

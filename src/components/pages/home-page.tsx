@@ -9,6 +9,12 @@ import { ShieldCheckIcon } from "@phosphor-icons/react/dist/csr/ShieldCheck";
 import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { ChartLineIcon } from "@phosphor-icons/react/dist/csr/ChartLine";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
 export function HomePage() {
   return (
@@ -79,7 +85,7 @@ export function HomePage() {
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium">
                 Real-time
               </div>
-              <h2 className="text-3xl md:text-5xl font-medium tracking-tight">
+              <h2 className="text-2xl md:text-3xl font-medium tracking-tight">
                 Everything happens <br />
                 <span className="text-muted-foreground">in real-time.</span>
               </h2>
@@ -241,7 +247,7 @@ export function HomePage() {
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-6">
               Analytics
             </div>
-            <h2 className="text-3xl md:text-5xl font-medium tracking-tight mb-6">
+            <h2 className="text-2xl md:text-3xl font-medium tracking-tight mb-6">
               Live Analytics <br />
               <span className="text-muted-foreground">Instant Insights.</span>
             </h2>
@@ -284,7 +290,7 @@ export function HomePage() {
       <section className="py-24 md:py-32 bg-muted/20">
         <div className="container mx-auto px-4 md:px-6">
           <div className="max-w-3xl mx-auto text-center mb-16">
-            <h2 className="text-3xl md:text-5xl font-medium tracking-tight mb-6">
+            <h2 className="text-2xl md:text-3xl font-medium tracking-tight mb-6">
               Built for everyone
             </h2>
             <p className="text-lg text-muted-foreground">
@@ -333,7 +339,7 @@ export function HomePage() {
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-6">
               Beta Program
             </div>
-            <h2 className="text-3xl md:text-5xl font-medium tracking-tight mb-6">
+            <h2 className="text-2xl md:text-3xl font-medium tracking-tight mb-6">
               Free during beta
             </h2>
             <p className="text-lg text-muted-foreground mb-10">
@@ -359,53 +365,65 @@ export function HomePage() {
       <section className="py-24 md:py-32 bg-muted/20">
         <div className="container mx-auto px-4 md:px-6">
           <div className="max-w-3xl mx-auto">
-            <h2 className="text-3xl md:text-5xl font-medium tracking-tight mb-12 text-center">
+            <h2 className="text-2xl md:text-3xl font-medium tracking-tight mb-12 text-center">
               Frequently asked questions
             </h2>
 
-            <div className="space-y-6">
-              <div className="p-6 rounded-2xl border border-border/50 bg-card">
-                <h3 className="text-lg font-medium mb-2">How does automatic grading work?</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
+            <Accordion type="single" collapsible className="space-y-2">
+              <AccordionItem value="item-1" className="rounded-2xl border border-border/50 bg-card px-6">
+                <AccordionTrigger className="text-base font-medium hover:no-underline py-4">
+                  How does automatic grading work?
+                </AccordionTrigger>
+                <AccordionContent className="text-muted-foreground text-sm leading-relaxed pb-4">
                   Multiple choice and true/false questions are graded instantly. For essay questions, you can set up AI-assisted grading or manually review submissions.
-                </p>
-              </div>
+                </AccordionContent>
+              </AccordionItem>
 
-              <div className="p-6 rounded-2xl border border-border/50 bg-card">
-                <h3 className="text-lg font-medium mb-2">Can I review and regrade submissions?</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
+              <AccordionItem value="item-2" className="rounded-2xl border border-border/50 bg-card px-6">
+                <AccordionTrigger className="text-base font-medium hover:no-underline py-4">
+                  Can I review and regrade submissions?
+                </AccordionTrigger>
+                <AccordionContent className="text-muted-foreground text-sm leading-relaxed pb-4">
                   Yes. You can review any participant's answers, edit grades, add feedback, and regrade submissions at any time. Full control over the grading process.
-                </p>
-              </div>
+                </AccordionContent>
+              </AccordionItem>
 
-              <div className="p-6 rounded-2xl border border-border/50 bg-card">
-                <h3 className="text-lg font-medium mb-2">Can I integrate with my LMS?</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
+              <AccordionItem value="item-3" className="rounded-2xl border border-border/50 bg-card px-6">
+                <AccordionTrigger className="text-base font-medium hover:no-underline py-4">
+                  Can I integrate with my LMS?
+                </AccordionTrigger>
+                <AccordionContent className="text-muted-foreground text-sm leading-relaxed pb-4">
                   We're working on integrations with popular learning management systems. During beta, you can export results as CSV or PDF for easy import.
-                </p>
-              </div>
+                </AccordionContent>
+              </AccordionItem>
 
-              <div className="p-6 rounded-2xl border border-border/50 bg-card">
-                <h3 className="text-lg font-medium mb-2">Is my data secure?</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
+              <AccordionItem value="item-4" className="rounded-2xl border border-border/50 bg-card px-6">
+                <AccordionTrigger className="text-base font-medium hover:no-underline py-4">
+                  Is my data secure?
+                </AccordionTrigger>
+                <AccordionContent className="text-muted-foreground text-sm leading-relaxed pb-4">
                   Yes. All data is encrypted in transit and at rest. We follow industry-standard security practices and never share your data with third parties.
-                </p>
-              </div>
+                </AccordionContent>
+              </AccordionItem>
 
-              <div className="p-6 rounded-2xl border border-border/50 bg-card">
-                <h3 className="text-lg font-medium mb-2">What happens after the beta?</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
+              <AccordionItem value="item-5" className="rounded-2xl border border-border/50 bg-card px-6">
+                <AccordionTrigger className="text-base font-medium hover:no-underline py-4">
+                  What happens after the beta?
+                </AccordionTrigger>
+                <AccordionContent className="text-muted-foreground text-sm leading-relaxed pb-4">
                   Beta users will receive early access pricing and grandfathered rates. We'll notify you well in advance before any pricing changes.
-                </p>
-              </div>
+                </AccordionContent>
+              </AccordionItem>
 
-              <div className="p-6 rounded-2xl border border-border/50 bg-card">
-                <h3 className="text-lg font-medium mb-2">How many tests can I create?</h3>
-                <p className="text-muted-foreground text-sm leading-relaxed">
+              <AccordionItem value="item-6" className="rounded-2xl border border-border/50 bg-card px-6">
+                <AccordionTrigger className="text-base font-medium hover:no-underline py-4">
+                  How many tests can I create?
+                </AccordionTrigger>
+                <AccordionContent className="text-muted-foreground text-sm leading-relaxed pb-4">
                   During beta, there are no limits on the number of tests, questions, or participants. Create as many assessments as you need.
-                </p>
-              </div>
-            </div>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           </div>
         </div>
       </section>
@@ -418,7 +436,7 @@ export function HomePage() {
           <div className="max-w-4xl mx-auto text-center bg-card rounded-3xl p-8 md:p-12 border border-border/50 relative overflow-hidden">
             <div className="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-primary/20 via-primary to-primary/20" />
 
-            <h2 className="text-3xl md:text-5xl font-medium tracking-tight mb-6">
+            <h2 className="text-2xl md:text-3xl font-medium tracking-tight mb-6">
               Ready to get started?
             </h2>
             <p className="text-lg text-muted-foreground mb-10 max-w-xl mx-auto">
@@ -449,7 +467,7 @@ export function HomePage() {
         </div>
       </section>
 
-    </MarketingLayout>
+    </MarketingLayout >
   );
 }
 

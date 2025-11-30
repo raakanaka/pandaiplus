@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { GraduationCapIcon } from "@phosphor-icons/react/dist/csr/GraduationCap";
 import { BriefcaseIcon } from "@phosphor-icons/react/dist/csr/Briefcase";
 import { RocketIcon } from "@phosphor-icons/react/dist/csr/Rocket";
@@ -7,6 +6,7 @@ import { BookOpenIcon } from "@phosphor-icons/react/dist/csr/BookOpen";
 import { PenNibIcon } from "@phosphor-icons/react/dist/csr/PenNib";
 import { StorefrontIcon } from "@phosphor-icons/react/dist/csr/Storefront";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { cn } from '@/lib/utils';
 
 interface OrganizationTypeStepProps {
   value: string;
@@ -17,78 +17,74 @@ interface OrgTypeOption {
   id: string;
   label: string;
   icon: React.ReactNode;
-  description: string;
 }
 
 const orgTypes: OrgTypeOption[] = [
   {
     id: 'school',
     label: 'School',
-    icon: <GraduationCapIcon size={24} />,
-    description: 'Educational institution'
+    icon: <GraduationCapIcon size={20} weight="duotone" />,
   },
   {
     id: 'company',
     label: 'Company',
-    icon: <BriefcaseIcon size={24} />,
-    description: 'Established business'
+    icon: <BriefcaseIcon size={20} weight="duotone" />,
   },
   {
     id: 'startup',
     label: 'Startup',
-    icon: <RocketIcon size={24} />,
-    description: 'New business venture'
+    icon: <RocketIcon size={20} weight="duotone" />,
   },
   {
     id: 'course',
     label: 'Digital Course',
-    icon: <BookOpenIcon size={24} />,
-    description: 'Online education'
+    icon: <BookOpenIcon size={20} weight="duotone" />,
   },
   {
     id: 'freelancer',
     label: 'Freelancer',
-    icon: <PenNibIcon size={24} />,
-    description: 'Independent professional'
+    icon: <PenNibIcon size={20} weight="duotone" />,
   },
   {
     id: 'other',
     label: 'Other',
-    icon: <StorefrontIcon size={24} />,
-    description: 'Not listed above'
+    icon: <StorefrontIcon size={20} weight="duotone" />,
   }
 ];
 
 const OrganizationTypeStep: React.FC<OrganizationTypeStepProps> = ({ value, onChange }) => {
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-2">
       {orgTypes.map((type) => (
-        <motion.div
+        <button
           key={type.id}
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
+          type="button"
           onClick={() => onChange(type.id)}
-          className={`relative p-4 rounded-xl border-2 cursor-pointer transition-colors ${
+          className={cn(
+            "relative flex items-center gap-3 p-3 rounded-lg border text-left transition-all duration-150",
             value === type.id
-              ? 'border-primary bg-primary/10'
-              : 'border-border hover:border-border/80'
-          }`}
-        >
-          {value === type.id && (
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              className="absolute top-2 right-2 w-5 h-5 bg-primary rounded-full flex items-center justify-center"
-            >
-              <CheckIcon size={12} className="text-primary-foreground" />
-            </motion.div>
+              ? "border-primary bg-primary/5"
+              : "border-border hover:border-border/80 hover:bg-muted/50"
           )}
-          <div className={`mb-2 ${value === type.id ? 'text-primary' : 'text-muted-foreground'}`}>
+        >
+          <div className={cn(
+            "flex-shrink-0",
+            value === type.id ? "text-primary" : "text-muted-foreground"
+          )}>
             {type.icon}
           </div>
-          <h3 className="font-medium text-foreground">{type.label}</h3>
-          <p className="text-xs text-muted-foreground mt-1">{type.description}</p>
-        </motion.div>
+          <span className={cn(
+            "text-sm font-medium",
+            value === type.id ? "text-foreground" : "text-muted-foreground"
+          )}>
+            {type.label}
+          </span>
+          {value === type.id && (
+            <div className="absolute top-2 right-2 w-4 h-4 bg-primary rounded-full flex items-center justify-center">
+              <CheckIcon size={10} className="text-primary-foreground" weight="bold" />
+            </div>
+          )}
+        </button>
       ))}
     </div>
   );

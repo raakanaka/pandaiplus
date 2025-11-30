@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence } from 'motion/react';
 import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
-import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import NameStep from './steps/name-step';
 import OrganizationNameStep from './steps/organization-name-step';
 import OrganizationTypeStep from './steps/organization-type-step';
@@ -30,6 +29,21 @@ interface OrganizerOnboardingProps {
   defaultFullname?: string;
   existingOrganizations?: ExistingOrganization[];
 }
+
+const stepInfo = {
+  1: {
+    title: "Welcome",
+    subtitle: "Let's get to know you better"
+  },
+  2: {
+    title: "Your organization",
+    subtitle: "What's the name of your organization?"
+  },
+  3: {
+    title: "Organization type",
+    subtitle: "What best describes your organization?"
+  }
+};
 
 const OrganizerOnboarding = ({ defaultFullname, existingOrganizations = [] }: OrganizerOnboardingProps) => {
   const hasExistingOrgs = existingOrganizations.length > 0;
@@ -69,24 +83,37 @@ const OrganizerOnboarding = ({ defaultFullname, existingOrganizations = [] }: Or
   // Handle "select existing organization" mode
   if (mode === 'select' && hasExistingOrgs) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="w-full max-w-md"
+          className="w-full max-w-[400px] mx-auto px-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3 }}
         >
-          <div className="mb-8">
-            <h1 className="text-3xl font-semibold text-foreground mb-2">
+          <motion.div
+            initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+            className="text-center mb-8"
+          >
+            <h1 className="text-xl font-medium tracking-tight mb-2">
               Welcome back
             </h1>
-            <p className="text-muted-foreground text-base">
-              Select an organization to continue.
+            <p className="text-sm text-muted-foreground">
+              Select an organization to continue
             </p>
-          </div>
-          <SelectOrganizationStep
-            organizations={existingOrganizations}
-            onCreateNew={() => setMode('create')}
-          />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.4, delay: 0.05, ease: [0.25, 0.1, 0.25, 1] }}
+          >
+            <SelectOrganizationStep
+              organizations={existingOrganizations}
+              onCreateNew={() => setMode('create')}
+            />
+          </motion.div>
         </motion.div>
       </div>
     );
@@ -94,51 +121,50 @@ const OrganizerOnboarding = ({ defaultFullname, existingOrganizations = [] }: Or
 
   // Handle "create new organization" mode
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center bg-background">
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md"
+        className="w-full max-w-[400px] mx-auto px-6"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
       >
         {step <= 3 && (
-          <div className="mb-8">
-            <div className="flex justify-between items-center mb-6">
+          <motion.div
+            initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
+            className="mb-8"
+          >
+            <div className="flex items-center justify-between mb-6">
               <div>
-                <h1 className="text-3xl font-semibold text-foreground mb-2">
-                  {step === 1 && "Welcome"}
-                  {step === 2 && "Your Organization"}
-                  {step === 3 && "Organization Type"}
+                <h1 className="text-xl font-medium tracking-tight mb-1">
+                  {stepInfo[step as keyof typeof stepInfo].title}
                 </h1>
-                <p className="text-muted-foreground text-base">
-                  {step === 1 && "Let's get to know you better."}
-                  {step === 2 && "Tell us about your organization."}
-                  {step === 3 && "What best describes your organization?"}
+                <p className="text-sm text-muted-foreground">
+                  {stepInfo[step as keyof typeof stepInfo].subtitle}
                 </p>
               </div>
-              <div className="flex space-x-1">
+              <div className="flex gap-1">
                 {[1, 2, 3].map((i) => (
-                  <motion.div
+                  <div
                     key={i}
-                    className={`h-2 rounded-full ${
-                      i <= step ? 'bg-primary' : 'bg-muted'
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      i <= step ? 'bg-primary w-6' : 'bg-muted w-3'
                     }`}
-                    initial={{ width: i === step ? 12 : 24 }}
-                    animate={{ width: i === step ? 24 : 12 }}
-                    style={{ marginRight: '4px' }}
                   />
                 ))}
               </div>
             </div>
-          </div>
+          </motion.div>
         )}
 
         <AnimatePresence mode="wait">
           <motion.div
             key={step}
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.2 }}
+            initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+            transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
           >
             {step === 1 && (
               <NameStep
@@ -163,15 +189,19 @@ const OrganizerOnboarding = ({ defaultFullname, existingOrganizations = [] }: Or
         </AnimatePresence>
 
         {step < 4 && (
-          <div className="mt-8 flex justify-between gap-4">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.4, delay: 0.1 }}
+            className="mt-8 flex justify-between gap-4"
+          >
             {step > 1 ? (
               <Button
                 onClick={prevStep}
                 variant="ghost"
                 size="lg"
-                className="gap-1"
               >
-                <CaretLeftIcon size={18} />
+                <CaretLeftIcon size={16} weight="bold" />
                 Back
               </Button>
             ) : hasExistingOrgs ? (
@@ -179,33 +209,23 @@ const OrganizerOnboarding = ({ defaultFullname, existingOrganizations = [] }: Or
                 onClick={() => setMode('select')}
                 variant="ghost"
                 size="lg"
-                className="gap-1"
               >
-                <CaretLeftIcon size={18} />
+                <CaretLeftIcon size={16} weight="bold" />
                 Back
               </Button>
             ) : (
-              <div /> // Empty div for flex spacing
+              <div />
             )}
 
             <Button
               onClick={nextStep}
               disabled={!isStepValid()}
-              variant={isStepValid() ? 'default' : 'secondary'}
               size="lg"
-              className="gap-1"
             >
-              {step === 3 ? (
-                <>
-                  Complete <CheckIcon size={18} />
-                </>
-              ) : (
-                <>
-                  Continue <CaretRightIcon size={18} />
-                </>
-              )}
+              {step === 3 ? 'Complete' : 'Continue'}
+              <CaretRightIcon size={16} weight="bold" />
             </Button>
-          </div>
+          </motion.div>
         )}
       </motion.div>
     </div>

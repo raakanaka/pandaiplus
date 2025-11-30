@@ -825,3 +825,169 @@ export const stopTest = mutation({
     return { success: true };
   },
 });
+
+/**
+ * Pause a running test - freezes time for all participants
+ */
+export const pauseTest = mutation({
+  args: {
+    testId: v.id("test"),
+  },
+  handler: async (ctx, args) => {
+    const { isOwner, test } = await checkTestOwnership(ctx, args.testId);
+    if (!isOwner || !test) {
+      throw new ConvexError({ message: "You are not allowed to pause this test" });
+    }
+
+    // Validate test state
+    if (!test.isPublished) {
+      throw new ConvexError({ message: "Cannot pause a test that is not published" });
+    }
+
+    if (test.finishedAt) {
+      throw new ConvexError({ message: "Cannot pause a test that has already finished" });
+    }
+
+    if (test.pausedAt) {
+      throw new ConvexError({ message: "Test is already paused" });
+    }
+
+    const now = Date.now();
+
+    // Check if test has started
+    if (test.scheduledStartAt && test.scheduledStartAt > now) {
+      throw new ConvexError({ message: "Cannot pause a test that has not started yet" });
+    }
+
+    // Cancel the finish job while paused (we'll reschedule on resume)
+    await cancelJobSafely(ctx, test.finishJobId);
+
+    await ctx.db.patch(args.testId, {
+      pausedAt: now,
+      finishJobId: undefined,
+    });
+
+    return { success: true };
+  },
+});
+
+/**
+ * Resume a paused test - restarts time for all participants
+ */
+export const resumeTest = mutation({
+  args: {
+    testId: v.id("test"),
+  },
+  handler: async (ctx, args) => {
+    const { isOwner, test } = await checkTestOwnership(ctx, args.testId);
+    if (!isOwner || !test) {
+      throw new ConvexError({ message: "You are not allowed to resume this test" });
+    }
+
+    if (!test.pausedAt) {
+      throw new ConvexError({ message: "Test is not paused" });
+    }
+
+    const now = Date.now();
+    const pauseDuration = now - test.pausedAt;
+    const newTotalPausedDuration = (test.totalPausedDuration || 0) + pauseDuration;
+
+    let updates: Record<string, unknown> = {
+      pausedAt: undefined,
+      totalPausedDuration: newTotalPausedDuration,
+    };
+
+    // If there's a scheduled end time, adjust it by the pause duration
+    if (test.scheduledEndAt) {
+      const newEndTime = test.scheduledEndAt + pauseDuration;
+      updates.scheduledEndAt = newEndTime;
+
+      // Reschedule the finish job with the new end time
+      const finishJobId = await ctx.scheduler.runAt(
+        newEndTime,
+        internal.internal.test.finishTest,
+        { testId: args.testId }
+      );
+      updates.finishJobId = finishJobId;
+    }
+
+    await ctx.db.patch(args.testId, updates);
+
+    return { success: true };
+  },
+});
+
+/**
+ * Extend test time - add additional minutes or set a new end time
+ */
+export const extendTestTime = mutation({
+  args: {
+    testId: v.id("test"),
+    additionalMinutes: v.optional(v.number()),
+    newEndTime: v.optional(v.number()),
+  },
+  handler: async (ctx, args) => {
+    const { isOwner, test } = await checkTestOwnership(ctx, args.testId);
+    if (!isOwner || !test) {
+      throw new ConvexError({ message: "You are not allowed to extend this test" });
+    }
+
+    if (!test.isPublished) {
+      throw new ConvexError({ message: "Cannot extend a test that is not published" });
+    }
+
+    if (test.finishedAt) {
+      throw new ConvexError({ message: "Cannot extend a test that has already finished" });
+    }
+
+    // Must provide either additionalMinutes or newEndTime
+    if (!args.additionalMinutes && !args.newEndTime) {
+      throw new ConvexError({ message: "Must provide either additionalMinutes or newEndTime" });
+    }
+
+    const now = Date.now();
+    let newScheduledEndAt: number;
+
+    if (args.newEndTime) {
+      // Validate new end time is in the future
+      if (args.newEndTime <= now) {
+        throw new ConvexError({ message: "New end time must be in the future" });
+      }
+      newScheduledEndAt = args.newEndTime;
+    } else if (args.additionalMinutes) {
+      // Add minutes to current end time, or from now if no end time
+      const baseTime = test.scheduledEndAt || now;
+      newScheduledEndAt = baseTime + (args.additionalMinutes * 60 * 1000);
+
+      // Validate result is in the future
+      if (newScheduledEndAt <= now) {
+        throw new ConvexError({ message: "Extended end time must be in the future" });
+      }
+    } else {
+      throw new ConvexError({ message: "Invalid extension parameters" });
+    }
+
+    // Cancel existing finish job
+    await cancelJobSafely(ctx, test.finishJobId);
+
+    let updates: Record<string, unknown> = {
+      scheduledEndAt: newScheduledEndAt,
+    };
+
+    // Only schedule finish job if test is not paused
+    if (!test.pausedAt) {
+      const finishJobId = await ctx.scheduler.runAt(
+        newScheduledEndAt,
+        internal.internal.test.finishTest,
+        { testId: args.testId }
+      );
+      updates.finishJobId = finishJobId;
+    } else {
+      updates.finishJobId = undefined;
+    }
+
+    await ctx.db.patch(args.testId, updates);
+
+    return { success: true, newEndTime: newScheduledEndAt };
+  },
+});

@@ -111,6 +111,20 @@ export const getMonitoringOverview = query({
       participantCount: sectionDistribution.get(section._id) || 0,
     }));
 
+    // Determine timer status
+    let timerStatus: "not_started" | "running" | "paused" | "finished" = "not_started";
+    const now = Date.now();
+
+    if (test.finishedAt) {
+      timerStatus = "finished";
+    } else if (test.pausedAt) {
+      timerStatus = "paused";
+    } else if (test.isPublished && test.scheduledStartAt && test.scheduledStartAt <= now) {
+      timerStatus = "running";
+    } else if (test.isPublished && test.scheduledStartAt && test.scheduledStartAt > now) {
+      timerStatus = "not_started";
+    }
+
     return {
       activeCount,
       completedCount,
@@ -118,6 +132,16 @@ export const getMonitoringOverview = query({
       averageProgress: Math.round(averageProgress),
       averageTime: Math.round(averageTime),
       sectionDistribution: sectionStats,
+      // Timer control data
+      timer: {
+        status: timerStatus,
+        isPublished: test.isPublished,
+        scheduledStartAt: test.scheduledStartAt,
+        scheduledEndAt: test.scheduledEndAt,
+        pausedAt: test.pausedAt,
+        totalPausedDuration: test.totalPausedDuration || 0,
+        finishedAt: test.finishedAt,
+      },
     };
   },
 });

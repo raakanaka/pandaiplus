@@ -1,6 +1,7 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useParams } from "@tanstack/react-router";
 import { useQuery } from "convex-helpers/react/cache";
+import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import {
@@ -23,6 +24,21 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { ChartLineIcon } from "@phosphor-icons/react/dist/csr/ChartLine";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
@@ -32,8 +48,13 @@ import { TrendUpIcon } from "@phosphor-icons/react/dist/csr/TrendUp";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
 import { CircleIcon } from "@phosphor-icons/react/dist/csr/Circle";
-import { formatDistanceToNow } from "date-fns";
-import { cn } from "@/lib/utils";
+import { PauseIcon } from "@phosphor-icons/react/dist/csr/Pause";
+import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
+import { StopIcon } from "@phosphor-icons/react/dist/csr/Stop";
+import { ClockCountdownIcon } from "@phosphor-icons/react/dist/csr/ClockCountdown";
+import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
+import { formatDistanceToNow, format } from "date-fns";
+import { cn, parseError } from "@/lib/utils";
 
 export default function MonitorPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
@@ -244,6 +265,14 @@ export default function MonitorPage() {
           </Button>
         )}
       </div>
+
+      {/* Timer Widget */}
+      {overview?.timer && (
+        <TimerWidget
+          testId={testId as Id<"test">}
+          timer={overview.timer}
+        />
+      )}
 
       {/* Stats Cards */}
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
@@ -706,6 +735,349 @@ function QuestionProgressTable({
           </tbody>
         </table>
       </div>
+    </div>
+  );
+}
+
+// Timer Widget Component
+function TimerWidget({
+  testId,
+  timer,
+}: {
+  testId: Id<"test">;
+  timer: {
+    status: "not_started" | "running" | "paused" | "finished";
+    isPublished: boolean;
+    scheduledStartAt?: number;
+    scheduledEndAt?: number;
+    pausedAt?: number;
+    totalPausedDuration: number;
+    finishedAt?: number;
+  };
+}) {
+  const [now, setNow] = useState(Date.now());
+  const [showStopDialog, setShowStopDialog] = useState(false);
+  const [showExtendPopover, setShowExtendPopover] = useState(false);
+  const [customEndTime, setCustomEndTime] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const pauseTest = useMutation(api.organizer.test.pauseTest);
+  const resumeTest = useMutation(api.organizer.test.resumeTest);
+  const extendTestTime = useMutation(api.organizer.test.extendTestTime);
+  const stopTest = useMutation(api.organizer.test.stopTest);
+
+  // Update time every second
+  useEffect(() => {
+    if (timer.status === "running") {
+      const interval = setInterval(() => {
+        setNow(Date.now());
+      }, 1000);
+      return () => clearInterval(interval);
+    }
+  }, [timer.status]);
+
+  // Calculate elapsed time
+  const elapsed = useMemo(() => {
+    if (!timer.scheduledStartAt) return 0;
+    if (timer.status === "paused" && timer.pausedAt) {
+      return timer.pausedAt - timer.scheduledStartAt - timer.totalPausedDuration;
+    }
+    if (timer.status === "finished" && timer.finishedAt) {
+      return timer.finishedAt - timer.scheduledStartAt - timer.totalPausedDuration;
+    }
+    return now - timer.scheduledStartAt - timer.totalPausedDuration;
+  }, [now, timer]);
+
+  // Calculate remaining time
+  const remaining = useMemo(() => {
+    if (!timer.scheduledEndAt) return null;
+    if (timer.status === "paused" && timer.pausedAt) {
+      return timer.scheduledEndAt - timer.pausedAt;
+    }
+    if (timer.status === "finished") return 0;
+    return Math.max(0, timer.scheduledEndAt - now);
+  }, [now, timer]);
+
+  // Format time
+  const formatTimer = (ms: number) => {
+    const totalSeconds = Math.floor(ms / 1000);
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    if (hours > 0) {
+      return `${hours}h ${minutes.toString().padStart(2, "0")}m ${seconds.toString().padStart(2, "0")}s`;
+    }
+    return `${minutes}m ${seconds.toString().padStart(2, "0")}s`;
+  };
+
+  const handlePause = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      await pauseTest({ testId });
+    } catch (err) {
+      setError(parseError(err, "Failed to pause test").message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResume = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      await resumeTest({ testId });
+    } catch (err) {
+      setError(parseError(err, "Failed to resume test").message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleExtend = async (minutes: number) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      await extendTestTime({ testId, additionalMinutes: minutes });
+    } catch (err) {
+      setError(parseError(err, "Failed to extend test").message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSetEndTime = async () => {
+    if (!customEndTime) return;
+    setIsLoading(true);
+    setError(null);
+    try {
+      const newEndTime = new Date(customEndTime).getTime();
+      await extendTestTime({ testId, newEndTime });
+      setShowExtendPopover(false);
+      setCustomEndTime("");
+    } catch (err) {
+      setError(parseError(err, "Failed to set end time").message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleStop = async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      await stopTest({ testId, reason: "Manually stopped by organizer" });
+      setShowStopDialog(false);
+    } catch (err) {
+      setError(parseError(err, "Failed to stop test").message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const statusConfig = {
+    not_started: { label: "Not Started", color: "bg-zinc-500", textColor: "text-zinc-500" },
+    running: { label: "Running", color: "bg-emerald-500", textColor: "text-emerald-500" },
+    paused: { label: "Paused", color: "bg-amber-500", textColor: "text-amber-500" },
+    finished: { label: "Finished", color: "bg-zinc-400", textColor: "text-zinc-400" },
+  };
+
+  const status = statusConfig[timer.status];
+  const canControl = timer.status === "running" || timer.status === "paused";
+  const canExtend = timer.status !== "finished" && timer.isPublished;
+
+  return (
+    <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+      <div className="p-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          {/* Timer Display */}
+          <div className="flex items-center gap-6">
+            <div className="flex items-center gap-2">
+              <ClockCountdownIcon className="size-5 text-muted-foreground" />
+              <span className="text-sm font-medium">Test Timer</span>
+            </div>
+
+            <div className="flex items-center gap-4 text-sm">
+              <div>
+                <span className="text-muted-foreground">Elapsed: </span>
+                <span className="font-mono font-medium tabular-nums">
+                  {timer.scheduledStartAt ? formatTimer(elapsed) : "--"}
+                </span>
+              </div>
+              {remaining !== null && (
+                <div>
+                  <span className="text-muted-foreground">Remaining: </span>
+                  <span className={cn(
+                    "font-mono font-medium tabular-nums",
+                    remaining < 5 * 60 * 1000 && timer.status === "running" && "text-red-500"
+                  )}>
+                    {formatTimer(remaining)}
+                  </span>
+                </div>
+              )}
+              <div className="flex items-center gap-1.5">
+                <span className="text-muted-foreground">Status:</span>
+                <div className="flex items-center gap-1.5">
+                  <div className={cn("size-2 rounded-full", status.color)} />
+                  <span className={cn("font-medium", status.textColor)}>{status.label}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Controls */}
+          <div className="flex items-center gap-2">
+            {/* Pause/Resume */}
+            {canControl && (
+              timer.status === "paused" ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleResume}
+                  disabled={isLoading}
+                  className="rounded-lg"
+                >
+                  <PlayIcon className="size-4" />
+                  Resume
+                </Button>
+              ) : (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handlePause}
+                  disabled={isLoading}
+                  className="rounded-lg"
+                >
+                  <PauseIcon className="size-4" />
+                  Pause
+                </Button>
+              )
+            )}
+
+            {/* Quick Extend Buttons */}
+            {canExtend && (
+              <>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleExtend(5)}
+                  disabled={isLoading}
+                  className="rounded-lg text-xs"
+                >
+                  +5m
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleExtend(10)}
+                  disabled={isLoading}
+                  className="rounded-lg text-xs"
+                >
+                  +10m
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => handleExtend(15)}
+                  disabled={isLoading}
+                  className="rounded-lg text-xs"
+                >
+                  +15m
+                </Button>
+
+                {/* Custom End Time */}
+                <Popover open={showExtendPopover} onOpenChange={setShowExtendPopover}>
+                  <PopoverTrigger asChild>
+                    <Button variant="outline" size="sm" className="rounded-lg">
+                      <CalendarIcon className="size-4" />
+                      Set Time
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-4" align="end">
+                    <div className="space-y-3">
+                      <div className="text-sm font-medium">Set New End Time</div>
+                      <Input
+                        type="datetime-local"
+                        value={customEndTime}
+                        onChange={(e) => setCustomEndTime(e.target.value)}
+                        min={format(new Date(), "yyyy-MM-dd'T'HH:mm")}
+                        className="w-full"
+                      />
+                      <div className="flex justify-end gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setShowExtendPopover(false)}
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          size="sm"
+                          onClick={handleSetEndTime}
+                          disabled={!customEndTime || isLoading}
+                        >
+                          Apply
+                        </Button>
+                      </div>
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </>
+            )}
+
+            {/* Stop Button */}
+            {canControl && (
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => setShowStopDialog(true)}
+                disabled={isLoading}
+                className="rounded-lg"
+              >
+                <StopIcon className="size-4" />
+                Stop Test
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* Error Message */}
+        {error && (
+          <div className="mt-3 text-xs text-destructive">
+            {error}
+          </div>
+        )}
+
+        {/* End Time Info */}
+        {timer.scheduledEndAt && timer.status !== "finished" && (
+          <div className="mt-3 text-xs text-muted-foreground">
+            Scheduled to end: {format(timer.scheduledEndAt, "MMM d, yyyy 'at' h:mm a")}
+          </div>
+        )}
+      </div>
+
+      {/* Stop Confirmation Dialog */}
+      <AlertDialog open={showStopDialog} onOpenChange={setShowStopDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Stop Test?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will immediately end the test for all participants. They will no longer be able to submit answers. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleStop}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Stop Test
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

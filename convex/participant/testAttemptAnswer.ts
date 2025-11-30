@@ -56,6 +56,13 @@ export const setAnswer = mutation({
       });
     }
 
+    if (test.pausedAt) {
+      throw new ConvexError({
+        message: "This test is currently paused. Please wait for the organizer to resume.",
+        code: "TEST_PAUSED",
+      });
+    }
+
     if (test.scheduledEndAt && Date.now() > test.scheduledEndAt) {
       throw new ConvexError({
         message: "This test has ended and is no longer accepting responses."

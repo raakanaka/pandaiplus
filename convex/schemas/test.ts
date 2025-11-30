@@ -25,6 +25,10 @@ export const test = defineTable({
   // Stop/Cancel reason
   stoppedReason: v.optional(v.string()),
 
+  // Pause control
+  pausedAt: v.optional(v.number()),
+  totalPausedDuration: v.optional(v.number()),
+
   // Duration mode
   useSectionDurations: v.optional(v.boolean()),
 

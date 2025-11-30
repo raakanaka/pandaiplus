@@ -51,6 +51,14 @@ export const start = mutation({
       });
     }
 
+    // Check if test is paused
+    if (test.pausedAt) {
+      throw new ConvexError({
+        message: "This test is currently paused. Please wait for the organizer to resume.",
+        code: "TEST_PAUSED",
+      });
+    }
+
     // Check if test is published
     if (!test.isPublished) {
       throw new ConvexError({
@@ -284,6 +292,15 @@ export const finish = mutation({
 
     if (testAttempt.participantId !== userId) {
       throw new ConvexError("Unauthorized");
+    }
+
+    // Check if test is paused
+    const test = await ctx.db.get(testAttempt.testId);
+    if (test?.pausedAt) {
+      throw new ConvexError({
+        message: "This test is currently paused. Please wait for the organizer to resume.",
+        code: "TEST_PAUSED",
+      });
     }
 
     // Update the test attempt as finished

@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { XCircleIcon } from "@phosphor-icons/react/dist/csr/XCircle";
 import { MinusCircleIcon } from "@phosphor-icons/react/dist/csr/MinusCircle";
+import { HourglassIcon } from "@phosphor-icons/react/dist/csr/Hourglass";
 import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { TrophyIcon } from "@phosphor-icons/react/dist/csr/Trophy";
 import { TargetIcon } from "@phosphor-icons/react/dist/csr/Target";
@@ -10,12 +11,13 @@ import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { cn } from "@/lib/utils";
 
 // Dummy data for question progress grid
+// Question 4 and 8 are essay questions (needs_review)
 const dummyParticipants = [
-  { name: "Sarah Chen", avatar: "SC", answers: ["correct", "correct", "wrong", "correct", "correct", "correct", "wrong", "correct"] },
-  { name: "Mike Johnson", avatar: "MJ", answers: ["correct", "wrong", "correct", "correct", "unanswered", "correct", "correct", "correct"] },
-  { name: "Emily Davis", avatar: "ED", answers: ["correct", "correct", "correct", "wrong", "correct", "correct", "correct", "correct"] },
-  { name: "Alex Kim", avatar: "AK", answers: ["wrong", "correct", "correct", "correct", "correct", "wrong", "correct", "correct"] },
-  { name: "Jordan Lee", avatar: "JL", answers: ["correct", "correct", "correct", "correct", "correct", "correct", "unanswered", "unanswered"] },
+  { name: "Sarah Chen", avatar: "SC", answers: ["correct", "correct", "wrong", "needs_review", "correct", "correct", "wrong", "needs_review"] },
+  { name: "Mike Johnson", avatar: "MJ", answers: ["correct", "wrong", "correct", "needs_review", "unanswered", "correct", "correct", "unanswered"] },
+  { name: "Emily Davis", avatar: "ED", answers: ["correct", "correct", "correct", "needs_review", "correct", "correct", "correct", "needs_review"] },
+  { name: "Alex Kim", avatar: "AK", answers: ["wrong", "correct", "correct", "needs_review", "correct", "wrong", "correct", "needs_review"] },
+  { name: "Jordan Lee", avatar: "JL", answers: ["correct", "correct", "correct", "needs_review", "correct", "correct", "unanswered", "unanswered"] },
 ];
 
 // Dummy data for results
@@ -49,6 +51,10 @@ export function DemoQuestionProgressGrid() {
           <div className="flex items-center gap-1">
             <XCircleIcon className="size-3 text-red-500" weight="fill" />
             <span className="text-muted-foreground">Wrong</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <HourglassIcon className="size-3 text-amber-500" weight="fill" />
+            <span className="text-muted-foreground">Review</span>
           </div>
           <div className="flex items-center gap-1">
             <MinusCircleIcon className="size-3 text-muted-foreground/50" weight="fill" />
@@ -113,6 +119,9 @@ export function DemoQuestionProgressGrid() {
                         )}
                         {answer === "wrong" && (
                           <XCircleIcon className="size-4 text-red-500" weight="fill" />
+                        )}
+                        {answer === "needs_review" && (
+                          <HourglassIcon className="size-4 text-amber-500" weight="fill" />
                         )}
                         {answer === "unanswered" && (
                           <MinusCircleIcon className="size-4 text-muted-foreground/30" weight="fill" />

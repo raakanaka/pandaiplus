@@ -330,7 +330,7 @@ export const getQuestionProgress = query({
       .collect();
 
     // Build answer map: participantId -> questionId -> answer status
-    const answerMap = new Map<string, Map<string, "correct" | "wrong" | "unanswered">>();
+    const answerMap = new Map<string, Map<string, "correct" | "wrong" | "needs_review" | "unanswered">>();
 
     for (const grade of allGrades) {
       const participantId = grade.participantId;
@@ -340,9 +340,12 @@ export const getQuestionProgress = query({
       }
       const participantAnswers = answerMap.get(participantId)!;
 
-      // Determine status based on grade score
-      let status: "correct" | "wrong" | "unanswered" = "unanswered";
-      if (grade.finalScore === grade.maxScore) {
+      // Determine status based on grade score and review status
+      let status: "correct" | "wrong" | "needs_review" | "unanswered" = "unanswered";
+      if (grade.needsReview === true) {
+        // Essay/open-ended questions that need manual review
+        status = "needs_review";
+      } else if (grade.finalScore === grade.maxScore) {
         status = "correct";
       } else if (grade.finalScore !== undefined) {
         status = "wrong";

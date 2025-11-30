@@ -32,6 +32,7 @@ import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGl
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { XCircleIcon } from "@phosphor-icons/react/dist/csr/XCircle";
 import { MinusCircleIcon } from "@phosphor-icons/react/dist/csr/MinusCircle";
+import { HourglassIcon } from "@phosphor-icons/react/dist/csr/Hourglass";
 import { cn } from "@/lib/utils";
 
 export default function AnalyticsPage() {
@@ -183,24 +184,27 @@ export default function AnalyticsPage() {
     const gridWithStats = questionProgress.grid.map((participant) => {
       let correctCount = 0;
       let wrongCount = 0;
+      let needsReviewCount = 0;
       let unansweredCount = 0;
 
       participant.sections.forEach((section) => {
         section.questions.forEach((q) => {
           if (q.status === "correct") correctCount++;
           else if (q.status === "wrong") wrongCount++;
+          else if (q.status === "needs_review") needsReviewCount++;
           else unansweredCount++;
         });
       });
 
-      const totalQuestions = correctCount + wrongCount + unansweredCount;
-      const answeredCount = correctCount + wrongCount;
+      const totalQuestions = correctCount + wrongCount + needsReviewCount + unansweredCount;
+      const answeredCount = correctCount + wrongCount + needsReviewCount;
 
       return {
         ...participant,
         stats: {
           correct: correctCount,
           wrong: wrongCount,
+          needs_review: needsReviewCount,
           unanswered: unansweredCount,
           total: totalQuestions,
           answered: answeredCount,
@@ -499,6 +503,10 @@ export default function AnalyticsPage() {
                   <span className="text-muted-foreground">Wrong</span>
                 </div>
                 <div className="flex items-center gap-1.5">
+                  <HourglassIcon className="size-4 text-amber-500" weight="fill" />
+                  <span className="text-muted-foreground">Needs Review</span>
+                </div>
+                <div className="flex items-center gap-1.5">
                   <MinusCircleIcon className="size-4 text-muted-foreground/50" weight="fill" />
                   <span className="text-muted-foreground">Unanswered</span>
                 </div>
@@ -564,12 +572,13 @@ function QuestionProgressTable({
       sectionId: string;
       questions: Array<{
         questionId: string;
-        status: "correct" | "wrong" | "unanswered";
+        status: "correct" | "wrong" | "needs_review" | "unanswered";
       }>;
     }>;
     stats?: {
       correct: number;
       wrong: number;
+      needs_review: number;
       unanswered: number;
       total: number;
       answered: number;
@@ -649,6 +658,9 @@ function QuestionProgressTable({
                       )}
                       {q.status === "wrong" && (
                         <XCircleIcon className="size-5 text-red-500" weight="fill" />
+                      )}
+                      {q.status === "needs_review" && (
+                        <HourglassIcon className="size-5 text-amber-500" weight="fill" />
                       )}
                       {q.status === "unanswered" && (
                         <MinusCircleIcon className="size-5 text-muted-foreground/30" weight="fill" />

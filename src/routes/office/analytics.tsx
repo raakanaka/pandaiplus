@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -10,6 +11,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ListChecksIcon } from "@phosphor-icons/react/dist/csr/ListChecks";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
 import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { BuildingsIcon } from "@phosphor-icons/react/dist/csr/Buildings";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
@@ -63,11 +65,22 @@ function AnalyticsPage() {
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-medium tracking-tight">Product Analytics</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Platform metrics and insights from your database
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-medium tracking-tight">Product Analytics</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Platform metrics and insights from your database
+          </p>
+        </div>
+        <a
+          href="https://umami.evaly.io"
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonVariants({ variant: "outline", size: "sm" })}
+        >
+          <ArrowSquareOutIcon className="w-4 h-4" />
+          Open Umami
+        </a>
       </div>
 
       {/* Growth Stats */}

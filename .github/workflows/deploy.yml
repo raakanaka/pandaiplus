@@ -21,6 +21,21 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Backup Convex data
+        run: |
+          mkdir -p convex-backup
+          npx convex export --path convex-backup
+        env:
+          CONVEX_SELF_HOSTED_URL: ${{ secrets.CONVEX_SELF_HOSTED_URL }}
+          CONVEX_SELF_HOSTED_ADMIN_KEY: ${{ secrets.CONVEX_SELF_HOSTED_ADMIN_KEY }}
+
+      - name: Upload backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: convex-backup-${{ github.run_number }}
+          path: convex-backup/
+          retention-days: 30
+
       - name: Deploy Convex backend
         run: npx convex deploy
         env:

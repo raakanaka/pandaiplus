@@ -1,8 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FolderSimpleLockIcon } from "@phosphor-icons/react/dist/csr/FolderSimpleLock";
-import { CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
+import { LockKeyIcon } from "@phosphor-icons/react/dist/csr/LockKey";
 import { useState } from "react";
 import { api } from "@convex/_generated/api";
 import { useMutation } from "convex/react";
@@ -34,40 +32,48 @@ const SectionPasswordForm = ({ testId }: { testId: Id<"test"> }) => {
   };
 
   return (
-    <div className="h-dvh flex flex-col items-center justify-center">
-      <div className="w-full max-w-md">
-        <FolderSimpleLockIcon className="size-10 mb-2" weight="duotone" />
-        <CardTitle>Enter the password to access the test</CardTitle>
-        <form onSubmit={handleSubmit} className="mt-4">
-          <Label htmlFor="password">Password</Label>
+    <div className="fixed inset-0 z-50 bg-background flex items-center justify-center">
+      <div className="text-center space-y-4 max-w-sm w-full px-6">
+        <div className="mx-auto w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center">
+          <LockKeyIcon className="w-8 h-8 text-primary" weight="fill" />
+        </div>
+        <div className="space-y-2">
+          <h2 className="text-xl font-semibold">Password Protected</h2>
+          <p className="text-muted-foreground text-sm">
+            This test requires a password to access. Please enter the password provided by your instructor.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-3 pt-2">
           <Input
             id="password"
             type="password"
             placeholder="Enter password"
             value={password}
             onChange={(e) => {
-              setPassword(e.target.value)
+              setPassword(e.target.value);
               setError("");
             }}
             disabled={isVerifying}
             autoFocus
-            className={error ? "bg-destructive/10 focus-visible:ring-destructive/20" : ""}
+            className={`text-center ${error ? "border-destructive focus-visible:ring-destructive/20" : ""}`}
           />
-          {error ? (
-            <p className="text-sm text-destructive text-left">
+          {error && (
+            <p className="text-sm text-destructive">
               {error}
             </p>
-          ) : null}
+          )}
           <Button
             type="submit"
-            className="mt-4 w-full"
+            className="w-full"
             disabled={!password || isVerifying}
           >
             {isVerifying ? "Verifying..." : "Continue"}
           </Button>
         </form>
-        <p className="text-xs text-muted-foreground mt-2 max-w-md">
-          If you don't have the password, please contact the administrator.
+
+        <p className="text-xs text-muted-foreground pt-2">
+          Don't have the password? Contact your test administrator.
         </p>
       </div>
     </div>

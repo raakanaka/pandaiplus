@@ -32,6 +32,7 @@ import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { LockKeyIcon } from "@phosphor-icons/react/dist/csr/LockKey";
 import { GlobeIcon } from "@phosphor-icons/react/dist/csr/Globe";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
+import { PauseIcon } from "@phosphor-icons/react/dist/csr/Pause";
 import { toast } from "sonner";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
@@ -66,6 +67,9 @@ const TableTest = ({ data }: { data: TestWithStats }) => {
     // Test is finished
     if (finished || (scheduledEnd && now > scheduledEnd)) return "finished";
 
+    // Test is paused
+    if (data.pausedAt && data.isPublished) return "paused";
+
     // Test is scheduled for the future
     if (data.isPublished && scheduledStart && scheduledStart > now) return "scheduled";
 
@@ -90,6 +94,8 @@ const TableTest = ({ data }: { data: TestWithStats }) => {
       case "scheduled":
         return `/app/tests/${data._id}/monitor`;
       case "active":
+        return `/app/tests/${data._id}/monitor`;
+      case "paused":
         return `/app/tests/${data._id}/monitor`;
       case "finished":
         return `/app/tests/${data._id}/results`;
@@ -190,17 +196,22 @@ const TableTest = ({ data }: { data: TestWithStats }) => {
                 ? "secondary"
                 : status === "active"
                   ? "outline"
-                  : "outline"
+                  : status === "paused"
+                    ? "outline"
+                    : "outline"
           }
           className={
             status === "active"
               ? "border-success text-success-foreground"
-              : status === "finished"
-                ? "border-muted text-muted-foreground"
-                : ""
+              : status === "paused"
+                ? "border-amber-500 text-amber-500"
+                : status === "finished"
+                  ? "border-muted text-muted-foreground"
+                  : ""
           }
         >
           {status === "active" && <LightningIcon className="fill-success-foreground stroke-success-foreground size-3" />}
+          {status === "paused" && <PauseIcon className="size-3" weight="fill" />}
           {status === "scheduled" && <ClockIcon className="size-3" />}
           {status === "finished" && <CheckIcon className="size-3" />}
           {status === "scheduled" ? "Scheduled" : status.charAt(0).toUpperCase() + status.slice(1)}
@@ -219,7 +230,12 @@ const TableTest = ({ data }: { data: TestWithStats }) => {
             Ends in {timeLeft}
           </div>
         )}
-        {data.heldAt && (
+        {status === "paused" && (
+          <div className="text-sm text-amber-500">
+            Paused by organizer
+          </div>
+        )}
+        {data.heldAt && status !== "paused" && (
           <div className="text-sm text-muted-foreground">
             {dayjs(data.heldAt).format("DD MMM YYYY")}
           </div>
@@ -287,7 +303,7 @@ const TableTest = ({ data }: { data: TestWithStats }) => {
                 </DropdownMenuItem>
               )}
 
-              {(status === "active" || status === "finished") && (
+              {(status === "active" || status === "paused" || status === "finished") && (
                 <DropdownMenuItem onClick={handleViewResults}>
                   <ChartBarIcon className="size-4 mr-2" />
                   View results

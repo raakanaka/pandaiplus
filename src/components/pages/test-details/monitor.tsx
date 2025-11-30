@@ -770,6 +770,7 @@ function TimerWidget({
   // Update time every second
   useEffect(() => {
     if (timer.status === "running") {
+      setNow(Date.now()); // Immediately sync on resume
       const interval = setInterval(() => {
         setNow(Date.now());
       }, 1000);
@@ -886,7 +887,8 @@ function TimerWidget({
 
   const status = statusConfig[timer.status];
   const canControl = timer.status === "running" || timer.status === "paused";
-  const canExtend = timer.status !== "finished" && timer.isPublished;
+  const hasScheduledEnd = !!timer.scheduledEndAt;
+  const canExtend = timer.status !== "finished" && timer.isPublished && hasScheduledEnd;
 
   return (
     <>
@@ -934,108 +936,108 @@ function TimerWidget({
 
             {/* Controls */}
             <div className="flex items-center gap-1.5 shrink-0">
-            {/* Extend time dropdown */}
-            {canExtend && (
-              <Popover open={showExtendPopover} onOpenChange={setShowExtendPopover}>
-                <PopoverTrigger asChild>
-                  <Button variant="ghost" size="sm" className="rounded-lg text-xs h-8 px-2.5">
-                    <ClockIcon className="size-3.5 mr-1" />
-                    Extend
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-48 p-2" align="end">
-                  <div className="space-y-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => { handleExtend(5); setShowExtendPopover(false); }}
-                      disabled={isLoading}
-                      className="w-full justify-start h-8 text-xs"
-                    >
-                      +5 minutes
+              {/* Extend time dropdown */}
+              {canExtend && (
+                <Popover open={showExtendPopover} onOpenChange={setShowExtendPopover}>
+                  <PopoverTrigger asChild>
+                    <Button variant="ghost" size="sm" className="rounded-lg text-xs h-8 px-2.5">
+                      <ClockIcon className="size-3.5 mr-1" />
+                      Extend
                     </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => { handleExtend(10); setShowExtendPopover(false); }}
-                      disabled={isLoading}
-                      className="w-full justify-start h-8 text-xs"
-                    >
-                      +10 minutes
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => { handleExtend(15); setShowExtendPopover(false); }}
-                      disabled={isLoading}
-                      className="w-full justify-start h-8 text-xs"
-                    >
-                      +15 minutes
-                    </Button>
-                    <div className="border-t border-border/50 my-1.5" />
-                    <div className="px-2 py-1.5 space-y-2">
-                      <div className="text-xs text-muted-foreground">Custom time</div>
-                      <Input
-                        type="datetime-local"
-                        value={customEndTime}
-                        onChange={(e) => setCustomEndTime(e.target.value)}
-                        min={format(new Date(), "yyyy-MM-dd'T'HH:mm")}
-                        className="h-8 text-xs"
-                      />
+                  </PopoverTrigger>
+                  <PopoverContent className="w-48 p-2" align="end">
+                    <div className="space-y-1">
                       <Button
+                        variant="ghost"
                         size="sm"
-                        onClick={handleSetEndTime}
-                        disabled={!customEndTime || isLoading}
-                        className="w-full h-7 text-xs"
+                        onClick={() => { handleExtend(5); setShowExtendPopover(false); }}
+                        disabled={isLoading}
+                        className="w-full justify-start h-8 text-xs"
                       >
-                        Apply
+                        +5 minutes
                       </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => { handleExtend(10); setShowExtendPopover(false); }}
+                        disabled={isLoading}
+                        className="w-full justify-start h-8 text-xs"
+                      >
+                        +10 minutes
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => { handleExtend(15); setShowExtendPopover(false); }}
+                        disabled={isLoading}
+                        className="w-full justify-start h-8 text-xs"
+                      >
+                        +15 minutes
+                      </Button>
+                      <div className="border-t border-border/50 my-1.5" />
+                      <div className="px-2 py-1.5 space-y-2">
+                        <div className="text-xs text-muted-foreground">Custom time</div>
+                        <Input
+                          type="datetime-local"
+                          value={customEndTime}
+                          onChange={(e) => setCustomEndTime(e.target.value)}
+                          min={format(new Date(), "yyyy-MM-dd'T'HH:mm")}
+                          className="h-8 text-xs"
+                        />
+                        <Button
+                          size="sm"
+                          onClick={handleSetEndTime}
+                          disabled={!customEndTime || isLoading}
+                          className="w-full h-7 text-xs"
+                        >
+                          Apply
+                        </Button>
+                      </div>
                     </div>
-                  </div>
-                </PopoverContent>
-              </Popover>
-            )}
+                  </PopoverContent>
+                </Popover>
+              )}
 
-            {/* Pause/Resume */}
-            {canControl && (
-              timer.status === "paused" ? (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handleResume}
-                  disabled={isLoading}
-                  className="rounded-lg h-8 px-3"
-                >
-                  <PlayIcon className="size-3.5 mr-1" />
-                  Resume
-                </Button>
-              ) : (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={handlePause}
-                  disabled={isLoading}
-                  className="rounded-lg h-8 px-3"
-                >
-                  <PauseIcon className="size-3.5 mr-1" />
-                  Pause
-                </Button>
-              )
-            )}
+              {/* Pause/Resume */}
+              {canControl && (
+                timer.status === "paused" ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleResume}
+                    disabled={isLoading}
+                    className="rounded-lg h-8 w-24"
+                  >
+                    <PlayIcon className="size-3.5 mr-1" />
+                    Resume
+                  </Button>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handlePause}
+                    disabled={isLoading}
+                    className="rounded-lg h-8 w-24"
+                  >
+                    <PauseIcon className="size-3.5 mr-1" />
+                    Pause
+                  </Button>
+                )
+              )}
 
-            {/* Stop Button */}
-            {canControl && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => setShowStopDialog(true)}
-                disabled={isLoading}
-                className="rounded-lg h-8 px-3 text-destructive hover:text-destructive hover:bg-destructive/10"
-              >
-                <StopIcon className="size-3.5 mr-1" />
-                Stop
-              </Button>
-            )}
+              {/* Stop Button */}
+              {canControl && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowStopDialog(true)}
+                  disabled={isLoading}
+                  className="rounded-lg h-8 px-3 text-destructive hover:text-destructive hover:bg-destructive/10"
+                >
+                  <StopIcon className="size-3.5 mr-1" />
+                  Stop
+                </Button>
+              )}
             </div>
           </div>
         </div>

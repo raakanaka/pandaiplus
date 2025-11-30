@@ -2,7 +2,11 @@ import { Button } from "@/components/ui/button";
 import type { DataModel, Id } from "@convex/_generated/dataModel";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
-import { useDateTimeFormat } from "./date-time-format";
+import { TrophyIcon } from "@phosphor-icons/react/dist/csr/Trophy";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { CalendarCheckIcon } from "@phosphor-icons/react/dist/csr/CalendarCheck";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { CircleDashedIcon } from "@phosphor-icons/react/dist/csr/CircleDashed";
 
 const SectionTestFinishedMulti = ({
   isResultShowedImmediately,
@@ -18,19 +22,6 @@ const SectionTestFinishedMulti = ({
   const testAttempts = useQuery(api.participant.testAttempt.getByTestId, {
     testId: test._id,
   });
-
-  const dateTimeFormatted = useDateTimeFormat(
-    test.scheduledStartAt,
-    test.scheduledEndAt
-  );
-
-  const totalQuestions =
-    testSections?.reduce((sum, section) => sum + section.numOfQuestions, 0) ||
-    0;
-
-  const completedSections =
-    testAttempts?.filter((attempt) => attempt.finishedAt).length || 0;
-  const totalSections = testSections?.length || 0;
 
   // Calculate total time taken
   const totalTimeTaken = (() => {
@@ -76,14 +67,17 @@ const SectionTestFinishedMulti = ({
     return `${seconds}s`;
   };
 
-  // Get section time
-  const getSectionTime = (sectionId: Id<"testSection">) => {
-    if (!testAttempts) return null;
+  // Get section status
+  const getSectionStatus = (sectionId: Id<"testSection">) => {
+    if (!testAttempts) return { completed: false, time: null };
     const attempt = testAttempts.find(
       (attempt) => attempt.testSectionId === sectionId
     );
-    if (!attempt || !attempt.finishedAt) return null;
-    return formatTimeTaken(attempt.startedAt, attempt.finishedAt);
+    if (!attempt || !attempt.finishedAt) return { completed: false, time: null };
+    return {
+      completed: true,
+      time: formatTimeTaken(attempt.startedAt, attempt.finishedAt),
+    };
   };
 
   // Format submission timestamp
@@ -102,87 +96,55 @@ const SectionTestFinishedMulti = ({
   })();
 
   return (
-    <div className="h-dvh flex flex-col items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <h1 className="text-2xl font-medium">Test Completed</h1>
-        {isResultShowedImmediately ? (
-          <p className="text-muted-foreground mt-2">
-            Thank you for participating in the test. Your results have been
-            recorded successfully.
-          </p>
-        ) : (
-          <p className="text-muted-foreground mt-2">
-            Thank you for participating in the test. Your results have been
-            recorded successfully. Please wait for the instructor to review your
-            answers.
-          </p>
-        )}
-
-        {/* Test Summary */}
-        <div className="mt-6 p-4 border rounded-lg space-y-3">
-          <h2 className="text-sm font-medium">Test Summary</h2>
-
-          <div className="space-y-2 text-sm">
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Test Name:</span>
-              <span className="font-medium">{test.title || "Untitled Test"}</span>
-            </div>
-
-            {dateTimeFormatted && (
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Schedule:</span>
-                <span className="font-medium text-right">
-                  {dateTimeFormatted}
-                </span>
-              </div>
-            )}
-
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Total Questions:</span>
-              <span className="font-medium">{totalQuestions}</span>
-            </div>
-
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Sections Completed:</span>
-              <span className="font-medium">
-                {completedSections} / {totalSections}
-              </span>
-            </div>
-
-            {totalTimeTaken && (
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Total Time:</span>
-                <span className="font-medium">{totalTimeTaken}</span>
-              </div>
-            )}
-
-            {submittedAt && (
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Submitted At:</span>
-                <span className="font-medium text-xs">{submittedAt}</span>
-              </div>
-            )}
-          </div>
+    <div className="fixed inset-0 z-50 bg-background flex items-center justify-center overflow-y-auto">
+      <div className="text-center space-y-6 max-w-md w-full px-6 py-8">
+        <div className="mx-auto w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center">
+          <TrophyIcon className="w-8 h-8 text-emerald-500" weight="fill" />
         </div>
+
+        <div className="space-y-2">
+          <h2 className="text-xl font-semibold">Test Complete!</h2>
+          <p className="text-muted-foreground text-sm">
+            {isResultShowedImmediately
+              ? "Great job! Your results have been recorded successfully."
+              : "Great job! Your results have been recorded. Please wait for your instructor to review your answers."}
+          </p>
+        </div>
+
+        {/* Time Taken */}
+        {totalTimeTaken && (
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border bg-muted/30 text-sm">
+            <ClockIcon className="w-4 h-4 text-muted-foreground" />
+            <span>Completed in {totalTimeTaken}</span>
+          </div>
+        )}
 
         {/* Section Breakdown */}
         {testSections && testSections.length > 0 && (
-          <div className="mt-4 p-4 border rounded-lg space-y-3">
-            <h2 className="text-sm font-medium">Section Breakdown</h2>
-
-            <div className="space-y-2">
+          <div className="text-left space-y-2">
+            <p className="text-xs font-medium text-muted-foreground px-1">
+              Section Breakdown
+            </p>
+            <div className="rounded-lg border divide-y">
               {testSections.map((section) => {
-                const sectionTime = getSectionTime(section._id);
+                const status = getSectionStatus(section._id);
                 return (
                   <div
                     key={section._id}
-                    className="flex justify-between items-center text-sm"
+                    className="flex items-center justify-between px-3 py-2.5 text-sm"
                   >
-                    <span className="text-muted-foreground">
-                      {section.order}. {section.title || `Section ${section.order}`}
-                    </span>
-                    <span className="font-medium text-xs">
-                      {sectionTime || "Not completed"}
+                    <div className="flex items-center gap-2">
+                      {status.completed ? (
+                        <CheckCircleIcon className="w-4 h-4 text-emerald-500" weight="fill" />
+                      ) : (
+                        <CircleDashedIcon className="w-4 h-4 text-muted-foreground" />
+                      )}
+                      <span className={status.completed ? "" : "text-muted-foreground"}>
+                        {section.title || `Section ${section.order}`}
+                      </span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">
+                      {status.time || "—"}
                     </span>
                   </div>
                 );
@@ -191,21 +153,29 @@ const SectionTestFinishedMulti = ({
           </div>
         )}
 
-        {/* Test Description */}
-        {test.description && (
-          <div className="mt-4 p-4 border rounded-lg space-y-2">
-            <h2 className="text-sm font-medium">About This Test</h2>
-            <p className="text-sm text-muted-foreground whitespace-pre-wrap">
-              {test.description}
-            </p>
+        {/* Submission Info */}
+        {submittedAt && (
+          <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
+            <CalendarCheckIcon className="w-4 h-4" />
+            <span>Submitted {submittedAt}</span>
           </div>
         )}
 
-        {isResultShowedImmediately ? (
-          <Button variant="default" className="mt-6 w-full">
+        {/* Test Info */}
+        <div className="text-left p-4 rounded-lg border bg-muted/20 space-y-2">
+          <p className="font-medium text-sm">{test.title || "Untitled Test"}</p>
+          {test.description && (
+            <p className="text-xs text-muted-foreground line-clamp-3">
+              {test.description}
+            </p>
+          )}
+        </div>
+
+        {isResultShowedImmediately && (
+          <Button variant="default" className="w-full">
             View Results
           </Button>
-        ) : null}
+        )}
       </div>
     </div>
   );

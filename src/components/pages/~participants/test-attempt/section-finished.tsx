@@ -1,18 +1,28 @@
 import { Button } from "@/components/ui/button";
 import type { Id } from "@convex/_generated/dataModel";
 import { useNavigate } from "@tanstack/react-router";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 
 const SectionFinished = ({ testId }: { testId: Id<"test"> }) => {
   const navigate = useNavigate();
-  
+
   return (
-    <div className="h-dvh flex flex-col items-center justify-center">
-      <div className="w-full max-w-md">
-        <h1 className="text-2xl font-medium">This Section is Finished</h1>
-        <p className="text-muted-foreground mt-2">
-          This section is finished. You can return to test lobby
-        </p>
-        <Button variant="default" className="mt-4" onClick={() => navigate({ to: `/s/${testId}` })}>
+    <div className="fixed inset-0 z-50 bg-background flex items-center justify-center">
+      <div className="text-center space-y-4 max-w-md px-6">
+        <div className="mx-auto w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center">
+          <CheckCircleIcon className="w-8 h-8 text-emerald-500" weight="fill" />
+        </div>
+        <div className="space-y-2">
+          <h2 className="text-xl font-semibold">Section Complete</h2>
+          <p className="text-muted-foreground text-sm">
+            You've finished this section. Your answers have been saved successfully.
+          </p>
+        </div>
+        <Button
+          variant="default"
+          className="mt-2"
+          onClick={() => navigate({ to: `/s/${testId}` })}
+        >
           Return to Test Lobby
         </Button>
       </div>

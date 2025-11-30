@@ -30,10 +30,10 @@ const SectionQuestions = ({
     return <NotFound />;
   }
 
-  const { questions, isDurationExpired } = testAttempt;
+  const { questions, isDurationExpired, testId } = testAttempt;
 
   if (isDurationExpired) {
-    return <SectionDurationExpired />;
+    return <SectionDurationExpired testId={testId} />;
   }
 
   const answersByQuestionId = new Map(

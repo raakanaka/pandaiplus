@@ -32,6 +32,7 @@ import { PauseCircleIcon } from "@phosphor-icons/react/dist/csr/PauseCircle";
 import { useMutation } from "@tanstack/react-query";
 import { useConvexMutation } from "@convex-dev/react-query";
 import SectionFinished from "./section-finished";
+import { motion, AnimatePresence } from "motion/react";
 
 const TestAttemptPage = ({
   testId,
@@ -65,7 +66,9 @@ const TestAttemptPage = ({
       <NavigationWarning />
 
       {/* Pause Overlay */}
-      {test?.pausedAt && <PauseOverlay />}
+      <AnimatePresence>
+        {test?.pausedAt && <PauseOverlay />}
+      </AnimatePresence>
 
       <SectionNavbar testId={testId} testAttemptId={testAttemptId} />
       <SectionQuestions
@@ -82,11 +85,28 @@ const TestAttemptPage = ({
 
 const PauseOverlay = () => {
   return (
-    <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex items-center justify-center">
-      <div className="text-center space-y-4 max-w-md px-6">
-        <div className="mx-auto w-16 h-16 rounded-full bg-amber-500/10 flex items-center justify-center">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.3 }}
+      className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex items-center justify-center"
+    >
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.9, y: 10 }}
+        transition={{ duration: 0.3, delay: 0.1 }}
+        className="text-center space-y-4 max-w-md px-6"
+      >
+        <motion.div
+          initial={{ scale: 0 }}
+          animate={{ scale: 1 }}
+          transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.2 }}
+          className="mx-auto w-16 h-16 rounded-full bg-amber-500/10 flex items-center justify-center"
+        >
           <PauseCircleIcon className="w-8 h-8 text-amber-500" weight="fill" />
-        </div>
+        </motion.div>
         <h2 className="text-xl font-semibold">Test Paused</h2>
         <p className="text-muted-foreground text-sm">
           The test has been temporarily paused by the organizer. Please wait while they resume the test. Your progress has been saved.
@@ -95,8 +115,8 @@ const PauseOverlay = () => {
           <div className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
           <span>Waiting for organizer to resume...</span>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
 

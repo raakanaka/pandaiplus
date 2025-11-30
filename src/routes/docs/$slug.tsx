@@ -13,6 +13,7 @@ import { UsersThreeIcon } from "@phosphor-icons/react/dist/csr/UsersThree";
 import { UserIcon } from "@phosphor-icons/react/dist/csr/User";
 import { getSeoMeta } from "@/lib/seo";
 import { useMemo } from "react";
+import { mdxComponents } from "@/components/docs/mdx-components";
 
 // Category configuration with icons and order
 const categoryConfig: Record<string, { icon: React.ComponentType<{ className?: string; weight?: "fill" | "regular" }>; order: number }> = {
@@ -168,7 +169,7 @@ function DocPage() {
                   prose-th:text-left prose-th:font-medium prose-th:text-foreground prose-th:py-2 prose-th:px-3
                   prose-td:py-2 prose-td:px-3 prose-td:text-muted-foreground prose-td:border-b prose-td:border-border/50"
                 >
-                  <MDXContent />
+                  <MDXContent components={mdxComponents} />
                 </article>
 
                 {/* Prev/Next Navigation */}

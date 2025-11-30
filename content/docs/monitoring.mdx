@@ -7,6 +7,8 @@ category: "Test Management"
 
 Evaly's real-time monitoring lets you observe test sessions as they happen. Access the **Monitor** tab from any test to see live data.
 
+<FeatureDemo type="monitoring" title="Live monitoring dashboard preview" />
+
 ## Overview Dashboard
 
 The overview tab shows key statistics at a glance:
@@ -47,6 +49,8 @@ Click **Export** to download participant data as a CSV file containing:
 
 The progress tab shows a detailed view of how each participant is performing on each question.
 
+<FeatureDemo type="progress-grid" title="Question progress grid preview" />
+
 ### Grid Layout
 
 - **Rows** - Each participant
@@ -55,14 +59,11 @@ The progress tab shows a detailed view of how each participant is performing on 
 
 ### Status Colors
 
-| Color | Meaning |
-|-------|---------|
-| Green | Correct answer |
-| Red | Incorrect answer |
-| Amber | Needs review |
-| Gray | Not yet answered |
+<StatusLegend />
 
-**Note:** Essay, text field, file upload, and audio/video questions show amber because they require manual grading. Once graded, they'll show green or red based on the score.
+<Callout type="info">
+Essay, text field, file upload, and audio/video questions show amber "Needs Review" because they require manual grading. Once graded, they'll show green or red based on the score.
+</Callout>
 
 ### Sorting Options
 
@@ -86,6 +87,10 @@ All monitoring data updates in real-time:
 - Track completions as they happen
 - No need to refresh the page
 
+<Callout type="tip">
+Keep the Monitor tab open during live test sessions. You'll see updates instantly without refreshing.
+</Callout>
+
 ## Timer Controls
 
 The timer widget at the top of the Monitor page shows the test status and provides controls.
@@ -108,6 +113,10 @@ Pause a running test to freeze time for all participants. Useful when:
 
 When you resume, the end time automatically adjusts by the pause duration.
 
+<Callout type="info">
+Pausing affects all participants at once. Their remaining time is preserved and resumes when you unpause.
+</Callout>
+
 ### Extend Time
 
 Add more time to a running test:
@@ -123,7 +132,9 @@ Force stop ends the test immediately:
 - Any unsaved answers may be lost
 - Use with caution - this cannot be undone
 
-A confirmation dialog will appear before stopping.
+<Callout type="warning">
+Stopping a test is irreversible. Make sure all participants have finished or exported your data first.
+</Callout>
 
 ## Participant Status
 

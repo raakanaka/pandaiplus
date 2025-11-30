@@ -97,26 +97,24 @@ export default function SharePage() {
     <div className="space-y-6">
       {/* Test Code */}
       <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-        <div className="p-4 border-b border-border/50">
-          <h3 className="text-sm font-medium">Test Code</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Participants can enter this code at evaly.io/t to join
-          </p>
-        </div>
-        <div className="p-4">
-          <div className="flex items-center gap-3">
-            <div className="flex-1 px-4 py-3 rounded-lg bg-muted/50 border border-border/50">
-              <span className="font-mono text-lg tracking-widest font-medium select-all">
-                {testId}
-              </span>
-            </div>
+        <div className="p-4 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h3 className="text-sm font-medium">Test Code</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Enter at evaly.io/t to join
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <code className="px-3 py-1.5 rounded-md bg-muted/50 border border-border/50 font-mono text-sm select-all">
+              {testId}
+            </code>
             <Button
               size="icon"
               onClick={handleCopyCode}
-              variant="outline"
-              className="rounded-lg shrink-0 h-12 w-12"
+              variant="ghost"
+              className="rounded-md h-8 w-8"
             >
-              {copiedCode ? <CheckIcon className="size-5" /> : <CopyIcon className="size-5" />}
+              {copiedCode ? <CheckIcon className="size-4" /> : <CopyIcon className="size-4" />}
             </Button>
           </div>
         </div>

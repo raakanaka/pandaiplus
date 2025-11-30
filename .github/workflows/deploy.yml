@@ -20,6 +20,11 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Debug secrets
+        run: |
+          echo "CONVEX_DEPLOY_KEY is set: ${{ secrets.CONVEX_DEPLOY_KEY != '' }}"
+          echo "CONVEX_SELF_HOSTED_URL is set: ${{ secrets.CONVEX_SELF_HOSTED_URL != '' }}"
+
       - name: Deploy Convex backend
         run: npx convex deploy
         env:

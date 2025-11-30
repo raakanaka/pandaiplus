@@ -247,30 +247,32 @@ export default function MonitorPage() {
   };
 
   return (
-    <div className="space-y-8">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-medium tracking-tight">Monitor</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Real-time participant tracking
-          </p>
+    <div className="space-y-6">
+      {/* Header + Timer */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-xl font-medium tracking-tight">Monitor</h2>
+            <p className="text-sm text-muted-foreground mt-1">
+              Real-time participant tracking
+            </p>
+          </div>
+          {activeTab === "overview" && (
+            <Button onClick={handleExport} variant="outline" size="sm" className="rounded-full">
+              <DownloadIcon />
+              Export CSV
+            </Button>
+          )}
         </div>
-        {activeTab === "overview" && (
-          <Button onClick={handleExport} variant="outline" size="sm" className="rounded-full">
-            <DownloadIcon />
-            Export CSV
-          </Button>
+
+        {/* Timer Widget */}
+        {overview?.timer && (
+          <TimerWidget
+            testId={testId as Id<"test">}
+            timer={overview.timer}
+          />
         )}
       </div>
-
-      {/* Timer Widget */}
-      {overview?.timer && (
-        <TimerWidget
-          testId={testId as Id<"test">}
-          timer={overview.timer}
-        />
-      )}
 
       {/* Stats Cards */}
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
@@ -889,11 +891,11 @@ function TimerWidget({
   return (
     <>
       <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-        <div className="p-4 flex items-center justify-between">
+        <div className="p-3 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
           {/* Left: Status indicator */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 shrink-0">
             <div className={cn(
-              "size-2.5 rounded-full",
+              "size-2 rounded-full",
               status.color,
               timer.status === "running" && "animate-pulse"
             )} />
@@ -901,35 +903,37 @@ function TimerWidget({
               {status.label}
             </span>
             {timer.scheduledEndAt && timer.status !== "finished" && (
-              <span className="text-xs text-muted-foreground">
+              <span className="text-xs text-muted-foreground hidden sm:inline">
                 · Ends {format(timer.scheduledEndAt, "h:mm a")}
               </span>
             )}
           </div>
 
-          {/* Center: Timer values */}
-          <div className="flex items-center gap-6">
-            <div className="text-center">
-              <div className="text-xs text-muted-foreground mb-0.5">Elapsed</div>
-              <div className="font-mono text-lg font-semibold tabular-nums">
-                {timer.scheduledStartAt ? formatTimer(elapsed) : "--:--"}
+          {/* Right section: Timer + Controls */}
+          <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-5 flex-1">
+            {/* Timer values */}
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-1.5">
+                <span className="text-xs text-muted-foreground">Elapsed</span>
+                <span className="font-mono text-sm font-semibold tabular-nums">
+                  {timer.scheduledStartAt ? formatTimer(elapsed) : "--:--"}
+                </span>
               </div>
-            </div>
-            {remaining !== null && (
-              <div className="text-center">
-                <div className="text-xs text-muted-foreground mb-0.5">Remaining</div>
-                <div className={cn(
-                  "font-mono text-lg font-semibold tabular-nums",
-                  remaining < 5 * 60 * 1000 && timer.status === "running" && "text-red-500"
-                )}>
-                  {formatTimer(remaining)}
+              {remaining !== null && (
+                <div className="flex items-center gap-1.5">
+                  <span className="text-xs text-muted-foreground">Remaining</span>
+                  <span className={cn(
+                    "font-mono text-sm font-semibold tabular-nums",
+                    remaining < 5 * 60 * 1000 && timer.status === "running" && "text-red-500"
+                  )}>
+                    {formatTimer(remaining)}
+                  </span>
                 </div>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
 
-          {/* Right: Controls */}
-          <div className="flex items-center gap-1.5">
+            {/* Controls */}
+            <div className="flex items-center gap-1.5 shrink-0">
             {/* Extend time dropdown */}
             {canExtend && (
               <Popover open={showExtendPopover} onOpenChange={setShowExtendPopover}>
@@ -1032,12 +1036,13 @@ function TimerWidget({
                 Stop
               </Button>
             )}
+            </div>
           </div>
         </div>
 
         {/* Error Message */}
         {error && (
-          <div className="px-4 pb-3 text-xs text-destructive">
+          <div className="px-3 pb-3 -mt-1 text-xs text-destructive">
             {error}
           </div>
         )}

@@ -7,7 +7,9 @@ import OrganizationNameStep from './steps/organization-name-step';
 import OrganizationTypeStep from './steps/organization-type-step';
 import SuccessStep from './steps/success-step';
 import SelectOrganizationStep from './steps/select-organization-step';
+import SelectOrganizationStep from './steps/select-organization-step';
 import { Button } from '@/components/ui/button';
+import type { Id } from '@convex/_generated/dataModel';
 import type { Id } from '@convex/_generated/dataModel';
 
 export interface FormData {
@@ -148,9 +150,8 @@ const OrganizerOnboarding = ({ defaultFullname, existingOrganizations = [] }: Or
                 {[1, 2, 3].map((i) => (
                   <div
                     key={i}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${
-                      i <= step ? 'bg-primary w-6' : 'bg-muted w-3'
-                    }`}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${i <= step ? 'bg-primary w-6' : 'bg-muted w-3'
+                      }`}
                   />
                 ))}
               </div>

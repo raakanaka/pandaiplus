@@ -1,7 +1,6 @@
 import React, { useRef, useEffect } from 'react';
-import { motion } from 'motion/react';
-import { UserIcon } from "@phosphor-icons/react/dist/csr/User";
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 
 interface NameStepProps {
   value: string;
@@ -18,30 +17,21 @@ const NameStep: React.FC<NameStepProps> = ({ value, onChange }) => {
   }, []);
 
   return (
-    <div className="space-y-6">
-      <div className="relative">
-        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground z-10">
-          <UserIcon size={20} />
-        </div>
-        <Input
-          ref={inputRef}
-          type="text"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder="Enter your full name"
-          className="pl-10 h-11"
-          autoComplete="name"
-        />
-      </div>
-
+    <div className="space-y-2">
+      <Label htmlFor="fullName">Full name</Label>
+      <Input
+        ref={inputRef}
+        id="fullName"
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder="Enter your full name"
+        autoComplete="name"
+      />
       {value && value.length < 3 && (
-        <motion.p
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          className="text-warning-foreground text-sm"
-        >
-          Please enter your full name (at least 3 characters)
-        </motion.p>
+        <p className="text-xs text-muted-foreground">
+          At least 3 characters required
+        </p>
       )}
     </div>
   );

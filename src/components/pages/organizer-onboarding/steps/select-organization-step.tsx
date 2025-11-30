@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { motion } from "motion/react";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
@@ -7,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
+import { cn } from "@/lib/utils";
 
 interface Organization {
   _id: Id<"organization">;
@@ -55,70 +55,65 @@ const SelectOrganizationStep: React.FC<SelectOrganizationStepProps> = ({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-3">
+    <div className="space-y-4">
+      <div className="space-y-2">
         {organizations.map((org) => (
-          <motion.div
+          <button
             key={org._id}
-            whileHover={{ scale: 1.01 }}
-            whileTap={{ scale: 0.99 }}
+            type="button"
             onClick={() => setSelectedOrgId(org._id)}
-            className={`relative p-4 rounded-xl border-2 cursor-pointer transition-colors ${
+            className={cn(
+              "relative w-full flex items-center gap-3 p-3 rounded-lg border text-left transition-all duration-150",
               selectedOrgId === org._id
                 ? "border-primary bg-primary/5"
-                : "border-border hover:border-border/80"
-            }`}
-          >
-            {selectedOrgId === org._id && (
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                className="absolute top-3 right-3 w-5 h-5 bg-primary rounded-full flex items-center justify-center"
-              >
-                <CheckIcon size={12} className="text-primary-foreground" />
-              </motion.div>
+                : "border-border hover:border-border/80 hover:bg-muted/50"
             )}
-            <div className="flex items-center gap-3">
-              {org.image ? (
-                <img
-                  src={org.image}
-                  alt={org.name}
-                  className="w-10 h-10 rounded-lg object-cover"
-                />
-              ) : (
-                <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center text-muted-foreground font-medium">
-                  {org.name.charAt(0).toUpperCase()}
-                </div>
-              )}
-              <div className="flex-1 min-w-0">
-                <h3 className="font-medium text-foreground truncate">{org.name}</h3>
-                <p className="text-xs text-muted-foreground">
-                  {getOrgTypeLabel(org.type)} · {org.role === "owner" ? "Owner" : "Admin"}
-                </p>
+          >
+            {org.image ? (
+              <img
+                src={org.image}
+                alt={org.name}
+                className="w-9 h-9 rounded-lg object-cover flex-shrink-0"
+              />
+            ) : (
+              <div className="w-9 h-9 rounded-lg bg-muted flex items-center justify-center text-muted-foreground font-medium text-sm flex-shrink-0">
+                {org.name.charAt(0).toUpperCase()}
               </div>
+            )}
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium truncate">{org.name}</p>
+              <p className="text-xs text-muted-foreground">
+                {getOrgTypeLabel(org.type)} · {org.role === "owner" ? "Owner" : "Admin"}
+              </p>
             </div>
-          </motion.div>
+            {selectedOrgId === org._id && (
+              <div className="w-5 h-5 bg-primary rounded-full flex items-center justify-center flex-shrink-0">
+                <CheckIcon size={12} className="text-primary-foreground" weight="bold" />
+              </div>
+            )}
+          </button>
         ))}
       </div>
 
-      <div className="pt-2">
-        <Button
-          onClick={handleSelect}
-          disabled={!selectedOrgId || isLoading}
-          loading={isLoading}
-          size="lg"
-          className="w-full gap-2"
-        >
-          Continue <ArrowRightIcon size={18} />
-        </Button>
-      </div>
+      <Button
+        onClick={handleSelect}
+        disabled={!selectedOrgId || isLoading}
+        loading={isLoading}
+        size="lg"
+        className="w-full"
+      >
+        Continue
+        <ArrowRightIcon size={16} weight="bold" />
+      </Button>
 
-      <div className="relative">
+      <div className="relative py-2">
         <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t" />
+          <span className="w-full border-t border-border/60" />
         </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-background px-2 text-muted-foreground">Or</span>
+        <div className="relative flex justify-center">
+          <span className="bg-background px-3 text-[11px] uppercase tracking-wider text-muted-foreground/60">
+            or
+          </span>
         </div>
       </div>
 
@@ -126,9 +121,10 @@ const SelectOrganizationStep: React.FC<SelectOrganizationStepProps> = ({
         onClick={onCreateNew}
         variant="outline"
         size="lg"
-        className="w-full gap-2"
+        className="w-full"
       >
-        <PlusIcon size={18} /> Create New Organization
+        <PlusIcon size={16} weight="bold" />
+        Create new organization
       </Button>
     </div>
   );

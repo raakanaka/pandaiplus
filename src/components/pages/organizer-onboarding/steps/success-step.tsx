@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "motion/react";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
-import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import type { FormData } from "../index";
 import { api } from "@convex/_generated/api";
 import { useMutation } from "convex/react";
@@ -40,58 +40,65 @@ const SuccessStep: React.FC<SuccessStepProps> = ({ formData }) => {
   };
 
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      className="space-y-8"
-    >
-      <div>
-        <div className="flex items-center gap-3 mb-4">
-          <motion.div
-            initial={{ scale: 0, rotate: -180 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
-            className="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center"
-          >
-            <SparkleIcon size={24} />
-          </motion.div>
-          <div>
-            <h1 className="text-3xl font-semibold text-foreground">All set!</h1>
-          </div>
-        </div>
-        <p className="text-muted-foreground text-base">
-          Your workspace is ready. Let's start creating amazing tests for{" "}
-          <span className="font-medium text-foreground">{formData.organizationName}</span>.
-        </p>
-      </div>
-
-      <div className="space-y-3 py-4">
-        <div className="flex items-center gap-3">
-          <div className="text-muted-foreground text-sm min-w-24">Name</div>
-          <div className="text-foreground font-medium">{formData.fullName}</div>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="text-muted-foreground text-sm min-w-24">Organization</div>
-          <div className="text-foreground font-medium">{formData.organizationName}</div>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="text-muted-foreground text-sm min-w-24">Type</div>
-          <div className="text-foreground font-medium">
-            {getOrgTypeLabel(formData.organizationType)}
-          </div>
-        </div>
-      </div>
-
-      <Button
-        disabled={isLoading}
-        loading={isLoading}
-        size="lg"
-        className="w-full gap-2"
-        onClick={() => onComplete()}
+    <div className="text-center">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
+        className="mb-6"
       >
-        Continue to Dashboard <ArrowRightIcon size={18} />
-      </Button>
-    </motion.div>
+        <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-primary/10 text-primary mb-4">
+          <CheckCircleIcon size={28} weight="duotone" />
+        </div>
+        <h1 className="text-xl font-medium tracking-tight mb-2">
+          You're all set!
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Your workspace is ready to go
+        </p>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3, delay: 0.1 }}
+        className="bg-muted/50 rounded-lg p-4 mb-6 text-left"
+      >
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">Name</span>
+            <span className="text-sm font-medium">{formData.fullName}</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">Organization</span>
+            <span className="text-sm font-medium">{formData.organizationName}</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-muted-foreground">Type</span>
+            <span className="text-sm font-medium">
+              {getOrgTypeLabel(formData.organizationType)}
+            </span>
+          </div>
+        </div>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3, delay: 0.2 }}
+      >
+        <Button
+          disabled={isLoading}
+          loading={isLoading}
+          size="lg"
+          className="w-full"
+          onClick={() => onComplete()}
+        >
+          Continue to Dashboard
+          <ArrowRightIcon size={16} weight="bold" />
+        </Button>
+      </motion.div>
+    </div>
   );
 };
 

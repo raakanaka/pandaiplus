@@ -3,12 +3,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun run generate:sitemap && vite build",
+    "build": "vite build",
     "dev": "vite dev",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "deploy": "bun run generate:sitemap && bun run build && wrangler deploy",
+    "deploy": "vite build && bun run generate:sitemap && wrangler deploy",
     "cf-typegen": "wrangler types",
     "generate:sitemap": "bun run scripts/generate-sitemap.ts"
   },

@@ -75,7 +75,7 @@ function parseAuthError(errorStr: string): string | null {
     const errorName = match[1];
     // Map known auth error names to user-friendly messages
     const errorMessages: Record<string, string> = {
-      InvalidAccountId: "No password account found for this email.",
+      InvalidAccountId: "No password found. If you signed up with Google, create a password on the Register page.",
       InvalidSecret: "Incorrect password. Please try again.",
       AccountNotFound: "No account found with this email.",
       InvalidVerificationCode: "Invalid or expired verification code. Please request a new one.",

@@ -3,7 +3,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
+import { useMutation } from "convex/react";
 import { useAuthActions } from "@convex-dev/auth/react";
+import { api } from "@convex/_generated/api";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { z } from "zod";
@@ -29,6 +31,7 @@ export const Route = createFileRoute("/(auth)/reset-password")({
 function ResetPasswordPage() {
   const { email: emailFromSearch, callbackUrl } = useSearch({ from: "/(auth)/reset-password" });
   const { signIn } = useAuthActions();
+  const verifyCode = useMutation(api.passwordReset.verifyCode);
 
   const [email, setEmail] = useState(emailFromSearch || "");
   const [code, setCode] = useState("");
@@ -55,11 +58,15 @@ function ResetPasswordPage() {
     setIsLoading(true);
 
     try {
+      // Step 1: Verify the code
+      await verifyCode({ email, code });
+
+      // Step 2: Create password account using signUp flow
+      // This will create a new password account and link it to the existing user
       const formData = new FormData();
       formData.append("email", email);
-      formData.append("code", code);
-      formData.append("newPassword", newPassword);
-      formData.append("flow", "reset-verification");
+      formData.append("password", newPassword);
+      formData.append("flow", "signUp");
 
       await signIn("password", formData);
       setIsSuccess(true);
@@ -74,27 +81,32 @@ function ResetPasswordPage() {
   if (isSuccess) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="w-full max-w-[360px] mx-auto px-6">
+        <motion.div
+          className="w-full max-w-[360px] mx-auto px-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3 }}
+        >
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
             className="text-center"
           >
             <motion.div
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.3, delay: 0.05, ease: [0.25, 0.1, 0.25, 1] }}
               className="mx-auto w-14 h-14 rounded-full bg-green-500/10 flex items-center justify-center mb-6"
             >
               <CheckCircleIcon className="w-6 h-6 text-green-500" weight="fill" />
             </motion.div>
 
             <h1 className="text-xl font-medium tracking-tight mb-2">
-              Password reset
+              Password set successfully
             </h1>
             <p className="text-sm text-muted-foreground mb-8">
-              Your password has been successfully reset
+              You can now sign in with your new password
             </p>
 
             <Link to="/login" search={{ callbackUrl }}>
@@ -103,18 +115,23 @@ function ResetPasswordPage() {
               </Button>
             </Link>
           </motion.div>
-        </div>
+        </motion.div>
       </div>
     );
   }
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="w-full max-w-[360px] mx-auto px-6">
+      <motion.div
+        className="w-full max-w-[360px] mx-auto px-6"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
+      >
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
+          initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
           className="text-center mb-8"
         >
           <h1 className="text-xl font-medium tracking-tight mb-2">
@@ -126,9 +143,9 @@ function ResetPasswordPage() {
         </motion.div>
 
         <motion.form
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
+          initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          transition={{ duration: 0.4, delay: 0.05, ease: [0.25, 0.1, 0.25, 1] }}
           onSubmit={handleSubmit}
           className="space-y-4"
         >
@@ -220,14 +237,14 @@ function ResetPasswordPage() {
             className="w-full"
             loading={isLoading}
           >
-            Reset password
+            Set password
           </Button>
         </motion.form>
 
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
+          transition={{ duration: 0.4, delay: 0.1 }}
           className="mt-8 text-center"
         >
           <Link
@@ -239,7 +256,7 @@ function ResetPasswordPage() {
             Request new code
           </Link>
         </motion.div>
-      </div>
+      </motion.div>
     </div>
   );
 }

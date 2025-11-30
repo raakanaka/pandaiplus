@@ -18,6 +18,7 @@ import { userGroupMember } from "./schemas/userGroupMember";
 import { questionGrade } from "./schemas/questionGrade";
 import { testSession } from "./schemas/testSession";
 import { aiThreads, aiThreadMessages } from "./schemas/aiThreads";
+import { passwordResetTokens } from "./schemas/passwordResetToken";
 
 export default defineSchema({
   ...authTables,
@@ -42,4 +43,5 @@ export default defineSchema({
   testSession,
   aiThreads,
   aiThreadMessages,
+  passwordResetTokens,
 });

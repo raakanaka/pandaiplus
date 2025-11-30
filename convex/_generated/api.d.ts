@@ -46,6 +46,7 @@ import type * as participant_testAttemptAnswer from "../participant/testAttemptA
 import type * as participant_testResult from "../participant/testResult.js";
 import type * as participant_testSection from "../participant/testSection.js";
 import type * as participant_testSession from "../participant/testSession.js";
+import type * as passwordReset from "../passwordReset.js";
 import type * as polar from "../polar.js";
 import type * as polar_helpers from "../polar_helpers.js";
 import type * as schemas_aiThreads from "../schemas/aiThreads.js";
@@ -54,6 +55,7 @@ import type * as schemas_organizationInvitation from "../schemas/organizationInv
 import type * as schemas_organizationPlan from "../schemas/organizationPlan.js";
 import type * as schemas_organizationUsage from "../schemas/organizationUsage.js";
 import type * as schemas_organizer from "../schemas/organizer.js";
+import type * as schemas_passwordResetToken from "../schemas/passwordResetToken.js";
 import type * as schemas_question from "../schemas/question.js";
 import type * as schemas_questionGrade from "../schemas/questionGrade.js";
 import type * as schemas_questionLibrary from "../schemas/questionLibrary.js";
@@ -120,6 +122,7 @@ declare const fullApi: ApiFromModules<{
   "participant/testResult": typeof participant_testResult;
   "participant/testSection": typeof participant_testSection;
   "participant/testSession": typeof participant_testSession;
+  passwordReset: typeof passwordReset;
   polar: typeof polar;
   polar_helpers: typeof polar_helpers;
   "schemas/aiThreads": typeof schemas_aiThreads;
@@ -128,6 +131,7 @@ declare const fullApi: ApiFromModules<{
   "schemas/organizationPlan": typeof schemas_organizationPlan;
   "schemas/organizationUsage": typeof schemas_organizationUsage;
   "schemas/organizer": typeof schemas_organizer;
+  "schemas/passwordResetToken": typeof schemas_passwordResetToken;
   "schemas/question": typeof schemas_question;
   "schemas/questionGrade": typeof schemas_questionGrade;
   "schemas/questionLibrary": typeof schemas_questionLibrary;

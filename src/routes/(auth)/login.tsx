@@ -34,11 +34,16 @@ function LoginPage() {
       </Authenticated>
 
       <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="w-full max-w-[360px] mx-auto px-6">
+        <motion.div
+          className="w-full max-w-[360px] mx-auto px-6"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.3 }}
+        >
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
             className="text-center mb-8"
           >
             <h1 className="text-xl font-medium tracking-tight mb-2">
@@ -50,9 +55,9 @@ function LoginPage() {
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
+            initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.4, delay: 0.05, ease: [0.25, 0.1, 0.25, 1] }}
             className="space-y-4"
           >
             <GoogleLogin callbackUrl={callbackUrl} />
@@ -74,7 +79,7 @@ function LoginPage() {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
+            transition={{ duration: 0.4, delay: 0.1 }}
             className="mt-8 text-center"
           >
             <p className="text-sm text-muted-foreground">
@@ -92,7 +97,7 @@ function LoginPage() {
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
+            transition={{ duration: 0.4, delay: 0.15 }}
             className="mt-8 text-center text-[11px] text-muted-foreground/60 leading-relaxed"
           >
             By continuing, you agree to our{" "}
@@ -104,7 +109,7 @@ function LoginPage() {
               Privacy Policy
             </Link>
           </motion.p>
-        </div>
+        </motion.div>
       </div>
     </>
   );

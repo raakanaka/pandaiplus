@@ -3,14 +3,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
-import { useAuthActions } from "@convex-dev/auth/react";
+import { useAction } from "convex/react";
+import { api } from "@convex/_generated/api";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { EnvelopeSimpleIcon } from "@phosphor-icons/react/dist/csr/EnvelopeSimple";
 import { z } from "zod";
 import { getSeoMeta } from "@/lib/seo";
 import { motion } from "motion/react";
 import { parseError } from "@/lib/utils";
-import { toast } from "sonner";
 
 const searchSchema = z.object({
   callbackUrl: z.string().optional(),
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/(auth)/forgot-password")({
 
 function ForgotPasswordPage() {
   const { callbackUrl } = useSearch({ from: "/(auth)/forgot-password" });
-  const { signIn } = useAuthActions();
+  const requestReset = useAction(api.passwordReset.requestReset);
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -41,11 +41,7 @@ function ForgotPasswordPage() {
     setIsLoading(true);
 
     try {
-      const formData = new FormData();
-      formData.append("email", email);
-      formData.append("flow", "reset");
-
-      await signIn("password", formData);
+      await requestReset({ email });
       setIsSubmitted(true);
     } catch (err) {
       const parsed = parseError(err, "Failed to send reset code");
@@ -64,18 +60,23 @@ function ForgotPasswordPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="w-full max-w-[360px] mx-auto px-6">
+      <motion.div
+        className="w-full max-w-[360px] mx-auto px-6"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3 }}
+      >
         {isSubmitted ? (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+            animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
             className="text-center"
           >
             <motion.div
-              initial={{ scale: 0.8 }}
-              animate={{ scale: 1 }}
-              transition={{ duration: 0.3, delay: 0.1 }}
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.3, delay: 0.05, ease: [0.25, 0.1, 0.25, 1] }}
               className="mx-auto w-14 h-14 rounded-full bg-muted flex items-center justify-center mb-6"
             >
               <EnvelopeSimpleIcon className="w-6 h-6 text-foreground" />
@@ -120,9 +121,9 @@ function ForgotPasswordPage() {
         ) : (
           <>
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
+              initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
               className="text-center mb-8"
             >
               <h1 className="text-xl font-medium tracking-tight mb-2">
@@ -134,9 +135,9 @@ function ForgotPasswordPage() {
             </motion.div>
 
             <motion.form
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
+              initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              transition={{ duration: 0.4, delay: 0.05, ease: [0.25, 0.1, 0.25, 1] }}
               onSubmit={handleSubmit}
               className="space-y-4"
             >
@@ -179,7 +180,7 @@ function ForgotPasswordPage() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
+              transition={{ duration: 0.4, delay: 0.1 }}
               className="mt-8 text-center"
             >
               <Link
@@ -193,7 +194,7 @@ function ForgotPasswordPage() {
             </motion.div>
           </>
         )}
-      </div>
+      </motion.div>
     </div>
   );
 }

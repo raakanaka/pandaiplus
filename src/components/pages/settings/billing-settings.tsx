@@ -596,8 +596,8 @@ function PlansSection({
                 return {
                   text: isUpgrade ? "Upgrade Plan" : "Manage Subscription",
                   disabled: false,
-                  variant: "default" as const,
-                  action: isUpgrade ? "upgrade" : "manage",
+                  variant: isUpgrade ? "default" as const : "outline" as const,
+                  action: "manage" as const,
                 };
               }
 

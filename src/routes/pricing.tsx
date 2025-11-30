@@ -64,7 +64,7 @@ const plans = [
       "AI analysis & insights",
       "Priority support",
     ],
-    cta: "Start Free Trial",
+    cta: "Get Started",
     popular: true,
   },
   {

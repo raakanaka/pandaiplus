@@ -3,7 +3,7 @@ User-agent: *
 Allow: /
 
 # Sitemap
-Sitemap: https://evaly.io/sitemap.xml
+Sitemap: https://www.evaly.io/sitemap.xml
 
 # Disallow admin/app routes from indexing
 Disallow: /app/

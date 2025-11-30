@@ -197,7 +197,7 @@ function PricingPage() {
                   variants={fadeInUp}
                   transition={{ duration: 0.4 }}
                   className={cn(
-                    "relative rounded-2xl border p-6",
+                    "relative rounded-2xl border p-6 flex flex-col",
                     plan.popular
                       ? "border-primary bg-card"
                       : "border-border/50 bg-card"
@@ -239,7 +239,7 @@ function PricingPage() {
                     )}
                   </div>
 
-                  <div className="space-y-2.5 mb-6">
+                  <div className="space-y-2.5 flex-1">
                     {plan.features.map((feature) => (
                       <div key={feature} className="flex items-start gap-2">
                         <CheckCircleIcon className="h-4 w-4 text-primary mt-0.5 shrink-0" weight="fill" />
@@ -248,7 +248,7 @@ function PricingPage() {
                     ))}
                   </div>
 
-                  <Link to={isCustomPricing ? "/contact" : "/app"} className="block">
+                  <Link to={isCustomPricing ? "/contact" : "/app"} className="block mt-6">
                     <Button
                       className={cn(
                         "w-full rounded-full",

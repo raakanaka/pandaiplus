@@ -7,7 +7,7 @@ import { allDocs } from "../.content-collections/generated";
 import { allPosts } from "../.content-collections/generated";
 import { writeFileSync } from "fs";
 
-const SITE_URL = "https://evaly.io";
+const SITE_URL = "https://www.evaly.io";
 
 // Static pages
 const staticPages = [
@@ -94,7 +94,14 @@ function generateSitemap() {
   xml += `</urlset>`;
 
   writeFileSync("public/sitemap.xml", xml);
-  console.log("✅ Generated sitemap.xml with", staticPages.length + solutionPages.length + allDocs.length + allPosts.length, "URLs");
+  console.log(
+    "✅ Generated sitemap.xml with",
+    staticPages.length +
+      solutionPages.length +
+      allDocs.length +
+      allPosts.length,
+    "URLs"
+  );
 }
 
 generateSitemap();

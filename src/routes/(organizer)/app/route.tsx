@@ -75,9 +75,11 @@ function App() {
         <RedirectToLogin />
       </Unauthenticated>
       <Authenticated>
-        {user && !user?.selectedOrganizationId ? (
+        {user === undefined || (user && !user.selectedOrganizationId && userOrganizations === undefined) ? (
+          <LoadingScreen />
+        ) : user && !user.selectedOrganizationId ? (
           <OrganizerOnboarding
-            defaultFullname={user?.name}
+            defaultFullname={user.name}
             existingOrganizations={userOrganizations ?? []}
           />
         ) : (

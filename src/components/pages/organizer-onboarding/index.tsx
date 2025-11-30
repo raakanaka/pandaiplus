@@ -198,7 +198,6 @@ const OrganizerOnboarding = ({ defaultFullname, existingOrganizations = [] }: Or
               <Button
                 onClick={prevStep}
                 variant="ghost"
-                size="lg"
               >
                 <CaretLeftIcon size={16} weight="bold" />
                 Back
@@ -207,9 +206,8 @@ const OrganizerOnboarding = ({ defaultFullname, existingOrganizations = [] }: Or
               <Button
                 onClick={() => setMode('select')}
                 variant="ghost"
-                size="lg"
               >
-                <CaretLeftIcon size={16} weight="bold" />
+                <CaretLeftIcon weight="bold" />
                 Back
               </Button>
             ) : (
@@ -219,10 +217,9 @@ const OrganizerOnboarding = ({ defaultFullname, existingOrganizations = [] }: Or
             <Button
               onClick={nextStep}
               disabled={!isStepValid()}
-              size="lg"
             >
               {step === 3 ? 'Complete' : 'Continue'}
-              <CaretRightIcon size={16} weight="bold" />
+              <CaretRightIcon  weight="bold" />
             </Button>
           </motion.div>
         )}

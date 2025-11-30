@@ -24,6 +24,7 @@ import type * as internal_test from "../internal/test.js";
 import type * as migrations_convertKeysToPublicUrls from "../migrations/convertKeysToPublicUrls.js";
 import type * as office_analytics from "../office/analytics.js";
 import type * as office_auth from "../office/auth.js";
+import type * as office_billing from "../office/billing.js";
 import type * as office_dashboard from "../office/dashboard.js";
 import type * as office_organizations from "../office/organizations.js";
 import type * as office_tests from "../office/tests.js";
@@ -106,6 +107,7 @@ declare const fullApi: ApiFromModules<{
   "migrations/convertKeysToPublicUrls": typeof migrations_convertKeysToPublicUrls;
   "office/analytics": typeof office_analytics;
   "office/auth": typeof office_auth;
+  "office/billing": typeof office_billing;
   "office/dashboard": typeof office_dashboard;
   "office/organizations": typeof office_organizations;
   "office/tests": typeof office_tests;

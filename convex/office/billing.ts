@@ -184,20 +184,14 @@ export const getProducts = query({
   handler: async (ctx) => {
     try {
       const products = await polar.listProducts(ctx);
-      return products.map((p: {
-        id: string;
-        name: string;
-        description?: string;
-        recurringInterval?: string;
-        priceAmount?: number;
-        priceCurrency?: string;
-      }) => ({
-        id: p.id,
-        name: p.name,
-        description: p.description,
-        interval: p.recurringInterval,
-        price: p.priceAmount,
-        currency: p.priceCurrency,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      return products.map((p: any) => ({
+        id: p.id as string,
+        name: p.name as string,
+        description: p.description as string | undefined,
+        interval: p.recurringInterval as string | undefined,
+        price: p.priceAmount as number | undefined,
+        currency: p.priceCurrency as string | undefined,
       }));
     } catch {
       // Return empty if Polar isn't configured

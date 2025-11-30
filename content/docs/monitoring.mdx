@@ -59,7 +59,10 @@ The progress tab shows a detailed view of how each participant is performing on 
 |-------|---------|
 | Green | Correct answer |
 | Red | Incorrect answer |
+| Amber | Needs review |
 | Gray | Not yet answered |
+
+**Note:** Essay, text field, file upload, and audio/video questions show amber because they require manual grading. Once graded, they'll show green or red based on the score.
 
 ### Sorting Options
 
@@ -82,6 +85,45 @@ All monitoring data updates in real-time:
 - Watch answers come in
 - Track completions as they happen
 - No need to refresh the page
+
+## Timer Controls
+
+The timer widget at the top of the Monitor page shows the test status and provides controls.
+
+### Status Indicator
+
+| Status | Description |
+|--------|-------------|
+| Not Started | Test is scheduled but hasn't begun |
+| Running | Test is active, participants can submit |
+| Paused | Test is temporarily frozen |
+| Finished | Test has ended |
+
+### Pause & Resume
+
+Pause a running test to freeze time for all participants. Useful when:
+- Technical issues need to be resolved
+- An announcement needs to be made
+- Participants need a break
+
+When you resume, the end time automatically adjusts by the pause duration.
+
+### Extend Time
+
+Add more time to a running test:
+- **Quick buttons** - Add +5, +10, or +15 minutes
+- **Custom time** - Set a specific end time
+
+The extension applies to all participants immediately.
+
+### Stop Test
+
+Force stop ends the test immediately:
+- All participants are cut off from submitting
+- Any unsaved answers may be lost
+- Use with caution - this cannot be undone
+
+A confirmation dialog will appear before stopping.
 
 ## Participant Status
 

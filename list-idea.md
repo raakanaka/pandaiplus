@@ -1,4 +1,5 @@
 Security & Proctoring
+
 - AI-powered cheating detection (suspicious behavior patterns)
 - Screen recording during exam
 - ID verification before starting
@@ -11,6 +12,7 @@ Security & Proctoring
 - Eye tracking for suspicious gaze patterns
 
 Question & Test Management
+
 - Randomized question order per student
 - Question pooling (different questions for each student)
 - Plagiarism check for essay questions
@@ -19,14 +21,17 @@ Question & Test Management
 - Question difficulty analytics
 
 User Experience
+
 - Mobile-friendly test taking
 - Offline mode (sync when back online)
 - Accessibility features (screen reader, high contrast)
 - Multi-language support
 - Custom branding for organizations
 - Progress auto-save
+- Desktop Application
 
 Analytics & Reporting
+
 - Detailed attempt analytics
 - Question performance insights (which questions everyone failed)
 - Exportable reports (PDF, CSV)
@@ -34,6 +39,7 @@ Analytics & Reporting
 - Time spent per question tracking
 
 Integrations
+
 - LMS integration (Canvas, Moodle, Blackboard)
 - Google Classroom sync
 - ATS integration for hiring (Greenhouse, Lever, Workable)
@@ -42,6 +48,7 @@ Integrations
 - Zapier/webhook support
 
 Meme Ideas (free ideas)
+
 - Detect eyes moving to non-existent second monitor
 - AI that detects if "bathroom break" happens during hard questions
 - Typing speed spike detector (hi, ChatGPT)

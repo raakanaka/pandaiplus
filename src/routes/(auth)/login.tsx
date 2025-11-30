@@ -3,11 +3,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useState, useEffect } from "react";
-import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { Authenticated } from "convex/react";
 import { z } from "zod";
 import { getSeoMeta } from "@/lib/seo";
+import { motion } from "motion/react";
+import { parseError } from "@/lib/utils";
 
 const searchSchema = z.object({
   callbackUrl: z.string().optional(),
@@ -28,66 +29,82 @@ function LoginPage() {
 
   return (
     <>
-      {/* Redirect if already authenticated */}
       <Authenticated>
         <AuthenticatedRedirect callbackUrl={callbackUrl} />
       </Authenticated>
 
-      <div className="flex flex-row min-h-screen">
-        <div className="flex-1 min-h-screen flex flex-col items-center justify-center container">
-          <div className="w-full max-w-sm">
-            <div className="mb-8">
-              <Link to="/" className="inline-block mb-6">
-                <img src="/images/logo.svg" alt="Evaly" className="h-8 dark:invert" />
-              </Link>
-              <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
-              <p className="text-muted-foreground mt-1.5">
-                Sign in to your account to continue
-              </p>
-            </div>
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="w-full max-w-[360px] mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="text-center mb-8"
+          >
+            <h1 className="text-xl font-medium tracking-tight mb-2">
+              Welcome back
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Sign in to continue to your account
+            </p>
+          </motion.div>
 
-            <div className="space-y-4">
-              <GoogleLogin callbackUrl={callbackUrl} />
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="space-y-4"
+          >
+            <GoogleLogin callbackUrl={callbackUrl} />
 
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t" />
-                </div>
-                <div className="relative flex justify-center text-xs uppercase">
-                  <span className="bg-background px-2 text-muted-foreground">
-                    Or continue with
-                  </span>
-                </div>
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-border/60" />
               </div>
-
-              <EmailPasswordForm callbackUrl={callbackUrl} />
+              <div className="relative flex justify-center">
+                <span className="bg-background px-3 text-[11px] uppercase tracking-wider text-muted-foreground/60">
+                  or
+                </span>
+              </div>
             </div>
 
-            <div className="mt-6 text-center text-sm">
-              <span className="text-muted-foreground">Don't have an account? </span>
+            <EmailPasswordForm callbackUrl={callbackUrl} />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="mt-8 text-center"
+          >
+            <p className="text-sm text-muted-foreground">
+              Don't have an account?{" "}
               <Link
                 to="/register"
                 search={{ callbackUrl }}
-                className="text-primary hover:underline font-medium"
+                className="text-foreground font-medium hover:underline underline-offset-4"
               >
-                Sign up
-              </Link>
-            </div>
-
-            <p className="mt-6 text-center text-xs text-muted-foreground">
-              By continuing, you agree to our{" "}
-              <Link to="/terms" className="underline hover:text-foreground">
-                Terms of Service
-              </Link>{" "}
-              and{" "}
-              <Link to="/privacy" className="underline hover:text-foreground">
-                Privacy Policy
+                Create one
               </Link>
             </p>
-          </div>
-        </div>
+          </motion.div>
 
-        <div className="flex-1 h-screen hidden lg:block bg-[url('/images/login-bg.webp')] bg-cover bg-center" />
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="mt-8 text-center text-[11px] text-muted-foreground/60 leading-relaxed"
+          >
+            By continuing, you agree to our{" "}
+            <Link to="/terms" className="underline underline-offset-2 hover:text-muted-foreground">
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link to="/privacy" className="underline underline-offset-2 hover:text-muted-foreground">
+              Privacy Policy
+            </Link>
+          </motion.p>
+        </div>
       </div>
     </>
   );
@@ -97,7 +114,6 @@ function AuthenticatedRedirect({ callbackUrl }: { callbackUrl?: string }) {
   const navigate = useNavigate();
 
   useEffect(() => {
-    // Don't redirect to auth routes, go to /app instead
     const authRoutes = ['/login', '/register', '/forgot-password', '/reset-password'];
     const isAuthRoute = callbackUrl && authRoutes.some(route => callbackUrl.startsWith(route));
     const destination = isAuthRoute ? "/app" : (callbackUrl || "/app");
@@ -111,9 +127,7 @@ const GoogleIcon = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
     viewBox="0 0 24 24"
-    width="24"
-    height="24"
-    className="w-5 h-5"
+    className="w-4 h-4"
   >
     <path
       fill="#4285F4"
@@ -148,25 +162,21 @@ function GoogleLogin({ callbackUrl }: { callbackUrl?: string }) {
   return (
     <Button
       variant="outline"
-      type="button"
       size="lg"
-      className="w-full gap-2 font-medium"
+      type="button"
+      className="w-full"
       onClick={handleSignIn}
-      disabled={isLoading}
+      loading={isLoading}
     >
-      {isLoading ? (
-        <CircleNotchIcon size={16} className="animate-spin" />
-      ) : (
-        <>
-          <GoogleIcon />
-          Continue with Google
-        </>
-      )}
+      <GoogleIcon />
+      Continue with Google
     </Button>
   );
 }
 
 function EmailPasswordForm({ callbackUrl }: { callbackUrl?: string }) {
+  const { signIn } = useAuthActions();
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -177,22 +187,35 @@ function EmailPasswordForm({ callbackUrl }: { callbackUrl?: string }) {
     setError(null);
     setIsLoading(true);
 
-    // TODO: Implement password login backend
-    // For now, show a message that this feature is coming soon
-    setTimeout(() => {
-      setError("Email/password login coming soon. Please use Google sign in.");
+    try {
+      const formData = new FormData();
+      formData.append("email", email);
+      formData.append("password", password);
+      formData.append("flow", "signIn");
+
+      await signIn("password", formData);
+
+      // Redirect after successful sign in
+      const destination = callbackUrl || "/app";
+      navigate({ to: destination, replace: true });
+    } catch (err) {
+      const parsed = parseError(err, "Invalid email or password");
+      setError(parsed.message);
+    } finally {
       setIsLoading(false);
-    }, 500);
+    }
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="email">Email</Label>
+        <Label htmlFor="email" className="text-xs font-medium text-muted-foreground">
+          Email
+        </Label>
         <Input
           id="email"
           type="email"
-          placeholder="name@example.com"
+          placeholder="you@example.com"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
@@ -202,19 +225,20 @@ function EmailPasswordForm({ callbackUrl }: { callbackUrl?: string }) {
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <Label htmlFor="password">Password</Label>
+          <Label htmlFor="password" className="text-xs font-medium text-muted-foreground">
+            Password
+          </Label>
           <Link
             to="/forgot-password"
-            search={{ callbackUrl }}
-            className="text-xs text-muted-foreground hover:text-primary"
+            className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
           >
-            Forgot password?
+            Forgot?
           </Link>
         </div>
         <Input
           id="password"
           type="password"
-          placeholder="Enter your password"
+          placeholder="••••••••"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
@@ -223,20 +247,22 @@ function EmailPasswordForm({ callbackUrl }: { callbackUrl?: string }) {
       </div>
 
       {error && (
-        <p className="text-sm text-destructive">{error}</p>
+        <motion.p
+          initial={{ opacity: 0, y: -10 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-xs text-destructive"
+        >
+          {error}
+        </motion.p>
       )}
 
       <Button
         type="submit"
         size="lg"
         className="w-full"
-        disabled={isLoading}
+        loading={isLoading}
       >
-        {isLoading ? (
-          <CircleNotchIcon size={16} className="animate-spin" />
-        ) : (
-          "Sign in"
-        )}
+        Sign in
       </Button>
     </form>
   );

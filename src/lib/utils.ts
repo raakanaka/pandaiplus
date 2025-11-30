@@ -65,6 +65,32 @@ function getDefaultDisplay(code?: string): ErrorDisplay {
 }
 
 /**
+ * Extract clean error message from Convex Auth library errors
+ * These errors have format: "[CONVEX A(auth:...)] ... Uncaught Error: ErrorName at ..."
+ */
+function parseAuthError(errorStr: string): string | null {
+  // Match pattern: "Uncaught Error: ErrorName at" or "Error: ErrorName at"
+  const match = errorStr.match(/(?:Uncaught )?Error:\s*(\w+)\s+at/);
+  if (match) {
+    const errorName = match[1];
+    // Map known auth error names to user-friendly messages
+    const errorMessages: Record<string, string> = {
+      InvalidAccountId: "No password set for this account. Sign in with Google or reset your password.",
+      InvalidSecret: "Incorrect password. Please try again.",
+      AccountNotFound: "No account found with this email.",
+      InvalidVerificationCode: "Invalid or expired verification code. Please request a new one.",
+      EmailNotVerified: "Please verify your email address first.",
+      TooManyRequests: "Too many attempts. Please wait a few minutes and try again.",
+      InvalidToken: "This link has expired. Please request a new one.",
+      EmailAlreadyInUse: "An account with this email already exists.",
+      CredentialsSignin: "Invalid email or password.",
+    };
+    return errorMessages[errorName] || errorName;
+  }
+  return null;
+}
+
+/**
  * Parse any error into a structured format
  */
 export function parseError(error: unknown, fallback = "An error occurred"): ParsedError {
@@ -82,6 +108,25 @@ export function parseError(error: unknown, fallback = "An error occurred"): Pars
   }
 
   if (error instanceof Error) {
+    // Check if it's a Convex Auth library error
+    const authErrorMessage = parseAuthError(error.message);
+    if (authErrorMessage) {
+      return {
+        message: authErrorMessage,
+        display: "toast",
+        raw: error,
+      };
+    }
+
+    // Check if it's a raw Convex error with stack trace
+    if (error.message.includes("[CONVEX")) {
+      return {
+        message: fallback,
+        display: "toast",
+        raw: error,
+      };
+    }
+
     return {
       message: error.message,
       display: "toast",

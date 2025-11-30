@@ -1,13 +1,16 @@
-import { createFileRoute, Link, useSearch } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
-import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { useAuthActions } from "@convex-dev/auth/react";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
-import { EnvelopeIcon } from "@phosphor-icons/react/dist/csr/Envelope";
+import { EnvelopeSimpleIcon } from "@phosphor-icons/react/dist/csr/EnvelopeSimple";
 import { z } from "zod";
 import { getSeoMeta } from "@/lib/seo";
+import { motion } from "motion/react";
+import { parseError } from "@/lib/utils";
+import { toast } from "sonner";
 
 const searchSchema = z.object({
   callbackUrl: z.string().optional(),
@@ -25,6 +28,8 @@ export const Route = createFileRoute("/(auth)/forgot-password")({
 
 function ForgotPasswordPage() {
   const { callbackUrl } = useSearch({ from: "/(auth)/forgot-password" });
+  const { signIn } = useAuthActions();
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,108 +40,160 @@ function ForgotPasswordPage() {
     setError(null);
     setIsLoading(true);
 
-    // TODO: Implement password reset backend
-    // For now, show a success message (simulated)
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      const formData = new FormData();
+      formData.append("email", email);
+      formData.append("flow", "reset");
+
+      await signIn("password", formData);
       setIsSubmitted(true);
-    }, 1000);
+    } catch (err) {
+      const parsed = parseError(err, "Failed to send reset code");
+      setError(parsed.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleContinueToReset = () => {
+    navigate({
+      to: "/reset-password",
+      search: { email, callbackUrl },
+    });
   };
 
   return (
-    <div className="flex flex-row min-h-screen">
-      <div className="flex-1 min-h-screen flex flex-col items-center justify-center container">
-        <div className="w-full max-w-sm">
-          <Link to="/" className="inline-block mb-6">
-            <img src="/images/logo.svg" alt="Evaly" className="h-8 dark:invert" />
-          </Link>
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="w-full max-w-[360px] mx-auto px-6">
+        {isSubmitted ? (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="text-center"
+          >
+            <motion.div
+              initial={{ scale: 0.8 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.3, delay: 0.1 }}
+              className="mx-auto w-14 h-14 rounded-full bg-muted flex items-center justify-center mb-6"
+            >
+              <EnvelopeSimpleIcon className="w-6 h-6 text-foreground" />
+            </motion.div>
 
-          {isSubmitted ? (
-            <div className="text-center">
-              <div className="mx-auto w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                <EnvelopeIcon className="w-6 h-6 text-primary" />
+            <h1 className="text-xl font-medium tracking-tight mb-2">
+              Check your email
+            </h1>
+            <p className="text-sm text-muted-foreground mb-6">
+              We've sent a reset code to{" "}
+              <span className="font-medium text-foreground">{email}</span>
+            </p>
+
+            <Button
+              size="lg"
+              className="w-full mb-4"
+              onClick={handleContinueToReset}
+            >
+              Enter reset code
+            </Button>
+
+            <p className="text-[11px] text-muted-foreground/60 mb-8">
+              Didn't receive it? Check spam or{" "}
+              <button
+                type="button"
+                onClick={() => setIsSubmitted(false)}
+                className="underline underline-offset-2 hover:text-muted-foreground"
+              >
+                try again
+              </button>
+            </p>
+
+            <Link
+              to="/login"
+              search={{ callbackUrl }}
+              className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <ArrowLeftIcon className="w-4 h-4" />
+              Back to sign in
+            </Link>
+          </motion.div>
+        ) : (
+          <>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="text-center mb-8"
+            >
+              <h1 className="text-xl font-medium tracking-tight mb-2">
+                Forgot password?
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                No worries, we'll send you a reset code
+              </p>
+            </motion.div>
+
+            <motion.form
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              onSubmit={handleSubmit}
+              className="space-y-4"
+            >
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-xs font-medium text-muted-foreground">
+                  Email
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="you@example.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                  autoFocus
+                />
               </div>
-              <h1 className="text-2xl font-semibold tracking-tight">Check your email</h1>
-              <p className="text-muted-foreground mt-2 mb-6">
-                We've sent a password reset link to <span className="font-medium text-foreground">{email}</span>
-              </p>
-              <p className="text-sm text-muted-foreground mb-6">
-                Didn't receive the email? Check your spam folder or{" "}
-                <button
-                  type="button"
-                  onClick={() => setIsSubmitted(false)}
-                  className="text-primary hover:underline"
+
+              {error && (
+                <motion.p
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="text-xs text-destructive"
                 >
-                  try again
-                </button>
-              </p>
+                  {error}
+                </motion.p>
+              )}
+
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full"
+                loading={isLoading}
+              >
+                Send reset code
+              </Button>
+            </motion.form>
+
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="mt-8 text-center"
+            >
               <Link
                 to="/login"
                 search={{ callbackUrl }}
-                className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
+                className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
               >
                 <ArrowLeftIcon className="w-4 h-4" />
                 Back to sign in
               </Link>
-            </div>
-          ) : (
-            <>
-              <div className="mb-8">
-                <h1 className="text-2xl font-semibold tracking-tight">Forgot password?</h1>
-                <p className="text-muted-foreground mt-1.5">
-                  No worries, we'll send you reset instructions.
-                </p>
-              </div>
-
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="name@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    autoComplete="email"
-                    autoFocus
-                  />
-                </div>
-
-                {error && (
-                  <p className="text-sm text-destructive">{error}</p>
-                )}
-
-                <Button
-                  type="submit"
-                  size="lg"
-                  className="w-full"
-                  disabled={isLoading}
-                >
-                  {isLoading ? (
-                    <CircleNotchIcon size={16} className="animate-spin" />
-                  ) : (
-                    "Send reset link"
-                  )}
-                </Button>
-              </form>
-
-              <div className="mt-6 text-center">
-                <Link
-                  to="/login"
-                  search={{ callbackUrl }}
-                  className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
-                >
-                  <ArrowLeftIcon className="w-4 h-4" />
-                  Back to sign in
-                </Link>
-              </div>
-            </>
-          )}
-        </div>
+            </motion.div>
+          </>
+        )}
       </div>
-
-      <div className="flex-1 h-screen hidden lg:block bg-[url('/images/login-bg.webp')] bg-cover bg-center" />
     </div>
   );
 }

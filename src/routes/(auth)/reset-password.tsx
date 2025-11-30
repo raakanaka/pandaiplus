@@ -3,14 +3,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useState } from "react";
-import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { useAuthActions } from "@convex-dev/auth/react";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
-import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { z } from "zod";
 import { getSeoMeta } from "@/lib/seo";
+import { motion } from "motion/react";
+import { parseError } from "@/lib/utils";
 
 const searchSchema = z.object({
-  token: z.string().optional(),
+  email: z.string().optional(),
   callbackUrl: z.string().optional(),
 });
 
@@ -25,161 +27,219 @@ export const Route = createFileRoute("/(auth)/reset-password")({
 });
 
 function ResetPasswordPage() {
-  const { token, callbackUrl } = useSearch({ from: "/(auth)/reset-password" });
-  const [password, setPassword] = useState("");
+  const { email: emailFromSearch, callbackUrl } = useSearch({ from: "/(auth)/reset-password" });
+  const { signIn } = useAuthActions();
+
+  const [email, setEmail] = useState(emailFromSearch || "");
+  const [code, setCode] = useState("");
+  const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSuccess, setIsSuccess] = useState(false);
 
-  // If no token, show invalid state
-  if (!token) {
-    return (
-      <div className="flex flex-row min-h-screen">
-        <div className="flex-1 min-h-screen flex flex-col items-center justify-center container">
-          <div className="w-full max-w-sm text-center">
-            <Link to="/" className="inline-block mb-6">
-              <img src="/images/logo.svg" alt="Evaly" className="h-8 dark:invert" />
-            </Link>
-            <div className="mx-auto w-12 h-12 rounded-full bg-destructive/10 flex items-center justify-center mb-4">
-              <WarningCircleIcon className="w-6 h-6 text-destructive" />
-            </div>
-            <h1 className="text-2xl font-semibold tracking-tight">Invalid reset link</h1>
-            <p className="text-muted-foreground mt-2 mb-6">
-              This password reset link is invalid or has expired.
-            </p>
-            <Link to="/forgot-password">
-              <Button size="lg" className="w-full">
-                Request new link
-              </Button>
-            </Link>
-          </div>
-        </div>
-        <div className="flex-1 h-screen hidden lg:block bg-[url('/images/login-bg.webp')] bg-cover bg-center" />
-      </div>
-    );
-  }
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
 
-    if (password !== confirmPassword) {
+    if (newPassword !== confirmPassword) {
       setError("Passwords do not match");
       return;
     }
 
-    if (password.length < 8) {
+    if (newPassword.length < 8) {
       setError("Password must be at least 8 characters");
       return;
     }
 
     setIsLoading(true);
 
-    // TODO: Implement password reset backend
-    // For now, show a success message (simulated)
-    setTimeout(() => {
-      setIsLoading(false);
+    try {
+      const formData = new FormData();
+      formData.append("email", email);
+      formData.append("code", code);
+      formData.append("newPassword", newPassword);
+      formData.append("flow", "reset-verification");
+
+      await signIn("password", formData);
       setIsSuccess(true);
-    }, 1000);
+    } catch (err) {
+      const parsed = parseError(err, "Failed to reset password");
+      setError(parsed.message);
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   if (isSuccess) {
     return (
-      <div className="flex flex-row min-h-screen">
-        <div className="flex-1 min-h-screen flex flex-col items-center justify-center container">
-          <div className="w-full max-w-sm text-center">
-            <Link to="/" className="inline-block mb-6">
-              <img src="/images/logo.svg" alt="Evaly" className="h-8 dark:invert" />
-            </Link>
-            <div className="mx-auto w-12 h-12 rounded-full bg-green-500/10 flex items-center justify-center mb-4">
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="w-full max-w-[360px] mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="text-center"
+          >
+            <motion.div
+              initial={{ scale: 0.8 }}
+              animate={{ scale: 1 }}
+              transition={{ duration: 0.3, delay: 0.1 }}
+              className="mx-auto w-14 h-14 rounded-full bg-green-500/10 flex items-center justify-center mb-6"
+            >
               <CheckCircleIcon className="w-6 h-6 text-green-500" weight="fill" />
-            </div>
-            <h1 className="text-2xl font-semibold tracking-tight">Password reset</h1>
-            <p className="text-muted-foreground mt-2 mb-6">
-              Your password has been successfully reset. You can now sign in with your new password.
+            </motion.div>
+
+            <h1 className="text-xl font-medium tracking-tight mb-2">
+              Password reset
+            </h1>
+            <p className="text-sm text-muted-foreground mb-8">
+              Your password has been successfully reset
             </p>
+
             <Link to="/login" search={{ callbackUrl }}>
               <Button size="lg" className="w-full">
                 Sign in
               </Button>
             </Link>
-          </div>
+          </motion.div>
         </div>
-        <div className="flex-1 h-screen hidden lg:block bg-[url('/images/login-bg.webp')] bg-cover bg-center" />
       </div>
     );
   }
 
   return (
-    <div className="flex flex-row min-h-screen">
-      <div className="flex-1 min-h-screen flex flex-col items-center justify-center container">
-        <div className="w-full max-w-sm">
-          <Link to="/" className="inline-block mb-6">
-            <img src="/images/logo.svg" alt="Evaly" className="h-8 dark:invert" />
-          </Link>
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="w-full max-w-[360px] mx-auto px-6">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="text-center mb-8"
+        >
+          <h1 className="text-xl font-medium tracking-tight mb-2">
+            Set new password
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Enter the code from your email and choose a new password
+          </p>
+        </motion.div>
 
-          <div className="mb-8">
-            <h1 className="text-2xl font-semibold tracking-tight">Set new password</h1>
-            <p className="text-muted-foreground mt-1.5">
-              Your new password must be different from previous passwords.
+        <motion.form
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.1 }}
+          onSubmit={handleSubmit}
+          className="space-y-4"
+        >
+          {!emailFromSearch && (
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-xs font-medium text-muted-foreground">
+                Email
+              </Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                autoComplete="email"
+              />
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <Label htmlFor="code" className="text-xs font-medium text-muted-foreground">
+              Reset code
+            </Label>
+            <Input
+              id="code"
+              type="text"
+              placeholder="Enter 8-digit code"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              required
+              autoComplete="one-time-code"
+              autoFocus
+              maxLength={8}
+            />
+            <p className="text-[11px] text-muted-foreground/60">
+              Check your email for the reset code
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="password">New password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Enter new password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                autoComplete="new-password"
-                autoFocus
-                minLength={8}
-              />
-              <p className="text-xs text-muted-foreground">
-                Must be at least 8 characters
-              </p>
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="newPassword" className="text-xs font-medium text-muted-foreground">
+              New password
+            </Label>
+            <Input
+              id="newPassword"
+              type="password"
+              placeholder="••••••••"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              required
+              autoComplete="new-password"
+              minLength={8}
+            />
+            <p className="text-[11px] text-muted-foreground/60">
+              Must be at least 8 characters
+            </p>
+          </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm password</Label>
-              <Input
-                id="confirmPassword"
-                type="password"
-                placeholder="Confirm new password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-                autoComplete="new-password"
-                minLength={8}
-              />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="confirmPassword" className="text-xs font-medium text-muted-foreground">
+              Confirm password
+            </Label>
+            <Input
+              id="confirmPassword"
+              type="password"
+              placeholder="••••••••"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              autoComplete="new-password"
+              minLength={8}
+            />
+          </div>
 
-            {error && (
-              <p className="text-sm text-destructive">{error}</p>
-            )}
-
-            <Button
-              type="submit"
-              size="lg"
-              className="w-full"
-              disabled={isLoading}
+          {error && (
+            <motion.p
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="text-xs text-destructive"
             >
-              {isLoading ? (
-                <CircleNotchIcon size={16} className="animate-spin" />
-              ) : (
-                "Reset password"
-              )}
-            </Button>
-          </form>
-        </div>
-      </div>
+              {error}
+            </motion.p>
+          )}
 
-      <div className="flex-1 h-screen hidden lg:block bg-[url('/images/login-bg.webp')] bg-cover bg-center" />
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            loading={isLoading}
+          >
+            Reset password
+          </Button>
+        </motion.form>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="mt-8 text-center"
+        >
+          <Link
+            to="/forgot-password"
+            search={{ callbackUrl }}
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeftIcon className="w-4 h-4" />
+            Request new code
+          </Link>
+        </motion.div>
+      </div>
     </div>
   );
 }

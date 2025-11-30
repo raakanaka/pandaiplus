@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as PlunkPasswordReset from "../PlunkPasswordReset.js";
 import type * as ai_questionGenerator from "../ai/questionGenerator.js";
 import type * as auth from "../auth.js";
 import type * as common_autoGrading from "../common/autoGrading.js";
@@ -81,6 +82,7 @@ import type {
  * ```
  */
 declare const fullApi: ApiFromModules<{
+  PlunkPasswordReset: typeof PlunkPasswordReset;
   "ai/questionGenerator": typeof ai_questionGenerator;
   auth: typeof auth;
   "common/autoGrading": typeof common_autoGrading;

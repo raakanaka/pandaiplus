@@ -192,8 +192,8 @@ export default function SettingsPage() {
       <div className="flex flex-col gap-6">
         {/* Basic Information */}
         <form onSubmit={basicInfoForm.handleSubmit(onSubmitBasicInfo)}>
-          <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-            <div className="p-4 border-b border-border/50">
+          <div className="rounded-2xl border bg-card overflow-hidden">
+            <div className="p-4 border-b">
               <div className="flex items-center gap-3">
                 <div className="size-9 rounded-xl bg-primary/10 flex items-center justify-center">
                   <NoteIcon className="size-4 text-primary" weight="fill" />
@@ -253,7 +253,7 @@ export default function SettingsPage() {
                 />
               </div>
             </div>
-            <div className="px-4 py-3 border-t border-border/50 flex justify-end bg-muted/30">
+            <div className="px-4 py-3 border-t border flex justify-end bg-muted/30">
               <Button
                 disabled={!isBasicInfoDirty}
                 type="submit"
@@ -268,8 +268,8 @@ export default function SettingsPage() {
 
         {/* Test Configuration */}
         <form onSubmit={configForm.handleSubmit(onSubmitConfig)}>
-          <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-            <div className="p-4 border-b border-border/50">
+          <div className="rounded-2xl border bg-card overflow-hidden">
+            <div className="p-4 border-b">
               <div className="flex items-center gap-3">
                 <div className="size-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
                   <GearIcon className="size-4 text-emerald-600" weight="fill" />
@@ -308,7 +308,7 @@ export default function SettingsPage() {
                 </p>
               </div>
             </div>
-            <div className="px-4 py-3 border-t border-border/50 flex justify-end bg-muted/30">
+            <div className="px-4 py-3 border-t border flex justify-end bg-muted/30">
               <Button
                 disabled={!isConfigDirty}
                 type="submit"

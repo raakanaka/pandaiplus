@@ -119,31 +119,31 @@ function TestsPage() {
       {/* Stats Cards */}
       {testStats && (
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="p-4 rounded-2xl border  bg-card">
             <p className="text-xs text-muted-foreground font-medium">Total Tests</p>
             <p className="text-2xl font-semibold mt-1">{testStats.total.toLocaleString()}</p>
           </div>
-          <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="p-4 rounded-2xl border  bg-card">
             <p className="text-xs text-muted-foreground font-medium">Active</p>
             <p className="text-2xl font-semibold mt-1 text-green-500">{testStats.active}</p>
           </div>
-          <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="p-4 rounded-2xl border  bg-card">
             <p className="text-xs text-muted-foreground font-medium">Scheduled</p>
             <p className="text-2xl font-semibold mt-1 text-blue-500">{testStats.scheduled}</p>
           </div>
-          <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="p-4 rounded-2xl border  bg-card">
             <p className="text-xs text-muted-foreground font-medium">Draft</p>
             <p className="text-2xl font-semibold mt-1">{testStats.draft}</p>
           </div>
-          <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="p-4 rounded-2xl border  bg-card">
             <p className="text-xs text-muted-foreground font-medium">Completed Attempts</p>
             <p className="text-2xl font-semibold mt-1">{testStats.completedAttempts.toLocaleString()}</p>
           </div>
         </div>
       )}
 
-      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-        <div className="p-4 border-b border-border/50">
+      <div className="rounded-2xl border  bg-card overflow-hidden">
+        <div className="p-4 border-b ">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="relative w-full sm:w-80">
               <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />

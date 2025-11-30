@@ -41,7 +41,7 @@ function formatRelativeTime(timestamp: number): string {
 
 function StatCardSkeleton() {
   return (
-    <div className="p-4 rounded-2xl border border-border/50 bg-card animate-pulse">
+    <div className="p-4 rounded-2xl border  bg-card animate-pulse">
       <div className="flex items-center gap-3 mb-3">
         <div className="size-10 rounded-xl bg-muted" />
         <div className="h-3 w-16 bg-muted rounded" />
@@ -132,7 +132,7 @@ function BillingPage() {
       {/* Plan Distribution & Recent Changes */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Plan Distribution */}
-        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="p-4 rounded-2xl border  bg-card">
           <h2 className="text-sm font-medium mb-4">Revenue by Plan</h2>
           {!revenueByPlan ? (
             <div className="space-y-4">
@@ -178,8 +178,8 @@ function BillingPage() {
         </div>
 
         {/* Recent Subscription Changes */}
-        <div className="lg:col-span-2 rounded-2xl border border-border/50 bg-card overflow-hidden">
-          <div className="p-4 border-b border-border/50">
+        <div className="lg:col-span-2 rounded-2xl border  bg-card overflow-hidden">
+          <div className="p-4 border-b ">
             <h2 className="text-sm font-medium">Recent Subscription Activity</h2>
           </div>
           <Table>
@@ -238,8 +238,8 @@ function BillingPage() {
 
       {/* Polar Products */}
       {products && products.length > 0 && (
-        <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-          <div className="p-4 border-b border-border/50">
+        <div className="rounded-2xl border  bg-card overflow-hidden">
+          <div className="p-4 border-b ">
             <h2 className="text-sm font-medium">Polar Products</h2>
             <p className="text-xs text-muted-foreground mt-0.5">
               Products configured in your Polar dashboard
@@ -249,7 +249,7 @@ function BillingPage() {
             {products.map((product) => (
               <div
                 key={product.id}
-                className="p-4 rounded-xl border border-border/50 bg-background"
+                className="p-4 rounded-xl border  bg-background"
               >
                 <h3 className="font-medium text-sm">{product.name}</h3>
                 {product.price && (
@@ -292,7 +292,7 @@ function StatCard({
   subtitle?: string;
 }) {
   return (
-    <div className="p-4 rounded-2xl border border-border/50 bg-card">
+    <div className="p-4 rounded-2xl border  bg-card">
       <div className="flex items-center gap-3 mb-3">
         <div className={`size-10 rounded-xl ${iconBg} flex items-center justify-center`}>
           <Icon className={`size-5 ${iconColor}`} weight="fill" />

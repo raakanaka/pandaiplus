@@ -96,7 +96,7 @@ export default function SharePage() {
   return (
     <div className="space-y-6">
       {/* Test Code */}
-      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+      <div className="rounded-2xl border bg-card overflow-hidden">
         <div className="p-4 flex items-center justify-between gap-4">
           <div className="min-w-0">
             <h3 className="text-sm font-medium">Test Code</h3>
@@ -105,7 +105,7 @@ export default function SharePage() {
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <code className="px-3 py-1.5 rounded-md bg-muted/50 border border-border/50 font-mono text-sm select-all">
+            <code className="px-3 py-1.5 rounded-md bg-muted/50 border font-mono text-sm select-all">
               {testId}
             </code>
             <Button
@@ -121,8 +121,8 @@ export default function SharePage() {
       </div>
 
       {/* Share Options */}
-      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-        <div className="p-4 border-b border-border/50">
+      <div className="rounded-2xl border bg-card overflow-hidden">
+        <div className="p-4 border-b">
           <h3 className="text-sm font-medium">Direct Link</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
             Share the direct link or QR code with participants
@@ -132,7 +132,7 @@ export default function SharePage() {
           <div className="flex gap-6 items-start">
             {/* QR Code - Left Side */}
             <div className="space-y-3 shrink-0">
-              <div className="flex items-center justify-center p-3 rounded-xl bg-muted/30 border border-border/50">
+              <div className="flex items-center justify-center p-3 rounded-xl bg-muted/30 border border">
                 <div
                   ref={qrCodeRef}
                   className="p-2 bg-white rounded-lg shadow-sm"

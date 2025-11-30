@@ -1,5 +1,3 @@
-;
-
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,7 +13,6 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
 import { useState } from "react";
-import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { EnvelopeIcon } from "@phosphor-icons/react/dist/csr/Envelope";
 import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
@@ -80,7 +77,7 @@ export const InviteMemberForm = ({ organizationId }: InviteMemberFormProps) => {
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               disabled={isInviting}
               required
-              className="pl-10"
+              className="pl-10 rounded-xl"
             />
           </div>
         </div>
@@ -95,7 +92,7 @@ export const InviteMemberForm = ({ organizationId }: InviteMemberFormProps) => {
             }
             disabled={isInviting}
           >
-            <SelectTrigger id="role">
+            <SelectTrigger id="role" className="rounded-xl">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -107,8 +104,12 @@ export const InviteMemberForm = ({ organizationId }: InviteMemberFormProps) => {
       </div>
 
       {/* Submit Button */}
-      <Button type="submit" disabled={isInviting} className="gap-2">
-        {isInviting && <CircleNotchIcon className="size-4 animate-spin" />}
+      <Button
+        type="submit"
+        disabled={isInviting}
+        loading={isInviting}
+        loadingText="Sending..."
+      >
         Send Invitation
       </Button>
     </form>

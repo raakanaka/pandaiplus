@@ -66,7 +66,7 @@ function PasswordGate({ onAuthenticated }: { onAuthenticated: (token: string) =>
     <div className="min-h-screen flex items-center justify-center bg-background">
       <div className="w-full max-w-sm p-8">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-muted border border-border/50 mb-4">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-muted border  mb-4">
             <LockIcon className="w-8 h-8 text-muted-foreground" />
           </div>
           <h1 className="text-xl font-semibold">Evaly Office</h1>

@@ -280,7 +280,7 @@ export default function MonitorPage() {
 
       {/* Stats Cards */}
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="p-4 rounded-2xl border bg-card">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-9 rounded-xl bg-blue-500/10 flex items-center justify-center">
               <ChartLineIcon className="size-4 text-blue-500" weight="fill" />
@@ -295,7 +295,7 @@ export default function MonitorPage() {
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="p-4 rounded-2xl border bg-card">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
               <CheckCircleIcon className="size-4 text-emerald-500" weight="fill" />
@@ -310,7 +310,7 @@ export default function MonitorPage() {
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="p-4 rounded-2xl border bg-card">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-9 rounded-xl bg-amber-500/10 flex items-center justify-center">
               <TrendUpIcon className="size-4 text-amber-500" weight="fill" />
@@ -325,7 +325,7 @@ export default function MonitorPage() {
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="p-4 rounded-2xl border bg-card">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-9 rounded-xl bg-purple-500/10 flex items-center justify-center">
               <ClockIcon className="size-4 text-purple-500" weight="fill" />
@@ -350,9 +350,9 @@ export default function MonitorPage() {
 
         {/* Overview Tab */}
         <TabsContent value="overview">
-          <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+          <div className="rounded-2xl border bg-card overflow-hidden">
             {/* Header with filters */}
-            <div className="p-4 border-b border-border/50">
+            <div className="p-4 border-b">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h3 className="text-sm font-medium">Participants</h3>
@@ -491,15 +491,15 @@ export default function MonitorPage() {
         {/* Question Progress Tab */}
         <TabsContent value="progress">
           {!questionProgress || questionProgress.grid.length === 0 ? (
-            <div className="rounded-2xl border border-border/50 bg-card p-12 text-center text-muted-foreground text-sm">
+            <div className="rounded-2xl border bg-card p-12 text-center text-muted-foreground text-sm">
               No participants data available
             </div>
           ) : null}
 
           {filteredAndSortedProgressGrid && (
-            <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+            <div className="rounded-2xl border bg-card overflow-hidden">
               {/* Header */}
-              <div className="p-4 border-b border-border/50">
+              <div className="p-4 border-b">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
                     <h3 className="text-sm font-medium">Question Progress</h3>
@@ -649,7 +649,7 @@ function QuestionProgressTable({
   });
 
   return (
-    <div className="rounded-xl border border-border/50 overflow-hidden">
+    <div className="rounded-xl border overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
@@ -904,7 +904,7 @@ function TimerWidget({
 
   return (
     <>
-      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+      <div className="rounded-2xl border bg-card overflow-hidden">
         <div className="p-3 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
           {/* Left: Status indicator */}
           <div className="flex items-center gap-2 shrink-0">
@@ -986,7 +986,7 @@ function TimerWidget({
                       >
                         +15 minutes
                       </Button>
-                      <div className="border-t border-border/50 my-1.5" />
+                      <div className="border-t border my-1.5" />
                       <div className="px-2 py-1.5 space-y-2">
                         <div className="text-xs text-muted-foreground">Custom time</div>
                         <Input

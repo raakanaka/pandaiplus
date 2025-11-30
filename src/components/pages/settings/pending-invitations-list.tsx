@@ -1,5 +1,3 @@
-;
-
 import {
   Table,
   TableBody,
@@ -26,6 +24,7 @@ import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { EnvelopeIcon } from "@phosphor-icons/react/dist/csr/Envelope";
 import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
+import { LinkIcon } from "@phosphor-icons/react/dist/csr/Link";
 import { X as XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { formatDistanceToNow } from "date-fns";
 import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
@@ -83,15 +82,20 @@ export const PendingInvitationsList = ({
 
   if (invitations.length === 0) {
     return (
-      <div className="text-center py-8 text-muted-foreground">
-        <EnvelopeIcon className="size-8 mx-auto mb-2 opacity-50" />
-        <p className="text-sm">No pending invitations</p>
+      <div className="text-center py-12">
+        <div className="size-12 rounded-xl bg-muted/50 flex items-center justify-center mx-auto mb-3">
+          <EnvelopeIcon className="size-6 text-muted-foreground" />
+        </div>
+        <p className="text-sm font-medium">No pending invitations</p>
+        <p className="text-xs text-muted-foreground mt-1">
+          Invitations you send will appear here
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="rounded-md border">
+    <div className="rounded-xl border overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow>
@@ -107,19 +111,19 @@ export const PendingInvitationsList = ({
             <TableRow key={invitation._id}>
               <TableCell className="font-medium">{invitation.email}</TableCell>
               <TableCell>
-                <Badge variant="secondary" className="capitalize">
+                <Badge className="capitalize rounded-full bg-secondary text-secondary-foreground">
                   {invitation.role}
                 </Badge>
               </TableCell>
               <TableCell>
                 {invitation.isExpired ? (
-                  <Badge variant="destructive" className="gap-1">
-                    <ClockIcon className="size-3" />
+                  <Badge className="gap-1.5 rounded-full bg-red-500/10 text-red-600">
+                    <ClockIcon className="size-3" weight="fill" />
                     Expired
                   </Badge>
                 ) : (
-                  <Badge variant="outline" className="gap-1">
-                    <ClockIcon className="size-3" />
+                  <Badge className="gap-1.5 rounded-full bg-emerald-500/10 text-emerald-600">
+                    <ClockIcon className="size-3" weight="fill" />
                     Expires{" "}
                     {formatDistanceToNow(invitation.expiresAt, {
                       addSuffix: true,
@@ -141,7 +145,7 @@ export const PendingInvitationsList = ({
                     <DropdownMenuLabel>Actions</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onClick={() => handleCopyLink(invitation.token)}>
-                      <EnvelopeIcon className="size-4 mr-2" />
+                      <LinkIcon className="size-4 mr-2" />
                       Copy Invite Link
                     </DropdownMenuItem>
                     <DropdownMenuItem

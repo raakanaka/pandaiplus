@@ -1,5 +1,3 @@
-;
-
 import {
   Table,
   TableBody,
@@ -36,6 +34,7 @@ import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { ShieldIcon } from "@phosphor-icons/react/dist/csr/Shield";
 import { ShieldCheckIcon } from "@phosphor-icons/react/dist/csr/ShieldCheck";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
+import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { formatDistanceToNow } from "date-fns";
 import { Image } from "@/components/ui/image";
 import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
@@ -99,15 +98,21 @@ export const MembersTable = ({
 
   if (members.length === 0) {
     return (
-      <div className="text-center py-12 text-muted-foreground">
-        <p>No members found</p>
+      <div className="text-center py-12">
+        <div className="size-12 rounded-xl bg-muted/50 flex items-center justify-center mx-auto mb-3">
+          <UsersIcon className="size-6 text-muted-foreground" />
+        </div>
+        <p className="text-sm font-medium">No members found</p>
+        <p className="text-xs text-muted-foreground mt-1">
+          Invite team members to get started
+        </p>
       </div>
     );
   }
 
   return (
     <>
-      <div className="rounded-md border">
+      <div className="rounded-xl border overflow-hidden">
         <Table>
           <TableHeader>
             <TableRow>
@@ -151,13 +156,16 @@ export const MembersTable = ({
                 </TableCell>
                 <TableCell>
                   <Badge
-                    variant={member.role === "owner" ? "default" : "secondary"}
-                    className="capitalize gap-1"
+                    className={`capitalize gap-1.5 rounded-full ${
+                      member.role === "owner"
+                        ? "bg-violet-500/10 text-violet-600"
+                        : "bg-secondary text-secondary-foreground"
+                    }`}
                   >
                     {member.role === "owner" ? (
-                      <ShieldCheckIcon className="size-3" />
+                      <ShieldCheckIcon className="size-3" weight="fill" />
                     ) : (
-                      <ShieldIcon className="size-3" />
+                      <ShieldIcon className="size-3" weight="fill" />
                     )}
                     {member.role}
                   </Badge>

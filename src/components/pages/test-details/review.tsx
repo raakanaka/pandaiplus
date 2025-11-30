@@ -125,7 +125,7 @@ export default function ReviewPage() {
             Grade and provide feedback on submissions
           </p>
         </div>
-        <div className="rounded-2xl border border-border/50 bg-card p-12 text-center text-muted-foreground text-sm">
+        <div className="rounded-2xl border bg-card p-12 text-center text-muted-foreground text-sm">
           Loading...
         </div>
       </div>
@@ -149,7 +149,7 @@ export default function ReviewPage() {
 
       {/* Stats Overview */}
       <div className="grid grid-cols-3 gap-3">
-        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="p-4 rounded-2xl border bg-card">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-9 rounded-xl bg-primary/10 flex items-center justify-center">
               <UsersIcon className="size-4 text-primary" weight="fill" />
@@ -160,7 +160,7 @@ export default function ReviewPage() {
           <p className="text-xs text-muted-foreground mt-1">Total received</p>
         </div>
 
-        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="p-4 rounded-2xl border bg-card">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
               <CheckCircleIcon className="size-4 text-emerald-500" weight="fill" />
@@ -171,7 +171,7 @@ export default function ReviewPage() {
           <p className="text-xs text-muted-foreground mt-1">Ready for review</p>
         </div>
 
-        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="p-4 rounded-2xl border bg-card">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-9 rounded-xl bg-amber-500/10 flex items-center justify-center">
               <TrophyIcon className="size-4 text-amber-500" weight="fill" />
@@ -184,8 +184,8 @@ export default function ReviewPage() {
       </div>
 
       {/* Participants Table */}
-      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-        <div className="p-4 border-b border-border/50">
+      <div className="rounded-2xl border bg-card overflow-hidden">
+        <div className="p-4 border-b">
           <h3 className="text-sm font-medium">Submissions</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
             Review and grade participant submissions
@@ -287,7 +287,7 @@ export default function ReviewPage() {
         onOpenChange={(open) => !open && handleCloseDialog()}
       >
         <DialogContent className="max-w-4xl max-h-[90vh] p-0 flex flex-col gap-0 rounded-2xl">
-          <DialogHeader className="px-5 py-4 border-b border-border/50 shrink-0">
+          <DialogHeader className="px-5 py-4 border-b border shrink-0">
             <div className="flex items-center justify-between">
               <div className="flex flex-col gap-1.5">
                 <DialogTitle className="text-base font-medium">Review Submission</DialogTitle>
@@ -347,7 +347,7 @@ export default function ReviewPage() {
               <div className="flex-1 overflow-y-auto">
                 <div className="p-5 space-y-6">
                   {/* Question Section */}
-                  <div className="rounded-xl border border-border/50 bg-muted/30 p-4 space-y-3">
+                  <div className="rounded-xl border bg-muted/30 p-4 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                         Question
@@ -366,7 +366,7 @@ export default function ReviewPage() {
                     {/* Correct Answer for MC */}
                     {currentQuestion.question.type === "multiple-choice" &&
                       currentQuestion.question.options && (
-                        <div className="pt-3 border-t border-border/50">
+                        <div className="pt-3 border-t border">
                           <span className="text-xs font-medium text-muted-foreground">
                             Correct Answer:
                           </span>
@@ -465,20 +465,20 @@ export default function ReviewPage() {
                           currentQuestion.question.type ===
                             "fill-the-blank") &&
                           currentQuestion.answer.answerText && (
-                            <div className="p-3 rounded-xl border border-border/50 bg-muted/30">
+                            <div className="p-3 rounded-xl border bg-muted/30">
                               {currentQuestion.answer.answerText}
                             </div>
                           )}
                       </div>
                     ) : (
-                      <div className="text-sm text-muted-foreground italic p-3 rounded-xl border border-border/50 bg-muted/30">
+                      <div className="text-sm text-muted-foreground italic p-3 rounded-xl border bg-muted/30">
                         No answer provided
                       </div>
                     )}
                   </div>
 
                   {/* Grading Section */}
-                  <div className="rounded-xl border border-border/50 p-4 space-y-4">
+                  <div className="rounded-xl border p-4 space-y-4">
                     <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
                       Grading
                     </span>
@@ -539,7 +539,7 @@ export default function ReviewPage() {
                 </div>
               </div>
 
-              <DialogFooter className="px-5 py-3 border-t border-border/50">
+              <DialogFooter className="px-5 py-3 border-t border">
                 <Button variant="outline" size="sm" onClick={handleCloseDialog} className="rounded-lg">
                   Close
                 </Button>

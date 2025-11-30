@@ -32,24 +32,24 @@ const SettingsPage = () => {
   }
 
   return (
-    <div className="w-full space-y-6">
+    <div className="w-full space-y-4">
       <div>
         <h1 className="text-2xl font-medium tracking-tight">Settings</h1>
       </div>
 
       <Tabs value={tab} onValueChange={handleTabChange} className="w-full">
-        <TabsList className="mb-4">
+        <TabsList>
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="billing">Billing</TabsTrigger>
           <TabsTrigger value="members">Members</TabsTrigger>
         </TabsList>
-        <TabsContent value="general" className="space-y-4">
+        <TabsContent value="general" className="mt-0">
           <GeneralSettings organizationId={user.selectedOrganizationId} />
         </TabsContent>
-        <TabsContent value="billing" className="space-y-4">
+        <TabsContent value="billing" className="mt-0">
           <BillingSettings organizationId={user.selectedOrganizationId} />
         </TabsContent>
-        <TabsContent value="members" className="space-y-4">
+        <TabsContent value="members" className="mt-0">
           <MembersSettings organizationId={user.selectedOrganizationId} />
         </TabsContent>
       </Tabs>

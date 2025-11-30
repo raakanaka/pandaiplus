@@ -42,7 +42,7 @@ function formatRelativeTime(timestamp: number): string {
 
 function StatCardSkeleton() {
   return (
-    <div className="p-4 rounded-2xl border border-border/50 bg-card animate-pulse">
+    <div className="p-4 rounded-2xl border  bg-card animate-pulse">
       <div className="flex items-center gap-3 mb-3">
         <div className="size-10 rounded-xl bg-muted" />
         <div className="h-3 w-24 bg-muted rounded" />
@@ -190,8 +190,8 @@ function AnalyticsPage() {
       {/* Grid Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Test Status Breakdown */}
-        <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-          <div className="p-4 border-b border-border/50">
+        <div className="rounded-2xl border  bg-card overflow-hidden">
+          <div className="p-4 border-b ">
             <h2 className="text-sm font-medium">Test Status</h2>
           </div>
           <div className="p-4">
@@ -239,8 +239,8 @@ function AnalyticsPage() {
         </div>
 
         {/* Question Types */}
-        <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-          <div className="p-4 border-b border-border/50">
+        <div className="rounded-2xl border  bg-card overflow-hidden">
+          <div className="p-4 border-b ">
             <h2 className="text-sm font-medium">Question Types</h2>
             {questionAnalytics && (
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -283,8 +283,8 @@ function AnalyticsPage() {
         </div>
 
         {/* AI Usage Breakdown */}
-        <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-          <div className="p-4 border-b border-border/50">
+        <div className="rounded-2xl border  bg-card overflow-hidden">
+          <div className="p-4 border-b ">
             <h2 className="text-sm font-medium">AI Usage Breakdown</h2>
             {aiUsage && (
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -328,8 +328,8 @@ function AnalyticsPage() {
       </div>
 
       {/* Recent Activity */}
-      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-        <div className="p-4 border-b border-border/50">
+      <div className="rounded-2xl border  bg-card overflow-hidden">
+        <div className="p-4 border-b ">
           <h2 className="text-sm font-medium">Recent Activity</h2>
         </div>
         <Table>
@@ -398,7 +398,7 @@ function GrowthCard({
   growth: number;
 }) {
   return (
-    <div className="p-4 rounded-2xl border border-border/50 bg-card">
+    <div className="p-4 rounded-2xl border  bg-card">
       <div className="flex items-center gap-3 mb-3">
         <div className={`size-10 rounded-xl ${iconBg} flex items-center justify-center`}>
           <Icon className={`size-5 ${iconColor}`} weight="fill" />
@@ -443,7 +443,7 @@ function StatCard({
   subtitle: string;
 }) {
   return (
-    <div className="p-4 rounded-2xl border border-border/50 bg-card">
+    <div className="p-4 rounded-2xl border  bg-card">
       <div className="flex items-center gap-3 mb-3">
         <div className={`size-10 rounded-xl ${iconBg} flex items-center justify-center`}>
           <Icon className={`size-5 ${iconColor}`} weight="fill" />

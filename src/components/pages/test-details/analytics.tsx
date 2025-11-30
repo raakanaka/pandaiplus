@@ -270,7 +270,7 @@ export default function AnalyticsPage() {
 
       {/* Overview Stats Cards */}
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="p-4 rounded-2xl border bg-card">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-9 rounded-xl bg-primary/10 flex items-center justify-center">
               <UsersIcon className="size-4 text-primary" weight="fill" />
@@ -285,7 +285,7 @@ export default function AnalyticsPage() {
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="p-4 rounded-2xl border bg-card">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-9 rounded-xl bg-amber-500/10 flex items-center justify-center">
               <TrophyIcon className="size-4 text-amber-500" weight="fill" />
@@ -304,7 +304,7 @@ export default function AnalyticsPage() {
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="p-4 rounded-2xl border bg-card">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
               <TargetIcon className="size-4 text-emerald-500" weight="fill" />
@@ -321,7 +321,7 @@ export default function AnalyticsPage() {
           </p>
         </div>
 
-        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="p-4 rounded-2xl border bg-card">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-9 rounded-xl bg-blue-500/10 flex items-center justify-center">
               <ClockIcon className="size-4 text-blue-500" weight="fill" />
@@ -336,8 +336,8 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Participant Results Table */}
-      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-        <div className="p-4 border-b border-border/50">
+      <div className="rounded-2xl border bg-card overflow-hidden">
+        <div className="p-4 border-b">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="text-sm font-medium">Participant Results</h3>
@@ -451,9 +451,9 @@ export default function AnalyticsPage() {
 
       {/* Question Progress Grid */}
       {filteredAndSortedProgressGrid && (
-        <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+        <div className="rounded-2xl border bg-card overflow-hidden">
           {/* Header */}
-          <div className="p-4 border-b border-border/50">
+          <div className="p-4 border-b">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h3 className="text-sm font-medium">Question-by-Question Progress</h3>
@@ -600,7 +600,7 @@ function QuestionProgressTable({
   });
 
   return (
-    <div className="rounded-xl border border-border/50 overflow-hidden">
+    <div className="rounded-xl border overflow-hidden">
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>

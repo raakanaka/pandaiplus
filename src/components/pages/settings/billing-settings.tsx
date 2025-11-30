@@ -1,34 +1,14 @@
-
-import { useState, useEffect } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemTitle,
-} from "@/components/ui/item";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import {
-  Alert,
-  AlertDescription,
-  AlertTitle,
-} from "@/components/ui/alert";
 import { useQuery } from "convex-helpers/react/cache";
 import { useAction, useQuery as useConvexQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
@@ -44,24 +24,21 @@ import { InfoIcon } from "@phosphor-icons/react/dist/csr/Info";
 import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { UsersFourIcon } from "@phosphor-icons/react/dist/csr/UsersFour";
 import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
-import { ArrowsClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowsClockwise";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
-import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { CrownIcon } from "@phosphor-icons/react/dist/csr/Crown";
+import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { cn } from "@/lib/utils";
 import { UpgradePlanDialog } from "@/components/shared/upgrade-plan-dialog";
-import { useSearch } from "@tanstack/react-router";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface BillingSettingsProps {
   organizationId: Id<"organization">;
 }
 
 // =============================================================================
-// Helper Components
+// Helper Functions
 // =============================================================================
 
-/**
- * Formats time until reset in human-readable form
- */
 function formatTimeUntilReset(resetDate: Date): string {
   const now = new Date();
   const diff = resetDate.getTime() - now.getTime();
@@ -75,87 +52,6 @@ function formatTimeUntilReset(resetDate: Date): string {
   if (days === 1) return "tomorrow";
   if (hours > 1) return `${hours} hours`;
   return "less than an hour";
-}
-
-/**
- * Reset countdown display component
- */
-function ResetCountdown({
-  resetDate,
-  variant = "inline",
-}: {
-  resetDate: Date;
-  variant?: "inline" | "prominent";
-}) {
-  const timeUntil = formatTimeUntilReset(resetDate);
-  const formattedDate = resetDate.toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
-
-  if (variant === "prominent") {
-    return (
-      <div className="flex items-center gap-2 text-sm">
-        <CalendarIcon className="size-4 text-muted-foreground" />
-        <span>
-          Resets in <span className="font-medium text-foreground">{timeUntil}</span>
-        </span>
-        <span className="text-muted-foreground">({formattedDate})</span>
-      </div>
-    );
-  }
-
-  return (
-    <Badge variant="outline" className="gap-1.5 text-xs font-normal">
-      <ArrowsClockwiseIcon className="size-3" />
-      Resets {formattedDate}
-    </Badge>
-  );
-}
-
-
-/**
- * Section wrapper for usage groups
- */
-function UsageSection({
-  title,
-  description,
-  variant,
-  resetDate,
-  children,
-}: {
-  title: string;
-  description: string;
-  variant: "monthly" | "realtime";
-  resetDate?: Date;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-base font-semibold flex items-center gap-2">
-            {variant === "monthly" ? (
-              <ArrowsClockwiseIcon className="size-4 text-blue-600" />
-            ) : (
-              <LightningIcon className="size-4 text-muted-foreground" />
-            )}
-            {title}
-          </h3>
-          <p className="text-sm text-muted-foreground">{description}</p>
-        </div>
-        {variant === "monthly" && resetDate && (
-          <ResetCountdown resetDate={resetDate} variant="inline" />
-        )}
-        {variant === "realtime" && (
-          <Badge variant="secondary" className="text-xs font-normal">
-            Real-time
-          </Badge>
-        )}
-      </div>
-      {children}
-    </div>
-  );
 }
 
 // Help text for each usage type
@@ -178,23 +74,28 @@ const USAGE_HELP_TEXT: Record<string, string> = {
     "Total number of people who can be taking tests at the exact same time.",
 };
 
+// =============================================================================
+// Usage Item Component
+// =============================================================================
 
 type UsageItemProps = {
   usageKey: string;
   label: string;
   icon: React.ReactNode;
+  iconBgColor: string;
+  iconColor: string;
   current: number;
   limit: number;
-  isRealtime?: boolean;
 };
 
 function UsageItem({
   usageKey,
   label,
   icon,
+  iconBgColor,
+  iconColor,
   current,
   limit,
-  isRealtime = false,
 }: UsageItemProps) {
   const isUnlimited = limit === -1;
   const percentage = isUnlimited ? 0 : Math.min((current / limit) * 100, 100);
@@ -204,12 +105,12 @@ function UsageItem({
   const helpText = USAGE_HELP_TEXT[usageKey] || "";
 
   return (
-    <div className="group">
-      <div className="flex items-center justify-between mb-1.5">
-        <div className="flex items-center gap-2">
-          <span className="text-muted-foreground/70 group-hover:text-foreground transition-colors">
-            {icon}
-          </span>
+    <div className="flex items-center gap-4 p-3 rounded-xl hover:bg-muted/30 transition-colors group">
+      <div className={cn("size-10 rounded-xl flex items-center justify-center shrink-0", iconBgColor)}>
+        <span className={iconColor}>{icon}</span>
+      </div>
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-1">
           <span className="text-sm font-medium">{label}</span>
           <TooltipProvider>
             <Tooltip>
@@ -217,75 +118,72 @@ function UsageItem({
                 <InfoIcon className="size-3.5 text-muted-foreground/50 hover:text-muted-foreground transition-colors" />
               </TooltipTrigger>
               <TooltipContent className="max-w-[280px]">
-                <div className="space-y-2">
-                  <p className="text-sm">{helpText}</p>
-                  {isRealtime && (
-                    <p className="text-xs text-muted-foreground">
-                      This is a real-time limit and does not reset monthly.
-                    </p>
-                  )}
-                  {!isRealtime && (
-                    <p className="text-xs text-muted-foreground">
-                      This limit resets at the start of each billing cycle.
-                    </p>
-                  )}
-                </div>
+                <p className="text-sm">{helpText}</p>
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
         </div>
+        {!isUnlimited && (
+          <Progress
+            value={percentage}
+            className={cn(
+              "h-1.5 bg-secondary/50",
+              isAtLimit && "[&>div]:bg-red-500",
+              isNearLimit && !isAtLimit && "[&>div]:bg-amber-500"
+            )}
+          />
+        )}
+      </div>
+      <div className="text-right">
         <span
           className={cn(
-            "text-xs font-mono font-medium",
+            "text-sm font-mono font-semibold tabular-nums",
             isAtLimit
-              ? "text-destructive"
+              ? "text-red-500"
               : isNearLimit
                 ? "text-amber-500"
-                : "text-muted-foreground"
+                : "text-foreground"
           )}
         >
-          {current}{" "}
-          <span className="text-muted-foreground/50">/</span>{" "}
-          {isUnlimited ? "\u221E" : limit}
+          {current}
+        </span>
+        <span className="text-sm text-muted-foreground">
+          {" / "}
+          {isUnlimited ? "∞" : limit}
         </span>
       </div>
-      {!isUnlimited && (
-        <Progress
-          value={percentage}
-          className={cn(
-            "h-1.5 bg-secondary/50",
-            isAtLimit && "[&>div]:bg-destructive",
-            isNearLimit && !isAtLimit && "[&>div]:bg-amber-500"
-          )}
-        />
-      )}
     </div>
   );
 }
 
+// =============================================================================
+// Plan Badge Component
+// =============================================================================
+
 function PlanBadge({ plan }: { plan: string }) {
-  const variants: Record<string, { label: string; className: string }> = {
+  const variants: Record<string, { label: string; className: string; icon: React.ReactNode }> = {
     free: {
       label: "Free",
-      className: "bg-secondary text-secondary-foreground border-transparent",
+      className: "bg-secondary text-secondary-foreground",
+      icon: null,
     },
     pro: {
       label: "Pro",
-      className: "bg-blue-500/10 text-blue-600 border-blue-500/20",
+      className: "bg-blue-500/10 text-blue-600",
+      icon: <SparkleIcon className="size-3" weight="fill" />,
     },
     max: {
       label: "Max",
-      className: "bg-purple-500/10 text-purple-600 border-purple-500/20",
+      className: "bg-violet-500/10 text-violet-600",
+      icon: <CrownIcon className="size-3" weight="fill" />,
     },
   };
 
   const variant = variants[plan] || variants.free;
 
   return (
-    <Badge
-      variant="outline"
-      className={cn("font-semibold px-2.5 py-0.5", variant.className)}
-    >
+    <Badge className={cn("font-semibold px-2.5 py-1 gap-1.5 rounded-full", variant.className)}>
+      {variant.icon}
       {variant.label}
     </Badge>
   );
@@ -304,17 +202,6 @@ export const BillingSettings = ({
   const createCustomerPortalSession = useAction(api.organizer.subscription.createCustomerPortalSession);
 
   const [isOpeningPortal, setIsOpeningPortal] = useState(false);
-  const [showCheckoutSuccess, setShowCheckoutSuccess] = useState(false);
-
-  // Check for checkout success from URL params
-  const search = useSearch({ strict: false }) as { checkout?: string };
-  useEffect(() => {
-    if (search.checkout === "success") {
-      setShowCheckoutSuccess(true);
-      // Clear the URL param
-      window.history.replaceState({}, "", window.location.pathname);
-    }
-  }, [search.checkout]);
 
   const handleOpenCustomerPortal = async () => {
     setIsOpeningPortal(true);
@@ -332,149 +219,165 @@ export const BillingSettings = ({
 
   if (!billingInfo || !availablePlans) {
     return (
-      <div className="space-y-6">
-        <Skeleton className="h-24 w-full rounded-xl" />
-        <Skeleton className="h-8 w-48" />
-        <div className="grid gap-4">
-          <Skeleton className="h-48 w-full rounded-xl" />
-          <Skeleton className="h-48 w-full rounded-xl" />
+      <div className="space-y-6 max-w-4xl">
+        <Skeleton className="h-32 w-full rounded-2xl" />
+        <div className="grid gap-4 md:grid-cols-2">
+          <Skeleton className="h-64 w-full rounded-2xl" />
+          <Skeleton className="h-64 w-full rounded-2xl" />
         </div>
-        <Skeleton className="h-8 w-48" />
-        <div className="grid gap-4 md:grid-cols-3">
-          <Skeleton className="h-64 w-full rounded-xl" />
-          <Skeleton className="h-64 w-full rounded-xl" />
-          <Skeleton className="h-64 w-full rounded-xl" />
-        </div>
+        <Skeleton className="h-96 w-full rounded-2xl" />
       </div>
     );
   }
 
   const resetDate = new Date(billingInfo.resetsAt);
 
-  const scrollToPlans = () => {
-    document.getElementById("plans-section")?.scrollIntoView({ behavior: "smooth" });
-  };
-
   return (
-    <div className="space-y-8 max-w-5xl">
-      {/* Checkout Success Alert */}
-      {showCheckoutSuccess && (
-        <Alert className="border-green-500/50 bg-green-500/10">
-          <CheckIcon className="size-4 text-green-600" weight="bold" />
-          <AlertTitle className="text-green-600">Payment Successful!</AlertTitle>
-          <AlertDescription>
-            Thank you for upgrading! Your new plan is now active and all features are available.
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {/* Header Section */}
-      <Item variant="outline">
-        <ItemContent>
-          <ItemTitle className="text-base flex items-center gap-2">
-            Current Plan <PlanBadge plan={billingInfo.plan} />
-            {subscription?.cancelAtPeriodEnd && (
-              <Badge variant="outline" className="text-amber-600 border-amber-500/30">
-                Cancels at period end
-              </Badge>
+    <div className="space-y-6 max-w-4xl">
+      {/* Current Plan Header */}
+      <div className="rounded-2xl border  bg-card p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className={cn(
+              "size-12 rounded-xl flex items-center justify-center",
+              billingInfo.plan === "max" ? "bg-violet-500/10" :
+              billingInfo.plan === "pro" ? "bg-blue-500/10" : "bg-muted"
+            )}>
+              {billingInfo.plan === "max" ? (
+                <CrownIcon className="size-6 text-violet-600" weight="fill" />
+              ) : billingInfo.plan === "pro" ? (
+                <SparkleIcon className="size-6 text-blue-600" weight="fill" />
+              ) : (
+                <CheckCircleIcon className="size-6 text-muted-foreground" weight="fill" />
+              )}
+            </div>
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <h2 className="text-lg font-medium">Current Plan</h2>
+                <PlanBadge plan={billingInfo.plan} />
+                {subscription?.cancelAtPeriodEnd && (
+                  <Badge variant="outline" className="text-amber-600 border-amber-500/30 rounded-full">
+                    Cancels soon
+                  </Badge>
+                )}
+              </div>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <CalendarIcon className="size-4" />
+                <span>Resets in {formatTimeUntilReset(resetDate)}</span>
+                <span className="text-muted-foreground/50">•</span>
+                <span>{resetDate.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</span>
+              </div>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            {billingInfo.plan !== "free" && subscription && (
+              <Button
+                variant="outline"
+                onClick={handleOpenCustomerPortal}
+                loading={isOpeningPortal}
+                loadingText="Opening..."
+              >
+                Manage Subscription
+                <ArrowSquareOutIcon className="size-4" />
+              </Button>
             )}
-          </ItemTitle>
-          <ItemDescription>
-            <ResetCountdown resetDate={resetDate} variant="prominent" />
-          </ItemDescription>
-        </ItemContent>
-        <ItemActions className="flex gap-2">
-          {billingInfo.plan !== "free" && subscription && (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={handleOpenCustomerPortal}
-              loading={isOpeningPortal}
-              loadingText="Opening..."
-            >
-              Manage Subscription
-              <ArrowSquareOutIcon />
-            </Button>
-          )}
-          {billingInfo.plan === "free" && (
-            <Button size="sm" variant="outline" onClick={scrollToPlans}>
-              Explore Plans
-            </Button>
-          )}
-        </ItemActions>
-      </Item>
+          </div>
+        </div>
+      </div>
 
-
-      {/* Account Limits Section */}
-      <UsageSection
-        title="Account Limits"
-        description="Current usage across your organization"
-        variant="realtime"
-      >
-        <Card>
-          <CardContent className="pt-6 space-y-5">
+      {/* Usage Grid */}
+      <div className="grid gap-4 md:grid-cols-2">
+        {/* Account Limits */}
+        <div className="rounded-2xl border  bg-card overflow-hidden">
+          <div className="p-4 border-b ">
+            <div className="flex items-center gap-3">
+              <div className="size-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+                <ChartBarIcon className="size-4 text-emerald-600" weight="fill" />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium">Account Limits</h3>
+                <p className="text-xs text-muted-foreground">Current usage across your organization</p>
+              </div>
+            </div>
+          </div>
+          <div className="p-2">
             <UsageItem
               usageKey="results"
               label="Results this month"
-              icon={<ChartBarIcon className="size-4" />}
+              icon={<ChartBarIcon className="size-5" weight="fill" />}
+              iconBgColor="bg-emerald-500/10"
+              iconColor="text-emerald-600"
               current={billingInfo.usage.results.current}
               limit={billingInfo.usage.results.limit}
             />
             <UsageItem
               usageKey="members"
               label="Team Members"
-              icon={<UsersIcon className="size-4" />}
+              icon={<UsersIcon className="size-5" weight="fill" />}
+              iconBgColor="bg-blue-500/10"
+              iconColor="text-blue-600"
               current={billingInfo.usage.members.current}
               limit={billingInfo.usage.members.limit}
-              isRealtime
             />
             <UsageItem
               usageKey="activeTests"
               label="Active Tests"
-              icon={<ClipboardTextIcon className="size-4" />}
+              icon={<ClipboardTextIcon className="size-5" weight="fill" />}
+              iconBgColor="bg-violet-500/10"
+              iconColor="text-violet-600"
               current={billingInfo.usage.activeTests.current}
               limit={billingInfo.usage.activeTests.limit}
-              isRealtime
             />
             <UsageItem
               usageKey="concurrentParticipants"
               label="Concurrent Participants"
-              icon={<UsersFourIcon className="size-4" />}
+              icon={<UsersFourIcon className="size-5" weight="fill" />}
+              iconBgColor="bg-amber-500/10"
+              iconColor="text-amber-600"
               current={billingInfo.usage.concurrentParticipants.current}
               limit={billingInfo.usage.concurrentParticipants.limit}
-              isRealtime
             />
-          </CardContent>
-        </Card>
-      </UsageSection>
+          </div>
+        </div>
 
-      {/* AI Credits Section */}
-      <UsageSection
-        title="AI Credits"
-        description="AI-powered features that reset each billing cycle"
-        variant="monthly"
-        resetDate={resetDate}
-      >
-        <Card>
-          <CardContent className="pt-6 space-y-5">
+        {/* AI Credits */}
+        <div className="rounded-2xl border  bg-card overflow-hidden">
+          <div className="p-4 border-b ">
+            <div className="flex items-center gap-3">
+              <div className="size-9 rounded-xl bg-primary/10 flex items-center justify-center">
+                <LightningIcon className="size-4 text-primary" weight="fill" />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium">AI Credits</h3>
+                <p className="text-xs text-muted-foreground">AI-powered features that reset monthly</p>
+              </div>
+            </div>
+          </div>
+          <div className="p-2">
             <UsageItem
               usageKey="aiQuestionGeneration"
               label="Question Generation"
-              icon={<LightningIcon className="size-4" />}
+              icon={<LightningIcon className="size-5" weight="fill" />}
+              iconBgColor="bg-primary/10"
+              iconColor="text-primary"
               current={billingInfo.usage.aiQuestionGeneration.current}
               limit={billingInfo.usage.aiQuestionGeneration.limit}
             />
             <UsageItem
               usageKey="aiTranslation"
               label="Translation"
-              icon={<TranslateIcon className="size-4" />}
+              icon={<TranslateIcon className="size-5" weight="fill" />}
+              iconBgColor="bg-cyan-500/10"
+              iconColor="text-cyan-600"
               current={billingInfo.usage.aiTranslation.current}
               limit={billingInfo.usage.aiTranslation.limit}
             />
             <UsageItem
               usageKey="aiOptions"
               label="Options Generation"
-              icon={<ListBulletsIcon className="size-4" />}
+              icon={<ListBulletsIcon className="size-5" weight="fill" />}
+              iconBgColor="bg-pink-500/10"
+              iconColor="text-pink-600"
               current={billingInfo.usage.aiOptions.current}
               limit={billingInfo.usage.aiOptions.limit}
             />
@@ -482,14 +385,16 @@ export const BillingSettings = ({
               <UsageItem
                 usageKey="aiAnalysis"
                 label="AI Analysis"
-                icon={<RocketIcon className="size-4" />}
+                icon={<RocketIcon className="size-5" weight="fill" />}
+                iconBgColor="bg-orange-500/10"
+                iconColor="text-orange-600"
                 current={billingInfo.usage.aiAnalysis.current}
                 limit={billingInfo.usage.aiAnalysis.limit}
               />
             )}
-          </CardContent>
-        </Card>
-      </UsageSection>
+          </div>
+        </div>
+      </div>
 
       {/* Available Plans */}
       <PlansSection
@@ -540,134 +445,121 @@ function PlansSection({
   const currentTier = planTier[currentPlan] ?? 0;
 
   return (
-    <div id="plans-section">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold">Explore Plans</h3>
-        <div className="flex items-center gap-1 p-1 bg-secondary/50 rounded-lg">
-          <button
-            onClick={() => setBillingPeriod("monthly")}
-            className={cn(
-              "px-3 py-1.5 text-sm font-medium rounded-md transition-all",
-              billingPeriod === "monthly"
-                ? "bg-background shadow-sm text-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            Monthly
-          </button>
-          <button
-            onClick={() => setBillingPeriod("yearly")}
-            className={cn(
-              "px-3 py-1.5 text-sm font-medium rounded-md transition-all flex items-center gap-1.5",
-              billingPeriod === "yearly"
-                ? "bg-background shadow-sm text-foreground"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            Yearly
-            <Badge
-              variant="secondary"
-              className="text-[10px] px-1.5 py-0 bg-green-500/10 text-green-600 border-green-500/20"
-            >
-              Save 17%
-            </Badge>
-          </button>
+    <div className="rounded-2xl border  bg-card overflow-hidden">
+      <div className="p-4 border-b ">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="size-9 rounded-xl bg-violet-500/10 flex items-center justify-center">
+              <CrownIcon className="size-4 text-violet-600" weight="fill" />
+            </div>
+            <div>
+              <h3 className="text-sm font-medium">Explore Plans</h3>
+              <p className="text-xs text-muted-foreground">Choose the plan that fits your needs</p>
+            </div>
+          </div>
+          <Tabs value={billingPeriod} onValueChange={(v) => setBillingPeriod(v as "monthly" | "yearly")}>
+            <TabsList>
+              <TabsTrigger value="monthly">Monthly</TabsTrigger>
+              <TabsTrigger value="yearly">
+                Yearly
+                <span className="text-primary">Save 17%</span>
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
         </div>
       </div>
-      <div className="grid gap-4 md:grid-cols-3">
-        {Object.entries(availablePlans).map(
-          ([key, plan]: [string, (typeof availablePlans)[keyof typeof availablePlans]]) => {
-            // Check if this is the exact current plan (same tier AND same billing period)
-            const isSamePlanTier = currentPlan === key;
-            const isSameBillingPeriod = currentBillingPeriod === billingPeriod;
-            const isCurrent = isSamePlanTier && (currentPlan === "free" || isSameBillingPeriod);
 
-            const price =
-              billingPeriod === "monthly"
-                ? plan.pricing.monthly
-                : Math.round((plan.pricing.yearly / 12) * 100) / 100;
-            const isFreePlan = key === "free";
-            const targetTier = planTier[key] ?? 0;
+      <div className="p-4">
+        <div className="grid gap-4 md:grid-cols-3">
+          {Object.entries(availablePlans).map(
+            ([key, plan]: [string, (typeof availablePlans)[keyof typeof availablePlans]]) => {
+              // Check if this is the exact current plan (same tier AND same billing period)
+              const isSamePlanTier = currentPlan === key;
+              const isSameBillingPeriod = currentBillingPeriod === billingPeriod;
+              const isCurrent = isSamePlanTier && (currentPlan === "free" || isSameBillingPeriod);
 
-            // Determine if this is an upgrade (higher tier, or same tier with yearly billing)
-            const isHigherTier = targetTier > currentTier;
-            const isSameTierYearlyUpgrade = targetTier === currentTier && currentBillingPeriod === "monthly" && billingPeriod === "yearly";
-            const isUpgrade = isHigherTier || isSameTierYearlyUpgrade;
+              const price =
+                billingPeriod === "monthly"
+                  ? plan.pricing.monthly
+                  : Math.round((plan.pricing.yearly / 12) * 100) / 100;
+              const isFreePlan = key === "free";
+              const targetTier = planTier[key] ?? 0;
 
-            // Determine button state and text
-            const getButtonConfig = () => {
-              if (isCurrent) {
-                return { text: "Current Plan", disabled: true, variant: "outline" as const };
-              }
+              // Determine if this is an upgrade (higher tier, or same tier with yearly billing)
+              const isHigherTier = targetTier > currentTier;
+              const isSameTierYearlyUpgrade = targetTier === currentTier && currentBillingPeriod === "monthly" && billingPeriod === "yearly";
+              const isUpgrade = isHigherTier || isSameTierYearlyUpgrade;
 
-              // If user has a subscription, direct them to manage it via Polar portal
-              if (hasSubscription) {
-                // Determine the appropriate button text
-                let buttonText = "Manage Subscription";
-                if (isUpgrade) {
-                  buttonText = "Upgrade Plan";
-                } else if (isSamePlanTier && !isSameBillingPeriod) {
-                  // Same plan tier but different billing period (yearly -> monthly)
-                  buttonText = "Switch to Monthly";
-                } else if (targetTier < currentTier) {
-                  buttonText = "Downgrade";
+              // Determine button state and text
+              const getButtonConfig = () => {
+                if (isCurrent) {
+                  return { text: "Current Plan", disabled: true, variant: "outline" as const };
                 }
 
-                return {
-                  text: buttonText,
-                  disabled: false,
-                  variant: isUpgrade ? "default" as const : "outline" as const,
-                  action: "manage" as const,
-                };
-              }
+                // If user has a subscription, direct them to manage it via Polar portal
+                if (hasSubscription) {
+                  // Determine the appropriate button text
+                  let buttonText = "Manage Subscription";
+                  if (isUpgrade) {
+                    buttonText = "Upgrade Plan";
+                  } else if (isSamePlanTier && !isSameBillingPeriod) {
+                    // Same plan tier but different billing period (yearly -> monthly)
+                    buttonText = "Switch to Monthly";
+                  } else if (targetTier < currentTier) {
+                    buttonText = "Downgrade";
+                  }
 
-              // Free user - can only upgrade (not downgrade to free)
-              if (isFreePlan) {
-                return { text: "Free Plan", disabled: true, variant: "outline" as const };
-              }
+                  return {
+                    text: buttonText,
+                    disabled: false,
+                    variant: isUpgrade ? "default" as const : "outline" as const,
+                    action: "manage" as const,
+                  };
+                }
 
-              return { text: "Upgrade", disabled: false, variant: "default" as const, action: "upgrade" };
-            };
+                // Free user - can only upgrade (not downgrade to free)
+                if (isFreePlan) {
+                  return { text: "Free Plan", disabled: true, variant: "outline" as const };
+                }
 
-            const buttonConfig = getButtonConfig();
+                return { text: "Upgrade", disabled: false, variant: "default" as const, action: "upgrade" };
+              };
 
-            const handleClick = () => {
-              if (buttonConfig.action === "manage") {
-                onManageSubscription();
-              } else if (buttonConfig.action === "upgrade") {
-                handleUpgradeClick(key, plan);
-              }
-            };
+              const buttonConfig = getButtonConfig();
 
-            return (
-              <Card
-                key={key}
-                className={cn(
-                  "transition-all duration-200",
-                  isCurrent
-                    ? "border-primary/50 bg-primary/5 shadow-sm"
-                    : "hover:border-primary/20 hover:bg-accent/5"
-                )}
-              >
-                <CardHeader className="pb-3">
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="text-base">{plan.name}</CardTitle>
+              const handleClick = () => {
+                if (buttonConfig.action === "manage") {
+                  onManageSubscription();
+                } else if (buttonConfig.action === "upgrade") {
+                  handleUpgradeClick(key, plan);
+                }
+              };
+
+              return (
+                <div
+                  key={key}
+                  className={cn(
+                    "rounded-2xl border p-5 flex flex-col transition-all duration-200",
+                    isCurrent
+                      ? "border-primary/50 bg-primary/5"
+                      : " hover:border-primary/30 hover:bg-muted/30"
+                  )}
+                >
+                  <div className="flex items-center justify-between mb-4">
+                    <h4 className="text-base font-medium">{plan.name}</h4>
                     {isCurrent && (
-                      <Badge
-                        variant="secondary"
-                        className="text-xs bg-background/50 backdrop-blur-sm"
-                      >
+                      <Badge className="text-xs bg-primary/10 text-primary rounded-full">
                         Current
                       </Badge>
                     )}
                   </div>
-                  <CardDescription className="line-clamp-1 text-xs">
+
+                  <p className="text-xs text-muted-foreground mb-4 line-clamp-1">
                     {plan.description}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="mb-4">
-                    <span className="text-2xl font-bold">
+                  </p>
+
+                  <div className="mb-5">
+                    <span className="text-3xl font-semibold tracking-tight">
                       {isFreePlan ? "Free" : `$${price}`}
                     </span>
                     {!isFreePlan && (
@@ -680,36 +572,41 @@ function PlansSection({
                     )}
                   </div>
 
-                  <ul className="space-y-2 text-xs text-muted-foreground mb-4">
+                  <ul className="space-y-2.5 flex-1 mb-5">
                     <li className="flex items-center gap-2">
-                      <CheckCircleIcon className="size-3.5 text-primary" />
-                      {plan.limits.members} team member{plan.limits.members !== 1 && "s"}
+                      <CheckCircleIcon className="size-4 text-primary shrink-0" weight="fill" />
+                      <span className="text-xs text-muted-foreground">
+                        {plan.limits.members} team member{plan.limits.members !== 1 && "s"}
+                      </span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <CheckCircleIcon className="size-3.5 text-primary" />
-                      {plan.limits.activeTests} active tests
+                      <CheckCircleIcon className="size-4 text-primary shrink-0" weight="fill" />
+                      <span className="text-xs text-muted-foreground">
+                        {plan.limits.activeTests} active tests
+                      </span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <CheckCircleIcon className="size-3.5 text-primary" />
-                      {plan.limits.concurrentParticipants.toLocaleString()} concurrent participants
+                      <CheckCircleIcon className="size-4 text-primary shrink-0" weight="fill" />
+                      <span className="text-xs text-muted-foreground">
+                        {plan.limits.concurrentParticipants.toLocaleString()} concurrent participants
+                      </span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <CheckCircleIcon className="size-3.5 text-primary" />
-                      {plan.limits.results.toLocaleString()} results/mo
+                      <CheckCircleIcon className="size-4 text-primary shrink-0" weight="fill" />
+                      <span className="text-xs text-muted-foreground">
+                        {plan.limits.results.toLocaleString()} results/mo
+                      </span>
                     </li>
                     <li className="flex items-center gap-2">
-                      <CheckCircleIcon className="size-3.5 text-primary" />
-                      {plan.limits.aiQuestionGeneration.toLocaleString()} AI generations/mo
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <CheckCircleIcon className="size-3.5 text-primary" />
-                      {plan.limits.aiTranslation} translations/mo
+                      <CheckCircleIcon className="size-4 text-primary shrink-0" weight="fill" />
+                      <span className="text-xs text-muted-foreground">
+                        {plan.limits.aiQuestionGeneration.toLocaleString()} AI generations/mo
+                      </span>
                     </li>
                   </ul>
 
                   <Button
                     variant={buttonConfig.variant}
-                    size="sm"
                     className="w-full"
                     disabled={buttonConfig.disabled || (buttonConfig.action === "manage" && isManaging)}
                     onClick={handleClick}
@@ -718,11 +615,11 @@ function PlansSection({
                   >
                     {buttonConfig.text}
                   </Button>
-                </CardContent>
-              </Card>
-            );
-          }
-        )}
+                </div>
+              );
+            }
+          )}
+        </div>
       </div>
 
       {/* Upgrade Dialog - only for new subscriptions */}

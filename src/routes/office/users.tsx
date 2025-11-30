@@ -88,27 +88,27 @@ function UsersPage() {
       {/* Stats Cards */}
       {userStats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="p-4 rounded-2xl border  bg-card">
             <p className="text-xs text-muted-foreground font-medium">Total Users</p>
             <p className="text-2xl font-semibold mt-1">{userStats.total.toLocaleString()}</p>
           </div>
-          <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="p-4 rounded-2xl border  bg-card">
             <p className="text-xs text-muted-foreground font-medium">Verified</p>
             <p className="text-2xl font-semibold mt-1">{userStats.verified.toLocaleString()}</p>
           </div>
-          <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="p-4 rounded-2xl border  bg-card">
             <p className="text-xs text-muted-foreground font-medium">With Organizations</p>
             <p className="text-2xl font-semibold mt-1">{userStats.withOrganizations.toLocaleString()}</p>
           </div>
-          <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="p-4 rounded-2xl border  bg-card">
             <p className="text-xs text-muted-foreground font-medium">New This Month</p>
             <p className="text-2xl font-semibold mt-1">{userStats.newThisMonth.toLocaleString()}</p>
           </div>
         </div>
       )}
 
-      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-        <div className="p-4 border-b border-border/50">
+      <div className="rounded-2xl border  bg-card overflow-hidden">
+        <div className="p-4 border-b ">
           <div className="relative w-full sm:w-80">
             <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input

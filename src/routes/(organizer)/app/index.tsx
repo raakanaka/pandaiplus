@@ -66,7 +66,7 @@ function RouteComponent() {
       {/* Stats Overview - 3 cards */}
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
         {/* Active Tests */}
-        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="p-4 rounded-2xl border bg-card">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
               <PlayIcon className="size-5 text-emerald-600" weight="fill" />
@@ -84,7 +84,7 @@ function RouteComponent() {
         </div>
 
         {/* Pending Reviews */}
-        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="p-4 rounded-2xl border bg-card">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
               <ClipboardTextIcon className="size-5 text-amber-600" weight="fill" />
@@ -102,7 +102,7 @@ function RouteComponent() {
         </div>
 
         {/* Today's Completions */}
-        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="p-4 rounded-2xl border bg-card">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-10 rounded-xl bg-primary/10 flex items-center justify-center">
               <CheckCircleIcon className="size-5 text-primary" weight="fill" />
@@ -121,8 +121,8 @@ function RouteComponent() {
       </div>
 
       {/* Needs Attention Section */}
-      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-        <div className="p-4 border-b border-border/50">
+      <div className="rounded-2xl border bg-card overflow-hidden">
+        <div className="p-4 border-b">
           <div className="flex items-center gap-3">
             <div className="size-9 rounded-xl bg-red-500/10 flex items-center justify-center">
               <WarningCircleIcon className="size-4 text-red-600" weight="fill" />
@@ -214,8 +214,8 @@ function RouteComponent() {
       {/* Bottom Row: Activity Feed + Quick Actions */}
       <div className="grid gap-4 grid-cols-1 lg:grid-cols-[1fr_300px]">
         {/* Recent Activity Feed */}
-        <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-          <div className="p-4 border-b border-border/50">
+        <div className="rounded-2xl border bg-card overflow-hidden">
+          <div className="p-4 border-b">
             <div className="flex items-center gap-3">
               <div className="size-9 rounded-xl bg-violet-500/10 flex items-center justify-center">
                 <SparkleIcon className="size-4 text-violet-600" weight="fill" />
@@ -295,8 +295,8 @@ function RouteComponent() {
         </div>
 
         {/* Quick Actions */}
-        <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-          <div className="p-4 border-b border-border/50">
+        <div className="rounded-2xl border bg-card overflow-hidden">
+          <div className="p-4 border-b">
             <h3 className="text-sm font-medium">Quick Actions</h3>
             <p className="text-xs text-muted-foreground mt-0.5">
               Common tasks at your fingertips

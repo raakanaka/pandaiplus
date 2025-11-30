@@ -48,7 +48,7 @@ function PlanBadge({ plan }: { plan: string }) {
 
 function StatCardSkeleton() {
   return (
-    <div className="p-4 rounded-2xl border border-border/50 bg-card animate-pulse">
+    <div className="p-4 rounded-2xl border  bg-card animate-pulse">
       <div className="flex items-center gap-3 mb-3">
         <div className="size-10 rounded-xl bg-muted" />
         <div className="h-3 w-20 bg-muted rounded" />
@@ -61,7 +61,7 @@ function StatCardSkeleton() {
 
 function ListItemSkeleton() {
   return (
-    <div className="flex items-center justify-between py-2 border-b border-border/50 last:border-0 last:pb-0 animate-pulse">
+    <div className="flex items-center justify-between py-2 border-b  last:border-0 last:pb-0 animate-pulse">
       <div className="flex items-center gap-3">
         <div className="size-9 rounded-lg bg-muted" />
         <div>
@@ -153,7 +153,7 @@ function OfficeDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {stats ? (
           stats.map((stat) => (
-            <div key={stat.label} className="p-4 rounded-2xl border border-border/50 bg-card">
+            <div key={stat.label} className="p-4 rounded-2xl border  bg-card">
               <div className="flex items-center gap-3 mb-3">
                 <div className={`size-10 rounded-xl ${stat.iconBg} flex items-center justify-center`}>
                   <stat.icon className={`size-5 ${stat.iconColor}`} weight="fill" />
@@ -191,7 +191,7 @@ function OfficeDashboard() {
       {/* Plan Distribution & Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Plan Distribution */}
-        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="p-4 rounded-2xl border  bg-card">
           <h2 className="text-sm font-medium mb-4">Plan Distribution</h2>
           {planDistribution ? (
             <div className="space-y-4">
@@ -228,7 +228,7 @@ function OfficeDashboard() {
         </div>
 
         {/* Recent Organizations */}
-        <div className="lg:col-span-2 p-4 rounded-2xl border border-border/50 bg-card">
+        <div className="lg:col-span-2 p-4 rounded-2xl border  bg-card">
           <h2 className="text-sm font-medium mb-4">Recent Organizations</h2>
           <div className="space-y-3">
             {recentOrganizations ? (
@@ -236,7 +236,7 @@ function OfficeDashboard() {
                 recentOrganizations.map((org) => (
                   <div
                     key={org.id}
-                    className="flex items-center justify-between py-2 border-b border-border/50 last:border-0 last:pb-0"
+                    className="flex items-center justify-between py-2 border-b  last:border-0 last:pb-0"
                   >
                     <div className="flex items-center gap-3">
                       <div className="size-9 rounded-lg bg-muted flex items-center justify-center">
@@ -277,7 +277,7 @@ function OfficeDashboard() {
       </div>
 
       {/* Recent Users */}
-      <div className="p-4 rounded-2xl border border-border/50 bg-card">
+      <div className="p-4 rounded-2xl border  bg-card">
         <h2 className="text-sm font-medium mb-4">Recent Users</h2>
         <div className="space-y-3">
           {recentUsers ? (
@@ -285,7 +285,7 @@ function OfficeDashboard() {
               recentUsers.map((user) => (
                 <div
                   key={user.id}
-                  className="flex items-center justify-between py-2 border-b border-border/50 last:border-0 last:pb-0"
+                  className="flex items-center justify-between py-2 border-b  last:border-0 last:pb-0"
                 >
                   <div className="flex items-center gap-3">
                     {user.image ? (

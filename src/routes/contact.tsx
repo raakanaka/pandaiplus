@@ -106,7 +106,7 @@ function ContactPage() {
   return (
     <MarketingLayout>
       {/* Hero */}
-      <section className="pt-32 md:pt-40 pb-12 bg-background">
+      <section className="pt-24 md:pt-40 pb-8 md:pb-12 bg-background">
         <div className="container mx-auto px-4 md:px-6 max-w-3xl">
           <motion.div
             className="text-center"
@@ -125,7 +125,7 @@ function ContactPage() {
             <motion.h1
               variants={fadeInUp}
               transition={{ duration: 0.4 }}
-              className="text-3xl md:text-4xl font-medium tracking-tight mb-4"
+              className="text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight mb-4"
             >
               Get in touch
             </motion.h1>

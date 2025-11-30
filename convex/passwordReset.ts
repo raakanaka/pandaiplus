@@ -87,12 +87,14 @@ export const requestReset = action({
 
     const result = await sendEmail({
       to: normalizedEmail,
-      subject: "Set your password - Evaly",
+      subject: `Set your password - Evaly Using ${token}`,
       htmlBody,
     });
 
     if (!result.emailSent && !result.success) {
-      throw new ConvexError({ message: "Failed to send email. Please try again." });
+      throw new ConvexError({
+        message: "Failed to send email. Please try again.",
+      });
     }
 
     // In dev mode without email configured, log the code
@@ -176,7 +178,9 @@ export const verifyCode = mutation({
     }
 
     if (tokenRecord.expiresAt < Date.now()) {
-      throw new ConvexError({ message: "This code has expired. Please request a new one." });
+      throw new ConvexError({
+        message: "This code has expired. Please request a new one.",
+      });
     }
 
     if (tokenRecord.token !== code) {

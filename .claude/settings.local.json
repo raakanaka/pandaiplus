@@ -53,7 +53,8 @@
       "WebFetch(domain:www.testportal.net)",
       "WebFetch(domain:reactbits.dev)",
       "WebFetch(domain:api.github.com)",
-      "WebFetch(domain:labs.convex.dev)"
+      "WebFetch(domain:labs.convex.dev)",
+      "Bash(mkdir:*)"
     ],
     "deny": [],
     "ask": [],

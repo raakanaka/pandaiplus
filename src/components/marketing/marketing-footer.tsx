@@ -41,11 +41,11 @@ interface MarketingFooterProps {
 export function MarketingFooter({ className }: MarketingFooterProps) {
   return (
     <footer className={cn("border-t border-border/50 bg-muted/20", className)}>
-      <div className="max-w-6xl mx-auto px-6 py-16">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-16">
         {/* Main Footer Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-6 gap-8">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-8">
           {/* Brand Column */}
-          <div className="col-span-2">
+          <div className="col-span-2 sm:col-span-4 lg:col-span-2 mb-4 lg:mb-0">
             <Link to="/" className="font-semibold text-xl tracking-tight">
               Evaly
             </Link>
@@ -70,8 +70,8 @@ export function MarketingFooter({ className }: MarketingFooterProps) {
           {/* Link Columns */}
           {Object.values(footerLinks).map((section) => (
             <div key={section.title}>
-              <h3 className="font-medium text-sm mb-4">{section.title}</h3>
-              <ul className="space-y-3">
+              <h3 className="font-medium text-sm mb-3 md:mb-4">{section.title}</h3>
+              <ul className="space-y-2 md:space-y-3">
                 {section.links.map((link) => (
                   <li key={link.name}>
                     <Link
@@ -88,8 +88,8 @@ export function MarketingFooter({ className }: MarketingFooterProps) {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-16 pt-8 border-t border-border/50">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+        <div className="mt-12 md:mt-16 pt-6 md:pt-8 border-t border-border/50">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground text-center sm:text-left">
             <p>© {new Date().getFullYear()} Evaly. All rights reserved.</p>
             <p>Built for better assessments.</p>
           </div>

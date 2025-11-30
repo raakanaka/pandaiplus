@@ -251,7 +251,7 @@ function FeatureCard({ feature, reversed = false }: FeatureCardProps) {
         <p className="text-muted-foreground mb-6 leading-relaxed">
           {feature.description}
         </p>
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-2">
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2">
           {feature.benefits.map((benefit) => (
             <li key={benefit} className="flex items-center gap-2 text-sm text-muted-foreground">
               <CheckCircleIcon className="h-4 w-4 text-primary shrink-0" />
@@ -273,19 +273,19 @@ function FeaturesPage() {
   return (
     <MarketingLayout>
       {/* Hero */}
-      <Section className="pt-16 pb-8">
+      <Section className="pt-24 md:pt-16 pb-8">
         <div className="max-w-3xl">
-          <div className="inline-block border px-3 py-1 text-xs text-muted-foreground mb-6">
+          <div className="inline-block border px-3 py-1 text-xs text-muted-foreground mb-4 md:mb-6">
             FEATURES
           </div>
 
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-6">
+          <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4 md:mb-6">
             Everything you need to
             <br />
             <span className="text-muted-foreground">create better assessments</span>
           </h1>
 
-          <p className="text-lg text-muted-foreground mb-8 max-w-2xl">
+          <p className="text-base md:text-lg text-muted-foreground mb-6 md:mb-8 max-w-2xl">
             Real-time monitoring, instant results, AI-powered questions, and
             all the tools you need to assess with confidence.
           </p>
@@ -389,11 +389,11 @@ function FeaturesPage() {
           align="center"
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
           {additionalFeatures.map((feature) => (
             <div
               key={feature.title}
-              className="p-6 bg-background border rounded-lg"
+              className="p-5 md:p-6 bg-background border rounded-lg"
             >
               <feature.icon className="h-8 w-8 text-primary mb-4" />
               <h3 className="font-semibold mb-2">{feature.title}</h3>
@@ -407,7 +407,7 @@ function FeaturesPage() {
 
       {/* CTA */}
       <Section bordered>
-        <div className="relative rounded-2xl border border-border p-12 md:p-16 overflow-hidden">
+        <div className="relative rounded-2xl border border-border p-6 sm:p-12 md:p-16 overflow-hidden">
           <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:24px_24px]" />
           <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
 

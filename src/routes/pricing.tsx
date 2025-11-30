@@ -81,6 +81,23 @@ const plans = [
       "Advanced AI features",
       "Dedicated support",
     ],
+    cta: "Get Started",
+    popular: false,
+  },
+  {
+    name: "Enterprise",
+    description: "Custom solutions for your needs",
+    monthlyPrice: null,
+    yearlyPrice: null,
+    features: [
+      "Unlimited AI generations",
+      "Unlimited test results",
+      "Unlimited active tests",
+      "Unlimited participants",
+      "Unlimited team members",
+      "Custom integrations",
+      "SLA & dedicated support",
+    ],
     cta: "Contact Sales",
     popular: false,
   },
@@ -160,16 +177,17 @@ function PricingPage() {
 
       {/* Pricing Cards */}
       <section className="pt-6 pb-12 md:pb-16 bg-background">
-        <div className="container mx-auto px-4 md:px-6 max-w-5xl">
+        <div className="container mx-auto px-4 md:px-6 max-w-6xl">
           <motion.div
-            className="grid grid-cols-1 md:grid-cols-3 gap-4"
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
             initial="hidden"
             animate="visible"
             variants={staggerContainer}
           >
             {plans.map((plan) => {
               const price = billingPeriod === "monthly" ? plan.monthlyPrice : plan.yearlyPrice;
-              const monthlyEquivalent = billingPeriod === "yearly" && plan.yearlyPrice > 0
+              const isCustomPricing = price === null;
+              const monthlyEquivalent = billingPeriod === "yearly" && plan.yearlyPrice && plan.yearlyPrice > 0
                 ? Math.round(plan.yearlyPrice / 12)
                 : null;
 
@@ -201,9 +219,9 @@ function PricingPage() {
                   <div className="mb-5">
                     <div className="flex items-baseline gap-1">
                       <span className="text-3xl font-semibold">
-                        ${price === 0 ? "0" : price}
+                        {isCustomPricing ? "Custom" : `$${price}`}
                       </span>
-                      {price > 0 && (
+                      {!isCustomPricing && price !== null && price > 0 && (
                         <span className="text-sm text-muted-foreground">
                           /{billingPeriod === "monthly" ? "mo" : "yr"}
                         </span>
@@ -212,6 +230,11 @@ function PricingPage() {
                     {monthlyEquivalent && (
                       <p className="text-xs text-muted-foreground mt-1">
                         ${monthlyEquivalent}/mo billed annually
+                      </p>
+                    )}
+                    {isCustomPricing && (
+                      <p className="text-xs text-muted-foreground mt-1">
+                        Tailored to your organization
                       </p>
                     )}
                   </div>
@@ -225,7 +248,7 @@ function PricingPage() {
                     ))}
                   </div>
 
-                  <Link to="/app" className="block">
+                  <Link to={isCustomPricing ? "/contact" : "/app"} className="block">
                     <Button
                       className={cn(
                         "w-full rounded-full",

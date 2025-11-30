@@ -33,7 +33,7 @@ function ChoosePage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
       <motion.div
-        className="w-full max-w-[400px] mx-auto px-6"
+        className="w-full max-w-[550px] mx-auto px-6"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.3 }}
@@ -65,10 +65,10 @@ function ChoosePage() {
                   <PencilLineIcon className="w-5 h-5 text-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-sm font-medium text-foreground mb-1">
+                  <h2 className="font-medium text-foreground mb-1">
                     Create tests
                   </h2>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
+                  <p className="text-sm text-muted-foreground leading-relaxed">
                     Build assessments, manage questions, and review results
                   </p>
                 </div>
@@ -83,10 +83,10 @@ function ChoosePage() {
                   <StudentIcon className="w-5 h-5 text-foreground" />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-sm font-medium text-foreground mb-1">
+                  <h2 className="font-medium text-foreground mb-1">
                     Take a test
                   </h2>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
+                  <p className="text-sm text-muted-foreground leading-relaxed">
                     Enter your test code and start your assessment
                   </p>
                 </div>

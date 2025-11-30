@@ -18,9 +18,7 @@ const OrganizationNameStep: React.FC<OrganizationNameStepProps> = ({ value, onCh
 
   return (
     <div className="space-y-2">
-      <Label htmlFor="orgName" className="text-xs font-medium text-muted-foreground">
-        Organization name
-      </Label>
+      <Label htmlFor="orgName">Organization name</Label>
       <Input
         ref={inputRef}
         id="orgName"
@@ -31,7 +29,7 @@ const OrganizationNameStep: React.FC<OrganizationNameStepProps> = ({ value, onCh
         autoComplete="organization"
       />
       {value && value.length < 2 && (
-        <p className="text-xs text-muted-foreground mt-1.5">
+        <p className="text-xs text-muted-foreground">
           At least 2 characters required
         </p>
       )}

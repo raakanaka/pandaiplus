@@ -91,7 +91,7 @@ const SuccessStep: React.FC<SuccessStepProps> = ({ formData }) => {
           disabled={isLoading}
           loading={isLoading}
           size="lg"
-          className="w-full gap-2"
+          className="w-full"
           onClick={() => onComplete()}
         >
           Continue to Dashboard

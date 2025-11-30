@@ -18,9 +18,7 @@ const NameStep: React.FC<NameStepProps> = ({ value, onChange }) => {
 
   return (
     <div className="space-y-2">
-      <Label htmlFor="fullName" className="text-xs font-medium text-muted-foreground">
-        Full name
-      </Label>
+      <Label htmlFor="fullName">Full name</Label>
       <Input
         ref={inputRef}
         id="fullName"
@@ -31,7 +29,7 @@ const NameStep: React.FC<NameStepProps> = ({ value, onChange }) => {
         autoComplete="name"
       />
       {value && value.length < 3 && (
-        <p className="text-xs text-muted-foreground mt-1.5">
+        <p className="text-xs text-muted-foreground">
           At least 3 characters required
         </p>
       )}

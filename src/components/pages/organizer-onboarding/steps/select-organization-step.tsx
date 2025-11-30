@@ -81,12 +81,7 @@ const SelectOrganizationStep: React.FC<SelectOrganizationStepProps> = ({
               </div>
             )}
             <div className="flex-1 min-w-0">
-              <p className={cn(
-                "text-sm font-medium truncate",
-                selectedOrgId === org._id ? "text-foreground" : "text-foreground"
-              )}>
-                {org.name}
-              </p>
+              <p className="text-sm font-medium truncate">{org.name}</p>
               <p className="text-xs text-muted-foreground">
                 {getOrgTypeLabel(org.type)} · {org.role === "owner" ? "Owner" : "Admin"}
               </p>
@@ -105,7 +100,7 @@ const SelectOrganizationStep: React.FC<SelectOrganizationStepProps> = ({
         disabled={!selectedOrgId || isLoading}
         loading={isLoading}
         size="lg"
-        className="w-full gap-2"
+        className="w-full"
       >
         Continue
         <ArrowRightIcon size={16} weight="bold" />
@@ -126,7 +121,7 @@ const SelectOrganizationStep: React.FC<SelectOrganizationStepProps> = ({
         onClick={onCreateNew}
         variant="outline"
         size="lg"
-        className="w-full gap-2"
+        className="w-full"
       >
         <PlusIcon size={16} weight="bold" />
         Create new organization

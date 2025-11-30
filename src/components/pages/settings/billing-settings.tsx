@@ -495,6 +495,7 @@ export const BillingSettings = ({
       <PlansSection
         availablePlans={availablePlans}
         currentPlan={billingInfo.plan}
+        currentBillingPeriod={subscription?.billingPeriod}
         hasSubscription={!!subscription}
         onManageSubscription={handleOpenCustomerPortal}
         isManaging={isOpeningPortal}
@@ -510,19 +511,19 @@ export const BillingSettings = ({
 function PlansSection({
   availablePlans,
   currentPlan,
+  currentBillingPeriod,
   hasSubscription,
   onManageSubscription,
   isManaging,
 }: {
   availablePlans: NonNullable<ReturnType<typeof useQuery<typeof api.organizer.billing.getAvailablePlans>>>;
   currentPlan: string;
+  currentBillingPeriod?: "monthly" | "yearly";
   hasSubscription: boolean;
   onManageSubscription: () => void;
   isManaging: boolean;
 }) {
-  const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly">(
-    "monthly"
-  );
+  const [billingPeriod, setBillingPeriod] = useState<"monthly" | "yearly">("monthly");
   const [upgradeDialogOpen, setUpgradeDialogOpen] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<{
     key: string;
@@ -576,14 +577,22 @@ function PlansSection({
       <div className="grid gap-4 md:grid-cols-3">
         {Object.entries(availablePlans).map(
           ([key, plan]: [string, (typeof availablePlans)[keyof typeof availablePlans]]) => {
-            const isCurrent = currentPlan === key;
+            // Check if this is the exact current plan (same tier AND same billing period)
+            const isSamePlanTier = currentPlan === key;
+            const isSameBillingPeriod = currentBillingPeriod === billingPeriod;
+            const isCurrent = isSamePlanTier && (currentPlan === "free" || isSameBillingPeriod);
+
             const price =
               billingPeriod === "monthly"
                 ? plan.pricing.monthly
                 : Math.round((plan.pricing.yearly / 12) * 100) / 100;
             const isFreePlan = key === "free";
             const targetTier = planTier[key] ?? 0;
-            const isUpgrade = targetTier > currentTier;
+
+            // Determine if this is an upgrade (higher tier, or same tier with yearly billing)
+            const isHigherTier = targetTier > currentTier;
+            const isSameTierYearlyUpgrade = targetTier === currentTier && currentBillingPeriod === "monthly" && billingPeriod === "yearly";
+            const isUpgrade = isHigherTier || isSameTierYearlyUpgrade;
 
             // Determine button state and text
             const getButtonConfig = () => {
@@ -593,8 +602,19 @@ function PlansSection({
 
               // If user has a subscription, direct them to manage it via Polar portal
               if (hasSubscription) {
+                // Determine the appropriate button text
+                let buttonText = "Manage Subscription";
+                if (isUpgrade) {
+                  buttonText = "Upgrade Plan";
+                } else if (isSamePlanTier && !isSameBillingPeriod) {
+                  // Same plan tier but different billing period (yearly -> monthly)
+                  buttonText = "Switch to Monthly";
+                } else if (targetTier < currentTier) {
+                  buttonText = "Downgrade";
+                }
+
                 return {
-                  text: isUpgrade ? "Upgrade Plan" : "Manage Subscription",
+                  text: buttonText,
                   disabled: false,
                   variant: isUpgrade ? "default" as const : "outline" as const,
                   action: "manage" as const,

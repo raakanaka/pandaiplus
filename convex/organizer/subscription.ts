@@ -36,8 +36,8 @@ export const getCurrentSubscription = query({
         planType = "pro";
       }
 
-      // Determine billing period from recurring interval
-      if (matchedProduct.recurringInterval === "year") {
+      // Determine billing period from product name or recurring interval
+      if (productName.includes("yearly") || matchedProduct.recurringInterval === "year") {
         billingPeriod = "yearly";
       } else {
         billingPeriod = "monthly";

@@ -7,7 +7,9 @@ import NameStep from './steps/name-step';
 import OrganizationNameStep from './steps/organization-name-step';
 import OrganizationTypeStep from './steps/organization-type-step';
 import SuccessStep from './steps/success-step';
+import SelectOrganizationStep from './steps/select-organization-step';
 import { Button } from '@/components/ui/button';
+import type { Id } from '@convex/_generated/dataModel';
 
 export interface FormData {
   fullName: string;
@@ -15,7 +17,23 @@ export interface FormData {
   organizationType: string;
 }
 
-const OrganizerOnboarding = ({defaultFullname}:{defaultFullname?: string}) => {
+interface ExistingOrganization {
+  _id: Id<"organization">;
+  name: string;
+  image?: string;
+  type: string;
+  role: "owner" | "admin";
+  organizerId: Id<"organizer">;
+}
+
+interface OrganizerOnboardingProps {
+  defaultFullname?: string;
+  existingOrganizations?: ExistingOrganization[];
+}
+
+const OrganizerOnboarding = ({ defaultFullname, existingOrganizations = [] }: OrganizerOnboardingProps) => {
+  const hasExistingOrgs = existingOrganizations.length > 0;
+  const [mode, setMode] = useState<'select' | 'create'>(hasExistingOrgs ? 'select' : 'create');
   const [step, setStep] = useState(1);
   const [formData, setFormData] = useState<FormData>({
     fullName: defaultFullname || '',
@@ -48,6 +66,33 @@ const OrganizerOnboarding = ({defaultFullname}:{defaultFullname?: string}) => {
     }
   };
 
+  // Handle "select existing organization" mode
+  if (mode === 'select' && hasExistingOrgs) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full max-w-md"
+        >
+          <div className="mb-8">
+            <h1 className="text-3xl font-semibold text-foreground mb-2">
+              Welcome back
+            </h1>
+            <p className="text-muted-foreground text-base">
+              Select an organization to continue.
+            </p>
+          </div>
+          <SelectOrganizationStep
+            organizations={existingOrganizations}
+            onCreateNew={() => setMode('create')}
+          />
+        </motion.div>
+      </div>
+    );
+  }
+
+  // Handle "create new organization" mode
   return (
     <div className="min-h-screen flex items-center justify-center p-4">
       <motion.div
@@ -122,6 +167,16 @@ const OrganizerOnboarding = ({defaultFullname}:{defaultFullname?: string}) => {
             {step > 1 ? (
               <Button
                 onClick={prevStep}
+                variant="ghost"
+                size="lg"
+                className="gap-1"
+              >
+                <CaretLeftIcon size={18} />
+                Back
+              </Button>
+            ) : hasExistingOrgs ? (
+              <Button
+                onClick={() => setMode('select')}
                 variant="ghost"
                 size="lg"
                 className="gap-1"

@@ -65,6 +65,7 @@ function RedirectToLogin() {
 
 function App() {
   const user = useQuery(api.organizer.profile.getProfile);
+  const userOrganizations = useQuery(api.organizer.organization.getUserOrganizations);
   return (
     <>
       <AuthLoading>
@@ -75,7 +76,10 @@ function App() {
       </Unauthenticated>
       <Authenticated>
         {user && !user?.selectedOrganizationId ? (
-          <OrganizerOnboarding defaultFullname={user?.name} />
+          <OrganizerOnboarding
+            defaultFullname={user?.name}
+            existingOrganizations={userOrganizations ?? []}
+          />
         ) : (
           <SidebarProvider>
             {/* <DashboardNavbar /> */}

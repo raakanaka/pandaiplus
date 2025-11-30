@@ -24,26 +24,41 @@ import { CreditCardIcon } from "@phosphor-icons/react/dist/csr/CreditCard";
 import { SignOutIcon } from "@phosphor-icons/react/dist/csr/SignOut";
 import { LockIcon } from "@phosphor-icons/react/dist/csr/Lock";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
+import { SpinnerGapIcon } from "@phosphor-icons/react/dist/csr/SpinnerGap";
+import { useMutation, useQuery } from "convex/react";
+import { api } from "@convex/_generated/api";
 
 export const Route = createFileRoute("/office")({
   component: OfficeLayout,
 });
 
-const ADMIN_PASSWORD = "evaly-admin-2024";
-const STORAGE_KEY = "office-authenticated";
+const STORAGE_KEY = "office-session-token";
 
-function PasswordGate({ onAuthenticated }: { onAuthenticated: () => void }) {
+function PasswordGate({ onAuthenticated }: { onAuthenticated: (token: string) => void }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const validateAccessKey = useMutation(api.office.auth.validateAccessKey);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password === ADMIN_PASSWORD) {
-      localStorage.setItem(STORAGE_KEY, "true");
-      onAuthenticated();
-    } else {
+    setIsSubmitting(true);
+    setError(false);
+
+    try {
+      const result = await validateAccessKey({ key: password });
+      if (result.success && result.token) {
+        localStorage.setItem(STORAGE_KEY, result.token);
+        onAuthenticated(result.token);
+      } else {
+        setError(true);
+        setPassword("");
+      }
+    } catch {
       setError(true);
       setPassword("");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -74,8 +89,15 @@ function PasswordGate({ onAuthenticated }: { onAuthenticated: () => void }) {
               <p className="text-xs text-red-500 mt-1">Incorrect password</p>
             )}
           </div>
-          <Button type="submit" className="w-full">
-            Enter
+          <Button type="submit" className="w-full" disabled={isSubmitting}>
+            {isSubmitting ? (
+              <>
+                <SpinnerGapIcon className="size-4 animate-spin mr-2" />
+                Verifying...
+              </>
+            ) : (
+              "Enter"
+            )}
           </Button>
         </form>
       </div>
@@ -168,16 +190,32 @@ function OfficeSidebar() {
 }
 
 function OfficeLayout() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [sessionToken, setSessionToken] = useState<string | null>(null);
+  const [isInitializing, setIsInitializing] = useState(true);
 
+  // Get stored token on mount
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
-    setIsAuthenticated(stored === "true");
-    setIsLoading(false);
+    setSessionToken(stored);
+    setIsInitializing(false);
   }, []);
 
-  if (isLoading) {
+  // Verify session with backend
+  const sessionVerification = useQuery(
+    api.office.auth.verifySession,
+    sessionToken ? { token: sessionToken } : "skip"
+  );
+
+  // Handle invalid/expired session
+  useEffect(() => {
+    if (sessionVerification && !sessionVerification.valid && sessionToken) {
+      localStorage.removeItem(STORAGE_KEY);
+      setSessionToken(null);
+    }
+  }, [sessionVerification, sessionToken]);
+
+  // Show loading while initializing or verifying
+  if (isInitializing || (sessionToken && sessionVerification === undefined)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="w-8 h-8 border-2 border-muted border-t-primary rounded-full animate-spin" />
@@ -185,8 +223,9 @@ function OfficeLayout() {
     );
   }
 
-  if (!isAuthenticated) {
-    return <PasswordGate onAuthenticated={() => setIsAuthenticated(true)} />;
+  // Show password gate if no valid session
+  if (!sessionToken || !sessionVerification?.valid) {
+    return <PasswordGate onAuthenticated={(token) => setSessionToken(token)} />;
   }
 
   return (

@@ -7,9 +7,7 @@ import OrganizationNameStep from './steps/organization-name-step';
 import OrganizationTypeStep from './steps/organization-type-step';
 import SuccessStep from './steps/success-step';
 import SelectOrganizationStep from './steps/select-organization-step';
-import SelectOrganizationStep from './steps/select-organization-step';
 import { Button } from '@/components/ui/button';
-import type { Id } from '@convex/_generated/dataModel';
 import type { Id } from '@convex/_generated/dataModel';
 
 export interface FormData {

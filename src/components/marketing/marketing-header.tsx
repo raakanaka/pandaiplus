@@ -104,6 +104,12 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
           </Popover>
 
           <Link
+            to="/features"
+            className="text-xs text-background/80 hover:text-background px-3 py-1.5 rounded-full hover:bg-background/10 transition-colors"
+          >
+            Features
+          </Link>
+          <Link
             to="/pricing"
             className="text-xs text-background/80 hover:text-background px-3 py-1.5 rounded-full hover:bg-background/10 transition-colors"
           >

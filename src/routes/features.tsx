@@ -4,7 +4,6 @@ import { MarketingLayout, Section, SectionHeader } from "@/components/marketing"
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { LightningIcon } from "@phosphor-icons/react/dist/csr/Lightning";
 import { TranslateIcon } from "@phosphor-icons/react/dist/csr/Translate";
-import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar";
 import { ShieldCheckIcon } from "@phosphor-icons/react/dist/csr/ShieldCheck";
 import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
@@ -23,6 +22,11 @@ import {
   DemoMonitoringOverview,
   DemoResultsOverview,
   DemoQuestionProgressGrid,
+  DemoAIGeneration,
+  DemoTranslation,
+  DemoAntiCheating,
+  DemoTeamCollab,
+  DemoScheduling,
 } from "@/components/pages/landing-page-demos";
 
 export const Route = createFileRoute("/features")({
@@ -47,7 +51,7 @@ const realtimeFeatures: {
   title: string;
   description: string;
   benefits: string[];
-  demoComponent?: "monitoring" | "results" | "questionGrid";
+  demoComponent?: "monitoring" | "results" | "questionGrid" | "antiCheating";
 }[] = [
   {
     icon: BroadcastIcon,
@@ -99,10 +103,17 @@ const realtimeFeatures: {
       "Password protection",
       "Navigation warning on exit",
     ],
+    demoComponent: "antiCheating",
   },
 ];
 
-const mainFeatures = [
+const mainFeatures: {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  description: string;
+  benefits: string[];
+  demoComponent?: "ai" | "translation" | "analytics" | "team" | "scheduling";
+}[] = [
   {
     icon: LightningIcon,
     title: "AI Question Generation",
@@ -114,6 +125,7 @@ const mainFeatures = [
       "Refine and improve existing questions",
       "Support for multiple question types",
     ],
+    demoComponent: "ai",
   },
   {
     icon: TranslateIcon,
@@ -126,30 +138,7 @@ const mainFeatures = [
       "Preserve formatting and structure",
       "Edit translations as needed",
     ],
-  },
-  {
-    icon: ChartBarIcon,
-    title: "Real-time Analytics",
-    description:
-      "Monitor test progress live and get instant insights on participant performance and question effectiveness.",
-    benefits: [
-      "Live participant tracking",
-      "Question-level analytics",
-      "Performance distribution charts",
-      "Identify knowledge gaps instantly",
-    ],
-  },
-  {
-    icon: ShieldCheckIcon,
-    title: "Anti-cheating Measures",
-    description:
-      "Ensure test integrity with randomized questions, time limits, browser lockdown, and proctoring features.",
-    benefits: [
-      "Randomize question order",
-      "Randomize answer options",
-      "Set time limits per section",
-      "Browser focus detection",
-    ],
+    demoComponent: "translation",
   },
   {
     icon: UsersIcon,
@@ -162,6 +151,7 @@ const mainFeatures = [
       "Shared question libraries",
       "Activity logging",
     ],
+    demoComponent: "team",
   },
   {
     icon: ClockIcon,
@@ -174,6 +164,7 @@ const mainFeatures = [
       "Time zone support",
       "Recurring test schedules",
     ],
+    demoComponent: "scheduling",
   },
 ];
 
@@ -217,7 +208,7 @@ interface FeatureCardProps {
     title: string;
     description: string;
     benefits: string[];
-    demoComponent?: "monitoring" | "results" | "questionGrid";
+    demoComponent?: "monitoring" | "results" | "questionGrid" | "antiCheating";
   };
   reversed?: boolean;
 }
@@ -231,6 +222,8 @@ function FeatureCard({ feature, reversed = false }: FeatureCardProps) {
         return <DemoResultsOverview />;
       case "questionGrid":
         return <DemoQuestionProgressGrid />;
+      case "antiCheating":
+        return <DemoAntiCheating />;
       default:
         return (
           <div className="aspect-video bg-muted/50 rounded-lg border flex items-center justify-center">
@@ -335,37 +328,56 @@ function FeaturesPage() {
         />
 
         <div className="space-y-16">
-          {mainFeatures.map((feature, index) => (
-            <div
-              key={feature.title}
-              className={`flex flex-col ${index % 2 === 1 ? "md:flex-row-reverse" : "md:flex-row"} gap-8 md:gap-12 items-start`}
-            >
-              <div className="flex-1">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="p-2 rounded-lg bg-primary/10">
-                    <feature.icon className="h-6 w-6 text-primary" />
+          {mainFeatures.map((feature, index) => {
+            const renderDemo = () => {
+              switch (feature.demoComponent) {
+                case "ai":
+                  return <DemoAIGeneration />;
+                case "translation":
+                  return <DemoTranslation />;
+                case "team":
+                  return <DemoTeamCollab />;
+                case "scheduling":
+                  return <DemoScheduling />;
+                default:
+                  return (
+                    <div className="aspect-video bg-muted/50 rounded-lg border flex items-center justify-center">
+                      <feature.icon className="h-16 w-16 text-muted-foreground/30" />
+                    </div>
+                  );
+              }
+            };
+
+            return (
+              <div
+                key={feature.title}
+                className={`flex flex-col ${index % 2 === 1 ? "md:flex-row-reverse" : "md:flex-row"} gap-8 md:gap-12 items-start`}
+              >
+                <div className="flex-1">
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="p-2 rounded-lg bg-primary/10">
+                      <feature.icon className="h-6 w-6 text-primary" />
+                    </div>
+                    <h3 className="text-xl font-bold">{feature.title}</h3>
                   </div>
-                  <h3 className="text-xl font-bold">{feature.title}</h3>
+                  <p className="text-muted-foreground mb-6">
+                    {feature.description}
+                  </p>
+                  <ul className="space-y-2">
+                    {feature.benefits.map((benefit) => (
+                      <li key={benefit} className="flex items-center gap-2 text-sm">
+                        <CheckCircleIcon className="h-4 w-4 text-primary shrink-0" />
+                        {benefit}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <p className="text-muted-foreground mb-6">
-                  {feature.description}
-                </p>
-                <ul className="space-y-2">
-                  {feature.benefits.map((benefit) => (
-                    <li key={benefit} className="flex items-center gap-2 text-sm">
-                      <CheckCircleIcon className="h-4 w-4 text-primary shrink-0" />
-                      {benefit}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="flex-1 w-full">
-                <div className="aspect-video bg-muted/50 rounded-lg border flex items-center justify-center">
-                  <feature.icon className="h-16 w-16 text-muted-foreground/30" />
+                <div className="flex-1 w-full">
+                  {renderDemo()}
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </Section>
 

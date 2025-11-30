@@ -12,6 +12,7 @@ import { parseError } from "@/lib/utils";
 
 const searchSchema = z.object({
   callbackUrl: z.string().optional(),
+  email: z.string().optional(),
 });
 
 export const Route = createFileRoute("/(auth)/register")({
@@ -25,7 +26,7 @@ export const Route = createFileRoute("/(auth)/register")({
 });
 
 function RegisterPage() {
-  const { callbackUrl } = useSearch({ from: "/(auth)/register" });
+  const { callbackUrl, email } = useSearch({ from: "/(auth)/register" });
 
   return (
     <>
@@ -68,7 +69,7 @@ function RegisterPage() {
               </div>
             </div>
 
-            <EmailPasswordForm callbackUrl={callbackUrl} />
+            <EmailPasswordForm callbackUrl={callbackUrl} defaultEmail={email} />
           </motion.div>
 
           <motion.div
@@ -174,11 +175,11 @@ function GoogleLogin({ callbackUrl }: { callbackUrl?: string }) {
   );
 }
 
-function EmailPasswordForm({ callbackUrl }: { callbackUrl?: string }) {
+function EmailPasswordForm({ callbackUrl, defaultEmail }: { callbackUrl?: string; defaultEmail?: string }) {
   const { signIn } = useAuthActions();
   const navigate = useNavigate();
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(defaultEmail || "");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);

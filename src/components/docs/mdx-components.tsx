@@ -148,7 +148,7 @@ export function FeatureDemo({
           {title}
         </p>
       )}
-      <div className="rounded-xl border border-border overflow-hidden bg-card">
+      <div className="rounded-xl border border-border overflow-hidden bg-card p-4">
         {demos[type]}
       </div>
     </div>

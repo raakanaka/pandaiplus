@@ -1,3 +1,10 @@
 # https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Allow: /
+
+# Sitemap
+Sitemap: https://evaly.io/sitemap.xml
+
+# Disallow admin/app routes from indexing
+Disallow: /app/
+Disallow: /api/

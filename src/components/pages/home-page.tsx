@@ -11,6 +11,7 @@ import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { ChartLineIcon } from "@phosphor-icons/react/dist/csr/ChartLine";
 import { DemoMonitoringOverview, DemoResultsOverview } from "./landing-page-demos";
+import { getWebsiteJsonLd, getSoftwareJsonLd } from "@/lib/seo";
 
 // Reusable animation variants
 const fadeInUp = {
@@ -35,9 +36,20 @@ import { TextLoop } from "@/components/ui/text-loop";
 import { HomePagePreview } from "./home-page-preview";
 
 export function HomePage() {
+  const websiteJsonLd = getWebsiteJsonLd();
+  const softwareJsonLd = getSoftwareJsonLd();
 
   return (
     <MarketingLayout>
+      {/* JSON-LD Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: websiteJsonLd }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: softwareJsonLd }}
+      />
       {/* Hero Section */}
       <section className="relative pt-16 pb-12 md:pt-48 md:pb-16 overflow-hidden bg-background">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">

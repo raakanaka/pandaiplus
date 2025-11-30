@@ -3,13 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build",
+    "build": "bun run generate:sitemap && vite build",
     "dev": "vite dev",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "deploy": "bun run build && wrangler deploy",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "generate:sitemap": "bun run scripts/generate-sitemap.ts"
   },
   "dependencies": {
     "@ai-sdk/google": "^2.0.33",

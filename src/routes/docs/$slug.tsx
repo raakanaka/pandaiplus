@@ -11,7 +11,7 @@ import { PencilLineIcon } from "@phosphor-icons/react/dist/csr/PencilLine";
 import { GearIcon } from "@phosphor-icons/react/dist/csr/Gear";
 import { UsersThreeIcon } from "@phosphor-icons/react/dist/csr/UsersThree";
 import { UserIcon } from "@phosphor-icons/react/dist/csr/User";
-import { getSeoMeta } from "@/lib/seo";
+import { getSeoMeta, getArticleJsonLd } from "@/lib/seo";
 import { useMemo } from "react";
 import { mdxComponents } from "@/components/docs/mdx-components";
 
@@ -51,6 +51,14 @@ function DocPage() {
   const { doc, prevDoc, nextDoc, allDocs: sortedDocs } = Route.useLoaderData();
   const MDXContent = useMDXComponent(doc.mdx);
 
+  // Generate JSON-LD for SEO
+  const jsonLd = getArticleJsonLd({
+    title: doc.title,
+    description: doc.description,
+    path: `/docs/${doc.slug}`,
+    category: doc.category,
+  });
+
   // Group docs by category
   const groupedDocs = useMemo(() => {
     const groups: Record<string, typeof sortedDocs> = {};
@@ -73,6 +81,12 @@ function DocPage() {
 
   return (
     <MarketingLayout>
+      {/* JSON-LD Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLd }}
+      />
+
       <div className="pt-24 md:pt-28">
         <div className="container mx-auto px-4 md:px-6 max-w-6xl">
           <div className="flex gap-10">

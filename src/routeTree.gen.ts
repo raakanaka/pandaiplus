@@ -24,10 +24,12 @@ import { Route as SolutionsSlugRouteImport } from './routes/solutions/$slug'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as DocsSlugRouteImport } from './routes/docs/$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
+import { Route as participantTRouteImport } from './routes/(participant)/t'
 import { Route as authResetPasswordRouteImport } from './routes/(auth)/reset-password'
 import { Route as authRegisterRouteImport } from './routes/(auth)/register'
 import { Route as authLoginRouteImport } from './routes/(auth)/login'
 import { Route as authForgotPasswordRouteImport } from './routes/(auth)/forgot-password'
+import { Route as authChooseRouteImport } from './routes/(auth)/choose'
 import { Route as organizerAppRouteRouteImport } from './routes/(organizer)/app/route'
 import { Route as organizerAppIndexRouteImport } from './routes/(organizer)/app/index'
 import { Route as participantSTestIdRouteImport } from './routes/(participant)/s/$testId'
@@ -131,6 +133,11 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const participantTRoute = participantTRouteImport.update({
+  id: '/(participant)/t',
+  path: '/t',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const authResetPasswordRoute = authResetPasswordRouteImport.update({
   id: '/(auth)/reset-password',
   path: '/reset-password',
@@ -149,6 +156,11 @@ const authLoginRoute = authLoginRouteImport.update({
 const authForgotPasswordRoute = authForgotPasswordRouteImport.update({
   id: '/(auth)/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const authChooseRoute = authChooseRouteImport.update({
+  id: '/(auth)/choose',
+  path: '/choose',
   getParentRoute: () => rootRouteImport,
 } as any)
 const organizerAppRouteRoute = organizerAppRouteRouteImport.update({
@@ -317,10 +329,12 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/app': typeof organizerAppRouteRouteWithChildren
+  '/choose': typeof authChooseRoute
   '/forgot-password': typeof authForgotPasswordRoute
   '/login': typeof authLoginRoute
   '/register': typeof authRegisterRoute
   '/reset-password': typeof authResetPasswordRoute
+  '/t': typeof participantTRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/docs/$slug': typeof DocsSlugRoute
   '/invite/$token': typeof InviteTokenRoute
@@ -364,10 +378,12 @@ export interface FileRoutesByTo {
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
+  '/choose': typeof authChooseRoute
   '/forgot-password': typeof authForgotPasswordRoute
   '/login': typeof authLoginRoute
   '/register': typeof authRegisterRoute
   '/reset-password': typeof authResetPasswordRoute
+  '/t': typeof participantTRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/docs/$slug': typeof DocsSlugRoute
   '/invite/$token': typeof InviteTokenRoute
@@ -411,10 +427,12 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/(organizer)/app': typeof organizerAppRouteRouteWithChildren
+  '/(auth)/choose': typeof authChooseRoute
   '/(auth)/forgot-password': typeof authForgotPasswordRoute
   '/(auth)/login': typeof authLoginRoute
   '/(auth)/register': typeof authRegisterRoute
   '/(auth)/reset-password': typeof authResetPasswordRoute
+  '/(participant)/t': typeof participantTRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/docs/$slug': typeof DocsSlugRoute
   '/invite/$token': typeof InviteTokenRoute
@@ -461,10 +479,12 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/app'
+    | '/choose'
     | '/forgot-password'
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/t'
     | '/blog/$slug'
     | '/docs/$slug'
     | '/invite/$token'
@@ -508,10 +528,12 @@ export interface FileRouteTypes {
     | '/pricing'
     | '/privacy'
     | '/terms'
+    | '/choose'
     | '/forgot-password'
     | '/login'
     | '/register'
     | '/reset-password'
+    | '/t'
     | '/blog/$slug'
     | '/docs/$slug'
     | '/invite/$token'
@@ -554,10 +576,12 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/(organizer)/app'
+    | '/(auth)/choose'
     | '/(auth)/forgot-password'
     | '/(auth)/login'
     | '/(auth)/register'
     | '/(auth)/reset-password'
+    | '/(participant)/t'
     | '/blog/$slug'
     | '/docs/$slug'
     | '/invite/$token'
@@ -603,10 +627,12 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   organizerAppRouteRoute: typeof organizerAppRouteRouteWithChildren
+  authChooseRoute: typeof authChooseRoute
   authForgotPasswordRoute: typeof authForgotPasswordRoute
   authLoginRoute: typeof authLoginRoute
   authRegisterRoute: typeof authRegisterRoute
   authResetPasswordRoute: typeof authResetPasswordRoute
+  participantTRoute: typeof participantTRoute
   BlogSlugRoute: typeof BlogSlugRoute
   DocsSlugRoute: typeof DocsSlugRoute
   InviteTokenRoute: typeof InviteTokenRoute
@@ -724,6 +750,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/(participant)/t': {
+      id: '/(participant)/t'
+      path: '/t'
+      fullPath: '/t'
+      preLoaderRoute: typeof participantTRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/(auth)/reset-password': {
       id: '/(auth)/reset-password'
       path: '/reset-password'
@@ -750,6 +783,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof authForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/(auth)/choose': {
+      id: '/(auth)/choose'
+      path: '/choose'
+      fullPath: '/choose'
+      preLoaderRoute: typeof authChooseRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/(organizer)/app': {
@@ -1039,10 +1079,12 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   organizerAppRouteRoute: organizerAppRouteRouteWithChildren,
+  authChooseRoute: authChooseRoute,
   authForgotPasswordRoute: authForgotPasswordRoute,
   authLoginRoute: authLoginRoute,
   authRegisterRoute: authRegisterRoute,
   authResetPasswordRoute: authResetPasswordRoute,
+  participantTRoute: participantTRoute,
   BlogSlugRoute: BlogSlugRoute,
   DocsSlugRoute: DocsSlugRoute,
   InviteTokenRoute: InviteTokenRoute,

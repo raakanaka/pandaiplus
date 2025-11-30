@@ -120,9 +120,9 @@ function AuthenticatedRedirect({ callbackUrl }: { callbackUrl?: string }) {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const authRoutes = ['/login', '/register', '/forgot-password', '/reset-password'];
+    const authRoutes = ['/login', '/register', '/forgot-password', '/reset-password', '/choose'];
     const isAuthRoute = callbackUrl && authRoutes.some(route => callbackUrl.startsWith(route));
-    const destination = isAuthRoute ? "/app" : (callbackUrl || "/app");
+    const destination = isAuthRoute ? "/choose" : (callbackUrl || "/choose");
     navigate({ to: destination, replace: true });
   }, [callbackUrl, navigate]);
 
@@ -160,7 +160,7 @@ function GoogleLogin({ callbackUrl }: { callbackUrl?: string }) {
 
   const handleSignIn = async () => {
     setIsLoading(true);
-    const redirectTo = callbackUrl || "/app";
+    const redirectTo = callbackUrl || "/choose";
     await signIn("google", { redirectTo });
     setIsLoading(false);
   };
@@ -204,7 +204,7 @@ function EmailPasswordForm({ callbackUrl, defaultEmail }: { callbackUrl?: string
       await signIn("password", formData);
 
       // Redirect after successful sign up
-      const destination = callbackUrl || "/app";
+      const destination = callbackUrl || "/choose";
       navigate({ to: destination, replace: true });
     } catch (err) {
       const parsed = parseError(err, "Failed to create account");

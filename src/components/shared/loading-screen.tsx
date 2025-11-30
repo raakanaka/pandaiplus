@@ -9,11 +9,11 @@ interface LoadingScreenProps {
   size?: "sm" | "md" | "lg";
 }
 
-const LoadingScreen = ({ 
-  message, 
-  fullScreen = true, 
+const LoadingScreen = ({
+  message,
+  fullScreen = true,
   className,
-  size = "md" 
+  size = "md"
 }: LoadingScreenProps) => {
   const sizeClasses = {
     sm: "size-6",
@@ -29,7 +29,7 @@ const LoadingScreen = ({
         className
       )}
     >
-      <CircleNotchIcon className={cn("animate-spin", sizeClasses[size])} />
+      <CircleNotchIcon weight="duotone" className={cn("animate-spin", sizeClasses[size])} />
       {message && (
         <p className="text-sm text-muted-foreground animate-pulse">{message}</p>
       )}
@@ -40,11 +40,11 @@ const LoadingScreen = ({
 export default LoadingScreen;
 
 // Inline loading spinner for smaller components
-export function LoadingSpinner({ 
-  className, 
-  size = "sm" 
-}: { 
-  className?: string; 
+export function LoadingSpinner({
+  className,
+  size = "sm"
+}: {
+  className?: string;
   size?: "sm" | "md" | "lg";
 }) {
   const sizeClasses = {
@@ -54,22 +54,22 @@ export function LoadingSpinner({
   };
 
   return (
-    <CircleNotchIcon 
+    <CircleNotchIcon
       className={cn(
         "animate-spin",
         sizeClasses[size],
         className
-      )} 
+      )}
     />
   );
 }
 
 // Loading overlay for sections
-export function LoadingOverlay({ 
-  visible, 
-  message 
-}: { 
-  visible: boolean; 
+export function LoadingOverlay({
+  visible,
+  message
+}: {
+  visible: boolean;
   message?: string;
 }) {
   if (!visible) return null;

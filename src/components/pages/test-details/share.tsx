@@ -85,14 +85,49 @@ export default function SharePage() {
     }
   };
 
+  const [copiedCode, setCopiedCode] = useState(false);
+
+  const handleCopyCode = () => {
+    navigator.clipboard.writeText(testId);
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 2000);
+  };
+
   return (
     <div className="space-y-6">
+      {/* Test Code */}
+      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+        <div className="p-4 border-b border-border/50">
+          <h3 className="text-sm font-medium">Test Code</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Participants can enter this code at evaly.io/t to join
+          </p>
+        </div>
+        <div className="p-4">
+          <div className="flex items-center gap-3">
+            <div className="flex-1 px-4 py-3 rounded-lg bg-muted/50 border border-border/50">
+              <span className="font-mono text-lg tracking-widest font-medium select-all">
+                {testId}
+              </span>
+            </div>
+            <Button
+              size="icon"
+              onClick={handleCopyCode}
+              variant="outline"
+              className="rounded-lg shrink-0 h-12 w-12"
+            >
+              {copiedCode ? <CheckIcon className="size-5" /> : <CopyIcon className="size-5" />}
+            </Button>
+          </div>
+        </div>
+      </div>
+
       {/* Share Options */}
       <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
         <div className="p-4 border-b border-border/50">
-          <h3 className="text-sm font-medium">Share Options</h3>
+          <h3 className="text-sm font-medium">Direct Link</h3>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Share your test link with participants
+            Share the direct link or QR code with participants
           </p>
         </div>
         <div className="p-4">

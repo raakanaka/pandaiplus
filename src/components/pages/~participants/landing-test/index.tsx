@@ -1,4 +1,3 @@
-import { useParams } from "@tanstack/react-router";
 import SectionNavbar from "./section-navbar";
 import type { Id } from "@convex/_generated/dataModel";
 import { useQuery } from "convex-helpers/react/cache";

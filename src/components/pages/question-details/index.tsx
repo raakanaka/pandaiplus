@@ -35,7 +35,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 import type { DataModel, Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
@@ -313,8 +313,8 @@ const EditQuestion = () => {
         setPendingQuestionData(data);
         setAffectedGradesCount(
           errorData?.data?.affectedGradesCount ||
-            errorData?.affectedGradesCount ||
-            0
+          errorData?.affectedGradesCount ||
+          0
         );
         setShowRegradeConfirmation(true);
         return false; // Don't navigate, showing dialog
@@ -329,7 +329,7 @@ const EditQuestion = () => {
       navigate({
         to: "/app/tests/$testId/questions",
         // @ts-ignore
-        search: { selectedSectionId: selectedSectionId},
+        search: { selectedSectionId: selectedSectionId },
         params: { testId },
       });
     } else if (bankId) {
@@ -578,7 +578,7 @@ const EditQuestion = () => {
             {options && options?.length > 2 ? (
               <div className="flex flex-row items-center gap-2">
                 <Label className="text-sm text-muted-foreground">
-                Multiple Correct Answers"
+                  Multiple Correct Answers"
                 </Label>
                 <Switch
                   checked={allowMultipleAnswers === true}

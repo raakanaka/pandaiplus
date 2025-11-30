@@ -14,7 +14,6 @@ import { useQuery } from "convex/react";
 import { TextShimmer } from "@/components/ui/text-shimmer";
 import { toast } from "sonner";
 import type { MenuAction } from "@/components/shared/question-card.types";
-import { useMutation } from "convex/react";
 import { ArrowsClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowsClockwise";
 import { TranslateIcon } from "@phosphor-icons/react/dist/csr/Translate";
 import { PlusCircleIcon } from "@phosphor-icons/react/dist/csr/PlusCircle";
@@ -217,7 +216,7 @@ function RouteComponent() {
               </TextShimmer>
             </div>
             <div className="space-y-2 text-sm text-muted-foreground">
-             {library?.title && library.title !== "Generating..." && (
+              {library?.title && library.title !== "Generating..." && (
                 <p className="mt-4 font-medium text-foreground">Topic: {library.title}</p>
               )}
               {thread?.progress && thread.progress > 0 && (

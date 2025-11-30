@@ -34,19 +34,13 @@ import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
 import { FunnelIcon } from "@phosphor-icons/react/dist/csr/Funnel";
 import DialogCreateTest from "@/components/shared/dialog-create-test";
 import { z } from "zod";
-import { motion } from "motion/react";
 import LayoutTransition from "@/components/layout/layout-transition";
+import { fallback, zodValidator } from "@tanstack/zod-adapter";
 
 const testsSearchSchema = z.object({
-  tab: z
-    .enum(["all", "active", "scheduled", "draft", "finished"])
-    .optional()
-    .default("all"),
-  search: z.string().optional().default(""),
-  sort: z
-    .enum(["recent", "title-asc", "title-desc", "sections"])
-    .optional()
-    .default("recent"),
+  tab: fallback(z.enum(["all", "active", "scheduled", "draft", "finished"]), "all").default("all"),
+  search: fallback(z.string(), "").default(""),
+  sort: fallback(z.enum(["recent", "title-asc", "title-desc", "sections"]), "recent").default("recent"),
 });
 
 export const Route = createFileRoute("/(organizer)/app/tests/")({
@@ -55,7 +49,7 @@ export const Route = createFileRoute("/(organizer)/app/tests/")({
       <RouteComponent />
     </LayoutTransition>
   ),
-  validateSearch: testsSearchSchema,
+  validateSearch: zodValidator(testsSearchSchema),
   head: () => ({
     meta: [
       {
@@ -89,7 +83,7 @@ function RouteComponent() {
   const setActiveTab = (tab: string) => {
     navigate({
       to: ".",
-      search: { tab: tab as any, search: searchQuery, sort: sortBy },
+      search: { tab, search: searchQuery, sort: sortBy },
     });
   };
 
@@ -100,7 +94,7 @@ function RouteComponent() {
   const setSortBy = (sort: string) => {
     navigate({
       to: ".",
-      search: { tab: activeTab, search: searchQuery, sort: sort as any },
+      search: { tab: activeTab, search: searchQuery, sort },
     });
   };
 

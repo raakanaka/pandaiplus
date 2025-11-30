@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
-import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 import { PencilIcon } from "@phosphor-icons/react/dist/csr/Pencil";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
@@ -50,7 +49,7 @@ import DialogAddOptions from "@/components/shared/dialog-add-options";
 import DialogGenerateMoreQuestions from "@/components/shared/dialog-generate-more-questions";
 
 export const Route = createFileRoute("/(organizer)/app/questions/$id")({
-  component: ()=> (
+  component: () => (
     <LayoutTransition>
       <RouteComponent />
     </LayoutTransition>

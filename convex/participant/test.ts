@@ -1,7 +1,6 @@
 import { v } from "convex/values";
-import { query, mutation } from "../_generated/server";
+import { query } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
-import { ConvexError } from "convex/values";
 
 export const getById = query({
   args: {

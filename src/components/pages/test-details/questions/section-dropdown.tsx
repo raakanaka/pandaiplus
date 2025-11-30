@@ -108,6 +108,7 @@ function useSectionCreation(testId: Id<"test">) {
       toast.success("Section added successfully");
       navigate({
         from: "/app/tests/$testId/questions",
+        // @ts-ignore
         search: { selectedSectionId: newSectionId },
       });
     } catch (error) {
@@ -128,6 +129,7 @@ function useSectionSelection() {
   const selectSection = (sectionId: Id<"testSection">) => {
     navigate({
       from: "/app/tests/$testId/questions",
+      // @ts-ignore
       search: { selectedSectionId: sectionId },
     });
   };
@@ -227,8 +229,8 @@ export default function SectionDropdown({
                           isReorderingMode
                             ? "opacity-100"
                             : isActive
-                            ? "opacity-100 text-primary-foreground"
-                            : "opacity-0 group-hover:opacity-100"
+                              ? "opacity-100 text-primary-foreground"
+                              : "opacity-0 group-hover:opacity-100"
                         )}
                       >
                         {isReorderingMode ? (

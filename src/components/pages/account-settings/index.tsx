@@ -9,20 +9,6 @@ import { BioCard } from "./bio-card";
 import { DefaultOrganizationCard } from "./default-organization-card";
 import { UserIdCard } from "./user-id-card";
 import { DeleteAccountCard } from "./delete-account-card";
-import { useAuthActions } from "@convex-dev/auth/react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
-import { SignOutIcon } from "@phosphor-icons/react/dist/ssr";
 import { cn } from "@/lib/utils";
 
 const AccountSettingsPage = ({
@@ -63,34 +49,6 @@ const AccountSettingsPage = ({
         {role === "organizer" ? <DeleteAccountCard /> : null}
       </div>
     </div>
-  );
-};
-
-const LogoutButton = () => {
-  const { signOut } = useAuthActions();
-  return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button variant={"secondary"}>
-          <SignOutIcon />
-          Log out
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Log out</AlertDialogTitle>
-          <AlertDialogDescription>
-            Are you sure you want to log out?
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={() => signOut()}>
-            Log out
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
   );
 };
 

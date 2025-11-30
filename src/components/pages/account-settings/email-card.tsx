@@ -1,6 +1,6 @@
 ;
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { EnvelopeIcon } from "@phosphor-icons/react/dist/csr/Envelope";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@convex/_generated/api";

@@ -145,14 +145,14 @@ function PricingPage() {
             <motion.div
               variants={fadeInUp}
               transition={{ duration: 0.4 }}
-              className="inline-flex items-center gap-1 p-1 rounded-full bg-muted border border-border/50"
+              className="inline-flex items-center gap-1 p-1 rounded-full bg-muted border "
             >
               <button
                 onClick={() => setBillingPeriod("monthly")}
                 className={cn(
                   "px-4 py-2 text-xs font-medium rounded-full transition-colors",
                   billingPeriod === "monthly"
-                    ? "bg-background border border-border/50"
+                    ? "bg-background border "
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -163,7 +163,7 @@ function PricingPage() {
                 className={cn(
                   "px-4 py-2 text-xs font-medium rounded-full transition-colors",
                   billingPeriod === "yearly"
-                    ? "bg-background border border-border/50"
+                    ? "bg-background border "
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -200,7 +200,7 @@ function PricingPage() {
                     "relative rounded-2xl border p-6 flex flex-col",
                     plan.popular
                       ? "border-primary bg-card"
-                      : "border-border/50 bg-card"
+                      : " bg-card"
                   )}
                 >
                   {plan.popular && (
@@ -292,7 +292,7 @@ function PricingPage() {
               <motion.div
                 variants={fadeInUp}
                 transition={{ duration: 0.4 }}
-                className="rounded-2xl border border-border/50 bg-card p-5"
+                className="rounded-2xl border  bg-card p-5"
               >
                 <h3 className="text-sm font-medium mb-2">Can I try before I buy?</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -303,7 +303,7 @@ function PricingPage() {
               <motion.div
                 variants={fadeInUp}
                 transition={{ duration: 0.4 }}
-                className="rounded-2xl border border-border/50 bg-card p-5"
+                className="rounded-2xl border  bg-card p-5"
               >
                 <h3 className="text-sm font-medium mb-2">What happens when I hit my limits?</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -314,7 +314,7 @@ function PricingPage() {
               <motion.div
                 variants={fadeInUp}
                 transition={{ duration: 0.4 }}
-                className="rounded-2xl border border-border/50 bg-card p-5"
+                className="rounded-2xl border  bg-card p-5"
               >
                 <h3 className="text-sm font-medium mb-2">How do payments work?</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
@@ -331,10 +331,10 @@ function PricingPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 md:py-20 bg-background border-t border-border/50">
+      <section className="py-16 md:py-20 bg-background border-t ">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <motion.div
-            className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-6 md:p-8 border border-border/50 relative overflow-hidden"
+            className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-6 md:p-8 border  relative overflow-hidden"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}

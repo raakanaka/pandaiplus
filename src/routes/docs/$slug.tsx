@@ -174,26 +174,26 @@ function DocPage() {
                   prose-p:text-muted-foreground prose-p:leading-relaxed
                   prose-li:text-muted-foreground
                   prose-code:text-xs prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded
-                  prose-pre:bg-muted prose-pre:border prose-pre:border-border/50 prose-pre:rounded-xl
+                  prose-pre:bg-muted prose-pre:border prose-pre: prose-pre:rounded-xl
                   prose-a:text-primary prose-a:no-underline hover:prose-a:underline
                   prose-strong:text-foreground prose-strong:font-medium
-                  prose-img:rounded-xl prose-img:border prose-img:border-border/50
+                  prose-img:rounded-xl prose-img:border prose-img:
                   prose-table:w-full prose-table:text-sm prose-table:border-collapse
                   prose-thead:border-b prose-thead:border-border
                   prose-th:text-left prose-th:font-medium prose-th:text-foreground prose-th:py-2 prose-th:px-3
-                  prose-td:py-2 prose-td:px-3 prose-td:text-muted-foreground prose-td:border-b prose-td:border-border/50"
+                  prose-td:py-2 prose-td:px-3 prose-td:text-muted-foreground prose-td:border-b prose-td:"
                 >
                   <MDXContent components={mdxComponents} />
                 </article>
 
                 {/* Prev/Next Navigation */}
-                <div className="mt-12 pt-8 border-t border-border/50">
+                <div className="mt-12 pt-8 border-t ">
                   <div className="grid grid-cols-2 gap-3">
                     {prevDoc ? (
                       <Link
                         to="/docs/$slug"
                         params={{ slug: prevDoc.slug }}
-                        className="group p-4 rounded-2xl border border-border/50 bg-card hover:border-primary/50 transition-colors"
+                        className="group p-4 rounded-2xl border  bg-card hover:border-primary/50 transition-colors"
                       >
                         <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
                           <ArrowLeftIcon className="h-3 w-3" />
@@ -211,7 +211,7 @@ function DocPage() {
                       <Link
                         to="/docs/$slug"
                         params={{ slug: nextDoc.slug }}
-                        className="group p-4 rounded-2xl border border-border/50 bg-card hover:border-primary/50 transition-colors text-right"
+                        className="group p-4 rounded-2xl border  bg-card hover:border-primary/50 transition-colors text-right"
                       >
                         <div className="flex items-center justify-end gap-2 text-xs text-muted-foreground mb-1">
                           Next

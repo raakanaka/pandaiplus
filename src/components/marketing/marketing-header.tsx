@@ -141,7 +141,7 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
               </div>
 
               {/* Mobile Menu Footer */}
-              <div className="px-6 py-6 border-t border-border/50 space-y-3">
+              <div className="px-6 py-6 border-t  space-y-3">
                 <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="block">
                   <Button variant="outline" className="w-full rounded-full">
                     Login
@@ -178,7 +178,7 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
             <PopoverContent className="w-[520px] p-0 rounded-2xl overflow-hidden" align="start" sideOffset={12}>
               <div className="flex">
                 {/* Left Column - Featured */}
-                <div className="w-[200px] bg-muted/50 p-4 border-r border-border/50">
+                <div className="w-[200px] bg-muted/50 p-4 border-r ">
                   <div className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mb-3">
                     By User
                   </div>
@@ -223,7 +223,7 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
                   </div>
 
                   {/* View All Link */}
-                  <div className="mt-4 pt-3 border-t border-border/50">
+                  <div className="mt-4 pt-3 border-t ">
                     <Link
                       to="/solutions"
                       onClick={() => setSolutionsOpen(false)}

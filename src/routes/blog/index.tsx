@@ -166,7 +166,7 @@ function BlogPage() {
                           {post.description}
                         </p>
 
-                        <div className="flex items-center justify-between mt-auto pt-4 border-t border-border/50">
+                        <div className="flex items-center justify-between mt-auto pt-4 border-t ">
                           <time
                             dateTime={post.date}
                             className="text-xs text-muted-foreground"

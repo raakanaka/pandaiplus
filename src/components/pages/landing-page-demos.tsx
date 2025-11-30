@@ -46,9 +46,9 @@ export function DemoQuestionProgressGrid() {
   const questions = Array.from({ length: 8 }, (_, i) => i + 1);
 
   return (
-    <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
+    <div className="rounded-xl border  bg-card overflow-hidden">
       {/* Header */}
-      <div className="p-3 border-b border-border/50 flex items-center justify-between">
+      <div className="p-3 border-b  flex items-center justify-between">
         <div className="flex items-center gap-2">
           <h3 className="text-xs font-medium">Question Progress</h3>
           <Badge variant="secondary" className="text-[10px] px-1.5 py-0">Live</Badge>
@@ -157,7 +157,7 @@ export function DemoMonitoringOverview() {
     <div className="space-y-3">
       {/* Stats */}
       <div className="grid grid-cols-4 gap-2">
-        <div className="p-3 rounded-xl border border-border/50 bg-card">
+        <div className="p-3 rounded-xl border  bg-card">
           <div className="flex items-center gap-2 mb-2">
             <div className="size-6 rounded-lg bg-blue-500/10 flex items-center justify-center">
               <UsersIcon className="size-3 text-blue-500" weight="fill" />
@@ -166,7 +166,7 @@ export function DemoMonitoringOverview() {
           </div>
           <div className="text-lg font-semibold">12</div>
         </div>
-        <div className="p-3 rounded-xl border border-border/50 bg-card">
+        <div className="p-3 rounded-xl border  bg-card">
           <div className="flex items-center gap-2 mb-2">
             <div className="size-6 rounded-lg bg-emerald-500/10 flex items-center justify-center">
               <CheckCircleIcon className="size-3 text-emerald-500" weight="fill" />
@@ -175,7 +175,7 @@ export function DemoMonitoringOverview() {
           </div>
           <div className="text-lg font-semibold">23</div>
         </div>
-        <div className="p-3 rounded-xl border border-border/50 bg-card">
+        <div className="p-3 rounded-xl border  bg-card">
           <div className="flex items-center gap-2 mb-2">
             <div className="size-6 rounded-lg bg-amber-500/10 flex items-center justify-center">
               <TargetIcon className="size-3 text-amber-500" weight="fill" />
@@ -184,7 +184,7 @@ export function DemoMonitoringOverview() {
           </div>
           <div className="text-lg font-semibold">76%</div>
         </div>
-        <div className="p-3 rounded-xl border border-border/50 bg-card">
+        <div className="p-3 rounded-xl border  bg-card">
           <div className="flex items-center gap-2 mb-2">
             <div className="size-6 rounded-lg bg-purple-500/10 flex items-center justify-center">
               <ClockIcon className="size-3 text-purple-500" weight="fill" />
@@ -196,7 +196,7 @@ export function DemoMonitoringOverview() {
       </div>
 
       {/* Timer Widget */}
-      <div className="rounded-xl border border-border/50 bg-card p-2.5">
+      <div className="rounded-xl border  bg-card p-2.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -230,7 +230,7 @@ export function DemoResultsOverview() {
     <div className="space-y-3">
       {/* Stats */}
       <div className="grid grid-cols-4 gap-2">
-        <div className="p-3 rounded-xl border border-border/50 bg-card">
+        <div className="p-3 rounded-xl border  bg-card">
           <div className="flex items-center gap-2 mb-2">
             <div className="size-6 rounded-lg bg-primary/10 flex items-center justify-center">
               <UsersIcon className="size-3 text-primary" weight="fill" />
@@ -239,7 +239,7 @@ export function DemoResultsOverview() {
           </div>
           <div className="text-lg font-semibold">35</div>
         </div>
-        <div className="p-3 rounded-xl border border-border/50 bg-card">
+        <div className="p-3 rounded-xl border  bg-card">
           <div className="flex items-center gap-2 mb-2">
             <div className="size-6 rounded-lg bg-emerald-500/10 flex items-center justify-center">
               <TrophyIcon className="size-3 text-emerald-500" weight="fill" />
@@ -248,7 +248,7 @@ export function DemoResultsOverview() {
           </div>
           <div className="text-lg font-semibold">95%</div>
         </div>
-        <div className="p-3 rounded-xl border border-border/50 bg-card">
+        <div className="p-3 rounded-xl border  bg-card">
           <div className="flex items-center gap-2 mb-2">
             <div className="size-6 rounded-lg bg-amber-500/10 flex items-center justify-center">
               <TargetIcon className="size-3 text-amber-500" weight="fill" />
@@ -257,7 +257,7 @@ export function DemoResultsOverview() {
           </div>
           <div className="text-lg font-semibold">87%</div>
         </div>
-        <div className="p-3 rounded-xl border border-border/50 bg-card">
+        <div className="p-3 rounded-xl border  bg-card">
           <div className="flex items-center gap-2 mb-2">
             <div className="size-6 rounded-lg bg-purple-500/10 flex items-center justify-center">
               <ClockIcon className="size-3 text-purple-500" weight="fill" />
@@ -269,8 +269,8 @@ export function DemoResultsOverview() {
       </div>
 
       {/* Results Table */}
-      <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
-        <div className="p-3 border-b border-border/50">
+      <div className="rounded-xl border  bg-card overflow-hidden">
+        <div className="p-3 border-b ">
           <h3 className="text-xs font-medium">Leaderboard</h3>
         </div>
         <table className="w-full">
@@ -339,9 +339,9 @@ export function DemoAIGeneration() {
   ];
 
   return (
-    <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
+    <div className="rounded-xl border  bg-card overflow-hidden">
       {/* Header */}
-      <div className="p-3 border-b border-border/50 flex items-center justify-between">
+      <div className="p-3 border-b  flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="size-6 rounded-lg bg-purple-500/10 flex items-center justify-center">
             <LightningIcon className="size-3 text-purple-500" weight="fill" />
@@ -354,7 +354,7 @@ export function DemoAIGeneration() {
       </div>
 
       {/* Input */}
-      <div className="p-3 border-b border-border/50 bg-muted/30">
+      <div className="p-3 border-b  bg-muted/30">
         <div className="text-[10px] text-muted-foreground mb-1">Topic</div>
         <div className="text-xs font-medium">Cell Biology - Fundamentals</div>
       </div>
@@ -365,7 +365,7 @@ export function DemoAIGeneration() {
           <div
             key={idx}
             className={cn(
-              "p-2.5 rounded-lg border border-border/50 bg-background",
+              "p-2.5 rounded-lg border  bg-background",
               idx === 2 && "animate-pulse"
             )}
           >
@@ -381,7 +381,7 @@ export function DemoAIGeneration() {
       </div>
 
       {/* Footer */}
-      <div className="px-3 py-2 border-t border-border/50 bg-muted/30 flex items-center justify-between">
+      <div className="px-3 py-2 border-t  bg-muted/30 flex items-center justify-between">
         <span className="text-[10px] text-muted-foreground">3 questions generated</span>
         <div className="flex items-center gap-1 text-[10px] text-purple-500">
           <div className="size-1.5 rounded-full bg-purple-500 animate-pulse" />
@@ -405,9 +405,9 @@ export function DemoTranslation() {
   ];
 
   return (
-    <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
+    <div className="rounded-xl border  bg-card overflow-hidden">
       {/* Header */}
-      <div className="p-3 border-b border-border/50 flex items-center justify-between">
+      <div className="p-3 border-b  flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="size-6 rounded-lg bg-blue-500/10 flex items-center justify-center">
             <TranslateIcon className="size-3 text-blue-500" weight="fill" />
@@ -418,7 +418,7 @@ export function DemoTranslation() {
       </div>
 
       {/* Original Question Preview */}
-      <div className="p-3 border-b border-border/50 bg-muted/30">
+      <div className="p-3 border-b  bg-muted/30">
         <div className="text-[10px] text-muted-foreground mb-1">Original Question</div>
         <p className="text-xs">"What is the capital city of France?"</p>
       </div>
@@ -468,9 +468,9 @@ export function DemoAnalytics() {
   ];
 
   return (
-    <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
+    <div className="rounded-xl border  bg-card overflow-hidden">
       {/* Header */}
-      <div className="p-3 border-b border-border/50 flex items-center justify-between">
+      <div className="p-3 border-b  flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="size-6 rounded-lg bg-emerald-500/10 flex items-center justify-center">
             <TargetIcon className="size-3 text-emerald-500" weight="fill" />
@@ -481,7 +481,7 @@ export function DemoAnalytics() {
       </div>
 
       {/* Stats Row */}
-      <div className="grid grid-cols-3 divide-x divide-border/50 border-b border-border/50">
+      <div className="grid grid-cols-3 divide-x divide-border/50 border-b ">
         <div className="p-3 text-center">
           <div className="text-lg font-semibold text-emerald-500">82%</div>
           <div className="text-[10px] text-muted-foreground">Average</div>
@@ -528,9 +528,9 @@ export function DemoAntiCheating() {
   ];
 
   return (
-    <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
+    <div className="rounded-xl border  bg-card overflow-hidden">
       {/* Header */}
-      <div className="p-3 border-b border-border/50 flex items-center justify-between">
+      <div className="p-3 border-b  flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="size-6 rounded-lg bg-red-500/10 flex items-center justify-center">
             <ShieldCheckIcon className="size-3 text-red-500" weight="fill" />
@@ -589,9 +589,9 @@ export function DemoTeamCollab() {
   ];
 
   return (
-    <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
+    <div className="rounded-xl border  bg-card overflow-hidden">
       {/* Header */}
-      <div className="p-3 border-b border-border/50 flex items-center justify-between">
+      <div className="p-3 border-b  flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="size-6 rounded-lg bg-blue-500/10 flex items-center justify-center">
             <UsersIcon className="size-3 text-blue-500" weight="fill" />
@@ -640,7 +640,7 @@ export function DemoTeamCollab() {
       </div>
 
       {/* Footer */}
-      <div className="px-3 py-2 border-t border-border/50 bg-muted/30">
+      <div className="px-3 py-2 border-t  bg-muted/30">
         <span className="text-[10px] text-muted-foreground">4 members · 2 pending invites</span>
       </div>
     </div>
@@ -652,9 +652,9 @@ export function DemoTeamCollab() {
  */
 export function DemoScheduling() {
   return (
-    <div className="rounded-xl border border-border/50 bg-card overflow-hidden">
+    <div className="rounded-xl border  bg-card overflow-hidden">
       {/* Header */}
-      <div className="p-3 border-b border-border/50 flex items-center justify-between">
+      <div className="p-3 border-b  flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="size-6 rounded-lg bg-orange-500/10 flex items-center justify-center">
             <CalendarIcon className="size-3 text-orange-500" weight="fill" />
@@ -698,7 +698,7 @@ export function DemoScheduling() {
       </div>
 
       {/* Settings */}
-      <div className="px-3 py-2 border-t border-border/50 bg-muted/30 space-y-1.5">
+      <div className="px-3 py-2 border-t  bg-muted/30 space-y-1.5">
         <div className="flex items-center justify-between text-[10px]">
           <span className="text-muted-foreground">Auto-publish results</span>
           <span className="font-medium">After test ends</span>

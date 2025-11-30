@@ -151,7 +151,7 @@ function AboutPage() {
             <motion.div
               variants={fadeInUp}
               transition={{ duration: 0.4 }}
-              className="aspect-square bg-card rounded-2xl border border-border/50 flex items-center justify-center"
+              className="aspect-square bg-card rounded-2xl border  flex items-center justify-center"
             >
               <TargetIcon className="h-20 w-20 text-muted-foreground/20" weight="fill" />
             </motion.div>
@@ -182,7 +182,7 @@ function AboutPage() {
                   key={value.title}
                   variants={fadeInUp}
                   transition={{ duration: 0.4 }}
-                  className="p-5 rounded-2xl border border-border/50 bg-card"
+                  className="p-5 rounded-2xl border  bg-card"
                 >
                   <value.icon className="h-5 w-5 text-primary mb-3" weight="fill" />
                   <h3 className="text-sm font-medium mb-2">{value.title}</h3>
@@ -237,10 +237,10 @@ function AboutPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 md:py-20 bg-background border-t border-border/50">
+      <section className="py-16 md:py-20 bg-background border-t ">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <motion.div
-            className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-6 md:p-8 border border-border/50 relative overflow-hidden"
+            className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-6 md:p-8 border  relative overflow-hidden"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}

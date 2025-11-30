@@ -99,7 +99,7 @@ export function Section({
       id={id}
       className={cn(
         "py-20 md:py-28",
-        bordered && "border-t border-border/50",
+        bordered && "border-t ",
         variant === "muted" && "bg-muted/20",
         className
       )}

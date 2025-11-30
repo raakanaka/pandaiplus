@@ -191,7 +191,7 @@ export function HomePage() {
             variants={staggerContainer}
           >
             {/* Large Card */}
-            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="md:col-span-2 rounded-2xl border border-border/50 bg-card p-6 md:p-8 relative overflow-hidden group">
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="md:col-span-2 rounded-2xl border  bg-card p-6 md:p-8 relative overflow-hidden group">
               <div className="relative z-10">
                 <h3 className="text-lg font-medium mb-3">AI Question Generation</h3>
                 <p className="text-muted-foreground text-sm max-w-sm mb-6">
@@ -211,7 +211,7 @@ export function HomePage() {
             </motion.div>
 
             {/* Small Card 1 */}
-            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="rounded-2xl border border-border/50 bg-card p-5 flex flex-col justify-between group hover:border-primary/50 transition-colors">
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="rounded-2xl border  bg-card p-5 flex flex-col justify-between group hover:border-primary/50 transition-colors">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                 <ShieldCheckIcon weight="fill" className="w-5 h-5" />
               </div>
@@ -224,7 +224,7 @@ export function HomePage() {
             </motion.div>
 
             {/* Small Card 2 */}
-            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="rounded-2xl border border-border/50 bg-card p-5 flex flex-col justify-between group hover:border-primary/50 transition-colors">
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="rounded-2xl border  bg-card p-5 flex flex-col justify-between group hover:border-primary/50 transition-colors">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                 <ClockIcon weight="fill" className="w-5 h-5" />
               </div>
@@ -237,7 +237,7 @@ export function HomePage() {
             </motion.div>
 
             {/* Small Card 3 */}
-            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="rounded-2xl border border-border/50 bg-card p-5 flex flex-col justify-between group hover:border-primary/50 transition-colors">
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="rounded-2xl border  bg-card p-5 flex flex-col justify-between group hover:border-primary/50 transition-colors">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                 <UsersIcon weight="fill" className="w-5 h-5" />
               </div>
@@ -250,7 +250,7 @@ export function HomePage() {
             </motion.div>
 
             {/* Small Card 4 */}
-            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="rounded-2xl border border-border/50 bg-card p-5 flex flex-col justify-between group hover:border-primary/50 transition-colors">
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="rounded-2xl border  bg-card p-5 flex flex-col justify-between group hover:border-primary/50 transition-colors">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                 <ChartLineIcon weight="fill" className="w-5 h-5" />
               </div>
@@ -324,7 +324,7 @@ export function HomePage() {
             viewport={{ once: true, margin: "-100px" }}
             variants={staggerContainer}
           >
-            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="p-5 rounded-2xl border border-border/50 bg-card">
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="p-5 rounded-2xl border  bg-card">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                 <LightningIcon weight="fill" className="w-5 h-5" />
               </div>
@@ -334,7 +334,7 @@ export function HomePage() {
               </p>
             </motion.div>
 
-            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="p-5 rounded-2xl border border-border/50 bg-card">
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="p-5 rounded-2xl border  bg-card">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                 <UsersIcon weight="fill" className="w-5 h-5" />
               </div>
@@ -344,7 +344,7 @@ export function HomePage() {
               </p>
             </motion.div>
 
-            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="p-5 rounded-2xl border border-border/50 bg-card">
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="p-5 rounded-2xl border  bg-card">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                 <CheckCircleIcon weight="fill" className="w-5 h-5" />
               </div>
@@ -413,7 +413,7 @@ export function HomePage() {
             >
               <Accordion type="single" collapsible className="space-y-2">
                 <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
-                  <AccordionItem value="item-1" className="rounded-xl border border-border/50 bg-card px-5">
+                  <AccordionItem value="item-1" className="rounded-xl border  bg-card px-5">
                     <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
                       How does automatic grading work?
                     </AccordionTrigger>
@@ -424,7 +424,7 @@ export function HomePage() {
                 </motion.div>
 
                 <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
-                  <AccordionItem value="item-2" className="rounded-xl border border-border/50 bg-card px-5">
+                  <AccordionItem value="item-2" className="rounded-xl border  bg-card px-5">
                     <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
                       Can I review and regrade submissions?
                     </AccordionTrigger>
@@ -435,7 +435,7 @@ export function HomePage() {
                 </motion.div>
 
                 <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
-                  <AccordionItem value="item-3" className="rounded-xl border border-border/50 bg-card px-5">
+                  <AccordionItem value="item-3" className="rounded-xl border  bg-card px-5">
                     <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
                       Can I integrate with my LMS?
                     </AccordionTrigger>
@@ -446,7 +446,7 @@ export function HomePage() {
                 </motion.div>
 
                 <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
-                  <AccordionItem value="item-4" className="rounded-xl border border-border/50 bg-card px-5">
+                  <AccordionItem value="item-4" className="rounded-xl border  bg-card px-5">
                     <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
                       Is my data secure?
                     </AccordionTrigger>
@@ -457,7 +457,7 @@ export function HomePage() {
                 </motion.div>
 
                 <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
-                  <AccordionItem value="item-5" className="rounded-xl border border-border/50 bg-card px-5">
+                  <AccordionItem value="item-5" className="rounded-xl border  bg-card px-5">
                     <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
                       What happens after the beta?
                     </AccordionTrigger>
@@ -468,7 +468,7 @@ export function HomePage() {
                 </motion.div>
 
                 <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
-                  <AccordionItem value="item-6" className="rounded-xl border border-border/50 bg-card px-5">
+                  <AccordionItem value="item-6" className="rounded-xl border  bg-card px-5">
                     <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
                       How many tests can I create?
                     </AccordionTrigger>
@@ -486,10 +486,10 @@ export function HomePage() {
 
 
       {/* Footer CTA */}
-      <section className="py-16 md:py-20 bg-muted/30 border-t border-border/50">
+      <section className="py-16 md:py-20 bg-muted/30 border-t ">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <motion.div
-            className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-6 md:p-8 border border-border/50 relative overflow-hidden"
+            className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-6 md:p-8 border  relative overflow-hidden"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}

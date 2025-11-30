@@ -127,9 +127,9 @@ function BlogPostPage() {
             prose-a:text-primary prose-a:no-underline hover:prose-a:underline
             prose-strong:text-foreground prose-strong:font-semibold
             prose-code:text-sm prose-code:bg-muted prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:before:content-none prose-code:after:content-none
-            prose-pre:bg-muted prose-pre:border prose-pre:border-border/50 prose-pre:rounded-xl
+            prose-pre:bg-muted prose-pre:border prose-pre: prose-pre:rounded-xl
             prose-blockquote:border-l-primary prose-blockquote:bg-muted/30 prose-blockquote:py-1 prose-blockquote:px-6 prose-blockquote:rounded-r-lg
-            prose-img:rounded-xl prose-img:border prose-img:border-border/50"
+            prose-img:rounded-xl prose-img:border prose-img:"
         >
           <MDXContent />
         </motion.article>

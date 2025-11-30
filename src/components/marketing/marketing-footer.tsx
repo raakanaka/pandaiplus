@@ -40,7 +40,7 @@ interface MarketingFooterProps {
 
 export function MarketingFooter({ className }: MarketingFooterProps) {
   return (
-    <footer className={cn("border-t border-border/50 bg-muted/20", className)}>
+    <footer className={cn("border-t  bg-muted/20", className)}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-16">
         {/* Main Footer Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-8">
@@ -88,7 +88,7 @@ export function MarketingFooter({ className }: MarketingFooterProps) {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-12 md:mt-16 pt-6 md:pt-8 border-t border-border/50">
+        <div className="mt-12 md:mt-16 pt-6 md:pt-8 border-t ">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground text-center sm:text-left">
             <p>© {new Date().getFullYear()} Evaly. All rights reserved.</p>
             <p>Built for better assessments.</p>

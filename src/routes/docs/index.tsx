@@ -138,7 +138,7 @@ function DocsPage() {
                           <Link
                             to="/docs/$slug"
                             params={{ slug: doc.slug }}
-                            className="group block p-5 rounded-2xl border border-border/50 bg-card hover:border-primary/50 transition-colors h-full"
+                            className="group block p-5 rounded-2xl border  bg-card hover:border-primary/50 transition-colors h-full"
                           >
                             <div className="flex items-start justify-between gap-3">
                               <div>
@@ -164,10 +164,10 @@ function DocsPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 md:py-20 bg-background border-t border-border/50">
+      <section className="py-16 md:py-20 bg-background border-t ">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <motion.div
-            className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-6 md:p-8 border border-border/50 relative overflow-hidden"
+            className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-6 md:p-8 border  relative overflow-hidden"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}

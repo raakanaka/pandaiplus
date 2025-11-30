@@ -117,7 +117,7 @@ function SolutionPage() {
 
             {/* Benefits Card */}
             <motion.div
-              className="p-6 rounded-2xl border border-border/50 bg-card"
+              className="p-6 rounded-2xl border  bg-card"
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
@@ -169,7 +169,7 @@ function SolutionPage() {
                   key={feature.title}
                   variants={fadeInUp}
                   transition={{ duration: 0.4 }}
-                  className="p-5 rounded-2xl border border-border/50 bg-card"
+                  className="p-5 rounded-2xl border  bg-card"
                 >
                   <h3 className="text-sm font-medium mb-2">{feature.title}</h3>
                   <p className="text-xs text-muted-foreground leading-relaxed">
@@ -215,7 +215,7 @@ function SolutionPage() {
                   <Link
                     to="/solutions/$slug"
                     params={{ slug: s.slug }}
-                    className="group block p-4 rounded-2xl border border-border/50 bg-card hover:border-primary/50 transition-colors"
+                    className="group block p-4 rounded-2xl border  bg-card hover:border-primary/50 transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
@@ -252,10 +252,10 @@ function SolutionPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 md:py-20 bg-muted/30 border-t border-border/50">
+      <section className="py-16 md:py-20 bg-muted/30 border-t ">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <motion.div
-            className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-6 md:p-8 border border-border/50 relative overflow-hidden"
+            className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-6 md:p-8 border  relative overflow-hidden"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}

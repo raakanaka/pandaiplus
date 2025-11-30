@@ -102,7 +102,7 @@ function SolutionsPage() {
                   <Link
                     to="/solutions/$slug"
                     params={{ slug: solution.slug }}
-                    className="group block p-5 rounded-2xl border border-border/50 bg-card hover:border-primary/50 transition-colors h-full"
+                    className="group block p-5 rounded-2xl border  bg-card hover:border-primary/50 transition-colors h-full"
                   >
                     <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                       <solution.icon className="h-5 w-5" weight="fill" />
@@ -154,7 +154,7 @@ function SolutionsPage() {
                   <Link
                     to="/solutions/$slug"
                     params={{ slug: solution.slug }}
-                    className="group block p-5 rounded-2xl border border-border/50 bg-card hover:border-primary/50 transition-colors h-full"
+                    className="group block p-5 rounded-2xl border  bg-card hover:border-primary/50 transition-colors h-full"
                   >
                     <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                       <solution.icon className="h-5 w-5" weight="fill" />
@@ -174,10 +174,10 @@ function SolutionsPage() {
       </section>
 
       {/* CTA */}
-      <section className="py-16 md:py-20 bg-muted/30 border-t border-border/50">
+      <section className="py-16 md:py-20 bg-muted/30 border-t ">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <motion.div
-            className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-6 md:p-8 border border-border/50 relative overflow-hidden"
+            className="max-w-2xl mx-auto text-center bg-card rounded-2xl p-6 md:p-8 border  relative overflow-hidden"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}

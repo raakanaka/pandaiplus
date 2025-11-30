@@ -158,7 +158,7 @@ function ContactPage() {
                 href={method.href}
                 target={method.href.startsWith("http") ? "_blank" : undefined}
                 rel={method.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                className="p-5 rounded-2xl border border-border/50 bg-card hover:border-primary/50 transition-colors text-center"
+                className="p-5 rounded-2xl border  bg-card hover:border-primary/50 transition-colors text-center"
               >
                 <method.icon className="h-5 w-5 mx-auto mb-3 text-primary" weight="fill" />
                 <h3 className="text-sm font-medium mb-1">{method.title}</h3>
@@ -189,7 +189,7 @@ function ContactPage() {
             </div>
 
             {isSubmitted ? (
-              <div className="text-center py-12 rounded-2xl border border-border/50 bg-card">
+              <div className="text-center py-12 rounded-2xl border  bg-card">
                 <CheckCircleIcon className="h-12 w-12 mx-auto mb-4 text-primary" weight="fill" />
                 <h3 className="text-base font-medium mb-2">Message Sent!</h3>
                 <p className="text-sm text-muted-foreground mb-6">

@@ -46,7 +46,7 @@ export function StatusDot({
  */
 export function StatusLegend() {
   return (
-    <div className="flex flex-wrap gap-4 p-4 bg-muted/50 rounded-lg border border-border/50 not-prose my-4">
+    <div className="flex flex-wrap gap-4 p-4 bg-muted/50 rounded-lg border  not-prose my-4">
       <StatusDot color="green" label="Correct" />
       <StatusDot color="red" label="Wrong" />
       <StatusDot color="amber" label="Needs Review" />

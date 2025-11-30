@@ -76,8 +76,8 @@ export function HomePage() {
               </TextLoop>
             </div>
 
-            <h1 className="text-4xl tracking-tighter leading-12 font-medium md:text-balance mb-6">
-              Every answer. Every insight. <br className="hidden md:block" />
+            <h1 className="text-3xl sm:text-4xl tracking-tighter leading-tight sm:leading-12 font-medium md:text-balance mb-6">
+              Every answer. Every insight. <br className="hidden sm:block" />
               The moment it happens.
             </h1>
 
@@ -101,17 +101,17 @@ export function HomePage() {
               </Link>
             </div>
 
-            <div className="mt-6 flex items-center gap-4 text-xs text-muted-foreground">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
               <div className="flex items-center gap-1.5">
-                <CheckCircleIcon className="h-3.5 w-3.5 text-primary" weight="fill" />
+                <CheckCircleIcon className="h-3.5 w-3.5 text-primary shrink-0" weight="fill" />
                 <span>Free forever plan</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircleIcon className="h-3.5 w-3.5 text-primary" weight="fill" />
+                <CheckCircleIcon className="h-3.5 w-3.5 text-primary shrink-0" weight="fill" />
                 <span>GDPR-compliant</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <CheckCircleIcon className="h-3.5 w-3.5 text-primary" weight="fill" />
+                <CheckCircleIcon className="h-3.5 w-3.5 text-primary shrink-0" weight="fill" />
                 <span>No credit card required</span>
               </div>
             </div>
@@ -318,7 +318,7 @@ export function HomePage() {
           </motion.div>
 
           <motion.div
-            className="grid md:grid-cols-3 gap-4"
+            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-100px" }}

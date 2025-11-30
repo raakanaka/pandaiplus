@@ -109,7 +109,7 @@ function PricingPage() {
   return (
     <MarketingLayout>
       {/* Hero */}
-      <section className="pt-32 md:pt-40 pb-6 bg-background">
+      <section className="pt-24 md:pt-40 pb-6 bg-background">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <motion.div
             className="text-center max-w-2xl mx-auto"
@@ -128,7 +128,7 @@ function PricingPage() {
             <motion.h1
               variants={fadeInUp}
               transition={{ duration: 0.4 }}
-              className="text-3xl md:text-4xl font-medium tracking-tight mb-4"
+              className="text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight mb-4"
             >
               Simple, transparent pricing
             </motion.h1>

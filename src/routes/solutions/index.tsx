@@ -32,7 +32,7 @@ function SolutionsPage() {
   return (
     <MarketingLayout>
       {/* Hero */}
-      <section className="pt-32 md:pt-40 pb-16 bg-background">
+      <section className="pt-24 md:pt-40 pb-12 md:pb-16 bg-background">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <motion.div
             className="max-w-2xl"
@@ -51,7 +51,7 @@ function SolutionsPage() {
             <motion.h1
               variants={fadeInUp}
               transition={{ duration: 0.4 }}
-              className="text-3xl md:text-4xl font-medium tracking-tight mb-4"
+              className="text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight mb-4"
             >
               The right solution <br />
               <span className="text-muted-foreground">for every testing need</span>

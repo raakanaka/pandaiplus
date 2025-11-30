@@ -78,7 +78,7 @@ function AboutPage() {
   return (
     <MarketingLayout>
       {/* Hero */}
-      <section className="pt-32 md:pt-40 pb-16 bg-background">
+      <section className="pt-24 md:pt-40 pb-12 md:pb-16 bg-background">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <motion.div
             className="max-w-2xl"
@@ -97,7 +97,7 @@ function AboutPage() {
             <motion.h1
               variants={fadeInUp}
               transition={{ duration: 0.4 }}
-              className="text-3xl md:text-4xl font-medium tracking-tight mb-4"
+              className="text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight mb-4"
             >
               Making assessments <br />
               <span className="text-primary">accessible to everyone</span>
@@ -174,7 +174,7 @@ function AboutPage() {
             </motion.div>
 
             <motion.div
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
               variants={staggerContainer}
             >
               {values.map((value) => (

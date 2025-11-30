@@ -16,11 +16,18 @@ import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as CustomersRouteImport } from './routes/customers'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as OfficeRouteRouteImport } from './routes/office/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SolutionsIndexRouteImport } from './routes/solutions/index'
+import { Route as OfficeIndexRouteImport } from './routes/office/index'
 import { Route as DocsIndexRouteImport } from './routes/docs/index'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as SolutionsSlugRouteImport } from './routes/solutions/$slug'
+import { Route as OfficeUsersRouteImport } from './routes/office/users'
+import { Route as OfficeTestsRouteImport } from './routes/office/tests'
+import { Route as OfficeOrganizationsRouteImport } from './routes/office/organizations'
+import { Route as OfficeBillingRouteImport } from './routes/office/billing'
+import { Route as OfficeAnalyticsRouteImport } from './routes/office/analytics'
 import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as DocsSlugRouteImport } from './routes/docs/$slug'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
@@ -93,6 +100,11 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OfficeRouteRoute = OfficeRouteRouteImport.update({
+  id: '/office',
+  path: '/office',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -102,6 +114,11 @@ const SolutionsIndexRoute = SolutionsIndexRouteImport.update({
   id: '/solutions/',
   path: '/solutions/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const OfficeIndexRoute = OfficeIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OfficeRouteRoute,
 } as any)
 const DocsIndexRoute = DocsIndexRouteImport.update({
   id: '/docs/',
@@ -117,6 +134,31 @@ const SolutionsSlugRoute = SolutionsSlugRouteImport.update({
   id: '/solutions/$slug',
   path: '/solutions/$slug',
   getParentRoute: () => rootRouteImport,
+} as any)
+const OfficeUsersRoute = OfficeUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
+  getParentRoute: () => OfficeRouteRoute,
+} as any)
+const OfficeTestsRoute = OfficeTestsRouteImport.update({
+  id: '/tests',
+  path: '/tests',
+  getParentRoute: () => OfficeRouteRoute,
+} as any)
+const OfficeOrganizationsRoute = OfficeOrganizationsRouteImport.update({
+  id: '/organizations',
+  path: '/organizations',
+  getParentRoute: () => OfficeRouteRoute,
+} as any)
+const OfficeBillingRoute = OfficeBillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
+  getParentRoute: () => OfficeRouteRoute,
+} as any)
+const OfficeAnalyticsRoute = OfficeAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => OfficeRouteRoute,
 } as any)
 const InviteTokenRoute = InviteTokenRouteImport.update({
   id: '/invite/$token',
@@ -321,6 +363,7 @@ const organizerAppQuestionsCreateImportThreadIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/office': typeof OfficeRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
@@ -338,9 +381,15 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/docs/$slug': typeof DocsSlugRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/office/analytics': typeof OfficeAnalyticsRoute
+  '/office/billing': typeof OfficeBillingRoute
+  '/office/organizations': typeof OfficeOrganizationsRoute
+  '/office/tests': typeof OfficeTestsRoute
+  '/office/users': typeof OfficeUsersRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/blog': typeof BlogIndexRoute
   '/docs': typeof DocsIndexRoute
+  '/office/': typeof OfficeIndexRoute
   '/solutions': typeof SolutionsIndexRoute
   '/app/account': typeof organizerAppAccountRoute
   '/s/$testId': typeof participantSTestIdRouteWithChildren
@@ -387,9 +436,15 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/docs/$slug': typeof DocsSlugRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/office/analytics': typeof OfficeAnalyticsRoute
+  '/office/billing': typeof OfficeBillingRoute
+  '/office/organizations': typeof OfficeOrganizationsRoute
+  '/office/tests': typeof OfficeTestsRoute
+  '/office/users': typeof OfficeUsersRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/blog': typeof BlogIndexRoute
   '/docs': typeof DocsIndexRoute
+  '/office': typeof OfficeIndexRoute
   '/solutions': typeof SolutionsIndexRoute
   '/app/account': typeof organizerAppAccountRoute
   '/app': typeof organizerAppIndexRoute
@@ -419,6 +474,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/office': typeof OfficeRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
@@ -436,9 +492,15 @@ export interface FileRoutesById {
   '/blog/$slug': typeof BlogSlugRoute
   '/docs/$slug': typeof DocsSlugRoute
   '/invite/$token': typeof InviteTokenRoute
+  '/office/analytics': typeof OfficeAnalyticsRoute
+  '/office/billing': typeof OfficeBillingRoute
+  '/office/organizations': typeof OfficeOrganizationsRoute
+  '/office/tests': typeof OfficeTestsRoute
+  '/office/users': typeof OfficeUsersRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/docs/': typeof DocsIndexRoute
+  '/office/': typeof OfficeIndexRoute
   '/solutions/': typeof SolutionsIndexRoute
   '/(organizer)/app/account': typeof organizerAppAccountRoute
   '/(participant)/s/$testId': typeof participantSTestIdRouteWithChildren
@@ -471,6 +533,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/office'
     | '/about'
     | '/contact'
     | '/customers'
@@ -488,9 +551,15 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/docs/$slug'
     | '/invite/$token'
+    | '/office/analytics'
+    | '/office/billing'
+    | '/office/organizations'
+    | '/office/tests'
+    | '/office/users'
     | '/solutions/$slug'
     | '/blog'
     | '/docs'
+    | '/office/'
     | '/solutions'
     | '/app/account'
     | '/s/$testId'
@@ -537,9 +606,15 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/docs/$slug'
     | '/invite/$token'
+    | '/office/analytics'
+    | '/office/billing'
+    | '/office/organizations'
+    | '/office/tests'
+    | '/office/users'
     | '/solutions/$slug'
     | '/blog'
     | '/docs'
+    | '/office'
     | '/solutions'
     | '/app/account'
     | '/app'
@@ -568,6 +643,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/office'
     | '/about'
     | '/contact'
     | '/customers'
@@ -585,9 +661,15 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/docs/$slug'
     | '/invite/$token'
+    | '/office/analytics'
+    | '/office/billing'
+    | '/office/organizations'
+    | '/office/tests'
+    | '/office/users'
     | '/solutions/$slug'
     | '/blog/'
     | '/docs/'
+    | '/office/'
     | '/solutions/'
     | '/(organizer)/app/account'
     | '/(participant)/s/$testId'
@@ -619,6 +701,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  OfficeRouteRoute: typeof OfficeRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
   ContactRoute: typeof ContactRoute
   CustomersRoute: typeof CustomersRoute
@@ -694,6 +777,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/office': {
+      id: '/office'
+      path: '/office'
+      fullPath: '/office'
+      preLoaderRoute: typeof OfficeRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -707,6 +797,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/solutions'
       preLoaderRoute: typeof SolutionsIndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/office/': {
+      id: '/office/'
+      path: '/'
+      fullPath: '/office/'
+      preLoaderRoute: typeof OfficeIndexRouteImport
+      parentRoute: typeof OfficeRouteRoute
     }
     '/docs/': {
       id: '/docs/'
@@ -728,6 +825,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/solutions/$slug'
       preLoaderRoute: typeof SolutionsSlugRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/office/users': {
+      id: '/office/users'
+      path: '/users'
+      fullPath: '/office/users'
+      preLoaderRoute: typeof OfficeUsersRouteImport
+      parentRoute: typeof OfficeRouteRoute
+    }
+    '/office/tests': {
+      id: '/office/tests'
+      path: '/tests'
+      fullPath: '/office/tests'
+      preLoaderRoute: typeof OfficeTestsRouteImport
+      parentRoute: typeof OfficeRouteRoute
+    }
+    '/office/organizations': {
+      id: '/office/organizations'
+      path: '/organizations'
+      fullPath: '/office/organizations'
+      preLoaderRoute: typeof OfficeOrganizationsRouteImport
+      parentRoute: typeof OfficeRouteRoute
+    }
+    '/office/billing': {
+      id: '/office/billing'
+      path: '/billing'
+      fullPath: '/office/billing'
+      preLoaderRoute: typeof OfficeBillingRouteImport
+      parentRoute: typeof OfficeRouteRoute
+    }
+    '/office/analytics': {
+      id: '/office/analytics'
+      path: '/analytics'
+      fullPath: '/office/analytics'
+      preLoaderRoute: typeof OfficeAnalyticsRouteImport
+      parentRoute: typeof OfficeRouteRoute
     }
     '/invite/$token': {
       id: '/invite/$token'
@@ -984,6 +1116,28 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface OfficeRouteRouteChildren {
+  OfficeAnalyticsRoute: typeof OfficeAnalyticsRoute
+  OfficeBillingRoute: typeof OfficeBillingRoute
+  OfficeOrganizationsRoute: typeof OfficeOrganizationsRoute
+  OfficeTestsRoute: typeof OfficeTestsRoute
+  OfficeUsersRoute: typeof OfficeUsersRoute
+  OfficeIndexRoute: typeof OfficeIndexRoute
+}
+
+const OfficeRouteRouteChildren: OfficeRouteRouteChildren = {
+  OfficeAnalyticsRoute: OfficeAnalyticsRoute,
+  OfficeBillingRoute: OfficeBillingRoute,
+  OfficeOrganizationsRoute: OfficeOrganizationsRoute,
+  OfficeTestsRoute: OfficeTestsRoute,
+  OfficeUsersRoute: OfficeUsersRoute,
+  OfficeIndexRoute: OfficeIndexRoute,
+}
+
+const OfficeRouteRouteWithChildren = OfficeRouteRoute._addFileChildren(
+  OfficeRouteRouteChildren,
+)
+
 interface organizerAppTestsTestIdRouteRouteChildren {
   organizerAppTestsTestIdAccessRoute: typeof organizerAppTestsTestIdAccessRoute
   organizerAppTestsTestIdMonitorRoute: typeof organizerAppTestsTestIdMonitorRoute
@@ -1071,6 +1225,7 @@ const participantSTestIdRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  OfficeRouteRoute: OfficeRouteRouteWithChildren,
   AboutRoute: AboutRoute,
   ContactRoute: ContactRoute,
   CustomersRoute: CustomersRoute,

@@ -15,7 +15,7 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
 import { useState } from "react";
-import { Trash2 } from "lucide-react";
+import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { getErrorMessage } from "@/lib/utils";
 
 interface DeleteQuestionDialogProps {
@@ -72,7 +72,7 @@ export default function DeleteQuestionDialog({
           disabled={disabled}
           className="text-destructive hover:text-destructive hover:bg-destructive/10"
         >
-          <Trash2 />
+          <TrashIcon />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>

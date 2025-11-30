@@ -99,12 +99,20 @@ export const createInitialOrganization = mutation({
       type: args.organizationType,
     });
 
+    if (!organization){
+      throw new ConvexError({ message: "Failed to create organization" });
+    }
+
     // Create organizer
     const organizer = await ctx.db.insert("organizer", {
       userId,
       organizationId: organization,
       level: "owner",
     });
+
+    if (!organizer){
+      throw new ConvexError({ message: "Failed to create organizer" });
+    }
 
     // Update user
     await ctx.db.patch(userId, {

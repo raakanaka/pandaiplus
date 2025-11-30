@@ -25,16 +25,22 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Users, Trash2 } from "lucide-react";
+import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
+import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { useQuery } from "convex-helpers/react/cache";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
 import { useState } from "react";
+import LayoutTransition from '@/components/layout/layout-transition';
 
 export const Route = createFileRoute('/(organizer)/app/user-groups/')({
-  component: RouteComponent,
+  component: ()=> (
+    <LayoutTransition>
+      <RouteComponent />
+    </LayoutTransition>
+  ),
   head: () => ({
     meta: [
       {
@@ -73,9 +79,6 @@ function RouteComponent() {
         <div className="flex items-start justify-between">
           <div>
             <h1 className="text-2xl font-medium tracking-tight">User Groups</h1>
-            <p className="text-muted-foreground mt-1">
-              Create and manage reusable groups for your tests
-            </p>
           </div>
           <Link to="/app/user-groups/create">
             <Button>
@@ -98,9 +101,6 @@ function RouteComponent() {
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-2xl font-medium tracking-tight">User Groups</h1>
-          <p className="text-muted-foreground mt-1">
-            Create and manage reusable groups for your tests
-          </p>
         </div>
 
         <Link to="/app/user-groups/create">
@@ -128,13 +128,13 @@ function RouteComponent() {
                         setGroupToDelete({ id: group._id, name: group.name });
                       }}
                     >
-                      <Trash2 className="size-4" />
+                      <TrashIcon className="size-4" />
                     </Button>
                   </div>
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center gap-2 text-sm">
-                    <Users className="size-4 text-muted-foreground" />
+                    <UsersIcon className="size-4 text-muted-foreground" />
                     <span className="font-medium">{group.memberCount}</span>
                     <span className="text-muted-foreground">
                       member{group.memberCount !== 1 ? 's' : ''}
@@ -149,7 +149,7 @@ function RouteComponent() {
         <Empty className="border-2">
           <EmptyHeader>
             <EmptyMedia variant="icon">
-              <Users />
+              <UsersIcon />
             </EmptyMedia>
             <EmptyTitle>No user groups yet</EmptyTitle>
             <EmptyDescription>

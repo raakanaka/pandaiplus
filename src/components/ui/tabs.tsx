@@ -1,9 +1,9 @@
-;
+"use client"
 
-import * as TabsPrimitive from "@radix-ui/react-tabs";
-import * as React from "react";
+import * as React from "react"
+import * as TabsPrimitive from "@radix-ui/react-tabs"
 
-import { cn } from "@/lib/utils";
+import { cn } from "@/lib/utils"
 
 function Tabs({
   className,
@@ -15,7 +15,7 @@ function Tabs({
       className={cn("flex flex-col gap-2", className)}
       {...props}
     />
-  );
+  )
 }
 
 function TabsList({
@@ -26,12 +26,12 @@ function TabsList({
     <TabsPrimitive.List
       data-slot="tabs-list"
       className={cn(
-        "gap-1 text-muted-foreground inline-flex h-9 w-fit items-center justify-center p-0.5 rounded-xs overflow-x-auto scrollbar-hide",
+        "bg-muted/50 text-muted-foreground inline-flex h-9 w-fit items-center justify-center rounded-lg p-1",
         className
       )}
       {...props}
     />
-  );
+  )
 }
 
 function TabsTrigger({
@@ -42,12 +42,17 @@ function TabsTrigger({
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
       className={cn(
-        "text-sm data-[state=active]:bg-primary/[7%] data-[state=active]:font-semibold data-[state=active]:text-secondary-foreground ring-ring/10 dark:ring-ring/20 dark:outline-ring/40 outline-ring/50 inline-flex items-center justify-center gap-2 px-3 h-full font-medium whitespace-nowrap focus-visible:ring-4 focus-visible:outline-1 disabled:pointer-events-none disabled:opacity-50 aria-invalid:focus-visible:ring-0 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 hover:bg-foreground/5 rounded-xs ",
+        "inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-all",
+        "text-muted-foreground hover:text-foreground",
+        "data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        "disabled:pointer-events-none disabled:opacity-50",
+        "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
     />
-  );
+  )
 }
 
 function TabsContent({
@@ -57,14 +62,10 @@ function TabsContent({
   return (
     <TabsPrimitive.Content
       data-slot="tabs-content"
-      className={cn(
-        "focus-visible:outline-none focus-visible:ring-0 ring-ring/10 dark:ring-ring/20 dark:outline-ring/40 outline-ring/50 flex-1 focus-visible:outline-1 aria-invalid:focus-visible:ring-0",
-        className
-      )}
+      className={cn("flex-1 outline-none mt-2", className)}
       {...props}
     />
-  );
+  )
 }
 
-export { Tabs, TabsContent, TabsList, TabsTrigger };
-
+export { Tabs, TabsList, TabsTrigger, TabsContent }

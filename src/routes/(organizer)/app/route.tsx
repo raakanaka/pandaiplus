@@ -1,20 +1,27 @@
-import LoginOrganizerPage from "@/components/pages/login-organizer";
 import OrganizerOnboarding from "@/components/pages/organizer-onboarding";
-import DashboardNavbar from "@/components/shared/dashboard-navbar/dashboard-navbar";
 import LoadingScreen from "@/components/shared/loading-screen";
 import { DashboardNotFound } from "@/components/pages/dashboard-not-found";
 import { api } from "@convex/_generated/api";
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useLocation } from "@tanstack/react-router";
 import {
   Unauthenticated,
   AuthLoading,
   Authenticated,
   useQuery,
 } from "convex/react";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import DashboardSidebar from "@/components/shared/dashboard-sidebar";
+import LayoutTransition from "@/components/layout/layout-transition";
+import { useEffect } from "react";
 
 export const Route = createFileRoute("/(organizer)/app")({
   component: App,
-  notFoundComponent: DashboardNotFound,
+  notFoundComponent: ()=> (
+    <LayoutTransition>
+      <DashboardNotFound />
+    </LayoutTransition>
+  ),
+  ssr: false,
   head: () => ({
     meta: [
       {
@@ -28,6 +35,34 @@ export const Route = createFileRoute("/(organizer)/app")({
   }),
 });
 
+function RedirectToLogin() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    // Prevent redirect loop - only redirect if not already on an auth page
+    if (location.pathname.startsWith('/login') ||
+        location.pathname.startsWith('/register') ||
+        location.pathname.startsWith('/forgot-password') ||
+        location.pathname.startsWith('/reset-password')) {
+      return;
+    }
+
+    // Build the callback URL from pathname and search string
+    const searchStr = location.searchStr || '';
+    const callbackUrl = location.pathname + searchStr;
+
+    navigate({
+      to: "/login",
+      search: { callbackUrl },
+      replace: true,
+    });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Run only once on mount
+
+  return <LoadingScreen />;
+}
+
 function App() {
   const user = useQuery(api.organizer.profile.getProfile);
   return (
@@ -36,18 +71,21 @@ function App() {
         <LoadingScreen />
       </AuthLoading>
       <Unauthenticated>
-        <LoginOrganizerPage />
+        <RedirectToLogin />
       </Unauthenticated>
       <Authenticated>
         {user && !user?.selectedOrganizationId ? (
           <OrganizerOnboarding defaultFullname={user?.name} />
         ) : (
-          <div className="flex flex-col min-h-screen">
-            <DashboardNavbar />
-            <main className="container flex-1 py-10">
-              <Outlet />
-            </main>
-          </div>
+          <SidebarProvider>
+            {/* <DashboardNavbar /> */}
+            <DashboardSidebar />
+            <SidebarInset className="pt-6 px-4 md:px-8 pb-20">
+              <main className="container">
+                <Outlet />
+              </main>
+            </SidebarInset>
+          </SidebarProvider>
         )}
       </Authenticated>
     </>

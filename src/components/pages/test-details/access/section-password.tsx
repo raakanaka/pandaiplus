@@ -11,7 +11,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Copy, Plus } from "lucide-react";
+import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
@@ -162,7 +163,7 @@ export function PasswordSection({
                         className="absolute right-0 top-0 h-full hover:bg-transparent"
                         title="Copy password"
                       >
-                        <Copy className="size-4" />
+                        <CopyIcon className="size-4" />
                       </Button>
                     )}
                   </div>
@@ -194,7 +195,7 @@ export function PasswordSection({
             type="button"
             onClick={() => handleToggle(true)}
           >
-            <Plus className="size-4 mr-1" />
+            <PlusIcon className="size-4 mr-1" />
             Enable
           </Button>
         )}

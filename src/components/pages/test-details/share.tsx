@@ -1,18 +1,9 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Copy,
-  Check,
-  Download,
-  ExternalLink,
-} from "lucide-react";
+import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
 import { useState, useRef } from "react";
 import { useParams } from "@tanstack/react-router";
 import { QRCodeSVG } from "qrcode.react";
@@ -26,9 +17,10 @@ export default function SharePage() {
   // const [copiedEmbed, setCopiedEmbed] = useState(false);
 
   // Get base URL from environment or window location
-  const baseUrl = typeof window !== "undefined"
-    ? window.location.origin
-    : "https://evaly.app";
+  const baseUrl =
+    typeof window !== "undefined"
+      ? window.location.origin
+      : "https://evaly.io";
 
   // Generate test link
   const testLink = `${baseUrl}/s/${testId}`;
@@ -51,9 +43,11 @@ export default function SharePage() {
     if (!svg) return;
 
     if (format === "svg") {
-      // Download as SVG
+      // DownloadIcon as SVG
       const svgData = new XMLSerializer().serializeToString(svg);
-      const svgBlob = new Blob([svgData], { type: "image/svg+xml;charset=utf-8" });
+      const svgBlob = new Blob([svgData], {
+        type: "image/svg+xml;charset=utf-8",
+      });
       const svgUrl = URL.createObjectURL(svgBlob);
       const downloadLink = document.createElement("a");
       downloadLink.href = svgUrl;
@@ -63,7 +57,7 @@ export default function SharePage() {
       document.body.removeChild(downloadLink);
       URL.revokeObjectURL(svgUrl);
     } else {
-      // Download as PNG
+      // DownloadIcon as PNG
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
       const svgData = new XMLSerializer().serializeToString(svg);
@@ -91,141 +85,122 @@ export default function SharePage() {
     }
   };
 
+  const [copiedCode, setCopiedCode] = useState(false);
+
+  const handleCopyCode = () => {
+    navigator.clipboard.writeText(testId);
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 2000);
+  };
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
+      {/* Test Code */}
+      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+        <div className="p-4 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h3 className="text-sm font-medium">Test Code</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">
+              Enter at evaly.io/t to join
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <code className="px-3 py-1.5 rounded-md bg-muted/50 border border-border/50 font-mono text-sm select-all">
+              {testId}
+            </code>
+            <Button
+              size="icon"
+              onClick={handleCopyCode}
+              variant="ghost"
+              className="rounded-md h-8 w-8"
+            >
+              {copiedCode ? <CheckIcon className="size-4" /> : <CopyIcon className="size-4" />}
+            </Button>
+          </div>
+        </div>
+      </div>
+
       {/* Share Options */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Share Options</CardTitle>
-          <CardDescription>
-            Share your test link with participants
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex gap-4 items-start">
+      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+        <div className="p-4 border-b border-border/50">
+          <h3 className="text-sm font-medium">Direct Link</h3>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Share the direct link or QR code with participants
+          </p>
+        </div>
+        <div className="p-4">
+          <div className="flex gap-6 items-start">
             {/* QR Code - Left Side */}
-            <div className="space-y-2 shrink-0">
-              <div className="flex items-center justify-center p-2 border-2 border-dashed rounded-lg bg-muted/30">
+            <div className="space-y-3 shrink-0">
+              <div className="flex items-center justify-center p-3 rounded-xl bg-muted/30 border border-border/50">
                 <div
                   ref={qrCodeRef}
-                  className="p-1.5 bg-white border rounded-lg"
+                  className="p-2 bg-white rounded-lg shadow-sm"
                 >
-                  <QRCodeSVG
-                    value={testLink}
-                    size={120}
-                    level="H"
-                  />
+                  <QRCodeSVG value={testLink} size={120} level="H" />
                 </div>
               </div>
-              <div className="flex gap-1.5">
+              <div className="flex gap-2">
                 <Button
                   variant="outline"
                   size="sm"
-                  className="flex-1 h-8"
+                  className="flex-1 h-8 rounded-lg"
                   onClick={() => handleDownloadQR("png")}
                 >
-                  <Download className="size-3" />
+                  <DownloadIcon className="size-3" />
                   PNG
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
-                  className="flex-1 h-8"
+                  className="flex-1 h-8 rounded-lg"
                   onClick={() => handleDownloadQR("svg")}
                 >
-                  <Download className="size-3" />
+                  <DownloadIcon className="size-3" />
                   SVG
                 </Button>
               </div>
             </div>
 
             {/* Test Link - Right Side */}
-            <div className="flex-1 space-y-3 min-w-0 max-w-md">
-              {/* Test Link */}
-              <div className="space-y-1.5">
-                <h3 className="text-xs font-medium text-muted-foreground">Test Link</h3>
-                <div className="flex gap-2">
+            <div className="flex-1 space-y-3">
+              <div>
+                <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
+                  Test Link
+                </h4>
+                <div className="flex gap-2 flex-row items-center">
                   <Input
                     type="text"
                     value={testLink}
                     readOnly
-                    className="font-mono text-xs h-9"
+                    className="max-w-md font-mono text-sm"
                   />
                   <Button
+                    size="icon"
                     onClick={handleCopyLink}
                     variant="outline"
-                    size="icon"
+                    className="rounded-lg shrink-0"
                   >
-                    {copiedLink ? <Check className="size-3" /> : <Copy className="size-3" />}
+                    {copiedLink ? <CheckIcon className="size-4" /> : <CopyIcon className="size-4" />}
                   </Button>
                   <Button
                     variant="outline"
                     size="icon"
+                    className="rounded-lg shrink-0"
                     onClick={() => window.open(testLink, "_blank")}
                   >
-                    <ExternalLink className="size-3" />
+                    <ArrowSquareOutIcon className="size-4" />
                   </Button>
                 </div>
               </div>
-
-              {/* Embed Code - Commented out until embed route is implemented */}
-              {/* <div className="space-y-1.5">
-                <h3 className="text-xs font-medium text-muted-foreground">Embed Code</h3>
-                <div className="relative">
-                  <pre className="p-2 bg-muted rounded-lg overflow-x-auto text-[10px] font-mono leading-tight">
-                    {embedCode}
-                  </pre>
-                  <Button
-                    onClick={handleCopyEmbed}
-                    variant="outline"
-                    size="sm"
-                    className="absolute top-1 right-1 h-6 w-6 p-0"
-                  >
-                    {copiedEmbed ? <Check className="size-3" /> : <Copy className="size-3" />}
-                  </Button>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <Input
-                    type="text"
-                    placeholder="Width"
-                    defaultValue="100%"
-                    className="text-xs h-7"
-                  />
-                  <Input
-                    type="text"
-                    placeholder="Height"
-                    defaultValue="600px"
-                    className="text-xs h-7"
-                  />
-                </div>
-              </div> */}
+              <p className="text-xs text-muted-foreground">
+                Share this link directly or let participants scan the QR code to access your test.
+              </p>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+      </div>
 
-      {/* Share Stats */}
-      <Card className="bg-muted/50">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-base">Statistics</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid grid-cols-3 gap-4">
-            <div className="space-y-0.5">
-              <p className="text-2xl font-semibold">0</p>
-              <p className="text-xs text-muted-foreground">Link Clicks</p>
-            </div>
-            <div className="space-y-0.5">
-              <p className="text-2xl font-semibold">0</p>
-              <p className="text-xs text-muted-foreground">QR Scans</p>
-            </div>
-            <div className="space-y-0.5">
-              <p className="text-2xl font-semibold">0</p>
-              <p className="text-xs text-muted-foreground">Embeds</p>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }

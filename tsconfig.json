@@ -24,7 +24,8 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"],
-      "@convex/*": ["convex/*"]
+      "@convex/*": ["convex/*"],
+      "content-collections": ["./.content-collections/generated"]
     },
   },
   "exclude": ["convex"]

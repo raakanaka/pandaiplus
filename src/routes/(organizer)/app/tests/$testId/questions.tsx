@@ -1,13 +1,18 @@
 import { createFileRoute } from "@tanstack/react-router";
 import QuestionsPage from "@/components/pages/test-details/questions";
 import { z } from "zod";
+import LayoutTransition from "@/components/layout/layout-transition";
 
 const questionsSearchSchema = z.object({
   selectedSectionId: z.string().optional(),
 });
 
 export const Route = createFileRoute("/(organizer)/app/tests/$testId/questions")({
-  component: QuestionsPage,
+  component: ()=> (
+    <LayoutTransition>
+      <QuestionsPage />
+    </LayoutTransition>
+  ),
   validateSearch: questionsSearchSchema,
   head: () => ({
     meta: [

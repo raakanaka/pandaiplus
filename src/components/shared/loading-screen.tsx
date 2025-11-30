@@ -1,5 +1,6 @@
-import { Loader2Icon } from "lucide-react";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { cn } from "@/lib/utils";
+import LayoutTransition from "../layout/layout-transition";
 
 interface LoadingScreenProps {
   message?: string;
@@ -8,11 +9,11 @@ interface LoadingScreenProps {
   size?: "sm" | "md" | "lg";
 }
 
-const LoadingScreen = ({ 
-  message, 
-  fullScreen = true, 
+const LoadingScreen = ({
+  message,
+  fullScreen = true,
   className,
-  size = "md" 
+  size = "md"
 }: LoadingScreenProps) => {
   const sizeClasses = {
     sm: "size-6",
@@ -21,29 +22,29 @@ const LoadingScreen = ({
   };
 
   return (
-    <div
+    <LayoutTransition
       className={cn(
         "flex flex-col justify-center items-center gap-4 animate-in fade-in duration-300",
         fullScreen ? "h-screen" : "py-8",
         className
       )}
     >
-      <Loader2Icon className={cn("animate-spin", sizeClasses[size])} />
+      <CircleNotchIcon weight="duotone" className={cn("animate-spin", sizeClasses[size])} />
       {message && (
         <p className="text-sm text-muted-foreground animate-pulse">{message}</p>
       )}
-    </div>
+    </LayoutTransition>
   );
 };
 
 export default LoadingScreen;
 
 // Inline loading spinner for smaller components
-export function LoadingSpinner({ 
-  className, 
-  size = "sm" 
-}: { 
-  className?: string; 
+export function LoadingSpinner({
+  className,
+  size = "sm"
+}: {
+  className?: string;
   size?: "sm" | "md" | "lg";
 }) {
   const sizeClasses = {
@@ -53,22 +54,22 @@ export function LoadingSpinner({
   };
 
   return (
-    <Loader2Icon 
+    <CircleNotchIcon
       className={cn(
         "animate-spin",
         sizeClasses[size],
         className
-      )} 
+      )}
     />
   );
 }
 
 // Loading overlay for sections
-export function LoadingOverlay({ 
-  visible, 
-  message 
-}: { 
-  visible: boolean; 
+export function LoadingOverlay({
+  visible,
+  message
+}: {
+  visible: boolean;
   message?: string;
 }) {
   if (!visible) return null;

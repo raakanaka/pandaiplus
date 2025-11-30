@@ -1,13 +1,15 @@
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Loader2,
-  LockIcon,
-  PencilIcon,
-  Plus,
-  SparklesIcon,
-} from "lucide-react";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { LockIcon } from "@phosphor-icons/react/dist/csr/Lock";
+import { PencilIcon } from "@phosphor-icons/react/dist/csr/Pencil";
+import { BooksIcon } from "@phosphor-icons/react/dist/csr/Books";
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { useMemo, useState } from "react";
 import {
   Drawer,
@@ -19,8 +21,11 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import { useMutation } from "convex/react";
+import { useMutation, useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
+import { toast } from "sonner";
+import { cn } from "@/lib/utils";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 import { questionTypes, type QuestionType } from "@/lib/question-type";
 import type { Id } from "@convex/_generated/dataModel";
 
@@ -30,6 +35,7 @@ const DialogAddQuestion = ({
   triggerButton,
   showTabsOption = true,
   onSuccessCreateQuestion,
+  testId,
 }: {
   testId?: string;
   order?: number;
@@ -38,9 +44,32 @@ const DialogAddQuestion = ({
   showTabsOption?: boolean;
   onSuccessCreateQuestion?: (questionId: Id<"question">) => void;
 }) => {
+  const { handleError } = useConvexErrorHandler();
   const [selectedType, setSelectedType] = useState<QuestionType>();
   const [isOpen, setIsOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"manual" | "question-bank">("manual");
+
+  // Only show Question Bank tab when adding to test sections (testId is present)
+  const isTestSection = !!testId;
+
+  // Question Bank state
+  const [bankSearchQuery, setBankSearchQuery] = useState("");
+  const [selectedBankId, setSelectedBankId] = useState<Id<"questionLibrary"> | null>(null);
+  const [selectedQuestionIds, setSelectedQuestionIds] = useState<Set<Id<"question">>>(new Set());
+  const [qbStep, setQbStep] = useState<"select-bank" | "select-questions">("select-bank");
+  const [isImporting, setIsImporting] = useState(false);
+
   const createTest = useMutation(api.organizer.question.createInitialQuestions);
+
+  // Question Bank queries and mutations
+  const questionBanks = useQuery(api.organizer.questionLibrary.getAll, {
+    searchQuery: bankSearchQuery || undefined,
+  });
+  const selectedBankQuestions = useQuery(
+    api.organizer.questionLibrary.getQuestions,
+    selectedBankId ? { questionLibraryId: selectedBankId } : "skip"
+  );
+  const duplicateQuestions = useMutation(api.organizer.questionLibrary.duplicateQuestionsToSection);
 
   const handleCreateQuestion = async (type: QuestionType) => {
     if (!order) return;
@@ -60,6 +89,87 @@ const DialogAddQuestion = ({
         setIsOpen(false);
       });
   };
+
+  // Question Bank handlers
+  const handleSelectBank = (bankId: Id<"questionLibrary">) => {
+    setSelectedBankId(bankId);
+    setQbStep("select-questions");
+  };
+
+  const handleBackToSelectBank = () => {
+    setSelectedBankId(null);
+    setSelectedQuestionIds(new Set());
+    setQbStep("select-bank");
+  };
+
+  const handleToggleQuestion = (questionId: Id<"question">) => {
+    const newSelected = new Set(selectedQuestionIds);
+    if (newSelected.has(questionId)) {
+      newSelected.delete(questionId);
+    } else {
+      newSelected.add(questionId);
+    }
+    setSelectedQuestionIds(newSelected);
+  };
+
+  const handleToggleAllQuestions = () => {
+    if (!selectedBankQuestions) return;
+    if (selectedQuestionIds.size === selectedBankQuestions.length) {
+      setSelectedQuestionIds(new Set());
+    } else {
+      setSelectedQuestionIds(new Set(selectedBankQuestions.map((q) => q._id)));
+    }
+  };
+
+  const handleImportQuestions = async () => {
+    if (!selectedBankId || selectedQuestionIds.size === 0) return;
+
+    try {
+      setIsImporting(true);
+      await duplicateQuestions({
+        questionLibraryId: selectedBankId,
+        testSectionId: referenceId as Id<"testSection">,
+        questionIds: Array.from(selectedQuestionIds),
+        startingOrder: order,
+      });
+
+      toast.success(
+        `Imported ${selectedQuestionIds.size} question${selectedQuestionIds.size > 1 ? "s" : ""} successfully`
+      );
+
+      // Reset and close
+      handleResetQuestionBank();
+      setIsOpen(false);
+    } catch (error) {
+      handleError(error);
+    } finally {
+      setIsImporting(false);
+    }
+  };
+
+  const handleResetQuestionBank = () => {
+    setBankSearchQuery("");
+    setSelectedBankId(null);
+    setSelectedQuestionIds(new Set());
+    setQbStep("select-bank");
+    setActiveTab("manual");
+  };
+
+  // Auto-select all questions when bank is selected
+  useMemo(() => {
+    if (selectedBankQuestions && selectedBankQuestions.length > 0 && qbStep === "select-questions") {
+      if (selectedQuestionIds.size === 0) {
+        setSelectedQuestionIds(new Set(selectedBankQuestions.map((q) => q._id)));
+      }
+    }
+  }, [selectedBankQuestions, qbStep, selectedQuestionIds.size]);
+
+  // Reset question bank state when dialog closes
+  useMemo(() => {
+    if (!isOpen) {
+      handleResetQuestionBank();
+    }
+  }, [isOpen]);
 
   const groupedQuestionTypes = useMemo(() => {
     return Object.values(questionTypes).reduce(
@@ -82,37 +192,30 @@ const DialogAddQuestion = ({
           triggerButton
         ) : (
           <Button variant={"outline"} type="button" className="w-max">
-            <Plus /> Add question
+            <PlusIcon /> Add question
           </Button>
         )}
       </DrawerTrigger>
       <DrawerContent className="sm:max-w-none h-dvh flex flex-col p-0">
-        <div className="container max-w-2xl overflow-y-auto pt-[10vh] pb-20">
-          <DrawerHeader className="p-0">
-            <DrawerTitle>Add Question</DrawerTitle>
-            <DrawerDescription>
-              Select a type of question to add
-            </DrawerDescription>
+        <div className="container max-w-2xl pt-10 pb-20 flex flex-col flex-1 min-h-0">
+          <DrawerHeader className="p-0 flex-shrink-0">
+            <DrawerTitle className="text-2xl font-medium">Add Question</DrawerTitle>
           </DrawerHeader>
-          <Tabs defaultValue="manual" className="mt-4 space-y-6">
+          <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as "manual" | "question-bank")} className="mt-4 flex flex-col flex-1 min-h-0">
             {showTabsOption ? (
-              <TabsList className="divide-x gap-0 divide-dashed divide-foreground/5">
+              <TabsList className="divide-x gap-0 divide-dashed divide-foreground/5 flex-shrink-0">
                 <TabsTrigger value="manual">
-                  <PencilIcon className="size-4" /> Manual
+                  <PencilIcon className="size-4" /> From Scratch
                 </TabsTrigger>
-                {/* <TabsTrigger value="import">
-                  <UploadIcon className="size-4" /> {t("import")}
-                </TabsTrigger>
-                <TabsTrigger value="template">
-                  <FileTextIcon className="size-4" /> {t("template")}
-                </TabsTrigger> */}
-                <TabsTrigger value="ai">
-                  <SparklesIcon className="size-4" /> Generate with AI
-                </TabsTrigger>
+                {isTestSection && (
+                  <TabsTrigger value="question-bank">
+                    <BooksIcon className="size-4" /> My Question Bank
+                  </TabsTrigger>
+                )}
               </TabsList>
             ) : null}
 
-            <TabsContent value="manual">
+            <TabsContent value="manual" className="mt-6 overflow-y-auto flex-1">
               <div className="space-y-6">
                 {Object.entries(groupedQuestionTypes).map(([group, types]) => (
                   <div key={group} className="">
@@ -133,7 +236,7 @@ const DialogAddQuestion = ({
                           {type.isHidden ? (
                             <LockIcon className="size-3.5" />
                           ) : type.value === selectedType ? (
-                            <Loader2 className="animate-spin" />
+                            <CircleNotchIcon className="animate-spin" />
                           ) : (
                             <type.icon className="size-4" />
                           )}
@@ -146,28 +249,173 @@ const DialogAddQuestion = ({
               </div>
             </TabsContent>
 
-            <TabsContent value="import">
-              {/* <ImportQuestions /> */}
-            </TabsContent>
+            <TabsContent value="question-bank" className="mt-6 overflow-y-auto flex-1">
+              <div className="space-y-4">
+                {qbStep === "select-bank" && (
+                  <>
+                    {/* Search */}
+                    <div className="relative">
+                      <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                      <Input
+                        placeholder="Search question banks..."
+                        value={bankSearchQuery}
+                        onChange={(e) => setBankSearchQuery(e.target.value)}
+                        className="pl-9"
+                      />
+                    </div>
 
-            <TabsContent value="template">{/* <UseTemplate /> */}</TabsContent>
+                    {/* Question Banks List */}
+                    <div className="space-y-3">
+                      {questionBanks === undefined ? (
+                        <div className="text-center py-12 text-muted-foreground">
+                          <CircleNotchIcon className="animate-spin size-6 mx-auto mb-2" />
+                          Loading question banks...
+                        </div>
+                      ) : questionBanks.length === 0 ? (
+                        <div className="text-center py-12">
+                          <BooksIcon className="size-12 mx-auto mb-3 text-muted-foreground" />
+                          <p className="text-sm text-muted-foreground">
+                            {bankSearchQuery
+                              ? "No question banks found matching your search"
+                              : "No question banks available yet"}
+                          </p>
+                        </div>
+                      ) : (
+                        questionBanks.map((bank) => (
+                          <button
+                            key={bank._id}
+                            onClick={() => handleSelectBank(bank._id)}
+                            className="w-full text-left p-4 border rounded-lg hover:border-primary hover:bg-primary/5 transition-colors"
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex-1 min-w-0">
+                                <h4 className="font-medium truncate">{bank.title}</h4>
+                                {bank.description && (
+                                  <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                                    {bank.description}
+                                  </p>
+                                )}
+                              </div>
+                              <div className="flex-shrink-0 px-2.5 py-1 bg-muted rounded text-xs font-medium">
+                                {bank.questionCount} {bank.questionCount === 1 ? "question" : "questions"}
+                              </div>
+                            </div>
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  </>
+                )}
 
-            <TabsContent value="ai">
-              {/* <GenerateQuestionInputPrompt
-                order={order}
-                referenceId={referenceId}
-                testId={testId}
-              /> */}
+                {qbStep === "select-questions" && (
+                  <>
+                    {/* Header with back button */}
+                    <div className="flex items-center gap-3 pb-3 border-b">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleBackToSelectBank}
+                        disabled={isImporting}
+                      >
+                        <ArrowLeftIcon className="size-4" />
+                      </Button>
+                      <div className="flex-1">
+                        <h3 className="font-medium">
+                          Select Questions ({selectedQuestionIds.size} of {selectedBankQuestions?.length || 0} selected)
+                        </h3>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={handleToggleAllQuestions}
+                        disabled={isImporting}
+                      >
+                        {selectedQuestionIds.size === (selectedBankQuestions?.length || 0)
+                          ? "Deselect All"
+                          : "Select All"}
+                      </Button>
+                    </div>
+
+                    {/* Questions List */}
+                    <div className="space-y-3">
+                      {selectedBankQuestions === undefined ? (
+                        <div className="text-center py-12 text-muted-foreground">
+                          <CircleNotchIcon className="animate-spin size-6 mx-auto mb-2" />
+                          Loading questions...
+                        </div>
+                      ) : selectedBankQuestions.length === 0 ? (
+                        <div className="text-center py-12">
+                          <p className="text-sm text-muted-foreground">
+                            This question bank has no questions yet
+                          </p>
+                        </div>
+                      ) : (
+                        selectedBankQuestions.map((question, idx) => (
+                          <div
+                            key={question._id}
+                            className={cn(
+                              "border rounded-lg p-4 cursor-pointer transition-colors",
+                              selectedQuestionIds.has(question._id)
+                                ? "border-primary bg-primary/5"
+                                : "border-border hover:border-primary/50"
+                            )}
+                            onClick={() => handleToggleQuestion(question._id)}
+                          >
+                            <div className="flex items-start gap-3">
+                              <Checkbox
+                                checked={selectedQuestionIds.has(question._id)}
+                                onCheckedChange={() => handleToggleQuestion(question._id)}
+                                className="mt-1"
+                              />
+                              <div className="flex-1 space-y-2">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-sm font-medium text-muted-foreground">
+                                    Q{idx + 1}
+                                  </span>
+                                  <span className="text-xs px-2 py-0.5 rounded bg-muted capitalize">
+                                    {question.type.replace(/-/g, " ")}
+                                  </span>
+                                </div>
+                                <div
+                                  className="custom-prose text-sm line-clamp-2"
+                                  dangerouslySetInnerHTML={{ __html: question.question }}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
             </TabsContent>
           </Tabs>
         </div>
         <div className="fixed bottom-0 left-0 right-0 border-t border-dashed bg-background">
-          <DrawerFooter className="sm:justify-start mt-0 py-4 container max-w-2xl">
-            <DrawerClose asChild>
-              <Button variant={"outline"} className="w-max">
-                Back
-              </Button>
-            </DrawerClose>
+          <DrawerFooter className="mt-0 py-4 container max-w-2xl">
+            <div className="flex items-center justify-between w-full">
+              <DrawerClose asChild>
+                <Button variant={"outline"} className="w-max">
+                  Back
+                </Button>
+              </DrawerClose>
+              {activeTab === "question-bank" && qbStep === "select-questions" && selectedBankQuestions && selectedBankQuestions.length > 0 && (
+                <Button
+                  onClick={handleImportQuestions}
+                  disabled={isImporting || selectedQuestionIds.size === 0}
+                >
+                  {isImporting ? (
+                    <>
+                      <CircleNotchIcon className="animate-spin mr-2" />
+                      Importing...
+                    </>
+                  ) : (
+                    `Import ${selectedQuestionIds.size} Question${selectedQuestionIds.size > 1 ? "s" : ""}`
+                  )}
+                </Button>
+              )}
+            </div>
           </DrawerFooter>
         </div>
       </DrawerContent>

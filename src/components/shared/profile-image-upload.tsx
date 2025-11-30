@@ -1,11 +1,13 @@
 ;
 
 import * as React from "react";
-import { Upload, Loader2 } from "lucide-react";
+import { UploadIcon } from "@phosphor-icons/react/dist/csr/Upload";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { useProfileImageUpload, validateImageFile, fileToDataUrl } from "@/lib/upload-image";
 import { toast } from "sonner";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 interface ProfileImageUploadProps {
   value?: string;
@@ -24,6 +26,7 @@ export function ProfileImageUpload({
   const [preview, setPreview] = React.useState<string | undefined>(undefined);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
   const { uploadImage } = useProfileImageUpload();
+  const { handleError } = useConvexErrorHandler();
 
     // Update preview when value or imageUrlFromKey changes
   React.useEffect(() => {
@@ -49,13 +52,12 @@ export function ProfileImageUpload({
       const dataUrl = await fileToDataUrl(file);
       setPreview(dataUrl);
 
-      // Upload to R2 and automatically delete old image (fetched from DB)
+      // UploadIcon to R2 and automatically delete old image (fetched from DB)
       await uploadImage(file);
 
       toast.success("Profile image uploaded successfully");
     } catch (error) {
-      console.error("Upload error:", error);
-      toast.error(error instanceof Error ? error.message : "Failed to upload image");
+      handleError(error, "Failed to upload image");
 
       // Revert preview on error
       if (value?.startsWith("http") || value?.startsWith("data:")) {
@@ -122,7 +124,7 @@ export function ProfileImageUpload({
           <AvatarImage src={preview} alt={name || "Profile"} />
           <AvatarFallback className="text-xl">
             {isUploading ? (
-              <Loader2 className="size-6 animate-spin" />
+              <CircleNotchIcon className="size-6 animate-spin" />
             ) : (
               getInitials()
             )}
@@ -132,14 +134,14 @@ export function ProfileImageUpload({
         {/* Hover overlay */}
         {!disabled && !isUploading && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
-            <Upload className="size-5 text-white" />
+            <UploadIcon className="size-5 text-white" />
           </div>
         )}
 
         {/* Loading overlay */}
         {isUploading && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full">
-            <Loader2 className="size-5 text-white animate-spin" />
+            <CircleNotchIcon className="size-5 text-white animate-spin" />
           </div>
         )}
       </div>

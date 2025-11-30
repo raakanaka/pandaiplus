@@ -8,8 +8,6 @@ export const setAnswer = mutation({
   args: {
     testAttemptId: v.id("testAttempt"),
     questionId: v.id("question"),
-    testId: v.id("test"),
-    testSectionId: v.id("testSection"),
     answerOptions: v.optional(v.array(v.string())),
     answerText: v.optional(v.string()),
   },
@@ -47,7 +45,7 @@ export const setAnswer = mutation({
     }
 
     // Check if test is still accepting responses
-    const test = await ctx.db.get(args.testId);
+    const test = await ctx.db.get(testAttempt.testId);
     if (!test) {
       throw new ConvexError({ message: "Test not found" });
     }
@@ -55,6 +53,13 @@ export const setAnswer = mutation({
     if (test.finishedAt) {
       throw new ConvexError({
         message: "This test has been stopped by the organizer and is no longer accepting responses."
+      });
+    }
+
+    if (test.pausedAt) {
+      throw new ConvexError({
+        message: "This test is currently paused. Please wait for the organizer to resume.",
+        code: "TEST_PAUSED",
       });
     }
 
@@ -95,10 +100,10 @@ export const setAnswer = mutation({
     } else {
       // Create new answer
       answerId = await ctx.db.insert("testAttemptAnswer", {
-        testId: args.testId,
+        testId: testAttempt.testId,
         testAttemptId: args.testAttemptId,
         questionId: args.questionId,
-        testSectionId: args.testSectionId,
+        testSectionId: testAttempt.testSectionId,
         answerOptions: args.answerOptions,
         answerText: args.answerText,
       });
@@ -110,6 +115,57 @@ export const setAnswer = mutation({
     });
 
     return { answerId };
+  },
+});
+
+export const toggleFlag = mutation({
+  args: {
+    testAttemptId: v.id("testAttempt"),
+    questionId: v.id("question"),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) {
+      throw new ConvexError({ message: "Unauthorized" });
+    }
+
+    // Check if test attempt exists and belongs to user
+    const testAttempt = await ctx.db.get(args.testAttemptId);
+    if (!testAttempt) {
+      throw new ConvexError({ message: "Test attempt not found" });
+    }
+
+    if (testAttempt.participantId !== userId) {
+      throw new ConvexError({ message: "Unauthorized" });
+    }
+
+    // Check if attempt is already finished
+    if (testAttempt.finishedAt) {
+      throw new ConvexError({ message: "This test attempt has already been submitted" });
+    }
+
+    const existingAnswer = await ctx.db
+      .query("testAttemptAnswer")
+      .withIndex("by_attempt_and_question", (q) =>
+        q
+          .eq("testAttemptId", args.testAttemptId)
+          .eq("questionId", args.questionId)
+      )
+      .first();
+
+    if (existingAnswer) {
+      await ctx.db.patch(existingAnswer._id, {
+        isFlagged: !existingAnswer.isFlagged,
+      });
+    } else {
+      await ctx.db.insert("testAttemptAnswer", {
+        testId: testAttempt.testId,
+        testAttemptId: args.testAttemptId,
+        questionId: args.questionId,
+        testSectionId: testAttempt.testSectionId,
+        isFlagged: true,
+      });
+    }
   },
 });
 

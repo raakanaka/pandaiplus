@@ -9,7 +9,8 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarIcon, Clock } from "lucide-react";
+import {Calendar as CalendarIcon} from "@phosphor-icons/react/dist/csr/Calendar";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { useState, useRef, useEffect } from "react";
 
 type DateTimePickerProps = {
@@ -162,7 +163,7 @@ export function DateTimePicker({
             />
             <div className="border-t pt-3 space-y-2">
               <Label htmlFor="time-input" className="text-sm flex items-center gap-2">
-                <Clock className="h-4 w-4" />
+                <ClockIcon className="h-4 w-4" />
                 Time
               </Label>
               <Input

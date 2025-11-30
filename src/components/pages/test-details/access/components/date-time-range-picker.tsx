@@ -9,7 +9,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { CalendarIcon } from "lucide-react";
+import {Calendar as CalendarIcon} from "@phosphor-icons/react/dist/csr/Calendar";
 import { useState } from "react";
 import type { DateRange } from "react-day-picker";
 

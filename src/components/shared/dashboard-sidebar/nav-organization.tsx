@@ -1,5 +1,3 @@
-;
-
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -15,19 +13,27 @@ import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { CheckIcon, ChevronsUpDownIcon, PlusIcon } from "lucide-react";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { CaretUpDownIcon } from "@phosphor-icons/react/dist/csr/CaretUpDown";
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 import { toast } from "sonner";
 import type { Id } from "@convex/_generated/dataModel";
 import { Image } from "@/components/ui/image";
 
 export const NavOrganization = () => {
   const user = useQuery(api.organizer.profile.getProfile);
-  const organizations = useQuery(api.organizer.organization.getUserOrganizations);
-  const switchOrganization = useMutation(api.organizer.organization.switchOrganization);
+  const organizations = useQuery(
+    api.organizer.organization.getUserOrganizations
+  );
+  const switchOrganization = useMutation(
+    api.organizer.organization.switchOrganization
+  );
 
   const currentOrg = user?.organization;
 
-  const handleSwitchOrganization = async (organizationId: Id<"organization">) => {
+  const handleSwitchOrganization = async (
+    organizationId: Id<"organization">
+  ) => {
     if (organizationId === user?.selectedOrganizationId) {
       return; // Already selected
     }
@@ -43,10 +49,10 @@ export const NavOrganization = () => {
 
   if (!user || !organizations) {
     return (
-      <Button variant="outline" rounded={false} className="pl-1.5" disabled>
+      <Button variant="outline" rounded={false} className="px-1.5" disabled>
         <Skeleton className="size-6 rounded-sm" />
         <Skeleton className="h-3 w-20 flex-1" />
-        <ChevronsUpDownIcon className="size-4 text-muted-foreground" />
+        <CaretUpDownIcon className="size-4 text-muted-foreground" />
       </Button>
     );
   }
@@ -54,7 +60,11 @@ export const NavOrganization = () => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" rounded={false} className="pl-1.5">
+        <Button
+          variant="outline"
+          rounded={false}
+          className="px-1.5 justify-start w-full"
+        >
           <Avatar className="size-5 rounded-sm">
             {currentOrg?.image ? (
               <AvatarImage src={currentOrg?.image} alt="Organization" asChild>
@@ -72,10 +82,9 @@ export const NavOrganization = () => {
               </AvatarFallback>
             )}
           </Avatar>
-          <span className="text-xs truncate flex-1">
-            {currentOrg?.name || "N/A"}
+          <span className="text-xs truncate text-star max-w-32">
+            {currentOrg?.name || "N/A"} 
           </span>
-          <ChevronsUpDownIcon className="size-4 text-muted-foreground" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent

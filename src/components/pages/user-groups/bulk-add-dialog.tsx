@@ -7,7 +7,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Plus } from "lucide-react";
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 import { useState, memo } from "react";
 import type { EmailValidation } from "./types";
 import { EmailInputArea } from "./email-input-area";
@@ -105,7 +105,7 @@ export const BulkAddDialog = memo(function BulkAddDialog({
             className="w-full"
             disabled={isAdding || validCount === 0}
           >
-            <Plus className="size-4" />
+            <PlusIcon className="size-4" />
             {isAdding
               ? "Adding..."
               : `Add ${validCount} Valid Email${validCount !== 1 ? "s" : ""}`}

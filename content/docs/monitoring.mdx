@@ -1,0 +1,155 @@
+---
+title: "Real-time Monitoring"
+description: "Watch participants take tests in real-time and track progress as it happens."
+order: 22
+category: "Test Management"
+---
+
+Evaly's real-time monitoring lets you observe test sessions as they happen. Access the **Monitor** tab from any test to see live data.
+
+<FeatureDemo type="monitoring" title="Live monitoring dashboard preview" />
+
+## Overview Dashboard
+
+The overview tab shows key statistics at a glance:
+
+- **Total Participants** - Number of people who started the test
+- **Active Now** - Currently taking the test
+- **Completed** - Finished and submitted
+- **Average Score** - Mean score of completed attempts
+- **Average Time** - Mean completion time
+
+## Participants Tab
+
+View a live list of all participants with their current status.
+
+### Participant Information
+
+For each participant, you can see:
+- Name and email
+- Current status (active, completed)
+- Progress through sections
+- Time spent
+- Current score (if completed)
+
+### Filtering & Search
+
+- **Status filter** - Show all, active only, or completed only
+- **Search** - Find participants by name or email
+
+### Export
+
+Click **Export** to download participant data as a CSV file containing:
+- Participant details
+- Completion status
+- Scores
+- Time taken
+
+## Progress Grid
+
+The progress tab shows a detailed view of how each participant is performing on each question.
+
+<FeatureDemo type="progress-grid" title="Question progress grid preview" />
+
+### Grid Layout
+
+- **Rows** - Each participant
+- **Columns** - Each question, grouped by section
+- **Cells** - Color-coded answer status
+
+### Status Colors
+
+<StatusLegend />
+
+<Callout type="info">
+Essay, text field, file upload, and audio/video questions show amber "Needs Review" because they require manual grading. Once graded, they'll show green or red based on the score.
+</Callout>
+
+### Sorting Options
+
+Sort the progress grid by:
+- Name (A-Z or Z-A)
+- Email (A-Z or Z-A)
+- Correct answers (most or least)
+- Wrong answers (most or least)
+- Accuracy percentage
+- Overall progress
+
+### Search & Filter
+
+Use the search bar to find specific participants in the progress grid.
+
+## Live Updates
+
+All monitoring data updates in real-time:
+- See when participants start
+- Watch answers come in
+- Track completions as they happen
+- No need to refresh the page
+
+<Callout type="tip">
+Keep the Monitor tab open during live test sessions. You'll see updates instantly without refreshing.
+</Callout>
+
+## Timer Controls
+
+The timer widget at the top of the Monitor page shows the test status and provides controls.
+
+### Status Indicator
+
+| Status | Description |
+|--------|-------------|
+| Not Started | Test is scheduled but hasn't begun |
+| Running | Test is active, participants can submit |
+| Paused | Test is temporarily frozen |
+| Finished | Test has ended |
+
+### Pause & Resume
+
+Pause a running test to freeze time for all participants. Useful when:
+- Technical issues need to be resolved
+- An announcement needs to be made
+- Participants need a break
+
+When you resume, the end time automatically adjusts by the pause duration.
+
+<Callout type="info">
+Pausing affects all participants at once. Their remaining time is preserved and resumes when you unpause.
+</Callout>
+
+### Extend Time
+
+Add more time to a running test:
+- **Quick buttons** - Add +5, +10, or +15 minutes
+- **Custom time** - Set a specific end time
+
+The extension applies to all participants immediately.
+
+### Stop Test
+
+Force stop ends the test immediately:
+- All participants are cut off from submitting
+- Any unsaved answers may be lost
+- Use with caution - this cannot be undone
+
+<Callout type="warning">
+Stopping a test is irreversible. Make sure all participants have finished or exported your data first.
+</Callout>
+
+## Participant Status
+
+Participants can be in several states:
+
+| Status | Description |
+|--------|-------------|
+| Active | Currently taking the test |
+| Completed | Submitted their test |
+| Timed Out | Time limit exceeded |
+
+## Best Practices
+
+1. **Keep the monitor open** - Leave it running during live test sessions
+2. **Use the progress grid** - Quickly spot participants who may be struggling
+3. **Export regularly** - Download data during long test windows
+4. **Filter by status** - Focus on active participants or review completed ones
+5. **Check completion rates** - Ensure participants are finishing on time

@@ -1,144 +1,144 @@
-import {
-  ToggleLeft, // Point based
-  AlignLeft, // Text field
-  Upload, // File upload
-  TextCursor, // Fill the blank
-  Mic, // Audio response
-  Video, // Video response
-  ChevronsDown, // Dropdown
-  ListOrdered, // Ranking
-  Sliders, // Slider scale
-  Calendar, // Date picker
-  Clock, // Time picker
-  Image, // Image choice
-  Combine, // Matching pairs
-  Grid, // Matrix
-  MousePointer, // Hotspot
-  SquarePi, // Formula input
-  Code, ThumbsUp, // Likert scale
-  FileText, // Open-ended
-  Braces, // Code snippet
-  PenTool,
-  HandIcon, CopyCheck
-} from "lucide-react";
+// Icon imports for question types
+import { ToggleLeftIcon } from "@phosphor-icons/react/dist/csr/ToggleLeft";
+import { AlignLeftIcon } from "@phosphor-icons/react/dist/csr/AlignLeft";
+import { UploadIcon } from "@phosphor-icons/react/dist/csr/Upload";
+import { CursorIcon } from "@phosphor-icons/react/dist/csr/Cursor";
+import { MicrophoneIcon } from "@phosphor-icons/react/dist/csr/Microphone";
+import { VideoIcon } from "@phosphor-icons/react/dist/csr/Video";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { ListNumbersIcon } from "@phosphor-icons/react/dist/csr/ListNumbers";
+import { SlidersIcon } from "@phosphor-icons/react/dist/csr/Sliders";
+import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { ImageIcon } from "@phosphor-icons/react/dist/csr/Image";
+import { IntersectIcon } from "@phosphor-icons/react/dist/csr/Intersect";
+import { GridFourIcon } from "@phosphor-icons/react/dist/csr/GridFour";
+import {Function as FormulaIcon} from "@phosphor-icons/react/dist/csr/Function";
+import { CodeIcon } from "@phosphor-icons/react/dist/csr/Code";
+import { ThumbsUpIcon } from "@phosphor-icons/react/dist/csr/ThumbsUp";
+import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
+import { BracketsCurlyIcon } from "@phosphor-icons/react/dist/csr/BracketsCurly";
+import { PenIcon } from "@phosphor-icons/react/dist/csr/Pen";
+import { HandIcon } from "@phosphor-icons/react/dist/csr/Hand";
+import { CheckSquareIcon } from "@phosphor-icons/react/dist/csr/CheckSquare";
 
 export const questionTypes = {
   "multiple-choice": {
     value: "multiple-choice",
     label: "Multiple Choice",
-    icon: CopyCheck,
+    icon: CheckSquareIcon,
     group: "choice",
     isHidden: false
   },
   "yes-or-no": {
     value: "yes-or-no",
     label: "Yes or No",
-    icon: ToggleLeft,
+    icon: ToggleLeftIcon,
     group: "choice",
     isHidden: false
   },
   "text-field": {
     value: "text-field",
     label: "Text Field",
-    icon: AlignLeft,
+    icon: AlignLeftIcon,
     group: "input",
-    isHidden: true
+    isHidden: false
   },
   "file-upload": {
     value: "file-upload",
     label: "File Upload",
-    icon: Upload,
+    icon: UploadIcon,
     group: "input",
     isHidden: true
   },
   "fill-the-blank": {
     value: "fill-the-blank",
     label: "Fill the Blank",
-    icon: TextCursor,
+    icon: CursorIcon,
     group: "input",
     isHidden: true
   },
   "audio-response": {
     value: "audio-response",
     label: "Audio Response",
-    icon: Mic,
+    icon: MicrophoneIcon,
     group: "input",
     isHidden: true
   },
   "video-response": {
     value: "video-response",
     label: "Video Response",
-    icon: Video,
+    icon: VideoIcon,
     group: "input",
     isHidden: true
   },
   "dropdown": {
     value: "dropdown",
     label: "Dropdown",
-    icon: ChevronsDown,
+    icon: CaretDownIcon,
     group: "choice",
     isHidden: true
   },
   "ranking": {
     value: "ranking",
     label: "Ranking",
-    icon: ListOrdered,
+    icon: ListNumbersIcon,
     group: "scaleStructure",
     isHidden: true
   },
   "slider-scale": {
     value: "slider-scale",
     label: "Slider Scale",
-    icon: Sliders,
+    icon: SlidersIcon,
     group: "scaleStructure",
     isHidden: true
   },
   "date-picker": {
     value: "date-picker",
     label: "Date Picker",
-    icon: Calendar,
+    icon: CalendarIcon,
     group: "scaleStructure",
     isHidden: true
   },
   "time-picker": {
     value: "time-picker",
     label: "Time Picker",
-    icon: Clock,
+    icon: ClockIcon,
     group: "scaleStructure",
     isHidden: true
   },
   "image-choice": {
     value: "image-choice",
     label: "Image Choice",
-    icon: Image,
+    icon: ImageIcon,
     group: "choice",
     isHidden: true
   },
   "matching-pairs": {
     value: "matching-pairs",
     label: "Matching Pairs",
-    icon: Combine,
+    icon: IntersectIcon,
     group: "scaleStructure",
     isHidden: true
   },
   "matrix": {
     value: "matrix",
     label: "Matrix",
-    icon: Grid,
+    icon: GridFourIcon,
     group: "scaleStructure",
     isHidden: true
   },
   "hotspot": {
     value: "hotspot",
     label: "Hotspot",
-    icon: MousePointer,
+    icon: CursorIcon,
     group: "advanced",
     isHidden: true
   },
   "formula-input": {
     value: "formula-input",
     label: "Formula Input",
-    icon: SquarePi,
+    icon: FormulaIcon,
     group: "advanced",
     isHidden: true
   },
@@ -152,42 +152,42 @@ export const questionTypes = {
   "likert-scale": {
     value: "likert-scale",
     label: "Likert Scale",
-    icon: ThumbsUp,
+    icon: ThumbsUpIcon,
     group: "scaleStructure",
     isHidden: true
   },
   "open-ended": {
     value: "open-ended",
     label: "Open Ended",
-    icon: FileText,
+    icon: FileTextIcon,
     group: "input",
     isHidden: true
   },
   "code-snippet": {
     value: "code-snippet",
     label: "Code Snippet",
-    icon: Braces,
+    icon: BracketsCurlyIcon,
     group: "advanced",
     isHidden: true
   },
   "math-formula": {
     value: "math-formula",
     label: "Math Formula",
-    icon: SquarePi,
+    icon: FormulaIcon,
     group: "advanced",
     isHidden: true
   },
   "drawing": {
     value: "drawing",
     label: "Drawing",
-    icon: PenTool,
+    icon: PenIcon,
     group: "advanced",
     isHidden: true
   },
   "code-editor": {
     value: "code-editor",
     label: "Code Editor",
-    icon: Code,
+    icon: CodeIcon,
     group: "advanced",
     isHidden: true
   }

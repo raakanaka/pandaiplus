@@ -11,14 +11,12 @@ import {
 import { cn } from "@/lib/utils";
 import type { Id } from "@convex/_generated/dataModel";
 import { useNavigate } from "@tanstack/react-router";
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  ChevronDown,
-  PlusIcon,
-  SaveIcon,
-} from "lucide-react";
+import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
+import { ArrowUpIcon } from "@phosphor-icons/react/dist/csr/ArrowUp";
+import { ArrowsDownUpIcon } from "@phosphor-icons/react/dist/csr/ArrowsDownUp";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
+import { FloppyDiskIcon } from "@phosphor-icons/react/dist/csr/FloppyDisk";
 import { AnimatePresence, motion } from "motion/react";
 import { useState, useMemo } from "react";
 import { useMutation } from "convex/react";
@@ -161,23 +159,34 @@ export default function SectionDropdown({
     <DropdownMenu modal={false}>
       <DropdownMenuTrigger asChild>
         <Button variant={"secondary"} rounded={false}>
-          {buttonText} <ChevronDown />
+          {buttonText} <CaretDownIcon />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-64" align="start">
+      <DropdownMenuContent className="w-72" align="start">
         {sections.length === 1 ? (
           <DropdownMenuGroup>
-            <DropdownMenuLabel>Add more sections?</DropdownMenuLabel>
-            <DropdownMenuItem variant="outline" onClick={addSection}>
-              <PlusIcon /> Add Multi-section
-            </DropdownMenuItem>
+            <div className="px-2 py-3">
+              <DropdownMenuLabel className="text-base font-semibold mb-1">
+                Organize into sections
+              </DropdownMenuLabel>
+              <p className="text-sm text-muted-foreground mb-3 px-2">
+                Split your test into multiple sections to better organize questions and control timing.
+              </p>
+              <DropdownMenuItem
+                variant="outline"
+                onClick={addSection}
+                className="font-medium"
+              >
+                <PlusIcon weight="bold" /> Create sections
+              </DropdownMenuItem>
+            </div>
           </DropdownMenuGroup>
         ) : (
           <DropdownMenuGroup>
             <div className="flex items-center justify-between px-2 py-1.5">
               <DropdownMenuLabel className="p-0">Sections</DropdownMenuLabel>
               <Button variant="ghost" size="icon-xs" onClick={toggleReorderMode}>
-                {isReorderingMode ? <SaveIcon /> : <ArrowUpDown />}
+                {isReorderingMode ? <FloppyDiskIcon /> : <ArrowsDownUpIcon />}
               </Button>
             </div>
             <AnimatePresence mode="popLayout">
@@ -235,7 +244,7 @@ export default function SectionDropdown({
                                   moveSectionUp(sections, index);
                                 }}
                               >
-                                <ArrowUp />
+                                <ArrowUpIcon />
                               </Button>
                             )}
                             {index !== sections.length - 1 && (
@@ -249,7 +258,7 @@ export default function SectionDropdown({
                                   moveSectionDown(sections, index);
                                 }}
                               >
-                                <ArrowDown />
+                                <ArrowDownIcon />
                               </Button>
                             )}
                           </>

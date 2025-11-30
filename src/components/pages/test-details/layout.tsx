@@ -1,16 +1,14 @@
 import { Outlet, useParams, useNavigate, useLocation } from "@tanstack/react-router";
 import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Settings as SettingsIcon,
-  Shield,
-  Activity,
-  FileText,
-  BarChart3,
-  type LucideIcon,
-  FolderTree,
-  Share2,
-  StopCircle
-} from "lucide-react";
+import { GearIcon } from "@phosphor-icons/react/dist/csr/Gear";
+import { ShieldIcon } from "@phosphor-icons/react/dist/csr/Shield";
+import { ChartLineIcon } from "@phosphor-icons/react/dist/csr/ChartLine";
+import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
+import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar";
+import type { Icon } from "@phosphor-icons/react";
+import { TreeIcon } from "@phosphor-icons/react/dist/csr/Tree";
+import { ShareNetworkIcon } from "@phosphor-icons/react/dist/csr/ShareNetwork";
+import { StopCircleIcon } from "@phosphor-icons/react/dist/csr/StopCircle";
 import { useMemo, useState } from "react";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { api } from "@convex/_generated/api";
@@ -32,15 +30,16 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@tanstack/react-router";
-import { Rocket } from "lucide-react";
 import { TestStatusBadge } from "./test-status-badge";
 import { useMutation } from "convex/react";
 import { toast } from "sonner";
+import { EditTitleDialog } from "./edit-title-dialog";
+import { RocketLaunchIcon } from "@phosphor-icons/react/dist/ssr";
 
 type NavItem = {
   path: string;
   label: string;
-  icon: LucideIcon;
+  icon: Icon;
   to: string;
 };
 
@@ -107,25 +106,25 @@ export default function TestDetailsLayout() {
         {
           path: "/questions",
           label: "Questions",
-          icon: FolderTree,
+          icon: TreeIcon,
           to: "/app/tests/$testId/questions"
         },
         {
           path: "/settings",
           label: "Settings",
-          icon: SettingsIcon,
+          icon: GearIcon,
           to: "/app/tests/$testId/settings"
         },
         {
           path: "/access",
           label: "Access",
-          icon: Shield,
+          icon: ShieldIcon,
           to: "/app/tests/$testId/access"
         },
         {
           path: "/share",
           label: "Share",
-          icon: Share2,
+          icon: ShareNetworkIcon,
           to: "/app/tests/$testId/share"
         }
       ]
@@ -136,20 +135,20 @@ export default function TestDetailsLayout() {
         {
           path: "/monitor",
           label: "Monitor",
-          icon: Activity,
+          icon: ChartLineIcon,
           to: "/app/tests/$testId/monitor"
         },
         {
           path: "/review",
           label: "Review",
-          icon: FileText,
+          icon: FileTextIcon,
           to: "/app/tests/$testId/review"
         },
         {
-          path: "/analytics",
+          path: "/results",
           label: "Results",
-          icon: BarChart3,
-          to: "/app/tests/$testId/analytics"
+          icon: ChartBarIcon,
+          to: "/app/tests/$testId/results"
         }
       ]
     }
@@ -164,8 +163,8 @@ export default function TestDetailsLayout() {
         <div className="flex flex-row justify-between items-start mb-10">
           <Skeleton className="h-8 w-64" />
         </div>
-        <div className="flex flex-row gap-12">
-          <aside className="flex flex-col gap-4 w-56">
+        <div className="flex flex-row gap-10">
+          <aside className="flex flex-col gap-4 w-40">
             <Skeleton className="h-32 w-full" />
             <Skeleton className="h-32 w-full" />
             <Skeleton className="h-32 w-full" />
@@ -188,16 +187,19 @@ export default function TestDetailsLayout() {
       {/* Header */}
       <div className="flex flex-row justify-between items-start mb-10">
         <div className="flex flex-col gap-2">
-          <h1 className="text-2xl font-medium tracking-tight">
-            {test.title || "Untitled Test"}
-          </h1>
+          <div className="flex items-center group">
+            <h1 className="text-2xl font-medium tracking-tight">
+              {test.title || "Untitled Test"}
+            </h1>
+            <EditTitleDialog testId={test._id} />
+          </div>
           {/* Status Badge */}
           <TestStatusBadge
             status={
               isDraft ? "draft" :
-              isScheduledFuture ? "scheduled" :
-              isTestActive ? "active" :
-              isFinished ? "finished" : "draft"
+                isScheduledFuture ? "scheduled" :
+                  isTestActive ? "active" :
+                    isFinished ? "finished" : "draft"
             }
             scheduledStartAt={scheduledStartAt}
             scheduledEndAt={scheduledEndAt}
@@ -214,7 +216,7 @@ export default function TestDetailsLayout() {
               params={{ testId }}
             >
               <Button>
-                <Rocket className="size-4 mr-2" />
+                <RocketLaunchIcon className="size-4" weight="bold" />
                 Review & Publish
               </Button>
             </Link>
@@ -228,7 +230,7 @@ export default function TestDetailsLayout() {
                   variant="destructive"
                   disabled={isStopping}
                 >
-                  <StopCircle className="size-4" />
+                  <StopCircleIcon className="size-4" />
                   Cancel Schedule
                 </Button>
               </AlertDialogTrigger>
@@ -324,16 +326,16 @@ export default function TestDetailsLayout() {
                 params: { testId }
               })}
             >
-              <Share2 className="size-4" />
+              <ShareNetworkIcon className="size-4" />
               Share
             </Button>
           )}
         </div>
       </div>
 
-      <div className="flex flex-row gap-12">
+      <div className="flex flex-row gap-10">
         {/* Sidebar */}
-        <aside className="flex flex-col gap-4 w-56  sticky top-16 self-start">
+        <aside className="flex flex-col gap-4 w-40  sticky top-16 self-start">
           {navSections.map((section) => (
             <div key={section.title} className="flex flex-col">
               <div className="py-1.5 text-xs font-medium text-muted-foreground">
@@ -345,7 +347,7 @@ export default function TestDetailsLayout() {
                   <Button
                     key={item.path}
                     variant={"ghost"}
-                    className={cn("justify-start -ml-3 h-10 text-[15px] font-normal", isActive(item.path) ? "" : "text-muted-foreground")}
+                    className={cn("justify-start -ml-3 h-10 font-normal", isActive(item.path) ? "" : "text-muted-foreground")}
                     rounded={false}
                     onClick={() => navigate({
                       to: item.to,

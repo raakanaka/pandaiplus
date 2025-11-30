@@ -2,11 +2,11 @@ import { ConvexError, v } from "convex/values";
 import { mutation, query } from "../_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { internal } from "../_generated/api";
+import { checkConcurrentParticipantsLimit } from "../common/usage";
 
 export const start = mutation({
   args: {
     testSectionId: v.id("testSection"),
-    password: v.optional(v.string()),
     clientIp: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
@@ -32,28 +32,37 @@ export const start = mutation({
     if (test.scheduledStartAt && Date.now() < test.scheduledStartAt) {
       const startDate = new Date(test.scheduledStartAt).toLocaleString();
       throw new ConvexError({
-        message: `This test is scheduled to start at ${startDate}. Please come back at the scheduled time.`
+        message: `This test is scheduled to start at ${startDate}. Please come back at the scheduled time.`,
       });
     }
 
     // Check if test is scheduled and has ended
     if (test.scheduledEndAt && Date.now() > test.scheduledEndAt) {
       throw new ConvexError({
-        message: "This test has ended and is no longer accepting responses."
+        message: "This test has ended and is no longer accepting responses.",
       });
     }
 
     // Check if test has been stopped by organizer
     if (test.finishedAt) {
       throw new ConvexError({
-        message: "This test has been stopped by the organizer and is no longer accepting responses."
+        message:
+          "This test has been stopped by the organizer and is no longer accepting responses.",
+      });
+    }
+
+    // Check if test is paused
+    if (test.pausedAt) {
+      throw new ConvexError({
+        message: "This test is currently paused. Please wait for the organizer to resume.",
+        code: "TEST_PAUSED",
       });
     }
 
     // Check if test is published
     if (!test.isPublished) {
       throw new ConvexError({
-        message: "This test is not published yet."
+        message: "This test is not published yet.",
       });
     }
 
@@ -68,7 +77,13 @@ export const start = mutation({
 
     // 1. Password Protection (applies to both public and private tests)
     if (test.password && test.password.length > 0) {
-      if (!args.password || args.password !== test.password) {
+      const testSession = await ctx.db
+        .query("testSession")
+        .withIndex("by_test_id_participant_id", (q) =>
+          q.eq("testId", test._id).eq("participantId", userId)
+        )
+        .first();
+      if (!testSession || testSession.testPassword !== test.password) {
         throw new ConvexError({ message: "Incorrect password" });
       }
     }
@@ -99,7 +114,9 @@ export const start = mutation({
         for (const testGroup of testGroups) {
           const groupMember = await ctx.db
             .query("userGroupMember")
-            .withIndex("by_user_group_id", (q) => q.eq("userGroupId", testGroup.userGroupId))
+            .withIndex("by_user_group_id", (q) =>
+              q.eq("userGroupId", testGroup.userGroupId)
+            )
             .filter((q) =>
               q.and(
                 q.eq(q.field("email"), userEmail),
@@ -116,7 +133,9 @@ export const start = mutation({
       }
 
       if (!isAuthorized) {
-        throw new ConvexError({ message: "You are not authorized to access this test" });
+        throw new ConvexError({
+          message: "You are not authorized to access this test",
+        });
       }
     }
 
@@ -125,7 +144,7 @@ export const start = mutation({
       const emailDomain = userEmail.split("@")[1];
       if (!test.allowedEmailDomains.includes(emailDomain)) {
         throw new ConvexError({
-          message: `Only users with email domains ${test.allowedEmailDomains.join(", ")} can access this test`
+          message: `Only users with email domains ${test.allowedEmailDomains.join(", ")} can access this test`,
         });
       }
     }
@@ -133,7 +152,9 @@ export const start = mutation({
     // 4. IP Address Restrictions
     if (test.allowedIpAddresses && test.allowedIpAddresses.length > 0) {
       if (!args.clientIp || !test.allowedIpAddresses.includes(args.clientIp)) {
-        throw new ConvexError({ message: "Your IP address is not authorized to access this test" });
+        throw new ConvexError({
+          message: "Your IP address is not authorized to access this test",
+        });
       }
     }
 
@@ -149,6 +170,19 @@ export const start = mutation({
 
     if (currentTestAttempt) {
       return currentTestAttempt;
+    }
+
+    // Check concurrent participants limit before creating new attempt
+    const participantsCheck = await checkConcurrentParticipantsLimit(ctx, test.organizationId);
+    if (!participantsCheck.allowed) {
+      throw new ConvexError({
+        message: "This test is currently at capacity. Please wait a few minutes and try again, or contact the test organizer.",
+        code: "CONCURRENT_PARTICIPANTS_LIMIT_EXCEEDED",
+        title: "Test at Capacity",
+        display: "dialog",
+        current: participantsCheck.current,
+        limit: participantsCheck.limit,
+      });
     }
 
     // If not, create a new test attempt
@@ -169,7 +203,7 @@ export const start = mutation({
   },
 });
 
-export const getByTestIdAndParticipantId = query({
+export const getByTestId = query({
   args: {
     testId: v.id("test"),
   },
@@ -224,7 +258,7 @@ export const getById = query({
         const options = question.options?.map((option) => {
           return {
             ...option,
-            isCorrect: false,
+            isCorrect: false, // Remaining the correct answer for the question
           };
         });
         return {
@@ -260,6 +294,15 @@ export const finish = mutation({
       throw new ConvexError("Unauthorized");
     }
 
+    // Check if test is paused
+    const test = await ctx.db.get(testAttempt.testId);
+    if (test?.pausedAt) {
+      throw new ConvexError({
+        message: "This test is currently paused. Please wait for the organizer to resume.",
+        code: "TEST_PAUSED",
+      });
+    }
+
     // Update the test attempt as finished
     await ctx.db.patch(args.id, {
       finishedAt: Date.now(),
@@ -279,7 +322,9 @@ export const finish = mutation({
       for (const answer of answers) {
         const existingGrade = await ctx.db
           .query("questionGrade")
-          .withIndex("by_answer", (q) => q.eq("testAttemptAnswerId", answer._id))
+          .withIndex("by_answer", (q) =>
+            q.eq("testAttemptAnswerId", answer._id)
+          )
           .filter((q) => q.lte(q.field("deletedAt"), 0))
           .first();
 

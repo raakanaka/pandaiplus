@@ -1,7 +1,7 @@
 
 
 import { useState, type KeyboardEvent, type ChangeEvent, useEffect } from "react"
-import { X } from "lucide-react"
+import { X as XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
@@ -76,7 +76,7 @@ export default function TagsInput({
             disabled={disabled}
             aria-label={`Remove ${tag}`}
           >
-            <X className="size-3 stroke-3" />
+            <XIcon className="size-3 stroke-3" />
           </button>
         </Badge>
       ))}

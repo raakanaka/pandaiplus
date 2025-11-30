@@ -25,6 +25,10 @@ export const test = defineTable({
   // Stop/Cancel reason
   stoppedReason: v.optional(v.string()),
 
+  // Pause control
+  pausedAt: v.optional(v.number()),
+  totalPausedDuration: v.optional(v.number()),
+
   // Duration mode
   useSectionDurations: v.optional(v.boolean()),
 
@@ -33,27 +37,6 @@ export const test = defineTable({
   allowedEmailDomains: v.optional(v.array(v.string())),
   allowedIpAddresses: v.optional(v.array(v.string())),
 }).index("by_organization_id", ["organizationId"]);
-
-export const testPresence = defineTable({
-  testId: v.id("test"),
-  participantId: v.string(),
-  latestJoinedAt: v.number(),
-  present: v.boolean(),
-  deletedAt: v.optional(v.number()),
-  data: v.any()
-})
-  .index("by_test_id_present_join", [
-    "testId",
-    "present",
-    "latestJoinedAt",
-  ])
-  .index("by_test_id_present_particiapnt", ["testId", "participantId"]);
-
-export const testPresenceHeartbeats = defineTable({
-  participantId: v.string(),
-  testId: v.id("test"),
-  markAsGone: v.id("_scheduled_functions"),
-}).index("by_participant_test", ["participantId", "testId"]);
 
 export const testParticipant = defineTable({
   testId: v.id("test"),

@@ -1,5 +1,5 @@
 ;
-import { ArrowRight, Loader2 } from "lucide-react";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { useNavigate } from "@tanstack/react-router";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 type DialogCreateTestProps = {
   buttonSize?: "default" | "sm" | "lg" | "icon";
@@ -22,6 +23,7 @@ type DialogCreateTestProps = {
 };
 
 const DialogCreateTest = ({ buttonSize = "default", buttonClassName }: DialogCreateTestProps = {}) => {
+  const { handleError } = useConvexErrorHandler();
   const [open, setOpen] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const navigate = useNavigate();
@@ -42,9 +44,7 @@ const DialogCreateTest = ({ buttonSize = "default", buttonClassName }: DialogCre
         params: { testId: test },
       });
     } catch (error) {
-      toast.error(
-        error instanceof Error ? error.message : "Failed to create test"
-      );
+      handleError(error);
     }
   };
 
@@ -73,9 +73,8 @@ const DialogCreateTest = ({ buttonSize = "default", buttonClassName }: DialogCre
             onClick={onCreateNewTest}
             disabled={isPending}
           >
-            {isPending ? <Loader2 size={16} className="animate-spin" /> : null}
+            {isPending ? <CircleNotchIcon size={16} className="animate-spin" /> : null}
             Continue
-            {!isPending ? <ArrowRight size={16} /> : null}
           </Button>
         </DialogFooter>
       </DialogContent>

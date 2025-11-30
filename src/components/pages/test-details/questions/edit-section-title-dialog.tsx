@@ -17,7 +17,7 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
-import { PencilLine } from "lucide-react";
+import { PencilLineIcon } from "@phosphor-icons/react/dist/csr/PencilLine";
 
 interface EditSectionTitleDialogProps {
   sectionId: Id<"testSection">;
@@ -104,7 +104,7 @@ export default function EditSectionTitleDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button rounded={false} variant="ghost" size="icon" disabled={disabled}>
-          <PencilLine />
+          <PencilLineIcon />
         </Button>
       </DialogTrigger>
       <DialogContent>

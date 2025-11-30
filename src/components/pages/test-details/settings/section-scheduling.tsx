@@ -9,7 +9,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Plus, AlertTriangle } from "lucide-react";
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
+import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
@@ -207,7 +208,7 @@ export function SchedulingSection({
                 onClick={() => handleToggle(true)}
                 disabled={isPublished}
               >
-                <Plus className="size-4 mr-1" />
+                <PlusIcon className="size-4 mr-1" />
                 Enable
               </Button>
             )}
@@ -257,7 +258,7 @@ export function SchedulingSection({
 
                 {validationWarning && (
                   <Alert variant="destructive">
-                    <AlertTriangle className="h-4 w-4" />
+                    <WarningIcon className="h-4 w-4" />
                     <AlertDescription>
                       <div className="space-y-1">
                         <p className="font-medium">

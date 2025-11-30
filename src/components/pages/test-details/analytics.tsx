@@ -3,16 +3,11 @@ import { useParams } from "@tanstack/react-router";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/components/ui/collapsible";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
   TableBody,
@@ -28,28 +23,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Users,
-  Trophy,
-  Target,
-  Clock,
-  Download,
-  Search,
-  TrendingUp,
-  TrendingDown,
-  ChevronDown,
-  ChevronRight,
-} from "lucide-react";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip as RechartsTooltip,
-  ResponsiveContainer,
-  Cell,
-} from "recharts";
+import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
+import { TrophyIcon } from "@phosphor-icons/react/dist/csr/Trophy";
+import { TargetIcon } from "@phosphor-icons/react/dist/csr/Target";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { XCircleIcon } from "@phosphor-icons/react/dist/csr/XCircle";
+import { MinusCircleIcon } from "@phosphor-icons/react/dist/csr/MinusCircle";
+import { HourglassIcon } from "@phosphor-icons/react/dist/csr/Hourglass";
 import { cn } from "@/lib/utils";
 
 export default function AnalyticsPage() {
@@ -62,21 +45,30 @@ export default function AnalyticsPage() {
   const [progressSort, setProgressSort] = useState("score-desc");
 
   // Fetch analytics data
-  const analytics = useQuery(api.organizer.testResult.getComprehensiveAnalytics, {
-    testId: testId as Id<"test">,
-  });
+  const analytics = useQuery(
+    api.organizer.testResult.getComprehensiveAnalytics,
+    {
+      testId: testId as Id<"test">,
+    }
+  );
 
-  const resultsWithScores = useQuery(api.organizer.testResult.getResultsWithScores, {
-    testId: testId as Id<"test">,
-  });
+  const resultsWithScores = useQuery(
+    api.organizer.testResult.getResultsWithScores,
+    {
+      testId: testId as Id<"test">,
+    }
+  );
 
   const progress = useQuery(api.organizer.testResult.getProgress, {
     testId: testId as Id<"test">,
   });
 
-  const questionProgress = useQuery(api.organizer.testMonitoring.getQuestionProgress, {
-    testId: testId as Id<"test">,
-  });
+  const questionProgress = useQuery(
+    api.organizer.testMonitoring.getQuestionProgress,
+    {
+      testId: testId as Id<"test">,
+    }
+  );
 
   // Filter and sort participants
   const filteredAndSortedParticipants = useMemo(() => {
@@ -100,9 +92,13 @@ export default function AnalyticsPage() {
         case "score-asc":
           return (a.percentage || 0) - (b.percentage || 0);
         case "name-asc":
-          return (a.participantName || "").localeCompare(b.participantName || "");
+          return (a.participantName || "").localeCompare(
+            b.participantName || ""
+          );
         case "name-desc":
-          return (b.participantName || "").localeCompare(a.participantName || "");
+          return (b.participantName || "").localeCompare(
+            a.participantName || ""
+          );
         case "time-asc": {
           const aTime = calculateTotalTime(a.attempts);
           const bTime = calculateTotalTime(b.attempts);
@@ -123,12 +119,14 @@ export default function AnalyticsPage() {
 
   // Calculate total time spent from attempts
   const calculateTotalTime = (attempts: any[]) => {
-    return attempts.reduce((total, attempt) => {
-      if (attempt.finishedAt && attempt.startedAt) {
-        return total + (attempt.finishedAt - attempt.startedAt);
-      }
-      return total;
-    }, 0) / 1000; // Convert to seconds
+    return (
+      attempts.reduce((total, attempt) => {
+        if (attempt.finishedAt && attempt.startedAt) {
+          return total + (attempt.finishedAt - attempt.startedAt);
+        }
+        return total;
+      }, 0) / 1000
+    ); // Convert to seconds
   };
 
   // Format time helper
@@ -146,7 +144,10 @@ export default function AnalyticsPage() {
 
   // Export to CSV
   const handleExport = () => {
-    if (!filteredAndSortedParticipants || filteredAndSortedParticipants.length === 0) {
+    if (
+      !filteredAndSortedParticipants ||
+      filteredAndSortedParticipants.length === 0
+    ) {
       return;
     }
 
@@ -175,28 +176,6 @@ export default function AnalyticsPage() {
     document.body.removeChild(link);
   };
 
-  // Prepare score distribution data for chart
-  const scoreDistributionData = useMemo(() => {
-    if (!analytics?.scoreDistribution) return [];
-
-    return [
-      { range: "0-20%", count: analytics.scoreDistribution["0-20"] || 0 },
-      { range: "20-40%", count: analytics.scoreDistribution["20-40"] || 0 },
-      { range: "40-60%", count: analytics.scoreDistribution["40-60"] || 0 },
-      { range: "60-80%", count: analytics.scoreDistribution["60-80"] || 0 },
-      { range: "80-100%", count: analytics.scoreDistribution["80-100"] || 0 },
-    ];
-  }, [analytics]);
-
-  // Color for score distribution bars
-  const getBarColor = (range: string) => {
-    if (range === "0-20%") return "#ef4444"; // red
-    if (range === "20-40%") return "#f97316"; // orange
-    if (range === "40-60%") return "#eab308"; // yellow
-    if (range === "60-80%") return "#84cc16"; // lime
-    return "#22c55e"; // green
-  };
-
   // Filter and sort question progress grid
   const filteredAndSortedProgressGrid = useMemo(() => {
     if (!questionProgress || questionProgress.grid.length === 0) return null;
@@ -205,28 +184,32 @@ export default function AnalyticsPage() {
     const gridWithStats = questionProgress.grid.map((participant) => {
       let correctCount = 0;
       let wrongCount = 0;
+      let needsReviewCount = 0;
       let unansweredCount = 0;
 
       participant.sections.forEach((section) => {
         section.questions.forEach((q) => {
           if (q.status === "correct") correctCount++;
           else if (q.status === "wrong") wrongCount++;
+          else if (q.status === "needs_review") needsReviewCount++;
           else unansweredCount++;
         });
       });
 
-      const totalQuestions = correctCount + wrongCount + unansweredCount;
-      const answeredCount = correctCount + wrongCount;
+      const totalQuestions = correctCount + wrongCount + needsReviewCount + unansweredCount;
+      const answeredCount = correctCount + wrongCount + needsReviewCount;
 
       return {
         ...participant,
         stats: {
           correct: correctCount,
           wrong: wrongCount,
+          needs_review: needsReviewCount,
           unanswered: unansweredCount,
           total: totalQuestions,
           answered: answeredCount,
-          accuracy: answeredCount > 0 ? (correctCount / answeredCount) * 100 : 0,
+          accuracy:
+            answeredCount > 0 ? (correctCount / answeredCount) * 100 : 0,
           score: totalQuestions > 0 ? (correctCount / totalQuestions) * 100 : 0,
         },
       };
@@ -270,230 +253,110 @@ export default function AnalyticsPage() {
   }, [questionProgress, progressSearch, progressSort]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-2xl font-medium tracking-tight">Test Results</h2>
-          <p className="text-muted-foreground mt-1">
-            Comprehensive analytics and participant performance
+          <h2 className="text-xl font-medium tracking-tight">Results</h2>
+          <p className="text-sm text-muted-foreground mt-1">
+            Performance overview and detailed analytics
           </p>
         </div>
-        <Button onClick={handleExport} variant="outline" size="sm">
-          <Download className="size-4 mr-2" />
+        <Button onClick={handleExport} variant="outline" size="sm" className="rounded-full">
+          <DownloadIcon className="size-4" />
           Export CSV
         </Button>
       </div>
 
       {/* Overview Stats Cards */}
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Participants</CardTitle>
-            <Users className="size-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{analytics?.overview.totalParticipants || 0}</div>
-            <p className="text-xs text-muted-foreground">
-              {progress?.submissions || 0} completed
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Average Score</CardTitle>
-            <Trophy className="size-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {analytics?.overview.averageScore ? `${Math.round(analytics.overview.averageScore)}%` : "-"}
+      <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
+        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="size-9 rounded-xl bg-primary/10 flex items-center justify-center">
+              <UsersIcon className="size-4 text-primary" weight="fill" />
             </div>
-            <p className="text-xs text-muted-foreground">
-              Median: {analytics?.overview.medianScore ? `${Math.round(analytics.overview.medianScore)}%` : "-"}
-            </p>
-          </CardContent>
-        </Card>
+            <span className="text-xs text-muted-foreground font-medium">Participants</span>
+          </div>
+          <div className="text-2xl font-semibold tracking-tight">
+            {analytics?.overview.totalParticipants || 0}
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">
+            {progress?.submissions || 0} completed
+          </p>
+        </div>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Completion Rate</CardTitle>
-            <Target className="size-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {progress?.completitionRate ? `${Math.round(progress.completitionRate)}%` : "-"}
+        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="size-9 rounded-xl bg-amber-500/10 flex items-center justify-center">
+              <TrophyIcon className="size-4 text-amber-500" weight="fill" />
             </div>
-            <p className="text-xs text-muted-foreground">
-              {progress?.submissions || 0} of {analytics?.overview.totalParticipants || 0}
-            </p>
-          </CardContent>
-        </Card>
+            <span className="text-xs text-muted-foreground font-medium">Avg Score</span>
+          </div>
+          <div className="text-2xl font-semibold tracking-tight">
+            {analytics?.overview.averageScore
+              ? `${Math.round(analytics.overview.averageScore)}%`
+              : "-"}
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">
+            Median: {analytics?.overview.medianScore
+              ? `${Math.round(analytics.overview.medianScore)}%`
+              : "-"}
+          </p>
+        </div>
 
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Average Time</CardTitle>
-            <Clock className="size-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{formatTime(progress?.averageTime)}</div>
-            <p className="text-xs text-muted-foreground">Per participant</p>
-          </CardContent>
-        </Card>
+        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="size-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
+              <TargetIcon className="size-4 text-emerald-500" weight="fill" />
+            </div>
+            <span className="text-xs text-muted-foreground font-medium">Completion</span>
+          </div>
+          <div className="text-2xl font-semibold tracking-tight">
+            {progress?.completitionRate
+              ? `${Math.round(progress.completitionRate)}%`
+              : "-"}
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">
+            {progress?.submissions || 0} of {analytics?.overview.totalParticipants || 0}
+          </p>
+        </div>
+
+        <div className="p-4 rounded-2xl border border-border/50 bg-card">
+          <div className="flex items-center gap-3 mb-3">
+            <div className="size-9 rounded-xl bg-blue-500/10 flex items-center justify-center">
+              <ClockIcon className="size-4 text-blue-500" weight="fill" />
+            </div>
+            <span className="text-xs text-muted-foreground font-medium">Avg Time</span>
+          </div>
+          <div className="text-2xl font-semibold tracking-tight">
+            {formatTime(progress?.averageTime)}
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">Per participant</p>
+        </div>
       </div>
 
-      {/* Score Distribution Chart */}
-      {scoreDistributionData.length > 0 &&
-        scoreDistributionData.some((d) => d.count > 0) && (
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Score Distribution</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="h-[300px]">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={scoreDistributionData}>
-                    <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                    <XAxis
-                      dataKey="range"
-                      className="text-xs"
-                      tick={{ fontSize: 12 }}
-                    />
-                    <YAxis
-                      className="text-xs"
-                      tick={{ fontSize: 12 }}
-                      allowDecimals={false}
-                    />
-                    <RechartsTooltip
-                      contentStyle={{
-                        backgroundColor: "hsl(var(--background))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: "6px",
-                      }}
-                    />
-                    <Bar dataKey="count" radius={[4, 4, 0, 0]}>
-                      {scoreDistributionData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={getBarColor(entry.range)} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-      {/* Question Analysis */}
-      {analytics && (analytics.hardestQuestions.length > 0 || analytics.easiestQuestions.length > 0) && (
-        <div className="grid gap-4 grid-cols-1 lg:grid-cols-2">
-          {/* Hardest Questions */}
-          {analytics.hardestQuestions.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <TrendingDown className="size-4 text-red-500" />
-                  Hardest Questions
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {analytics.hardestQuestions.slice(0, 5).map((q, idx) => (
-                    <div key={q.questionId} className="flex items-start gap-3">
-                      <Badge variant="outline" className="shrink-0">
-                        {idx + 1}
-                      </Badge>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm truncate" title={q.question}>
-                          {q.question}
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {Math.round(q.successRate)}% correct rate
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Easiest Questions */}
-          {analytics.easiestQuestions.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base flex items-center gap-2">
-                  <TrendingUp className="size-4 text-green-500" />
-                  Easiest Questions
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-3">
-                  {analytics.easiestQuestions.slice(0, 5).map((q, idx) => (
-                    <div key={q.questionId} className="flex items-start gap-3">
-                      <Badge variant="outline" className="shrink-0">
-                        {idx + 1}
-                      </Badge>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm truncate" title={q.question}>
-                          {q.question}
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-1">
-                          {Math.round(q.successRate)}% correct rate
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      )}
-
-      {/* Section Performance */}
-      {analytics && analytics.sectionAnalysis.length > 1 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Section Performance</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {analytics.sectionAnalysis.map((section) => (
-                <div key={section.sectionId} className="flex items-center justify-between">
-                  <div>
-                    <p className="font-medium">{section.sectionTitle}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {section.questionsCount} questions
-                    </p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-medium">{Math.round(section.averageScore)}%</p>
-                    <p className="text-sm text-muted-foreground">avg score</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
       {/* Participant Results Table */}
-      <Card>
-        <CardHeader>
-          <div className="flex items-center justify-between">
-            <CardTitle className="text-base">Participant Results</CardTitle>
+      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+        <div className="p-4 border-b border-border/50">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 className="text-sm font-medium">Participant Results</h3>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {filteredAndSortedParticipants?.length || 0} participants
+              </p>
+            </div>
             <div className="flex items-center gap-2">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search participants..."
+                  placeholder="Search..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 h-9 w-[200px]"
+                  className="pl-9 h-8 w-[160px] text-sm"
                 />
               </div>
               <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-[160px] h-9">
+                <SelectTrigger className="w-[140px] h-8 text-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -507,154 +370,191 @@ export default function AnalyticsPage() {
               </Select>
             </div>
           </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          {!filteredAndSortedParticipants || filteredAndSortedParticipants.length === 0 ? (
-            <div className="p-8 text-center text-muted-foreground">
-              {resultsWithScores?.length === 0
-                ? "No results yet"
-                : "No participants match your search"}
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Rank</TableHead>
-                  <TableHead>Participant</TableHead>
-                  <TableHead>Score</TableHead>
-                  <TableHead>Percentage</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Time Taken</TableHead>
+        </div>
+
+        {!filteredAndSortedParticipants ||
+          filteredAndSortedParticipants.length === 0 ? (
+          <div className="p-12 text-center text-muted-foreground text-sm">
+            {resultsWithScores?.length === 0
+              ? "No results yet"
+              : "No participants match your search"}
+          </div>
+        ) : (
+          <Table>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="pl-4 w-16">#</TableHead>
+                <TableHead>Participant</TableHead>
+                <TableHead className="text-right">Score</TableHead>
+                <TableHead className="text-right">Percentage</TableHead>
+                <TableHead className="text-center">Status</TableHead>
+                <TableHead className="pr-4 text-right">Time</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredAndSortedParticipants.map((participant, idx) => (
+                <TableRow key={participant.participantId} className="group">
+                  <TableCell className="pl-4">
+                    <span className={cn(
+                      "text-sm font-medium tabular-nums",
+                      idx === 0 && "text-amber-500",
+                      idx === 1 && "text-zinc-400",
+                      idx === 2 && "text-amber-700"
+                    )}>
+                      {idx + 1}
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <Avatar className="size-7">
+                        <AvatarImage src={participant.participantImage} />
+                        <AvatarFallback className="text-xs">
+                          {(participant.participantName || "U")
+                            .charAt(0)
+                            .toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="text-sm font-medium truncate max-w-[200px]">
+                        {participant.participantName || "Unknown"}
+                      </span>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <span className="text-sm tabular-nums">
+                      {participant.totalScore}/{participant.maxPossibleScore}
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <span className="text-sm font-medium tabular-nums">
+                      {Math.round(participant.percentage || 0)}%
+                    </span>
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <Badge
+                      variant={participant.isCompleted ? "success" : "secondary"}
+                      className="text-xs"
+                    >
+                      {participant.isCompleted ? "Done" : "In Progress"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell className="pr-4 text-right">
+                    <span className="text-sm text-muted-foreground tabular-nums">
+                      {formatTime(calculateTotalTime(participant.attempts))}
+                    </span>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredAndSortedParticipants.map((participant, idx) => (
-                  <TableRow key={participant.participantId}>
-                    <TableCell>
-                      <Badge variant="outline" className="font-mono">
-                        #{idx + 1}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <Avatar className="size-8">
-                          <AvatarImage src={participant.participantImage} />
-                          <AvatarFallback>
-                            {(participant.participantName || "U").charAt(0).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="min-w-0">
-                          <div className="font-medium truncate">{participant.participantName || "Unknown"}</div>
-                        </div>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <span className="font-mono text-sm">
-                        {participant.totalScore}/{participant.maxPossibleScore}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <span className="font-medium">
-                        {Math.round(participant.percentage || 0)}%
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={participant.isCompleted ? "success" : "secondary"}>
-                        {participant.isCompleted ? "Completed" : "In Progress"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-sm">{formatTime(calculateTotalTime(participant.attempts))}</span>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </div>
 
       {/* Question Progress Grid */}
       {filteredAndSortedProgressGrid && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Question-by-Question Progress</CardTitle>
-            <p className="text-sm text-muted-foreground">
-              Detailed breakdown of each participant's answers
-            </p>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {/* Search and Sort Controls */}
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search by name or email..."
-                  value={progressSearch}
-                  onChange={(e) => setProgressSearch(e.target.value)}
-                  className="pl-9"
-                />
+        <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+          {/* Header */}
+          <div className="p-4 border-b border-border/50">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-sm font-medium">Question-by-Question Progress</h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Detailed breakdown of each participant's answers
+                </p>
               </div>
-              <Select value={progressSort} onValueChange={setProgressSort}>
-                <SelectTrigger className="w-full sm:w-[200px]">
-                  <SelectValue placeholder="Sort by..." />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="score-desc">Highest Score</SelectItem>
-                  <SelectItem value="score-asc">Lowest Score</SelectItem>
-                  <SelectItem value="correct-desc">Most Correct</SelectItem>
-                  <SelectItem value="name-asc">Name (A-Z)</SelectItem>
-                </SelectContent>
-              </Select>
+              <div className="flex items-center gap-2">
+                <div className="relative">
+                  <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+                  <Input
+                    placeholder="Search..."
+                    value={progressSearch}
+                    onChange={(e) => setProgressSearch(e.target.value)}
+                    className="pl-9 h-8 w-[160px] text-sm rounded-lg"
+                  />
+                </div>
+                <Select value={progressSort} onValueChange={setProgressSort}>
+                  <SelectTrigger className="w-[140px] h-8 text-sm rounded-lg">
+                    <SelectValue placeholder="Sort by..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="score-desc">Highest Score</SelectItem>
+                    <SelectItem value="score-asc">Lowest Score</SelectItem>
+                    <SelectItem value="correct-desc">Most Correct</SelectItem>
+                    <SelectItem value="name-asc">Name (A-Z)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
+          </div>
 
-            {filteredAndSortedProgressGrid.grid.length === 0 ? (
-              <div className="p-8 text-center text-muted-foreground">
-                No participants match your search
+          {filteredAndSortedProgressGrid.grid.length === 0 ? (
+            <div className="p-12 text-center text-muted-foreground text-sm">
+              No participants match your search
+            </div>
+          ) : (
+            <div className="p-4 space-y-4">
+              {/* Legend */}
+              <div className="flex items-center gap-5 text-xs">
+                <div className="flex items-center gap-1.5">
+                  <CheckCircleIcon className="size-4 text-emerald-500" weight="fill" />
+                  <span className="text-muted-foreground">Correct</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <XCircleIcon className="size-4 text-red-500" weight="fill" />
+                  <span className="text-muted-foreground">Wrong</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <HourglassIcon className="size-4 text-amber-500" weight="fill" />
+                  <span className="text-muted-foreground">Needs Review</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <MinusCircleIcon className="size-4 text-muted-foreground/50" weight="fill" />
+                  <span className="text-muted-foreground">Unanswered</span>
+                </div>
               </div>
-            ) : (
-              <>
-                {/* Legend */}
-                <div className="flex items-center gap-4 text-sm">
-                  <div className="flex items-center gap-2">
-                    <div className="h-4 w-8 rounded border bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800" />
-                    <span className="text-muted-foreground">Correct</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="h-4 w-8 rounded border bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800" />
-                    <span className="text-muted-foreground">Wrong</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="h-4 w-8 rounded border bg-secondary border-secondary" />
-                    <span className="text-muted-foreground">Unanswered</span>
-                  </div>
-                </div>
 
-                {/* Grid */}
-                <div className="space-y-6">
+              {/* Grid */}
+              {filteredAndSortedProgressGrid.sections.length === 1 ? (
+                <QuestionProgressTable
+                  section={filteredAndSortedProgressGrid.sections[0]}
+                  grid={filteredAndSortedProgressGrid.grid}
+                />
+              ) : (
+                <Tabs
+                  defaultValue={filteredAndSortedProgressGrid.sections[0].sectionId}
+                  className="w-full"
+                >
+                  <TabsList className="w-full justify-start">
+                    {filteredAndSortedProgressGrid.sections.map((section) => (
+                      <TabsTrigger key={section.sectionId} value={section.sectionId}>
+                        {section.sectionTitle}
+                        <Badge variant="secondary" className="ml-1.5 text-[10px] px-1.5 py-0">
+                          {section.questions.length}
+                        </Badge>
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
                   {filteredAndSortedProgressGrid.sections.map((section) => (
-                    <QuestionSection
-                      key={section.sectionId}
-                      section={section}
-                      grid={filteredAndSortedProgressGrid.grid}
-                      showSectionHeader={filteredAndSortedProgressGrid.sections.length > 1}
-                    />
+                    <TabsContent key={section.sectionId} value={section.sectionId}>
+                      <QuestionProgressTable
+                        section={section}
+                        grid={filteredAndSortedProgressGrid.grid}
+                      />
+                    </TabsContent>
                   ))}
-                </div>
-              </>
-            )}
-          </CardContent>
-        </Card>
+                </Tabs>
+              )}
+            </div>
+          )}
+        </div>
       )}
     </div>
   );
 }
 
-// Question Section Component with Collapsible
-function QuestionSection({
+// Question Progress Table Component
+function QuestionProgressTable({
   section,
   grid,
-  showSectionHeader,
 }: {
   section: {
     sectionId: string;
@@ -672,12 +572,13 @@ function QuestionSection({
       sectionId: string;
       questions: Array<{
         questionId: string;
-        status: "correct" | "wrong" | "unanswered";
+        status: "correct" | "wrong" | "needs_review" | "unanswered";
       }>;
     }>;
     stats?: {
       correct: number;
       wrong: number;
+      needs_review: number;
       unanswered: number;
       total: number;
       answered: number;
@@ -685,10 +586,7 @@ function QuestionSection({
       score: number;
     };
   }>;
-  showSectionHeader: boolean;
 }) {
-  const [isOpen, setIsOpen] = useState(true);
-
   // Get questions for this section from grid
   const sectionData = grid.map((participantData) => {
     const sectionAnswers = participantData.sections.find(
@@ -701,149 +599,80 @@ function QuestionSection({
     };
   });
 
-  if (!showSectionHeader) {
-    // Single section - no collapsible
-    return (
-      <div className="space-y-3">
-        <div className="overflow-x-auto">
-          <div className="inline-block min-w-full align-middle">
-            <div className="grid gap-2" style={{ gridTemplateColumns: "auto 1fr" }}>
-              {/* Header Row */}
-              <div className="sticky left-0 bg-background z-10 font-medium text-sm py-2">
-                Participant
-              </div>
-              <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}>
-                {section.questions.map((q, idx) => (
-                  <div key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2">
-                    Q{idx + 1}
-                  </div>
-                ))}
-              </div>
-
-              {/* Participant Rows */}
-              {sectionData.map((data) => (
-                <>
-                  <div key={`${data.participant.participantId}-name`} className="sticky left-0 bg-background z-10 py-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Avatar className="size-6 shrink-0">
-                        <AvatarImage src={data.participant.image} />
-                        <AvatarFallback className="text-xs">
-                          {data.participant.name.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="min-w-0">
-                        <div className="text-sm truncate">{data.participant.name}</div>
-                        {data.stats && (
-                          <div className="text-xs text-muted-foreground">
-                            {data.stats.correct}/{data.stats.total} ({Math.round(data.stats.score)}%)
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div
-                    key={`${data.participant.participantId}-grid`}
-                    className="grid gap-1"
-                    style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}
-                  >
-                    {data.questions.map((q) => (
-                      <div
-                        key={q.questionId}
-                        className={cn(
-                          "h-8 rounded border",
-                          q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
-                          q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
-                          q.status === "unanswered" && "bg-secondary border-secondary"
-                        )}
-                        title={q.status}
-                      />
-                    ))}
-                  </div>
-                </>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Multiple sections - with collapsible
   return (
-    <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-      <div className="flex items-center justify-between">
-        <CollapsibleTrigger asChild>
-          <Button variant="ghost" size="sm" className="gap-2 p-0 h-auto hover:bg-transparent">
-            {isOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
-            <h3 className="font-semibold">{section.sectionTitle}</h3>
-            <span className="text-sm text-muted-foreground">
-              ({section.questions.length} {section.questions.length === 1 ? "question" : "questions"})
-            </span>
-          </Button>
-        </CollapsibleTrigger>
-      </div>
-
-      <CollapsibleContent className="mt-3">
-        <div className="overflow-x-auto">
-          <div className="inline-block min-w-full align-middle">
-            <div className="grid gap-2" style={{ gridTemplateColumns: "auto 1fr" }}>
-              {/* Header Row */}
-              <div className="sticky left-0 bg-background z-10 font-medium text-sm py-2">
+    <div className="rounded-xl border border-border/50 overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full">
+          <thead>
+            <tr className="bg-muted/30">
+              <th className="w-[220px] min-w-[220px] sticky left-0 bg-muted/30 z-10 text-left text-xs font-medium text-muted-foreground py-3 px-4">
                 Participant
-              </div>
-              <div className="grid gap-1" style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}>
-                {section.questions.map((q, idx) => (
-                  <div key={q.questionId} className="text-center text-xs font-medium text-muted-foreground py-2">
-                    Q{idx + 1}
-                  </div>
-                ))}
-              </div>
-
-              {/* Participant Rows */}
-              {sectionData.map((data) => (
-                <>
-                  <div key={`${data.participant.participantId}-name`} className="sticky left-0 bg-background z-10 py-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Avatar className="size-6 shrink-0">
-                        <AvatarImage src={data.participant.image} />
-                        <AvatarFallback className="text-xs">
-                          {data.participant.name.charAt(0).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="min-w-0">
-                        <div className="text-sm truncate">{data.participant.name}</div>
-                        {data.stats && (
-                          <div className="text-xs text-muted-foreground">
-                            {data.stats.correct}/{data.stats.total} ({Math.round(data.stats.score)}%)
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                  <div
-                    key={`${data.participant.participantId}-grid`}
-                    className="grid gap-1"
-                    style={{ gridTemplateColumns: `repeat(${section.questions.length}, minmax(32px, 1fr))` }}
-                  >
-                    {data.questions.map((q) => (
-                      <div
-                        key={q.questionId}
-                        className={cn(
-                          "h-8 rounded border",
-                          q.status === "correct" && "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800",
-                          q.status === "wrong" && "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800",
-                          q.status === "unanswered" && "bg-secondary border-secondary"
-                        )}
-                        title={q.status}
-                      />
-                    ))}
-                  </div>
-                </>
+              </th>
+              <th className="text-center text-xs font-medium text-muted-foreground py-3 px-2 min-w-[60px]">
+                Score
+              </th>
+              {section.questions.map((q, idx) => (
+                <th
+                  key={q.questionId}
+                  className="text-center text-[10px] font-medium text-muted-foreground py-3 px-1 min-w-[32px]"
+                >
+                  {idx + 1}
+                </th>
               ))}
-            </div>
-          </div>
-        </div>
-      </CollapsibleContent>
-    </Collapsible>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-border/30">
+            {sectionData.map((data, rowIdx) => (
+              <tr
+                key={data.participant.participantId}
+                className={cn(
+                  "transition-colors hover:bg-muted/20",
+                  rowIdx % 2 === 0 && "bg-muted/5"
+                )}
+              >
+                <td className="w-[220px] min-w-[220px] sticky left-0 z-10 py-2.5 px-4 bg-inherit">
+                  <div className="flex items-center gap-2.5">
+                    <Avatar className="size-6 shrink-0">
+                      <AvatarImage src={data.participant.image} />
+                      <AvatarFallback className="text-[10px] font-medium">
+                        {data.participant.name.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="text-sm truncate max-w-[150px]">
+                      {data.participant.name}
+                    </span>
+                  </div>
+                </td>
+                <td className="text-center py-2.5 px-2">
+                  {data.stats && (
+                    <span className="text-xs font-medium tabular-nums">
+                      {Math.round(data.stats.score)}%
+                    </span>
+                  )}
+                </td>
+                {data.questions.map((q) => (
+                  <td key={q.questionId} className="py-2.5 px-1">
+                    <div className="flex justify-center">
+                      {q.status === "correct" && (
+                        <CheckCircleIcon className="size-5 text-emerald-500" weight="fill" />
+                      )}
+                      {q.status === "wrong" && (
+                        <XCircleIcon className="size-5 text-red-500" weight="fill" />
+                      )}
+                      {q.status === "needs_review" && (
+                        <HourglassIcon className="size-5 text-amber-500" weight="fill" />
+                      )}
+                      {q.status === "unanswered" && (
+                        <MinusCircleIcon className="size-5 text-muted-foreground/30" weight="fill" />
+                      )}
+                    </div>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   );
 }

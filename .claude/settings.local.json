@@ -43,12 +43,23 @@
       "Bash(for file in /Users/fahreziadh/work/evaly/src/components/pages/test-details-v2/{settings,design,access,advanced,monitor,review,analytics}.tsx)",
       "Bash(do echo \"=== $file ===\")",
       "mcp__convex__status",
-      "WebFetch(domain:raw.githubusercontent.com)"
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "WebFetch(domain:phosphoricons.com)",
+      "Bash(bun typecheck:*)",
+      "Bash(wc:*)",
+      "Skill(frontend-design)",
+      "WebFetch(domain:testlify.com)",
+      "WebFetch(domain:synap.ac)",
+      "WebFetch(domain:www.testportal.net)",
+      "WebFetch(domain:reactbits.dev)",
+      "WebFetch(domain:api.github.com)",
+      "WebFetch(domain:labs.convex.dev)"
     ],
     "deny": [],
     "ask": [],
     "additionalDirectories": [
       "/Users/fahreziadh/work"
     ]
-  }
+  },
+  "outputStyle": "default"
 }

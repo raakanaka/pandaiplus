@@ -10,7 +10,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Mail, Users, Trash2, Plus } from "lucide-react";
+import { EnvelopeIcon } from "@phosphor-icons/react/dist/csr/Envelope";
+import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
+import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
@@ -158,7 +161,7 @@ export function WhitelistSection({ testId, visible }: WhitelistSectionProps) {
                   onClick={handleAdd}
                   disabled={!email.trim() || isAdding}
                 >
-                  <Plus className="size-4" />
+                  <PlusIcon className="size-4" />
                   {isAdding ? "Adding..." : "Add"}
                 </Button>
               </div>
@@ -201,7 +204,7 @@ export function WhitelistSection({ testId, visible }: WhitelistSectionProps) {
                           <div className="flex items-center gap-3">
                             {participant.type === "individual" ? (
                               <>
-                                <Mail className="size-4 text-muted-foreground" />
+                                <EnvelopeIcon className="size-4 text-muted-foreground" />
                                 <div>
                                   <p className="text-sm font-medium">
                                     {participant.email}
@@ -213,7 +216,7 @@ export function WhitelistSection({ testId, visible }: WhitelistSectionProps) {
                               </>
                             ) : (
                               <>
-                                <Users className="size-4 text-primary" />
+                                <UsersIcon className="size-4 text-primary" />
                                 <div>
                                   <p className="text-sm font-medium">
                                     {participant.name}
@@ -248,7 +251,7 @@ export function WhitelistSection({ testId, visible }: WhitelistSectionProps) {
                               handleRemove(participant);
                             }}
                           >
-                            <Trash2 className="size-4" />
+                            <TrashIcon className="size-4" />
                           </Button>
                         </TableCell>
                       </TableRow>

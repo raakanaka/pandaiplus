@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { motion } from "motion/react";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
 import type { FormData } from "../index";
 import { api } from "@convex/_generated/api";
 import { useMutation } from "convex/react";
@@ -52,7 +53,7 @@ const SuccessStep: React.FC<SuccessStepProps> = ({ formData }) => {
             transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
             className="w-12 h-12 bg-primary/10 text-primary rounded-full flex items-center justify-center"
           >
-            <Sparkles size={24} />
+            <SparkleIcon size={24} />
           </motion.div>
           <div>
             <h1 className="text-3xl font-semibold text-foreground">All set!</h1>
@@ -88,7 +89,7 @@ const SuccessStep: React.FC<SuccessStepProps> = ({ formData }) => {
         className="w-full gap-2"
         onClick={() => onComplete()}
       >
-        Continue to Dashboard <ArrowRight size={18} />
+        Continue to Dashboard <ArrowRightIcon size={18} />
       </Button>
     </motion.div>
   );

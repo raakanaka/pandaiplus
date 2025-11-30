@@ -2,12 +2,15 @@ import { Link, useLocation } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Home, FileText, HelpCircle, Search } from "lucide-react";
+import { HouseIcon } from "@phosphor-icons/react/dist/csr/House";
+import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
+import { QuestionIcon } from "@phosphor-icons/react/dist/csr/Question";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 
 const suggestions = [
-  { to: "/app", label: "Dashboard", icon: Home, description: "Go to main dashboard" },
-  { to: "/app/tests", label: "Tests", icon: FileText, description: "Manage your tests" },
-  { to: "/app/questions", label: "Questions", icon: HelpCircle, description: "Question library" },
+  { to: "/app", label: "Dashboard", icon: HouseIcon, description: "Go to main dashboard" },
+  { to: "/app/tests", label: "Tests", icon: FileTextIcon, description: "Manage your tests" },
+  { to: "/app/questions", label: "Questions", icon: QuestionIcon, description: "Question library" },
 ];
 
 const funMessages = [
@@ -40,7 +43,7 @@ export function DashboardNotFound() {
         {/* Suggestions Grid */}
         <div className="space-y-4">
           <h3 className="text-sm font-medium text-foreground flex items-center gap-2">
-            <Search className="w-4 h-4" />
+            <MagnifyingGlassIcon className="w-4 h-4" />
             Where would you like to go instead?
           </h3>
           <div className="grid gap-3">

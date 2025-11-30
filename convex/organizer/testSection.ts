@@ -144,7 +144,10 @@ export const update = mutation({
 
       if (existingAttempts) {
         throw new ConvexError({
-          message: "Cannot change scoring mode while test has active or completed attempts. This ensures all participants are graded consistently."
+          message: "Cannot change scoring mode while test has active or completed attempts. This ensures all participants are graded consistently.",
+          code: "SCORING_MODE_LOCKED",
+          display: "dialog",
+          title: "Scoring Mode Locked",
         });
       }
     }
@@ -169,7 +172,10 @@ export const update = mutation({
 
         if (existingAttempts) {
           throw new ConvexError({
-            message: "Cannot change duration - test has started and participants are active. This ensures all participants have a fair and consistent experience."
+            message: "Cannot change duration - test has started and participants are active. This ensures all participants have a fair and consistent experience.",
+            code: "DURATION_LOCKED",
+            display: "dialog",
+            title: "Duration Locked",
           });
         }
       }

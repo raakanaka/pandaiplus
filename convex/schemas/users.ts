@@ -14,4 +14,9 @@ export const users = defineTable({
   bio: v.optional(v.string()),
   // Deprecated: kept for backward compatibility with existing data
   jobTitle: v.optional(v.string()),
-}).index("email", ["email"]);
+  isParticipantOnboarded: v.optional(v.boolean()),
+  // Polar customer ID for subscription management
+  polarCustomerId: v.optional(v.string()),
+})
+  .index("email", ["email"])
+  .index("polarCustomerId", ["polarCustomerId"]);

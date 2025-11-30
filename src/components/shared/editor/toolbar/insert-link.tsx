@@ -7,7 +7,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Link } from "lucide-react";
+import { LinkIcon } from "@phosphor-icons/react/dist/csr/Link";
 import { Editor } from "@tiptap/core";
 
 const InsertLink = ({ editor }: { editor: Editor }) => {
@@ -123,7 +123,7 @@ const InsertLink = ({ editor }: { editor: Editor }) => {
           
           variant={editor.isActive("link") ? "secondary" : "ghost"}
         >
-          <Link size={16} />
+          <LinkIcon size={16} />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-80">

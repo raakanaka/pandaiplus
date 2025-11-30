@@ -1,16 +1,14 @@
 import { Button } from "@/components/ui/button";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  GripVertical,
-  Loader2,
-  PlusIcon,
-  Trash2,
-  XIcon,
-  AlertCircle,
-} from "lucide-react";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { DotsSixVerticalIcon } from "@phosphor-icons/react/dist/csr/DotsSixVertical";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
+import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
+import { X as XIcon } from "@phosphor-icons/react/dist/csr/X";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Separator } from "@/components/ui/separator";
@@ -37,7 +35,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { DataModel, Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
@@ -48,6 +46,7 @@ import { question } from "@convex/schemas/question";
 import QuestionTypeSelection from "@/components/shared/question-type-selection";
 import { getDefaultOptions } from "@/lib/get-default-options";
 import { useNavigate, useSearch, useBlocker } from "@tanstack/react-router";
+import LayoutTransition from "@/components/layout/layout-transition";
 
 dayjs.extend(relativeTime);
 
@@ -88,7 +87,9 @@ const EditQuestion = () => {
   // Get section data to check scoring mode (only for test questions, not question library)
   const section = useQuery(
     api.organizer.testSection.getById,
-    question && !bankId ? { sectionId: question.referenceId as Id<"testSection"> } : "skip"
+    question && !bankId
+      ? { sectionId: question.referenceId as Id<"testSection"> }
+      : "skip"
   );
 
   // Check if test is finished (only when editing a test question, not a question library question)
@@ -181,12 +182,16 @@ const EditQuestion = () => {
 
   // Block navigation within the app when there are unsaved changes
   const [showNavigationWarning, setShowNavigationWarning] = useState(false);
-  const [pendingNavigation, setPendingNavigation] = useState<(() => void) | null>(null);
+  const [pendingNavigation, setPendingNavigation] = useState<
+    (() => void) | null
+  >(null);
 
   // Regrade confirmation state
   const [showRegradeConfirmation, setShowRegradeConfirmation] = useState(false);
   const [affectedGradesCount, setAffectedGradesCount] = useState(0);
-  const [pendingQuestionData, setPendingQuestionData] = useState<DataModel["question"]["document"] | null>(null);
+  const [pendingQuestionData, setPendingQuestionData] = useState<
+    DataModel["question"]["document"] | null
+  >(null);
   const [shouldNavigateAfterSave, setShouldNavigateAfterSave] = useState(false);
 
   useBlocker({
@@ -233,7 +238,10 @@ const EditQuestion = () => {
     setShouldNavigateAfterSave(false);
   };
 
-  const onSubmit = async (data: DataModel["question"]["document"], forceRegrade = false): Promise<boolean> => {
+  const onSubmit = async (
+    data: DataModel["question"]["document"],
+    forceRegrade = false
+  ): Promise<boolean> => {
     if (!question?._id) return false;
 
     // Validate options
@@ -288,6 +296,7 @@ const EditQuestion = () => {
         data: {
           question: data.question,
           options: data.options,
+          allowMultipleAnswers: data.allowMultipleAnswers,
         },
         forceRegrade,
       });
@@ -296,10 +305,17 @@ const EditQuestion = () => {
       // Check if this is a REGRADE_REQUIRED error
       // Convex errors come through as error.data when using ConvexError
       const errorData = error?.data;
-      if (errorData?.message === "REGRADE_REQUIRED" || error?.message?.includes("REGRADE_REQUIRED")) {
+      if (
+        errorData?.message === "REGRADE_REQUIRED" ||
+        error?.message?.includes("REGRADE_REQUIRED")
+      ) {
         // Store the pending data and show confirmation dialog
         setPendingQuestionData(data);
-        setAffectedGradesCount(errorData?.data?.affectedGradesCount || errorData?.affectedGradesCount || 0);
+        setAffectedGradesCount(
+          errorData?.data?.affectedGradesCount ||
+            errorData?.affectedGradesCount ||
+            0
+        );
         setShowRegradeConfirmation(true);
         return false; // Don't navigate, showing dialog
       }
@@ -312,13 +328,14 @@ const EditQuestion = () => {
     if (testId) {
       navigate({
         to: "/app/tests/$testId/questions",
-        search: { selectedSectionId },
+        // @ts-ignore
+        search: { selectedSectionId: selectedSectionId},
         params: { testId },
       });
     } else if (bankId) {
       navigate({
-        to: "/app/questions/library",
-        search: { bankId },
+        to: "/app/questions/$id",
+        params: { id: bankId },
       });
     } else {
       // Check if there's browser history to go back to
@@ -333,24 +350,23 @@ const EditQuestion = () => {
   };
 
   return (
-    <div>
+    <LayoutTransition className="max-w-screen-lg mx-auto">
       {/* Finished test warning */}
       {isTestFinished && (
-        <Alert className="mb-4 border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-          <AlertCircle className="h-4 w-4" />
-          <AlertDescription>
-            This test has ended. Any changes to question options or correct answers will trigger a regrade confirmation to ensure fairness.
-          </AlertDescription>
+        <Alert className="mb-4">
+          <WarningCircleIcon className="h-4 w-4" />
+          <AlertTitle>
+            This test has ended. Any changes to question options or correct
+            answers will trigger a regrade confirmation to ensure fairness.
+          </AlertTitle>
         </Alert>
       )}
 
       <div className="flex flex-row w-full justify-between items-center">
-        <div className="flex flex-row gap-3 items-center">
-          <Button variant={"secondary"} size={"icon-sm"} onClick={onBack}>
-            <ArrowLeft />
-          </Button>
-          <h1 className="">Question {question?.order}</h1>
-        </div>
+        <Button variant={"ghost"} size={"sm"} onClick={onBack}>
+          <ArrowLeftIcon />
+          Back
+        </Button>
         <div className="flex flex-row gap-3">
           <Button
             disabled={!isDirty}
@@ -366,7 +382,7 @@ const EditQuestion = () => {
           {isDirty && ((testId && selectedSectionId) || bankId) ? (
             <Button
               disabled={!isDirty}
-              variant={isDirty ? "outline-solid" : "secondary"}
+              variant={isDirty ? "secondary" : "secondary"}
               onClick={handleSubmit(async (data) => {
                 setShouldNavigateAfterSave(true);
                 const success = await onSubmit(data);
@@ -426,7 +442,10 @@ const EditQuestion = () => {
                     if (scoringMode === "point-based" && !value) {
                       return "Point value is required for point-based scoring";
                     }
-                    if (typeof value === "number" && (value == 0 || value > 100)) {
+                    if (
+                      typeof value === "number" &&
+                      (value == 0 || value > 100)
+                    ) {
                       return "Point value must be between 0 and 100";
                     }
                     return true;
@@ -448,10 +467,14 @@ const EditQuestion = () => {
                           min={0}
                           max={100}
                           placeholder="0"
-                          value={field.value === 0 && !field.value ? "" : field.value}
+                          value={
+                            field.value === 0 && !field.value ? "" : field.value
+                          }
                           onChange={(e) => {
                             const value =
-                              e.target.value === "" ? 0 : Number(e.target.value);
+                              e.target.value === ""
+                                ? 0
+                                : Number(e.target.value);
                             field.onChange(value);
                           }}
                         />
@@ -555,7 +578,7 @@ const EditQuestion = () => {
             {options && options?.length > 2 ? (
               <div className="flex flex-row items-center gap-2">
                 <Label className="text-sm text-muted-foreground">
-                  Allow Multiple Answers
+                Multiple Correct Answers"
                 </Label>
                 <Switch
                   checked={allowMultipleAnswers === true}
@@ -574,7 +597,9 @@ const EditQuestion = () => {
                         { shouldDirty: true }
                       );
                     }
-                    setValue("allowMultipleAnswers", value);
+                    setValue("allowMultipleAnswers", value, {
+                      shouldDirty: true,
+                    });
                   }}
                 />
               </div>
@@ -612,12 +637,16 @@ const EditQuestion = () => {
       </div>
 
       {/* Unsaved changes warning dialog */}
-      <AlertDialog open={showNavigationWarning} onOpenChange={setShowNavigationWarning}>
+      <AlertDialog
+        open={showNavigationWarning}
+        onOpenChange={setShowNavigationWarning}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Unsaved Changes</AlertDialogTitle>
             <AlertDialogDescription>
-              You have unsaved changes. Are you sure you want to leave? Your changes will be lost.
+              You have unsaved changes. Are you sure you want to leave? Your
+              changes will be lost.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -635,14 +664,25 @@ const EditQuestion = () => {
       </AlertDialog>
 
       {/* Regrade confirmation dialog */}
-      <AlertDialog open={showRegradeConfirmation} onOpenChange={setShowRegradeConfirmation}>
+      <AlertDialog
+        open={showRegradeConfirmation}
+        onOpenChange={setShowRegradeConfirmation}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Regrade Existing Answers?</AlertDialogTitle>
             <AlertDialogDescription>
-              This question has already been answered by participants and graded. Changing the correct answer or options will affect <strong>{affectedGradesCount} existing grade{affectedGradesCount !== 1 ? 's' : ''}</strong>.
-              <br /><br />
-              Would you like to automatically regrade all affected answers based on the new correct answer?
+              This question has already been answered by participants and
+              graded. Changing the correct answer or options will affect{" "}
+              <strong>
+                {affectedGradesCount} existing grade
+                {affectedGradesCount !== 1 ? "s" : ""}
+              </strong>
+              .
+              <br />
+              <br />
+              Would you like to automatically regrade all affected answers based
+              on the new correct answer?
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -658,7 +698,7 @@ const EditQuestion = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </LayoutTransition>
   );
 };
 
@@ -709,7 +749,7 @@ const Options = ({
   if (!value) return null;
 
   return (
-    <div className="flex flex-col gap-2">
+    <LayoutTransition className="flex flex-col gap-2">
       <Reorder.Group
         className="flex flex-col gap-2 mt-2 text-sm"
         onReorder={(newOrder) => {
@@ -823,7 +863,7 @@ const Options = ({
           All options must have unique values
         </div>
       )}
-    </div>
+    </LayoutTransition>
   );
 };
 
@@ -866,7 +906,7 @@ const OptionItem = ({
             disabled={isDisabled}
           >
             {option.isCorrect ? (
-              <CheckCircle2 className="size-5" />
+              <CheckIcon weight="bold" />
             ) : (
               String.fromCharCode(65 + index)
             )}
@@ -882,7 +922,7 @@ const OptionItem = ({
         <Input
           placeholder={`Option ${index + 1}`}
           className={cn(
-            "bg-card h-9",
+            "h-9",
             isEmptyOption ? "border-destructive" : "",
             isDuplicate ? "border-amber-500 bg-warning" : ""
           )}
@@ -903,7 +943,7 @@ const OptionItem = ({
                 variant={"ghost"}
                 size={"icon"}
               >
-                <GripVertical className="text-muted-foreground" />
+                <DotsSixVerticalIcon className="text-muted-foreground" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>Drag to reorder options</TooltipContent>
@@ -911,7 +951,7 @@ const OptionItem = ({
           <Tooltip>
             <TooltipTrigger asChild>
               <Button variant={"ghost"} size={"icon"} onClick={onDelete}>
-                <Trash2 className="text-muted-foreground" />
+                <TrashIcon className="text-muted-foreground" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>Delete option</TooltipContent>
@@ -938,7 +978,7 @@ const Pagination = ({ referenceId }: { referenceId: string }) => {
   }, [questions, questionId]);
 
   return (
-    <div className="flex flex-row items-center gap-2">
+    <LayoutTransition className="flex flex-row items-center gap-2">
       <Button
         variant={"outline"}
         size={"icon"}
@@ -958,7 +998,7 @@ const Pagination = ({ referenceId }: { referenceId: string }) => {
           }
         }}
       >
-        <ChevronLeft />
+        <CaretLeftIcon />
       </Button>
       {question && currentQuestion ? (
         <div className="gap-0.5 flex flex-row items-center text-base select-none">
@@ -967,7 +1007,7 @@ const Pagination = ({ referenceId }: { referenceId: string }) => {
           {questions?.length}
         </div>
       ) : (
-        <Loader2 className="size-4 animate-spin" />
+        <CircleNotchIcon className="size-4 animate-spin" />
       )}
       <Button
         variant={"outline"}
@@ -988,8 +1028,8 @@ const Pagination = ({ referenceId }: { referenceId: string }) => {
           }
         }}
       >
-        <ChevronRight />
+        <CaretRightIcon />
       </Button>
-    </div>
+    </LayoutTransition>
   );
 };

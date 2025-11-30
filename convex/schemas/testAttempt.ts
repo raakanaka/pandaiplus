@@ -28,6 +28,7 @@ export const testAttemptAnswer = defineTable({
       name: v.string(),
     })
   ),
+  isFlagged: v.optional(v.boolean()),
   deletedAt: v.optional(v.number()),
 })
   .index("by_attempt_and_question", ["testAttemptId", "questionId"])

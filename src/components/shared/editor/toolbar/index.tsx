@@ -1,7 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Editor as TiptapEditor } from "@tiptap/react";
-import { List, ListOrdered, Quote, Code, BoldIcon, Italic, Underline, Strikethrough } from "lucide-react";
+import { ListBulletsIcon } from "@phosphor-icons/react/dist/csr/ListBullets";
+import { ListNumbersIcon } from "@phosphor-icons/react/dist/csr/ListNumbers";
+import { QuotesIcon } from "@phosphor-icons/react/dist/csr/Quotes";
+import { CodeIcon } from "@phosphor-icons/react/dist/csr/Code";
+import { TextBIcon } from "@phosphor-icons/react/dist/csr/TextB";
+import { TextItalicIcon } from "@phosphor-icons/react/dist/csr/TextItalic";
+import { TextUnderlineIcon } from "@phosphor-icons/react/dist/csr/TextUnderline";
+import { TextStrikethroughIcon } from "@phosphor-icons/react/dist/csr/TextStrikethrough";
 import InsertLink from "./insert-link";
 import EditorMenuTextStyle from "../editor-menu.text-style";
 
@@ -32,7 +39,7 @@ export const EditorToolbar = ({
         className="text-base"
         
       >
-        <BoldIcon />
+        <TextBIcon />
       </Button>
       <Button
         type="button"
@@ -43,7 +50,7 @@ export const EditorToolbar = ({
         
         className="italic  text-base"
       >
-        <Italic />
+        <TextItalicIcon />
       </Button>
 
       <Button
@@ -55,7 +62,7 @@ export const EditorToolbar = ({
         
         className="  underline text-base"
       >
-        <Underline />
+        <TextUnderlineIcon />
       </Button>
 
       <Button
@@ -67,7 +74,7 @@ export const EditorToolbar = ({
         
         className="  line-through text-base"
       >
-        <Strikethrough />
+        <TextStrikethroughIcon />
       </Button>
 
       <Button
@@ -78,7 +85,7 @@ export const EditorToolbar = ({
         variant={editor.isActive("blockquote") ? "default" : "ghost"}
         
       >
-        <Quote size={16} />
+        <QuotesIcon size={16} />
       </Button>
 
       <div className="border-l border-foreground/50 border-dashed h-4 mx-2"></div>
@@ -90,7 +97,7 @@ export const EditorToolbar = ({
         variant={editor.isActive("bulletList") ? "default" : "ghost"}
         
       >
-        <List size={16} />
+        <ListBulletsIcon size={16} />
       </Button>
       <Button
         type="button"
@@ -99,7 +106,7 @@ export const EditorToolbar = ({
         variant={editor.isActive("orderedList") ? "default" : "ghost"}
         
       >
-        <ListOrdered size={16} />
+        <ListNumbersIcon size={16} />
       </Button>
 
       <div className="border-l border-foreground/50 border-dashed h-4 mx-2"></div>
@@ -111,7 +118,7 @@ export const EditorToolbar = ({
         variant={editor.isActive("codeBlock") ? "default" : "ghost"}
 
       >
-        <Code size={16} />
+        <CodeIcon size={16} />
       </Button>
 
       <div className="border-l border-foreground/50 border-dashed h-4 mx-2"></div>

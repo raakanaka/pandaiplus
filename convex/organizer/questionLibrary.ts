@@ -40,8 +40,10 @@ export const create = mutation({
 });
 
 export const getAll = query({
-  args: {},
-  handler: async (ctx) => {
+  args: {
+    searchQuery: v.optional(v.string()),
+  },
+  handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
     if (!userId) {
       throw new ConvexError({ message: "Unauthorized" });
@@ -60,15 +62,71 @@ export const getAll = query({
       .withIndex("by_organization_id", (q) =>
         q.eq("organizationId", organizationId)
       )
-      .filter((q) => 
+      .filter((q) =>
         q.or(
           q.eq(q.field("deletedAt"), undefined),
           q.eq(q.field("deletedAt"), null)
         )
       )
       .collect();
-    
-    return questionLibraries.sort((a, b) => b._creationTime - a._creationTime);
+
+    // Filter by search query if provided
+    let filteredLibraries = questionLibraries;
+    if (args.searchQuery && args.searchQuery.trim() !== "") {
+      const searchLower = args.searchQuery.toLowerCase().trim();
+
+      // Search by title and description
+      const librariesMatchingTitleOrDesc = questionLibraries.filter((library) => {
+        const titleMatch = library.title.toLowerCase().includes(searchLower);
+        const descMatch = library.description?.toLowerCase().includes(searchLower);
+        return titleMatch || descMatch;
+      });
+
+      // Search by question text within each library
+      const libraryIdsMatchingQuestions = new Set<string>();
+
+      for (const library of questionLibraries) {
+        const questions = await ctx.db
+          .query("question")
+          .withIndex("by_reference_id", (q) =>
+            q.eq("referenceId", library._id)
+          )
+          .filter((q) =>
+            q.or(
+              q.eq(q.field("deletedAt"), undefined),
+              q.eq(q.field("deletedAt"), null)
+            )
+          )
+          .collect();
+
+        // Check if any question text contains the search query
+        const hasMatchingQuestion = questions.some((question) => {
+          // Extract text from HTML by removing tags
+          const questionText = question.question
+            .replace(/<[^>]*>/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim()
+            .toLowerCase();
+          return questionText.includes(searchLower);
+        });
+
+        if (hasMatchingQuestion) {
+          libraryIdsMatchingQuestions.add(library._id);
+        }
+      }
+
+      // Combine results: libraries matching by title/desc OR by question content
+      const matchingLibraryIds = new Set([
+        ...librariesMatchingTitleOrDesc.map(lib => lib._id),
+        ...Array.from(libraryIdsMatchingQuestions)
+      ]);
+
+      filteredLibraries = questionLibraries.filter(lib =>
+        matchingLibraryIds.has(lib._id)
+      );
+    }
+
+    return filteredLibraries.sort((a, b) => b._creationTime - a._creationTime);
   },
 });
 

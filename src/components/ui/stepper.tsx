@@ -1,7 +1,8 @@
 ;
 
 import { cn } from "@/lib/utils";
-import { CheckIcon, LoaderCircle } from "lucide-react";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import * as React from "react";
 import { createContext, useContext } from "react";
 
@@ -197,7 +198,7 @@ const StepperIndicator = React.forwardRef<HTMLDivElement, StepperIndicatorProps>
             />
             {isLoading && (
               <span className="absolute transition-all">
-                <LoaderCircle
+                <CircleNotchIcon
                   className="animate-spin"
                   size={14}
                   strokeWidth={2}

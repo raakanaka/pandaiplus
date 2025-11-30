@@ -27,3 +27,4 @@ yarn.lock
 .wrangler
 dist
 .env.production
+.content-collections

@@ -1,6 +1,6 @@
 import React, { useRef, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { User } from 'lucide-react';
+import { UserIcon } from "@phosphor-icons/react/dist/csr/User";
 import { Input } from '@/components/ui/input';
 
 interface NameStepProps {
@@ -21,7 +21,7 @@ const NameStep: React.FC<NameStepProps> = ({ value, onChange }) => {
     <div className="space-y-6">
       <div className="relative">
         <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground z-10">
-          <User size={20} />
+          <UserIcon size={20} />
         </div>
         <Input
           ref={inputRef}

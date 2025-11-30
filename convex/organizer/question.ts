@@ -282,6 +282,7 @@ export const update = mutation({
           })
         )
       ),
+      allowMultipleAnswers: v.boolean(),
     }),
     forceRegrade: v.optional(v.boolean()),
   },
@@ -311,10 +312,11 @@ export const update = mutation({
           .collect();
 
         throw new ConvexError({
-          message: `REGRADE_REQUIRED`,
-          data: {
-            affectedGradesCount: allGrades.length,
-          },
+          message: `Changing the correct answer will affect ${allGrades.length} existing grade(s). Do you want to regrade all affected answers?`,
+          code: "REGRADE_REQUIRED",
+          display: "dialog",
+          title: "Regrade Required",
+          affectedGradesCount: allGrades.length,
         });
       }
     }

@@ -6,7 +6,8 @@ import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
-import { Upload, Loader2 } from "lucide-react";
+import { UploadIcon } from "@phosphor-icons/react/dist/csr/Upload";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { ConvexError } from "convex/values";
 
 interface OrganizationLogoUploadProps {
@@ -50,7 +51,7 @@ export const OrganizationLogoUpload = ({
       // Step 1: Generate upload URL
       const result = await generateUploadUrl({ organizationId });
 
-      // Step 2: Upload to R2
+      // Step 2: UploadIcon to R2
       const uploadResponse = await fetch(result.uploadUrl, {
         method: "PUT",
         body: file,
@@ -113,12 +114,12 @@ export const OrganizationLogoUpload = ({
       >
         {isUploading ? (
           <>
-            <Loader2 className="size-4 animate-spin" />
+            <CircleNotchIcon className="size-4 animate-spin" />
             Uploading...
           </>
         ) : (
           <>
-            <Upload className="size-4" />
+            <UploadIcon className="size-4" />
             {isOwner ? "Change Logo" : "View Only"}
           </>
         )}

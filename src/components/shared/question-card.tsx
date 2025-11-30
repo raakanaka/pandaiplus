@@ -1,0 +1,347 @@
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { cn } from "@/lib/utils";
+import { ArrowDownIcon } from "@phosphor-icons/react/dist/csr/ArrowDown";
+import { ArrowUpIcon } from "@phosphor-icons/react/dist/csr/ArrowUp";
+import { DotsThreeVerticalIcon } from "@phosphor-icons/react/dist/csr/DotsThreeVertical";
+import { CursorIcon } from "@phosphor-icons/react/dist/csr/Cursor";
+import { motion } from "motion/react";
+import { useState } from "react";
+import type { FunctionReturnType } from "convex/server";
+import { api } from "@convex/_generated/api";
+import type { MenuAction } from "./question-card.types";
+
+type Question = FunctionReturnType<
+  typeof api.organizer.testSection.getByTestId
+>[number]["questions"][number];
+
+interface QuestionCardProps {
+  question: Question;
+  index: number;
+  totalQuestions: number;
+
+  // Action handlers
+  onCardClick: () => void;
+  onMoveUp?: (index: number) => void;
+  onMoveDown?: (index: number) => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
+
+  // Adaptive menu system (new)
+  menus?: MenuAction[];
+
+  // Display mode
+  mode?: "editable" | "readonly";
+  isDeleting?: boolean;
+
+  // Customization
+  hoverText?: string;
+  questionTextClamp?: number | false;
+
+  // Styling
+  className?: string;
+}
+
+export default function QuestionCard({
+  question,
+  index,
+  totalQuestions,
+  onCardClick,
+  onMoveUp,
+  onMoveDown,
+  onEdit,
+  onDelete,
+  menus,
+  mode = "editable",
+  isDeleting = false,
+  hoverText,
+  questionTextClamp = 4,
+  className,
+}: QuestionCardProps) {
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [currentAlert, setCurrentAlert] = useState<MenuAction["alert"] | null>(null);
+  const [pendingAction, setPendingAction] = useState<(() => void | Promise<void>) | null>(null);
+
+  const isReadonly = mode === "readonly";
+  const canMoveUp = index > 0;
+  const canMoveDown = index < totalQuestions - 1;
+
+  const defaultHoverText = isReadonly ? "Click to view" : "Click to see details";
+
+  const displayHoverText = hoverText ?? defaultHoverText;
+
+  const questionClampClass =
+    questionTextClamp !== false ? `line-clamp-${questionTextClamp}` : "";
+
+  const handleDeleteConfirm = () => {
+    if (onDelete) {
+      onDelete();
+      setShowDeleteDialog(false);
+    }
+  };
+
+  const handleMenuAction = (action: MenuAction) => {
+    if (action.alert) {
+      // Show alert confirmation
+      setCurrentAlert(action.alert);
+      setPendingAction(() => action.onClick);
+    } else {
+      // Execute immediately
+      action.onClick();
+    }
+  };
+
+  const handleAlertConfirm = () => {
+    if (pendingAction) {
+      pendingAction();
+    }
+    setCurrentAlert(null);
+    setPendingAction(null);
+  };
+
+  const handleAlertCancel = () => {
+    setCurrentAlert(null);
+    setPendingAction(null);
+  };
+
+  // Filter menus based on showWhen and hidden
+  const visibleMenus = menus?.filter((menu) => {
+    if (menu.hidden) return false;
+    if (menu.showWhen) return menu.showWhen(question);
+    return true;
+  }) ?? [];
+
+  // Determine if we should show menu (custom menus or legacy handlers)
+  const hasLegacyActions = onEdit || onDelete;
+  const hasCustomMenus = visibleMenus.length > 0;
+  const showMenu = !isReadonly && (hasLegacyActions || hasCustomMenus);
+
+  return (
+    <motion.div
+      onClick={onCardClick}
+      layout
+      exit={{ opacity: 0, y: -10 }}
+      transition={{
+        layout: { duration: 0.3, ease: "easeOut" },
+        opacity: { duration: 0.2 },
+        y: { duration: 0.2 },
+      }}
+      className={cn(
+        "p-4 rounded-lg group border cursor-default transition-opacity text-start hover:border-primary",
+        isReadonly ? "" : "active:opacity-70",
+        className
+      )}
+    >
+      {/* Question Header */}
+      <div className="flex flex-row gap-2 items-center justify-between">
+        <Button variant="secondary" size="xs" rounded={false}>
+          Question {question.order}
+        </Button>
+
+        <div className="flex flex-row gap-2 items-center justify-end">
+          <Badge
+            variant="secondary"
+            className="opacity-0 mr-2 group-hover:opacity-100 transition-opacity duration-100"
+          >
+            <CursorIcon size={16} /> {displayHoverText}
+          </Badge>
+
+          {!isReadonly && onMoveUp && (
+            <Button
+              onClick={(e) => {
+                e.stopPropagation();
+                onMoveUp(index);
+              }}
+              variant="secondary"
+              size="icon-xs"
+              rounded={false}
+              className={cn(
+                "opacity-0 group-hover:opacity-100 transition-opacity duration-100",
+                !canMoveUp && "hidden"
+              )}
+              disabled={!canMoveUp}
+            >
+              <ArrowUpIcon />
+            </Button>
+          )}
+
+          {!isReadonly && onMoveDown && (
+            <Button
+              onClick={(e) => {
+                e.stopPropagation();
+                onMoveDown(index);
+              }}
+              variant="secondary"
+              size="icon-xs"
+              rounded={false}
+              className={cn(
+                "opacity-0 group-hover:opacity-100 transition-opacity duration-100",
+                !canMoveDown && "hidden"
+              )}
+              disabled={!canMoveDown}
+            >
+              <ArrowDownIcon />
+            </Button>
+          )}
+
+          {showMenu && (
+            <DropdownMenu modal={false}>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  size="icon-xs"
+                  variant="ghost"
+                  rounded={false}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <DotsThreeVerticalIcon />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-48" align="end">
+                {/* Custom menus from menus prop */}
+                {visibleMenus.map((menu, idx) => {
+                  const Icon = menu.icon;
+                  return (
+                    <DropdownMenuItem
+                      key={idx}
+                      variant={menu.variant}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleMenuAction(menu);
+                      }}
+                      disabled={menu.disabled}
+                    >
+                      <Icon className="mr-2" size={16} />
+                      {menu.title}
+                    </DropdownMenuItem>
+                  );
+                })}
+
+                {/* Legacy handlers for backward compatibility */}
+                {onEdit && (
+                  <DropdownMenuItem
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onEdit();
+                    }}
+                  >
+                    Edit
+                  </DropdownMenuItem>
+                )}
+
+                {onDelete && (
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setShowDeleteDialog(true);
+                    }}
+                    disabled={isDeleting}
+                  >
+                    Delete
+                  </DropdownMenuItem>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
+      </div>
+
+      {/* Question Text */}
+      <div
+        className={cn("mt-2 custom-prose max-w-none", questionClampClass)}
+        dangerouslySetInnerHTML={{
+          __html:
+            !question.question || question.question === "<p></p>"
+              ? `<p class='text-muted-foreground italic'>No question content. Click to edit.</p>`
+              : question.question,
+        }}
+      />
+
+      {/* Question Options */}
+      {question.options && question.options.length > 0 && (
+        <div className="flex flex-col gap-1 mt-4">
+          {question.options.map((option, optionIndex) => (
+            <div
+              key={option.id}
+              className={cn(
+                "flex flex-row gap-2",
+                option.isCorrect ? "text-primary" : "text-muted-foreground"
+              )}
+            >
+              <p
+                className={cn(
+                  "text-muted-foreground",
+                  option.isCorrect
+                    ? "text-primary font-medium"
+                    : "text-muted-foreground"
+                )}
+              >
+                {String.fromCharCode(65 + optionIndex).toLocaleLowerCase()}.
+              </p>
+              <p className="line-clamp-1">{option.text}</p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Question</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the
+              question.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteConfirm}
+              disabled={isDeleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {isDeleting ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Custom Menu Action Alert Dialog */}
+      <AlertDialog open={!!currentAlert} onOpenChange={(open) => !open && handleAlertCancel()}>
+        <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{currentAlert?.title}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {currentAlert?.description}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={handleAlertCancel}>
+              {currentAlert?.cancelButton || "Cancel"}
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={handleAlertConfirm}>
+              {currentAlert?.confirmButton || "Confirm"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </motion.div>
+  );
+}

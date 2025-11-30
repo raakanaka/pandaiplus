@@ -4,7 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useState } from "react";
-import { CheckCircle2, Loader2, XCircle, AlertCircle } from "lucide-react";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { XCircleIcon } from "@phosphor-icons/react/dist/csr/XCircle";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { useAuthActions } from "@convex-dev/auth/react";
 import { useParams, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "convex-helpers/react/cache";
@@ -26,7 +29,7 @@ const InviteAcceptance = () => {
       <div className="min-h-screen flex items-center justify-center bg-muted/30">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6 flex flex-col items-center gap-4">
-            <Loader2 className="size-8 animate-spin text-muted-foreground" />
+            <CircleNotchIcon className="size-8 animate-spin text-muted-foreground" />
             <p className="text-sm text-muted-foreground">Loading invitation...</p>
           </CardContent>
         </Card>
@@ -42,7 +45,7 @@ const InviteAcceptance = () => {
           <CardHeader>
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-full bg-destructive/10">
-                <XCircle className="size-6 text-destructive" />
+                <XCircleIcon className="size-6 text-destructive" />
               </div>
               <div>
                 <CardTitle>Invalid Invitation</CardTitle>
@@ -76,7 +79,7 @@ const InviteAcceptance = () => {
           <CardHeader>
             <div className="flex items-center gap-3">
               <div className="p-2 rounded-full bg-destructive/10">
-                <AlertCircle className="size-6 text-destructive" />
+                <WarningCircleIcon className="size-6 text-destructive" />
               </div>
               <div>
                 <CardTitle>Invitation Expired</CardTitle>
@@ -122,7 +125,7 @@ const InviteAcceptance = () => {
         <CardHeader>
           <div className="flex items-center gap-3">
             <div className="p-2 rounded-full bg-primary/10">
-              <CheckCircle2 className="size-6 text-primary" />
+              <CheckCircleIcon className="size-6 text-primary" />
             </div>
             <div>
               <CardTitle>You've been invited!</CardTitle>
@@ -248,7 +251,7 @@ const GoogleLogin = () => {
       disabled={isLoading}
     >
       {isLoading ? (
-        <Loader2 size={16} className="animate-spin" />
+        <CircleNotchIcon size={16} className="animate-spin" />
       ) : (
         <>
           <GoogleIcon />
@@ -316,7 +319,7 @@ const AcceptInvitationActions = ({
 
       {emailMismatch && (
         <Alert variant="destructive">
-          <AlertCircle className="size-4" />
+          <WarningCircleIcon className="size-4" />
           <AlertDescription className="text-sm">
             You're signed in as <span className="font-medium">{user.email}</span>, but this
             invitation was sent to <span className="font-medium">{invitationEmail}</span>. Please
@@ -341,7 +344,7 @@ const AcceptInvitationActions = ({
         >
           {isAccepting ? (
             <>
-              <Loader2 className="size-4 animate-spin mr-2" />
+              <CircleNotchIcon className="size-4 animate-spin mr-2" />
               Accepting...
             </>
           ) : (

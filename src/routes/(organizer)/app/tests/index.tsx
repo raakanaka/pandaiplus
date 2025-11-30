@@ -1,6 +1,15 @@
-import CardTest from "@/components/shared/card-test";
+import TableTest from "@/components/shared/table-test";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableHead,
+  TableRow,
+  TableCell,
+} from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -15,24 +24,37 @@ import {
   EmptyMedia,
   EmptyTitle,
   EmptyDescription,
-  EmptyContent,
 } from "@/components/ui/empty";
 import { api } from "@convex/_generated/api";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "convex-helpers/react/cache";
-import { useMemo } from "react";
-import { Search, ArrowUpDown, FileText, Filter } from "lucide-react";
+import { usePaginatedQuery } from "convex-helpers/react/cache";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { ArrowsDownUpIcon } from "@phosphor-icons/react/dist/csr/ArrowsDownUp";
+import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
+import { FunnelIcon } from "@phosphor-icons/react/dist/csr/Funnel";
 import DialogCreateTest from "@/components/shared/dialog-create-test";
 import { z } from "zod";
+import { motion } from "motion/react";
+import LayoutTransition from "@/components/layout/layout-transition";
 
 const testsSearchSchema = z.object({
-  tab: z.enum(["all", "active", "scheduled", "draft", "finished"]).optional().default("all"),
+  tab: z
+    .enum(["all", "active", "scheduled", "draft", "finished"])
+    .optional()
+    .default("all"),
   search: z.string().optional().default(""),
-  sort: z.enum(["recent", "title-asc", "title-desc", "attempts", "questions"]).optional().default("recent"),
+  sort: z
+    .enum(["recent", "title-asc", "title-desc", "sections"])
+    .optional()
+    .default("recent"),
 });
 
 export const Route = createFileRoute("/(organizer)/app/tests/")({
-  component: RouteComponent,
+  component: () => (
+    <LayoutTransition>
+      <RouteComponent />
+    </LayoutTransition>
+  ),
   validateSearch: testsSearchSchema,
   head: () => ({
     meta: [
@@ -49,11 +71,26 @@ export const Route = createFileRoute("/(organizer)/app/tests/")({
 
 function RouteComponent() {
   const navigate = useNavigate();
-  const { tab: activeTab, search: searchQuery, sort: sortBy } = Route.useSearch();
-  const data = useQuery(api.organizer.test.getTests);
+  const {
+    tab: activeTab,
+    search: searchQuery,
+    sort: sortBy,
+  } = Route.useSearch();
+  const { results, status, loadMore } = usePaginatedQuery(
+    api.organizer.test.getTests,
+    {
+      status: activeTab,
+      search: searchQuery,
+      sort: sortBy,
+    },
+    { initialNumItems: 20 }
+  );
 
   const setActiveTab = (tab: string) => {
-    navigate({ to: ".", search: { tab: tab as any, search: searchQuery, sort: sortBy } });
+    navigate({
+      to: ".",
+      search: { tab: tab as any, search: searchQuery, sort: sortBy },
+    });
   };
 
   const setSearchQuery = (search: string) => {
@@ -61,95 +98,39 @@ function RouteComponent() {
   };
 
   const setSortBy = (sort: string) => {
-    navigate({ to: ".", search: { tab: activeTab, search: searchQuery, sort: sort as any } });
+    navigate({
+      to: ".",
+      search: { tab: activeTab, search: searchQuery, sort: sort as any },
+    });
   };
 
-  const filteredAndSortedTests = useMemo(() => {
-    if (!data) return data;
-
-    let result = [...data];
-
-    // Apply status filter
-    if (activeTab !== "all") {
-      result = result.filter((test) => {
-        const now = Date.now();
-        const scheduledStart = test.scheduledStartAt;
-        const scheduledEnd = test.scheduledEndAt;
-        const finished = test.finishedAt;
-
-        // Determine status (same logic as card-test.tsx)
-        let status = "draft";
-        if (finished || (scheduledEnd && now > scheduledEnd)) {
-          status = "finished";
-        } else if (test.isPublished && scheduledStart && scheduledStart > now) {
-          status = "scheduled";
-        } else if (test.isPublished && (!scheduledStart || scheduledStart <= now)) {
-          status = "active";
-        }
-
-        return status === activeTab;
-      });
-    }
-
-    // Apply search filter
-    if (searchQuery.trim()) {
-      const query = searchQuery.toLowerCase().trim();
-      result = result.filter((test) => {
-        const title = (test.title || "").toLowerCase();
-        const description = (test.description || "").toLowerCase();
-        return title.includes(query) || description.includes(query);
-      });
-    }
-
-    // Apply sorting
-    result.sort((a, b) => {
-      switch (sortBy) {
-        case "recent":
-          return b._creationTime - a._creationTime;
-        case "title-asc":
-          return (a.title || "Untitled Test").localeCompare(b.title || "Untitled Test");
-        case "title-desc":
-          return (b.title || "Untitled Test").localeCompare(a.title || "Untitled Test");
-        case "attempts":
-          return (b.stats?.attemptCount || 0) - (a.stats?.attemptCount || 0);
-        case "questions":
-          return (b.stats?.questionCount || 0) - (a.stats?.questionCount || 0);
-        default:
-          return 0;
-      }
-    });
-
-    return result;
-  }, [data, activeTab, searchQuery, sortBy]);
+  const isLoading = status === "LoadingFirstPage";
+  const isEmptyState =
+    results?.length === 0 && activeTab === "all" && !searchQuery;
 
   return (
-    <div>
+    <div className="min-h-dvh">
+      {/* Header - Always visible */}
       <div className="flex flex-row items-start justify-between">
-        <div>
-          <h1 className="text-2xl font-medium tracking-tight">Tests</h1>
-          <p className="text-muted-foreground mt-1">
-            Manage and monitor all your tests in one place.
-          </p>
-        </div>
-        {data && data.length > 0 ? (
-          <DialogCreateTest />
-        ) : null}
+        <h1 className="text-2xl font-medium tracking-tight">Tests</h1>
+        <DialogCreateTest />
       </div>
-      <Tabs className="mt-6 mb-4" value={activeTab} onValueChange={setActiveTab}>
-        <TabsList>
-          <TabsTrigger value="all">All</TabsTrigger>
-          <TabsTrigger value="active">Active</TabsTrigger>
-          <TabsTrigger value="scheduled">Scheduled</TabsTrigger>
-          <TabsTrigger value="draft">Draft</TabsTrigger>
-          <TabsTrigger value="finished">Finished</TabsTrigger>
-        </TabsList>
-      </Tabs>
 
-      {/* Search and Sort Controls */}
-      {data && data.length > 0 && (
-        <div className="flex flex-col sm:flex-row gap-3 mb-4">
-          <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+      {/* Controls - Always visible */}
+      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 mt-6 mb-4">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList>
+            <TabsTrigger value="all">All</TabsTrigger>
+            <TabsTrigger value="active">Active</TabsTrigger>
+            <TabsTrigger value="scheduled">Scheduled</TabsTrigger>
+            <TabsTrigger value="draft">Draft</TabsTrigger>
+            <TabsTrigger value="finished">Finished</TabsTrigger>
+          </TabsList>
+        </Tabs>
+
+        <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
+          <div className="relative flex-1 sm:w-[300px]">
+            <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
               placeholder="Search tests by title or description..."
               value={searchQuery}
@@ -159,72 +140,150 @@ function RouteComponent() {
           </div>
           <Select value={sortBy} onValueChange={setSortBy}>
             <SelectTrigger className="w-full sm:w-[200px]">
-              <ArrowUpDown className="size-4 mr-2" />
+              <ArrowsDownUpIcon className="size-4 mr-2" />
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="recent">Recently Created</SelectItem>
               <SelectItem value="title-asc">Title (A-Z)</SelectItem>
               <SelectItem value="title-desc">Title (Z-A)</SelectItem>
-              <SelectItem value="attempts">Most Attempts</SelectItem>
-              <SelectItem value="questions">Most Questions</SelectItem>
+              <SelectItem value="sections">Most Sections</SelectItem>
             </SelectContent>
           </Select>
         </div>
-      )}
+      </div>
 
-      {filteredAndSortedTests && filteredAndSortedTests.length > 0 ? (
-        <div className="flex flex-col border divide-y rounded-lg overflow-clip">
-          {filteredAndSortedTests.map((e) => (
-            <CardTest data={e} key={e._id} />
-          ))}
-        </div>
-      ) : null}
+      {/* Table - Always visible */}
+      <div className="border rounded-md overflow-hidden bg-card">
+        <Table>
+          <TableHeader>
+            <TableRow className="hover:bg-secondary bg-secondary">
+              <TableHead
+                className="font-medium pl-6"
+                style={{ width: "300px" }}
+              >
+                Title
+              </TableHead>
+              <TableHead className="font-medium" style={{ width: "100px" }}>
+                Status
+              </TableHead>
+              <TableHead className="font-medium" style={{ width: "200px" }}>
+                Schedule
+              </TableHead>
+              <TableHead className="font-medium" style={{ width: "100px" }}>
+                Access
+              </TableHead>
+              <TableHead
+                className="text-center font-medium"
+                style={{ width: "100px" }}
+              >
+                Sections
+              </TableHead>
+              <TableHead
+                className="text-center font-medium"
+                style={{ width: "100px" }}
+              >
+                Duration
+              </TableHead>
+              <TableHead
+                className="text-right font-medium pr-6"
+                style={{ width: "100px" }}
+              >
+                Actions
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {/* Loading state */}
+            {isLoading &&
+              Array.from({ length: 5 }).map((_, i) => (
+                <TableRow key={i}>
+                  <TableCell className="py-4 pl-6">
+                    <Skeleton className="h-5 w-full" />
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <Skeleton className="h-5 w-16" />
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <Skeleton className="h-5 w-24" />
+                  </TableCell>
+                  <TableCell className="py-4">
+                    <Skeleton className="h-5 w-16" />
+                  </TableCell>
+                  <TableCell className="text-center py-4">
+                    <Skeleton className="h-5 w-8 mx-auto" />
+                  </TableCell>
+                  <TableCell className="text-center py-4">
+                    <Skeleton className="h-5 w-12 mx-auto" />
+                  </TableCell>
+                  <TableCell className="text-right py-4 pr-6">
+                    <Skeleton className="h-5 w-8 ml-auto" />
+                  </TableCell>
+                </TableRow>
+              ))}
 
-      {data && data.length > 0 && filteredAndSortedTests?.length === 0 ? (
-        <Empty className="border-2">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <Filter />
-            </EmptyMedia>
-            <EmptyTitle>No {activeTab === "all" ? "" : activeTab} tests found</EmptyTitle>
-            <EmptyDescription>
-              {searchQuery.trim()
-                ? "Try adjusting your search or filter criteria."
-                : `No tests match the ${activeTab} filter.`
-              }
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-      ) : null}
+            {/* Data rows */}
+            {!isLoading &&
+              results &&
+              results.length > 0 &&
+              results.map((test) => <TableTest data={test} key={test._id} />)}
 
-      {data?.length === 0 ? (
-        <Empty className="border-2">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <FileText />
-            </EmptyMedia>
-            <EmptyTitle>No tests yet</EmptyTitle>
-            <EmptyDescription>
-              Create your first test to start evaluating participants.
-            </EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <DialogCreateTest buttonSize="lg" />
-          </EmptyContent>
-        </Empty>
-      ) : null}
+            {/* Empty state */}
+            {!isLoading && results?.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={7} className="h-64">
+                  {isEmptyState ? (
+                    <Empty>
+                      <EmptyHeader>
+                        <EmptyMedia variant="icon">
+                          <FileTextIcon />
+                        </EmptyMedia>
+                        <EmptyTitle>No tests yet</EmptyTitle>
+                        <EmptyDescription>
+                          Create your first test to start evaluating
+                          participants.
+                        </EmptyDescription>
+                      </EmptyHeader>
+                    </Empty>
+                  ) : (
+                    <Empty>
+                      <EmptyHeader>
+                        <EmptyMedia variant="icon">
+                          <FunnelIcon />
+                        </EmptyMedia>
+                        <EmptyTitle>
+                          No {activeTab === "all" ? "" : activeTab} tests found
+                        </EmptyTitle>
+                        <EmptyDescription>
+                          {searchQuery.trim()
+                            ? "Try adjusting your search or filter criteria."
+                            : `No tests match the ${activeTab} filter.`}
+                        </EmptyDescription>
+                      </EmptyHeader>
+                    </Empty>
+                  )}
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
 
-      {/* Loading */}
-      {data === undefined ? (
-        <div className="flex flex-col min-h-dvh gap-4">
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full " />
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-          <Skeleton className="h-20 w-full" />
-        </div>
-      ) : null}
+      {/* Load More */}
+      {!isLoading &&
+        results &&
+        results.length > 0 &&
+        (status === "CanLoadMore" || status === "LoadingMore") && (
+          <div className="flex justify-center mt-6">
+            <Button
+              onClick={() => loadMore(20)}
+              variant="outline"
+              disabled={status === "LoadingMore"}
+            >
+              {status === "LoadingMore" ? "Loading..." : "Load More"}
+            </Button>
+          </div>
+        )}
     </div>
   );
 }

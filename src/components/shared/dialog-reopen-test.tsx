@@ -10,10 +10,12 @@ import {
 } from "../ui/dialog";
 import { DialogHeader } from "../ui/dialog";
 import { Button } from "../ui/button";
-import { Copy, Loader2 } from "lucide-react";
+import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import { useState } from "react";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 export const DialogReopenTest = ({
   dataTest,
@@ -22,14 +24,28 @@ export const DialogReopenTest = ({
   dataTest?: DataModel["test"]["document"];
   onReopened: (newTestId: Id<"test">) => void;
 }) => {
+  const { handleError } = useConvexErrorHandler();
   const [isLoading, setIsLoading] = useState(false);
   const duplicateTest = useMutation(api.organizer.test.duplicateTest);
+
+  const handleDuplicate = async () => {
+    if (dataTest === undefined) return;
+    setIsLoading(true);
+    try {
+      const newTestId = await duplicateTest({ testId: dataTest._id });
+      onReopened(newTestId);
+    } catch (error) {
+      handleError(error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return (
     <Dialog>
       <DialogTrigger asChild>
         <Button variant={"secondary"}>
-          <Copy />
+          <CopyIcon />
           Duplicate test
         </Button>
       </DialogTrigger>
@@ -47,18 +63,11 @@ export const DialogReopenTest = ({
           </DialogClose>
           <Button
             variant={"default"}
-            onClick={() => {
-              if (dataTest === undefined) return;
-              setIsLoading(true);
-              duplicateTest({ testId: dataTest._id }).then((newTestId) => {
-                onReopened(newTestId);
-                setIsLoading(false);
-              });
-            }}
+            onClick={handleDuplicate}
             disabled={dataTest === undefined || isLoading}
           >
             {dataTest === undefined || isLoading ? (
-              <Loader2 className="animate-spin" />
+              <CircleNotchIcon className="animate-spin" />
             ) : null}
             Duplicate test
           </Button>

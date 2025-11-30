@@ -9,6 +9,8 @@ export const questionLibrary = defineTable({
   isPublic: v.optional(v.boolean()), // if this library can be shared across organizations
   questionCount: v.number(), // cached count for performance
   createdBy: v.id("users"), // track who created this library
+  isAiGenerated: v.optional(v.boolean()), // Track if this library was AI-generated
+  aiThreadId: v.optional(v.id("aiThreads")), // Reference to AI generation thread
   deletedAt: v.optional(v.number()),
 }).index("by_organization_id", ["organizationId"])
   .index("by_created_by", ["createdBy"]);

@@ -25,7 +25,7 @@ jobs:
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
           CONVEX_SELF_HOSTED_URL: ${{ secrets.CONVEX_SELF_HOSTED_URL }}
-
+          CONVEX_SELF_HOSTED_ADMIN_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
 
       - name: Deploy app to Cloudflare
         run: bun run deploy

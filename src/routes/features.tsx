@@ -18,8 +18,12 @@ import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { BroadcastIcon } from "@phosphor-icons/react/dist/csr/Broadcast";
 import { PulseIcon } from "@phosphor-icons/react/dist/csr/Pulse";
 import { GridNineIcon } from "@phosphor-icons/react/dist/csr/GridNine";
-import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import {
+  DemoMonitoringOverview,
+  DemoResultsOverview,
+  DemoQuestionProgressGrid,
+} from "@/components/pages/landing-page-demos";
 
 export const Route = createFileRoute("/features")({
   component: FeaturesPage,
@@ -38,7 +42,13 @@ export const Route = createFileRoute("/features")({
 });
 
 // Real-time features - the core differentiator
-const realtimeFeatures = [
+const realtimeFeatures: {
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  description: string;
+  benefits: string[];
+  demoComponent?: "monitoring" | "results" | "questionGrid";
+}[] = [
   {
     icon: BroadcastIcon,
     title: "Live Monitoring Dashboard",
@@ -50,8 +60,7 @@ const realtimeFeatures = [
       "Monitor time elapsed per person",
       "Filter by status: In Progress / Completed",
     ],
-    video: "/videos/live-monitoring.mp4",
-    poster: "/videos/live-monitoring-thumb.jpg",
+    demoComponent: "monitoring",
   },
   {
     icon: PulseIcon,
@@ -64,8 +73,7 @@ const realtimeFeatures = [
       "Real-time analytics refresh",
       "Export results to CSV anytime",
     ],
-    video: "/videos/instant-results.mp4",
-    poster: "/videos/instant-results-thumb.jpg",
+    demoComponent: "results",
   },
   {
     icon: GridNineIcon,
@@ -78,8 +86,7 @@ const realtimeFeatures = [
       "Multi-section support",
       "Identify struggling participants",
     ],
-    video: "/videos/question-grid.mp4",
-    poster: "/videos/question-grid-thumb.jpg",
+    demoComponent: "questionGrid",
   },
   {
     icon: ShieldCheckIcon,
@@ -92,8 +99,6 @@ const realtimeFeatures = [
       "Password protection",
       "Navigation warning on exit",
     ],
-    video: "/videos/anti-cheating.mp4",
-    poster: "/videos/anti-cheating-thumb.jpg",
   },
 ];
 
@@ -205,35 +210,33 @@ const additionalFeatures = [
   },
 ];
 
-// Feature card with embedded video
+// Feature card with demo component
 interface FeatureCardProps {
   feature: {
     icon: React.ComponentType<{ className?: string }>;
     title: string;
     description: string;
     benefits: string[];
-    video: string;
-    poster: string;
+    demoComponent?: "monitoring" | "results" | "questionGrid";
   };
   reversed?: boolean;
 }
 
 function FeatureCard({ feature, reversed = false }: FeatureCardProps) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-
-  const handleMouseEnter = () => {
-    setIsHovered(true);
-    if (videoRef.current) {
-      videoRef.current.play().catch(() => { });
-    }
-  };
-
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-    if (videoRef.current) {
-      videoRef.current.pause();
-      videoRef.current.currentTime = 0;
+  const renderDemo = () => {
+    switch (feature.demoComponent) {
+      case "monitoring":
+        return <DemoMonitoringOverview />;
+      case "results":
+        return <DemoResultsOverview />;
+      case "questionGrid":
+        return <DemoQuestionProgressGrid />;
+      default:
+        return (
+          <div className="aspect-video bg-muted/50 rounded-lg border flex items-center justify-center">
+            <feature.icon className="h-16 w-16 text-muted-foreground/30" />
+          </div>
+        );
     }
   };
 
@@ -243,8 +246,6 @@ function FeatureCard({ feature, reversed = false }: FeatureCardProps) {
         "group grid gap-6 p-6 rounded-xl border border-border bg-card hover:border-primary/30 hover:shadow-lg transition-all duration-300",
         "md:grid-cols-2 md:gap-8 md:p-8"
       )}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
     >
       {/* Content */}
       <div className={cn("flex flex-col justify-center", reversed && "md:order-2")}>
@@ -267,34 +268,9 @@ function FeatureCard({ feature, reversed = false }: FeatureCardProps) {
         </ul>
       </div>
 
-      {/* Video */}
-      <div className={cn("relative aspect-video rounded-lg overflow-hidden bg-muted", reversed && "md:order-1")}>
-        <video
-          ref={videoRef}
-          src={feature.video}
-          poster={feature.poster}
-          muted
-          loop
-          playsInline
-          className="w-full h-full object-cover"
-        />
-        {/* Play indicator overlay */}
-        <div
-          className={cn(
-            "absolute inset-0 flex items-center justify-center bg-black/20 transition-opacity duration-300",
-            isHovered ? "opacity-0" : "opacity-100"
-          )}
-        >
-          <div className="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center shadow-lg">
-            <svg
-              className="w-5 h-5 text-primary ml-0.5"
-              fill="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          </div>
-        </div>
+      {/* Demo */}
+      <div className={cn("rounded-lg overflow-hidden", reversed && "md:order-1")}>
+        {renderDemo()}
       </div>
     </div>
   );

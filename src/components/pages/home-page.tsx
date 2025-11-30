@@ -10,6 +10,7 @@ import { ShieldCheckIcon } from "@phosphor-icons/react/dist/csr/ShieldCheck";
 import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { ChartLineIcon } from "@phosphor-icons/react/dist/csr/ChartLine";
+import { DemoMonitoringOverview, DemoResultsOverview } from "./landing-page-demos";
 
 // Reusable animation variants
 const fadeInUp = {
@@ -161,43 +162,7 @@ export function HomePage() {
             </motion.div>
 
             <div className="flex-1 w-full">
-              <div className="relative rounded-xl border border-border/50 bg-muted/20 p-6 aspect-square md:aspect-[4/3] flex items-center justify-center">
-                {/* Abstract UI Element */}
-                <div className="w-full max-w-sm bg-card rounded-xl border border-border overflow-hidden">
-                  <div className="h-10 border-b border-border/50 flex items-center px-4 gap-2">
-                    <div className="w-3 h-3 rounded-full bg-red-400/80" />
-                    <div className="w-3 h-3 rounded-full bg-yellow-400/80" />
-                    <div className="w-3 h-3 rounded-full bg-green-400/80" />
-                  </div>
-                  <div className="p-6 space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div className="w-24 h-4 bg-muted rounded" />
-                      <div className="w-8 h-8 rounded-full bg-primary/10" />
-                    </div>
-                    <div className="space-y-2">
-                      <div className="w-full h-2 bg-muted/50 rounded" />
-                      <div className="w-3/4 h-2 bg-muted/50 rounded" />
-                    </div>
-                    <div className="grid grid-cols-2 gap-4 pt-4">
-                      <div className="h-20 bg-muted/30 rounded-lg border border-border/50" />
-                      <div className="h-20 bg-muted/30 rounded-lg border border-border/50" />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Floating Elements */}
-                <div className="absolute -right-4 top-1/4 bg-card p-4 rounded-lg border border-border animate-bounce-slow">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center text-green-600">
-                      <CheckCircleIcon weight="fill" className="w-6 h-6" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-semibold">Student Submitted</div>
-                      <div className="text-xs text-muted-foreground">Just now</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <DemoMonitoringOverview />
             </div>
           </div>
         </div>
@@ -311,126 +276,13 @@ export function HomePage() {
           </motion.div>
 
           <motion.div
-            className="relative max-w-4xl mx-auto"
+            className="relative max-w-2xl mx-auto"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            <div className="relative rounded-xl border border-border bg-background overflow-hidden">
-              {/* Browser Chrome */}
-              <div className="h-9 border-b border-border flex items-center px-4 gap-2 bg-muted/50">
-                <div className="flex gap-1.5">
-                  <div className="w-3 h-3 rounded-full bg-[#FF5F57]" />
-                  <div className="w-3 h-3 rounded-full bg-[#FFBD2E]" />
-                  <div className="w-3 h-3 rounded-full bg-[#28CA41]" />
-                </div>
-                <div className="flex-1 flex justify-center">
-                  <div className="text-xs text-muted-foreground bg-background px-4 py-1 rounded-md border border-border">
-                    evaly.io/app/tests/monitor
-                  </div>
-                </div>
-              </div>
-
-              {/* Content */}
-              <div className="p-5 bg-muted/30">
-                {/* Header */}
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-base font-medium text-left">Test Monitor</h3>
-                </div>
-
-                {/* Stats Cards */}
-                <div className="grid grid-cols-4 gap-3 mb-4">
-                  {[
-                    { label: "In Progress", value: "18", sub: "Currently taking test" },
-                    { label: "Completed", value: "42", sub: "Finished the test" },
-                    { label: "Avg Progress", value: "68%", sub: "Average completion" },
-                    { label: "Avg Time", value: "14m", sub: "Average duration" },
-                  ].map((stat) => (
-                    <div key={stat.label} className="bg-secondary rounded-lg p-3 text-left">
-                      <div className="text-[10px] text-muted-foreground mb-1">{stat.label}</div>
-                      <div className="text-lg font-semibold">{stat.value}</div>
-                      <div className="text-[9px] text-muted-foreground">{stat.sub}</div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Tabs */}
-                <div className="flex gap-1 mb-4">
-                  <div className="text-[10px] px-3 py-1.5 rounded-md bg-secondary font-medium">Overview</div>
-                  <div className="text-[10px] px-3 py-1.5 rounded-md text-muted-foreground">Question Progress</div>
-                </div>
-
-                {/* Question Progress Card */}
-                <div className="bg-background rounded-lg border border-border overflow-hidden">
-                  {/* Controls */}
-                  <div className="flex items-center justify-between p-3 border-b border-border">
-                    <div className="text-[9px] px-3 py-1.5 rounded border border-border bg-muted/30 text-muted-foreground w-48">
-                      Search by name or email...
-                    </div>
-                    <div className="text-[9px] px-2 py-1.5 rounded border border-border bg-background">Name (A-Z)</div>
-                  </div>
-
-                  {/* Legend */}
-                  <div className="flex items-center gap-4 px-3 py-2 border-b border-border">
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-5 h-5 rounded border bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800" />
-                      <span className="text-[9px] text-muted-foreground">Correct</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-5 h-5 rounded border bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800" />
-                      <span className="text-[9px] text-muted-foreground">Wrong</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-5 h-5 rounded border bg-secondary border-secondary" />
-                      <span className="text-[9px] text-muted-foreground">Unanswered</span>
-                    </div>
-                  </div>
-
-                  {/* Grid Header */}
-                  <div className="flex items-center gap-2 px-3 py-2 border-b border-border bg-muted/20">
-                    <div className="w-28 shrink-0 text-[9px] text-muted-foreground">Participant</div>
-                    <div className="flex gap-1 overflow-hidden">
-                      {Array.from({ length: 30 }, (_, i) => (
-                        <div key={i} className="w-7 shrink-0 text-center text-[8px] text-muted-foreground">Q{i + 1}</div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Grid Rows */}
-                  {[
-                    { name: "Sarah Chen", initials: "SC", color: "bg-blue-500", answers: ["c","c","c","c","c","c","c","c","w","c","c","c","c","c","c","w","c","c","c","c","c","w","c","c","c","c","w","c","c","c"] },
-                    { name: "James Wilson", initials: "JW", color: "bg-green-500", answers: ["c","c","c","w","c","c","c","c","c","c","w","c","c","c","c","c","w","c","c","c","c","c","w","c","c","c","c","c","w","c"] },
-                    { name: "Emily Davis", initials: "ED", color: "bg-purple-500", answers: ["c","c","w","c","c","c","w","c","c","c","c","c","w","c","c","c","c","w","c","c","c","c","w","c","c","c","c","c","c","w"] },
-                    { name: "Michael Brown", initials: "MB", color: "bg-orange-500", answers: ["c","c","c","c","w","c","c","c","c","w","c","c","c","c","w","c","c","c","c","w","c","c","c","c","c","w","c","c","c","c"] },
-                    { name: "Lisa Anderson", initials: "LA", color: "bg-pink-500", answers: ["c","w","c","c","c","c","c","w","c","c","c","c","c","w","c","c","c","c","c","w","c","c","c","c","c","c","w","c","c","c"] },
-                    { name: "David Lee", initials: "DL", color: "bg-cyan-500", answers: ["c","c","c","c","c","w","c","c","c","c","c","w","c","c","c","c","c","w","c","c","c","c","c","c","w","c","c","c","c","c"] },
-                    { name: "Anna Martinez", initials: "AM", color: "bg-red-500", answers: ["c","c","c","c","c","c","c","c","c","c","u","u","u","u","u","u","u","u","u","u","u","u","u","u","u","u","u","u","u","u"] },
-                    { name: "Tom Johnson", initials: "TJ", color: "bg-yellow-600", answers: ["c","c","w","c","c","c","c","c","u","u","u","u","u","u","u","u","u","u","u","u","u","u","u","u","u","u","u","u","u","u"] },
-                  ].map((p) => (
-                    <div key={p.name} className="flex items-center gap-2 px-3 py-1.5 border-b border-border/50 hover:bg-muted/20">
-                      <div className="w-28 shrink-0 flex items-center gap-2">
-                        <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[8px] text-white font-medium shrink-0 ${p.color}`}>
-                          {p.initials}
-                        </div>
-                        <span className="text-[10px] font-medium truncate">{p.name}</span>
-                      </div>
-                      <div className="flex gap-1 overflow-hidden">
-                        {p.answers.map((a, i) => (
-                          <div
-                            key={i}
-                            className={`w-7 h-7 shrink-0 rounded border ${a === "c" ? "bg-green-100 border-green-300 dark:bg-green-950 dark:border-green-800" :
-                              a === "w" ? "bg-red-100 border-red-300 dark:bg-red-950 dark:border-red-800" :
-                                "bg-secondary border-secondary"
-                              }`}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <DemoResultsOverview />
           </motion.div>
         </div>
       </section>

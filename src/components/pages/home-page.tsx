@@ -76,14 +76,14 @@ export function HomePage() {
               </TextLoop>
             </div>
 
-            <h1 className="text-5xl tracking-tighter leading-14 font-medium md:text-balance mb-6">
-              Monitor tests live. <br className="hidden md:block" />
-              Get results instantly.
+            <h1 className="text-4xl tracking-tighter leading-12 font-medium md:text-balance mb-6">
+              Every answer. Every insight. <br className="hidden md:block" />
+              The moment it happens.
             </h1>
 
-            <p className="w-full max-w-md text-muted-foreground mb-8 leading-relaxed text-sm">
-              Bring your assessments to life. Watch understanding happen in real-time,
-              and give every student the feedback they deserve.
+            <p className="w-full max-w-md text-muted-foreground mb-8 leading-relaxed">
+              Build smarter tests with AI, monitor participants live,
+              and get results that actually mean something.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center gap-4">

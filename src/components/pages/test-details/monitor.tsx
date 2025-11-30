@@ -51,8 +51,6 @@ import { CircleIcon } from "@phosphor-icons/react/dist/csr/Circle";
 import { PauseIcon } from "@phosphor-icons/react/dist/csr/Pause";
 import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
 import { StopIcon } from "@phosphor-icons/react/dist/csr/Stop";
-import { ClockCountdownIcon } from "@phosphor-icons/react/dist/csr/ClockCountdown";
-import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
 import { formatDistanceToNow, format } from "date-fns";
 import { cn, parseError } from "@/lib/utils";
 
@@ -889,46 +887,111 @@ function TimerWidget({
   const canExtend = timer.status !== "finished" && timer.isPublished;
 
   return (
-    <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
-      <div className="p-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          {/* Timer Display */}
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-2">
-              <ClockCountdownIcon className="size-5 text-muted-foreground" />
-              <span className="text-sm font-medium">Test Timer</span>
-            </div>
-
-            <div className="flex items-center gap-4 text-sm">
-              <div>
-                <span className="text-muted-foreground">Elapsed: </span>
-                <span className="font-mono font-medium tabular-nums">
-                  {timer.scheduledStartAt ? formatTimer(elapsed) : "--"}
-                </span>
-              </div>
-              {remaining !== null && (
-                <div>
-                  <span className="text-muted-foreground">Remaining: </span>
-                  <span className={cn(
-                    "font-mono font-medium tabular-nums",
-                    remaining < 5 * 60 * 1000 && timer.status === "running" && "text-red-500"
-                  )}>
-                    {formatTimer(remaining)}
-                  </span>
-                </div>
-              )}
-              <div className="flex items-center gap-1.5">
-                <span className="text-muted-foreground">Status:</span>
-                <div className="flex items-center gap-1.5">
-                  <div className={cn("size-2 rounded-full", status.color)} />
-                  <span className={cn("font-medium", status.textColor)}>{status.label}</span>
-                </div>
-              </div>
-            </div>
+    <>
+      <div className="rounded-2xl border border-border/50 bg-card overflow-hidden">
+        <div className="p-4 flex items-center justify-between">
+          {/* Left: Status indicator */}
+          <div className="flex items-center gap-3">
+            <div className={cn(
+              "size-2.5 rounded-full",
+              status.color,
+              timer.status === "running" && "animate-pulse"
+            )} />
+            <span className={cn("text-sm font-medium", status.textColor)}>
+              {status.label}
+            </span>
+            {timer.scheduledEndAt && timer.status !== "finished" && (
+              <span className="text-xs text-muted-foreground">
+                · Ends {format(timer.scheduledEndAt, "h:mm a")}
+              </span>
+            )}
           </div>
 
-          {/* Controls */}
-          <div className="flex items-center gap-2">
+          {/* Center: Timer values */}
+          <div className="flex items-center gap-6">
+            <div className="text-center">
+              <div className="text-xs text-muted-foreground mb-0.5">Elapsed</div>
+              <div className="font-mono text-lg font-semibold tabular-nums">
+                {timer.scheduledStartAt ? formatTimer(elapsed) : "--:--"}
+              </div>
+            </div>
+            {remaining !== null && (
+              <div className="text-center">
+                <div className="text-xs text-muted-foreground mb-0.5">Remaining</div>
+                <div className={cn(
+                  "font-mono text-lg font-semibold tabular-nums",
+                  remaining < 5 * 60 * 1000 && timer.status === "running" && "text-red-500"
+                )}>
+                  {formatTimer(remaining)}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Right: Controls */}
+          <div className="flex items-center gap-1.5">
+            {/* Extend time dropdown */}
+            {canExtend && (
+              <Popover open={showExtendPopover} onOpenChange={setShowExtendPopover}>
+                <PopoverTrigger asChild>
+                  <Button variant="ghost" size="sm" className="rounded-lg text-xs h-8 px-2.5">
+                    <ClockIcon className="size-3.5 mr-1" />
+                    Extend
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-48 p-2" align="end">
+                  <div className="space-y-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => { handleExtend(5); setShowExtendPopover(false); }}
+                      disabled={isLoading}
+                      className="w-full justify-start h-8 text-xs"
+                    >
+                      +5 minutes
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => { handleExtend(10); setShowExtendPopover(false); }}
+                      disabled={isLoading}
+                      className="w-full justify-start h-8 text-xs"
+                    >
+                      +10 minutes
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => { handleExtend(15); setShowExtendPopover(false); }}
+                      disabled={isLoading}
+                      className="w-full justify-start h-8 text-xs"
+                    >
+                      +15 minutes
+                    </Button>
+                    <div className="border-t border-border/50 my-1.5" />
+                    <div className="px-2 py-1.5 space-y-2">
+                      <div className="text-xs text-muted-foreground">Custom time</div>
+                      <Input
+                        type="datetime-local"
+                        value={customEndTime}
+                        onChange={(e) => setCustomEndTime(e.target.value)}
+                        min={format(new Date(), "yyyy-MM-dd'T'HH:mm")}
+                        className="h-8 text-xs"
+                      />
+                      <Button
+                        size="sm"
+                        onClick={handleSetEndTime}
+                        disabled={!customEndTime || isLoading}
+                        className="w-full h-7 text-xs"
+                      >
+                        Apply
+                      </Button>
+                    </div>
+                  </div>
+                </PopoverContent>
+              </Popover>
+            )}
+
             {/* Pause/Resume */}
             {canControl && (
               timer.status === "paused" ? (
@@ -937,9 +1000,9 @@ function TimerWidget({
                   size="sm"
                   onClick={handleResume}
                   disabled={isLoading}
-                  className="rounded-lg"
+                  className="rounded-lg h-8 px-3"
                 >
-                  <PlayIcon className="size-4" />
+                  <PlayIcon className="size-3.5 mr-1" />
                   Resume
                 </Button>
               ) : (
@@ -948,96 +1011,25 @@ function TimerWidget({
                   size="sm"
                   onClick={handlePause}
                   disabled={isLoading}
-                  className="rounded-lg"
+                  className="rounded-lg h-8 px-3"
                 >
-                  <PauseIcon className="size-4" />
+                  <PauseIcon className="size-3.5 mr-1" />
                   Pause
                 </Button>
               )
             )}
 
-            {/* Quick Extend Buttons */}
-            {canExtend && (
-              <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleExtend(5)}
-                  disabled={isLoading}
-                  className="rounded-lg text-xs"
-                >
-                  +5m
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleExtend(10)}
-                  disabled={isLoading}
-                  className="rounded-lg text-xs"
-                >
-                  +10m
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleExtend(15)}
-                  disabled={isLoading}
-                  className="rounded-lg text-xs"
-                >
-                  +15m
-                </Button>
-
-                {/* Custom End Time */}
-                <Popover open={showExtendPopover} onOpenChange={setShowExtendPopover}>
-                  <PopoverTrigger asChild>
-                    <Button variant="outline" size="sm" className="rounded-lg">
-                      <CalendarIcon className="size-4" />
-                      Set Time
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-4" align="end">
-                    <div className="space-y-3">
-                      <div className="text-sm font-medium">Set New End Time</div>
-                      <Input
-                        type="datetime-local"
-                        value={customEndTime}
-                        onChange={(e) => setCustomEndTime(e.target.value)}
-                        min={format(new Date(), "yyyy-MM-dd'T'HH:mm")}
-                        className="w-full"
-                      />
-                      <div className="flex justify-end gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setShowExtendPopover(false)}
-                        >
-                          Cancel
-                        </Button>
-                        <Button
-                          size="sm"
-                          onClick={handleSetEndTime}
-                          disabled={!customEndTime || isLoading}
-                        >
-                          Apply
-                        </Button>
-                      </div>
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              </>
-            )}
-
             {/* Stop Button */}
             {canControl && (
               <Button
-                variant="destructive"
+                variant="ghost"
                 size="sm"
                 onClick={() => setShowStopDialog(true)}
                 disabled={isLoading}
-                className="rounded-lg"
+                className="rounded-lg h-8 px-3 text-destructive hover:text-destructive hover:bg-destructive/10"
               >
-                <StopIcon className="size-4" />
-                Stop Test
+                <StopIcon className="size-3.5 mr-1" />
+                Stop
               </Button>
             )}
           </div>
@@ -1045,15 +1037,8 @@ function TimerWidget({
 
         {/* Error Message */}
         {error && (
-          <div className="mt-3 text-xs text-destructive">
+          <div className="px-4 pb-3 text-xs text-destructive">
             {error}
-          </div>
-        )}
-
-        {/* End Time Info */}
-        {timer.scheduledEndAt && timer.status !== "finished" && (
-          <div className="mt-3 text-xs text-muted-foreground">
-            Scheduled to end: {format(timer.scheduledEndAt, "MMM d, yyyy 'at' h:mm a")}
           </div>
         )}
       </div>
@@ -1078,6 +1063,6 @@ function TimerWidget({
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }

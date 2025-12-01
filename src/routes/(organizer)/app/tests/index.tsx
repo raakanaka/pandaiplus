@@ -105,9 +105,9 @@ function RouteComponent() {
   return (
     <div className="min-h-dvh">
       {/* Header - Always visible */}
-      <div className="flex flex-row items-start justify-between">
+      <div className="flex flex-row items-center justify-between">
         <h1 className="text-2xl font-medium tracking-tight">Tests</h1>
-        <DialogCreateTest />
+        <DialogCreateTest buttonSize="sm" buttonClassName="shrink-0" />
       </div>
 
       {/* Controls - Always visible */}

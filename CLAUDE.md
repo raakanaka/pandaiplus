@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```bash
 # Development
 bun install          # Install dependencies
-bun run dev          # Start local development server (Vinxi)
+bun run dev          # Start local development server (Vite)
 npx convex dev       # Start Convex backend development server
 
 # Testing
@@ -16,8 +16,9 @@ bun run test -- path/to/test.spec.tsx  # Run a specific test file
 
 # Building & Production
 bun run build        # Create production build
-bun run start        # Start production server
+bun run preview      # Preview production build locally
 bun run typecheck    # Type checking with TypeScript
+bun run deploy       # Build, generate sitemap, and deploy to Cloudflare
 
 # Convex Backend
 npx convex deploy    # Deploy Convex backend to production
@@ -41,14 +42,17 @@ This is a **test/exam management platform** with two primary user roles:
 - **Styling**: Tailwind CSS v4 with custom design tokens
 - **UI Components**: shadcn/ui built on Radix UI primitives
 - **Editor**: TipTap for rich text editing in questions
-- **Build/Deploy**: Vinxi bundler, AWS Lambda with streaming support
+- **Build/Deploy**: Vite bundler, Cloudflare Workers deployment
 - **File Storage**: Cloudflare R2 via @convex-dev/r2
+- **Content**: Content Collections for blog/docs MDX content
 
 ### Key Architectural Patterns
 
 **Route Organization**:
 - `(organizer)/app/*` - Protected organizer dashboard and test management
 - `(participant)/*` - Public-facing test-taking interface
+- `(auth)/*` - Authentication routes (login, register, password reset)
+- `office/*` - Internal admin panel routes
 - Routes use TanStack Router with type-safe file-based routing
 - Route parameters: `$testId`, `$attemptId`, `$token` (file naming: `s.$testId.index.tsx`)
 
@@ -112,11 +116,13 @@ This is a **test/exam management platform** with two primary user roles:
 
 Key entities:
 - **Test Structure**: `test`, `testSection`, `question`
-- **Participant Data**: `testAttempt`, `testAttemptAnswer`
-- **Real-time Tracking**: `testPresence`, `testPresenceHeartbeats`
-- **Multi-tenancy**: `organization`, `organizer`, `organizationInvitation`
+- **Participant Data**: `testAttempt`, `testAttemptAnswer`, `testSession`, `testParticipant`, `testParticipantGroup`
+- **Grading**: `questionGrade` for manual grading records
+- **Multi-tenancy**: `organization`, `organizer`, `organizationInvitation`, `organizationPlan`, `organizationUsage`
 - **Question Management**: `questionLibrary` for reusable question banks
-- **Authentication**: Standard Convex Auth tables (`users`, sessions, etc.)
+- **User Groups**: `userGroup`, `userGroupMember` for participant organization
+- **AI Features**: `aiThreads`, `aiThreadMessages` for AI question generation
+- **Authentication**: Standard Convex Auth tables (`users`, sessions, etc.), `passwordResetTokens`
 - **Soft Deletes**: Most tables use `deletedAt` field for soft deletion
 
 **Important Schema Patterns**:
@@ -135,15 +141,22 @@ convex/
 │   ├── question.ts     # Question management
 │   ├── organization.ts # Organization management
 │   ├── invitation.ts   # Invitation system
+│   ├── grading.ts      # Manual grading functionality
+│   ├── billing.ts      # Subscription and billing
 │   └── testResult.ts   # Results and analytics
 ├── participant/        # Participant-specific functions
+├── office/             # Internal admin panel functions
+├── ai/                 # AI question generation
 ├── common/             # Shared utilities and helpers
 │   ├── permissions.ts  # Authorization helpers
 │   ├── storage.ts      # R2 file storage utilities
-│   └── email.ts        # Email sending utilities
+│   ├── email.ts        # Email sending utilities
+│   ├── planLimits.ts   # Subscription plan limits
+│   └── usage.ts        # Usage tracking utilities
 ├── internal/           # Internal scheduled functions
 ├── schemas/            # Database schema definitions
 ├── auth.config.ts      # Authentication configuration
+├── crons.ts            # Scheduled cron jobs
 └── schema.ts           # Main schema export
 ```
 
@@ -209,8 +222,9 @@ Questions can be duplicated from question libraries to test sections. Track orig
 
 ### Deployment
 
-The app is configured for AWS Lambda deployment via Vinxi with streaming support.
-- TypeScript path aliases: `@/*` → `./src/*`, `@convex/*` → `convex/*`
+The app is deployed to Cloudflare Workers via Wrangler.
+- TypeScript path aliases: `@/*` → `./src/*`, `@convex/*` → `convex/*`, `content-collections` → `./.content-collections/generated`
 - Environment configuration: `.env.local` for Convex deployment settings
-- Frontend deployed separately from Convex backend
-- Convex backend deploys via `npx convex deploy`
+- Frontend deployed to Cloudflare Workers via `bun run deploy`
+- Convex backend deploys separately via `npx convex deploy`
+- Sitemap generated during deploy via `bun run generate:sitemap`

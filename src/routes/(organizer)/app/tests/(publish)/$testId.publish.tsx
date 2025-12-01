@@ -4,22 +4,21 @@ import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
-import { QuestionIcon } from "@phosphor-icons/react/dist/csr/Question";
+import { ListBulletsIcon } from "@phosphor-icons/react/dist/csr/ListBullets";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
-import { ShieldIcon } from "@phosphor-icons/react/dist/csr/Shield";
-import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
+import { ShieldCheckIcon } from "@phosphor-icons/react/dist/csr/ShieldCheck";
 import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
-import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
+import { CalendarCheckIcon } from "@phosphor-icons/react/dist/csr/CalendarCheck";
+import { RocketLaunchIcon } from "@phosphor-icons/react/dist/csr/RocketLaunch";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
 import { useState } from "react";
 import { format } from "date-fns";
-import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
-import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { DialogStartNow } from "@/components/shared/dialog-start-now";
 import { DialogScheduleLater } from "@/components/shared/dialog-schedule-later";
 import { DurationSection } from "@/components/pages/test-details/settings/section-duration";
@@ -136,8 +135,8 @@ function PublishTestPage() {
   const scheduleIsValid = isScheduleValid();
 
   // Validation
-  const errors = [];
-  const warnings = [];
+  const errors: string[] = [];
+  const warnings: string[] = [];
 
   if (!test?.title || test.title.trim() === "") {
     errors.push("Test must have a title before publishing");
@@ -226,393 +225,272 @@ function PublishTestPage() {
     }
   };
 
+  // Loading state
+  if (test === undefined) {
+    return (
+      <div className="w-full max-w-xl mx-auto space-y-3 pb-24">
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="h-20 w-full rounded-xl" />
+        <Skeleton className="h-24 w-full rounded-xl" />
+        <Skeleton className="h-20 w-full rounded-xl" />
+      </div>
+    );
+  }
+
   return (
-    <div className="w-full max-w-2xl mx-auto space-y-8 pb-24">
+    <div className="w-full max-w-xl mx-auto space-y-3 pb-28">
       {/* Header */}
-      <div className="space-y-4">
+      <div className="space-y-1 mb-4">
         <Button
           variant="ghost"
           size="sm"
           onClick={() =>
             navigate({ to: "/app/tests/$testId/questions", params: { testId } })
           }
-          className="-ml-2"
+          className="-ml-2 h-8 text-sm"
         >
-          <ArrowLeftIcon className="h-4 w-4 mr-2" />
+          <ArrowLeftIcon className="h-4 w-4 mr-1.5" />
           Back
         </Button>
 
         <div>
-          <div className="flex items-center gap-1">
-            <h1 className="text-2xl font-bold">
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-semibold tracking-tight">
               {test?.title || "Untitled Test"}
             </h1>
             {test && <EditTitleDialog testId={test._id} />}
           </div>
-          <p className="text-muted-foreground mt-1">
-            Review your test before publishing
+          <p className="text-sm text-muted-foreground mt-0.5">
+            Review before publishing
           </p>
         </div>
       </div>
 
       {/* Errors */}
-      {errors.map((error, index) => (
-        <Alert key={index} variant="destructive">
-          <WarningCircleIcon className="h-4 w-4" />
-          <AlertTitle>Cannot Publish</AlertTitle>
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      ))}
+      {errors.length > 0 && (
+        <div className="rounded-xl border border-destructive/50 bg-destructive/5 p-3">
+          <div className="flex items-start gap-2.5">
+            <WarningCircleIcon className="size-4 text-destructive shrink-0 mt-0.5" weight="fill" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-destructive">Cannot Publish</p>
+              <ul className="mt-1 space-y-0.5">
+                {errors.map((error, index) => (
+                  <li key={index} className="text-sm text-destructive/80">
+                    • {error}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Warnings */}
-      {warnings.map((warning, index) => (
-        <Alert key={index}>
-          <WarningIcon className="h-4 w-4" />
-          <AlertTitle>WarningIcon</AlertTitle>
-          <AlertDescription>{warning}</AlertDescription>
-        </Alert>
-      ))}
+      {warnings.length > 0 && (
+        <div className="rounded-xl border border-amber-500/50 bg-amber-500/5 p-3">
+          <div className="flex items-start gap-2.5">
+            <WarningIcon className="size-4 text-amber-600 shrink-0 mt-0.5" weight="fill" />
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-medium text-amber-700 dark:text-amber-500">Warning</p>
+              <ul className="mt-1 space-y-0.5">
+                {warnings.map((warning, index) => (
+                  <li key={index} className="text-sm text-amber-600/80 dark:text-amber-500/80">
+                    • {warning}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
 
-      {/* Test Summary */}
-      <div className="space-y-6">
-        <div>
-          <h2 className="text-lg font-semibold mb-4">Test Summary</h2>
+      {/* Content Summary Card */}
+      <div className="rounded-xl border bg-card p-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="size-9 rounded-lg bg-primary/10 flex items-center justify-center">
+              <ListBulletsIcon className="size-4 text-primary" weight="fill" />
+            </div>
+            <div>
+              <p className="text-sm font-medium">Content</p>
+              <p className="text-sm text-muted-foreground">
+                {questionCount} {questionCount === 1 ? "question" : "questions"} · {sectionCount} {sectionCount === 1 ? "section" : "sections"}
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/app/tests/$testId/questions"
+            params={{ testId }}
+            className="text-sm text-primary hover:underline"
+          >
+            Edit
+          </Link>
+        </div>
+      </div>
 
-          <div className="space-y-4">
-            {/* Content */}
-            <div className="flex items-start gap-3">
-              <QuestionIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium">Content</p>
+      {/* Duration Card - Only show when using section durations */}
+      {test?.useSectionDurations && totalSectionDuration > 0 && (
+        <div className="rounded-xl border bg-card overflow-hidden">
+          <div className="p-3 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <div className="size-9 rounded-lg bg-violet-500/10 flex items-center justify-center">
+                <ClockIcon className="size-4 text-violet-600" weight="fill" />
+              </div>
+              <div>
+                <p className="text-sm font-medium">Duration</p>
                 <p className="text-sm text-muted-foreground">
-                  {questionCount}{" "}
-                  {questionCount === 1 ? "question" : "questions"} in{" "}
-                  {sectionCount} {sectionCount === 1 ? "section" : "sections"}
+                  {totalSectionDuration} min total
                 </p>
               </div>
+            </div>
+            <div className="flex items-center gap-3">
+              {sections && sections.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setShowSectionBreakdown(!showSectionBreakdown)}
+                  className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
+                >
+                  {showSectionBreakdown ? (
+                    <CaretDownIcon className="h-3.5 w-3.5" />
+                  ) : (
+                    <CaretRightIcon className="h-3.5 w-3.5" />
+                  )}
+                  Details
+                </button>
+              )}
               <Link
                 to="/app/tests/$testId/questions"
                 params={{ testId }}
-                className="text-sm text-primary hover:underline shrink-0"
+                className="text-sm text-primary hover:underline"
               >
                 Edit
               </Link>
             </div>
-
-            <Separator />
-
-            {/* Schedule & Duration - Display varies based on useSectionDurations */}
-            {test?.useSectionDurations && totalSectionDuration > 0 && (
-              <>
-                <div className="flex items-start gap-3">
-                  <ClockIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                  <div className="flex-1 min-w-0 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-medium">Test Duration</p>
-                      {sections && sections.length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setShowSectionBreakdown(!showSectionBreakdown)
-                          }
-                          className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
-                        >
-                          {showSectionBreakdown ? (
-                            <>
-                              <CaretDownIcon className="h-3 w-3" />
-                              Hide breakdown
-                            </>
-                          ) : (
-                            <>
-                              <CaretRightIcon className="h-3 w-3" />
-                              Show breakdown
-                            </>
-                          )}
-                        </button>
-                      )}
-                    </div>
-                    <p className="text-sm text-muted-foreground font-medium">
-                      {totalSectionDuration} minutes total
-                    </p>
-
-                    {/* Section breakdown */}
-                    {showSectionBreakdown &&
-                      sections &&
-                      sections.length > 1 && (
-                        <div className="mt-3 pl-3 border-l-2 border-muted space-y-2">
-                          <div className="rounded-md border border-muted overflow-hidden">
-                            <table className="w-full text-xs">
-                              <thead className="bg-muted/50">
-                                <tr>
-                                  <th className="text-left px-2 py-1.5 font-medium text-muted-foreground">
-                                    Section
-                                  </th>
-                                  <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">
-                                    Duration
-                                  </th>
-                                  {hasSchedule &&
-                                    scheduledStart &&
-                                    scheduledEnd && (
-                                      <th className="text-right px-2 py-1.5 font-medium text-muted-foreground">
-                                        % of Schedule
-                                      </th>
-                                    )}
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {sections.map((section, index) => {
-                                  const sectionDuration = section.duration || 0;
-                                  const windowMinutes =
-                                    hasSchedule &&
-                                    scheduledStart &&
-                                    scheduledEnd
-                                      ? Math.floor(
-                                          (scheduledEnd.getTime() -
-                                            scheduledStart.getTime()) /
-                                            (1000 * 60)
-                                        )
-                                      : 0;
-                                  const sectionPercentage =
-                                    windowMinutes > 0
-                                      ? (sectionDuration / windowMinutes) * 100
-                                      : 0;
-
-                                  return (
-                                    <tr
-                                      key={section._id}
-                                      className="border-t border-muted/50"
-                                    >
-                                      <td className="px-2 py-1.5 text-muted-foreground">
-                                        {index + 1}.{" "}
-                                        {section.title || "Untitled"}
-                                      </td>
-                                      <td className="px-2 py-1.5 text-right text-muted-foreground font-medium tabular-nums">
-                                        {sectionDuration} min
-                                      </td>
-                                      {windowMinutes > 0 && (
-                                        <td className="px-2 py-1.5 text-right text-muted-foreground/70 tabular-nums">
-                                          {sectionPercentage.toFixed(0)}%
-                                        </td>
-                                      )}
-                                    </tr>
-                                  );
-                                })}
-                              </tbody>
-                              {hasSchedule &&
-                                scheduledStart &&
-                                scheduledEnd && (
-                                  <tfoot className="bg-muted/30 border-t border-muted">
-                                    <tr>
-                                      <td className="px-2 py-1.5 font-medium text-muted-foreground">
-                                        Total
-                                      </td>
-                                      <td className="px-2 py-1.5 text-right font-medium text-muted-foreground tabular-nums">
-                                        {totalSectionDuration} min
-                                      </td>
-                                      <td className="px-2 py-1.5 text-right font-medium text-muted-foreground tabular-nums">
-                                        {(
-                                          (totalSectionDuration /
-                                            Math.floor(
-                                              (scheduledEnd.getTime() -
-                                                scheduledStart.getTime()) /
-                                                (1000 * 60)
-                                            )) *
-                                          100
-                                        ).toFixed(0)}
-                                        %
-                                      </td>
-                                    </tr>
-                                  </tfoot>
-                                )}
-                            </table>
-                          </div>
-                          {hasSchedule && scheduledStart && scheduledEnd ? (
-                            <p className="text-[10px] text-muted-foreground/80 italic">
-                              Schedule:{" "}
-                              {Math.floor(
-                                (scheduledEnd.getTime() -
-                                  scheduledStart.getTime()) /
-                                  (1000 * 60)
-                              )}{" "}
-                              min total • Participants can complete sections in
-                              any order
-                            </p>
-                          ) : (
-                            <p className="text-[10px] text-muted-foreground/80 italic">
-                              Set a test schedule in Access settings to see
-                              timing visualization
-                            </p>
-                          )}
-                        </div>
-                      )}
-                  </div>
-                  <Link
-                    to="/app/tests/$testId/questions"
-                    params={{ testId }}
-                    className="text-sm text-primary hover:underline shrink-0"
-                  >
-                    Edit
-                  </Link>
-                </div>
-                <Separator />
-              </>
-            )}
-
-            {/* Schedule Section - Unified for both modes */}
-            {hasSchedule && scheduledStart && scheduledEnd ? (
-              <div className="flex items-start gap-3">
-                <CalendarIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                <div className="flex-1 min-w-0 space-y-2">
-                  <p className="text-sm font-medium">Test Schedule</p>
-                  <div className="space-y-1">
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-xs text-muted-foreground/70">
-                        Start:
-                      </span>
-                      <span className="text-sm text-muted-foreground font-medium">
-                        {format(scheduledStart, "EEE, MMM d, yyyy")} at{" "}
-                        {format(scheduledStart, "h:mm a")}
-                      </span>
-                    </div>
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-xs text-muted-foreground/70">
-                        End:
-                      </span>
-                      <span className="text-sm text-muted-foreground font-medium">
-                        {format(scheduledEnd, "EEE, MMM d, yyyy")} at{" "}
-                        {format(scheduledEnd, "h:mm a")}
-                      </span>
-                    </div>
-                    <div className="flex items-baseline gap-2 pt-0.5">
-                      <span className="text-xs text-muted-foreground/70">
-                        Duration:
-                      </span>
-                      <span className="text-sm font-medium text-muted-foreground">
-                        {Math.floor(
-                          (scheduledEnd.getTime() - scheduledStart.getTime()) /
-                            (1000 * 60)
-                        )}{" "}
-                        minutes
-                      </span>
-                    </div>
-                  </div>
-                </div>
-                <DialogScheduleLater testId={testId} showSaveOnly>
-                  <button className="text-sm text-primary hover:underline shrink-0">
-                    Edit
-                  </button>
-                </DialogScheduleLater>
-              </div>
-            ) : (
-              <div className="flex items-start gap-3">
-                <CalendarIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium">Test Schedule</p>
-                  <p className="text-sm text-muted-foreground">
-                    No schedule set -{" "}
-                    {test?.useSectionDurations
-                      ? "available immediately"
-                      : "starts immediately"}
-                  </p>
-                </div>
-                <DialogScheduleLater testId={testId} showSaveOnly>
-                  <button className="text-sm text-primary hover:underline shrink-0">
-                    Add
-                  </button>
-                </DialogScheduleLater>
-              </div>
-            )}
-
-            <Separator />
-
-            {/* Access */}
-            <div className="flex items-start gap-3">
-              <ShieldIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium">Access</p>
-                <p className="text-sm text-muted-foreground capitalize">
-                  {accessType}
-                </p>
-                {hasPassword && (
-                  <p className="text-sm text-muted-foreground">
-                    Password required
-                  </p>
-                )}
-              </div>
-              <Link
-                to="/app/tests/$testId/access"
-                params={{ testId }}
-                className="text-sm text-primary hover:underline shrink-0"
-              >
-                Edit
-              </Link>
-            </div>
-
-            {/* Participants for private tests */}
-            {accessType === "private" && (
-              <>
-                <Separator />
-                <div className="flex items-start gap-3">
-                  <UsersIcon className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium">Participants</p>
-                    <p className="text-sm text-muted-foreground">
-                      {participantCount}{" "}
-                      {participantCount === 1 ? "participant" : "participants"}
-                    </p>
-                  </div>
-                  <Link
-                    to="/app/tests/$testId/access"
-                    params={{ testId }}
-                    className="text-sm text-primary hover:underline shrink-0"
-                  >
-                    Manage
-                  </Link>
-                </div>
-              </>
-            )}
           </div>
+
+          {/* Section breakdown */}
+          {showSectionBreakdown && sections && sections.length > 1 && (
+            <div className="border-t">
+              <table className="w-full text-sm">
+                <thead className="bg-muted/50">
+                  <tr>
+                    <th className="text-left px-3 py-2 font-medium text-muted-foreground">
+                      Section
+                    </th>
+                    <th className="text-right px-3 py-2 font-medium text-muted-foreground">
+                      Duration
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {sections.map((section, index) => (
+                    <tr key={section._id} className="border-t">
+                      <td className="px-3 py-2 text-muted-foreground">
+                        {index + 1}. {section.title || "Untitled"}
+                      </td>
+                      <td className="px-3 py-2 text-right text-muted-foreground font-medium tabular-nums">
+                        {section.duration || 0} min
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
+      )}
 
-        {/* Duration Settings Section */}
-        <DurationSection
-          testId={testId}
-          useSectionDurations={test?.useSectionDurations ?? false}
-        />
-
-        {/* What Happens Next */}
-        {!hasErrors && (
-          <div className="rounded-lg border bg-muted/50 p-4 space-y-2">
-            <p className="text-sm font-medium">
-              What happens when you publish?
-            </p>
-            <ul className="text-sm text-muted-foreground space-y-1 list-disc list-inside">
-              {hasSchedule ? (
-                <>
-                  <li>
-                    Test will become available at the scheduled start time
-                  </li>
-                  <li>Participants can access it using the test link</li>
-                  <li>Test will automatically end at the scheduled end time</li>
-                </>
+      {/* Schedule Card */}
+      <div className="rounded-xl border bg-card p-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="size-9 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+              <CalendarCheckIcon className="size-4 text-emerald-600" weight="fill" />
+            </div>
+            <div>
+              <p className="text-sm font-medium">Schedule</p>
+              {hasSchedule && scheduledStart && scheduledEnd ? (
+                <p className="text-sm text-muted-foreground">
+                  {format(scheduledStart, "MMM d, h:mm a")} → {format(scheduledEnd, "MMM d, h:mm a")}
+                </p>
               ) : (
-                <>
-                  <li>Test becomes immediately available to participants</li>
-                  <li>Participants can access it using the test link</li>
-                  <li>You'll need to manually stop the test when done</li>
-                </>
+                <p className="text-sm text-muted-foreground">
+                  Available immediately when published
+                </p>
               )}
-            </ul>
+            </div>
           </div>
-        )}
+          <DialogScheduleLater testId={testId} showSaveOnly>
+            <button className="text-sm text-primary hover:underline">
+              {hasSchedule ? "Edit" : "Add"}
+            </button>
+          </DialogScheduleLater>
+        </div>
       </div>
 
+      {/* Access Card */}
+      <div className="rounded-xl border bg-card p-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="size-9 rounded-lg bg-amber-500/10 flex items-center justify-center">
+              <ShieldCheckIcon className="size-4 text-amber-600" weight="fill" />
+            </div>
+            <div>
+              <p className="text-sm font-medium capitalize">{accessType}</p>
+              <p className="text-sm text-muted-foreground">
+                {accessType === "public"
+                  ? "Anyone with the link"
+                  : `${participantCount} invited`}
+                {hasPassword && " · Password"}
+              </p>
+            </div>
+          </div>
+          <Link
+            to="/app/tests/$testId/access"
+            params={{ testId }}
+            className="text-sm text-primary hover:underline"
+          >
+            Edit
+          </Link>
+        </div>
+      </div>
+
+      {/* Duration Settings Section */}
+      <DurationSection
+        testId={testId}
+        useSectionDurations={test?.useSectionDurations ?? false}
+      />
+
+      {/* What Happens Next */}
+      {!hasErrors && (
+        <div className="rounded-xl border bg-muted/30 p-3">
+          <div className="flex items-start gap-2.5">
+            <RocketLaunchIcon className="size-4 text-muted-foreground shrink-0 mt-1" weight="fill" />
+            <div>
+              <p className="text-sm font-medium mb-1.5">After publishing</p>
+              <ul className="space-y-1">
+                {hasSchedule ? (
+                  <>
+                    <li className="text-sm text-muted-foreground">• Available at scheduled start time</li>
+                    <li className="text-sm text-muted-foreground">• Auto-ends at scheduled end time</li>
+                  </>
+                ) : (
+                  <>
+                    <li className="text-sm text-muted-foreground">• Immediately available to participants</li>
+                    <li className="text-sm text-muted-foreground">• You'll need to manually stop it</li>
+                  </>
+                )}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Actions - Sticky at bottom */}
-      <div className="fixed bottom-0 left-0 right-0 bg-background border-t shadow-lg md:ml-(--sidebar-width)">
-        <div className="w-full max-w-2xl mx-auto flex items-center justify-between gap-3 p-4">
+      <div className="fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-sm border-t md:ml-(--sidebar-width)">
+        <div className="w-full max-w-xl mx-auto flex items-center justify-end gap-2 p-3">
           <Button
-            variant="secondary"
-            size={"lg"}
+            variant="ghost"
             className="shrink-0 hidden sm:flex"
             onClick={() =>
               navigate({
@@ -627,27 +505,25 @@ function PublishTestPage() {
 
           {/* Conditional button rendering based on schedule validity */}
           {scheduleIsValid ? (
-            // Scenario 1: Valid schedule exists - show single publish button
             <Button
-              size={"lg"}
               onClick={handlePublish}
               disabled={hasErrors || isPublishing}
-              className="flex-1 sm:flex-none"
             >
-              {isPublishing ? "Publishing..." : "Publish Test"}
+              <RocketLaunchIcon className="size-4" />
+              {isPublishing ? "Publishing..." : "Publish"}
             </Button>
           ) : (
-            // Scenario 2 & 3: No schedule or invalid schedule - show two buttons
-            <div className="flex gap-2 flex-1 sm:flex-none">
+            <div className="flex gap-2">
               <DialogStartNow testId={testId}>
-                <Button size={"lg"} variant="outline" disabled={hasErrors} className="flex-1 sm:flex-none">
+                <Button variant="outline" disabled={hasErrors}>
                   Start Now
                 </Button>
               </DialogStartNow>
 
               <DialogScheduleLater testId={testId}>
-                <Button size={"lg"} disabled={hasErrors} className="flex-1 sm:flex-none">
-                  Schedule Later
+                <Button disabled={hasErrors}>
+                  <CalendarCheckIcon className="size-4" />
+                  Schedule
                 </Button>
               </DialogScheduleLater>
             </div>

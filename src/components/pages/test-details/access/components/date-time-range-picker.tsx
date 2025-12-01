@@ -10,7 +10,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import {Calendar as CalendarIcon} from "@phosphor-icons/react/dist/csr/Calendar";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import type { DateRange } from "react-day-picker";
 
 type DateTimeRangePickerProps = {
@@ -35,6 +35,15 @@ export function DateTimeRangePicker({
   label = "Schedule",
 }: DateTimeRangePickerProps) {
   const [open, setOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Check if mobile viewport
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 640);
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   // Convert Date to HH:mm format
   const dateToTimeString = (date: Date | undefined) => {
@@ -214,13 +223,13 @@ export function DateTimeRangePicker({
             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
+        <PopoverContent className="w-auto p-0 max-h-[80vh] overflow-y-auto" align="start">
           <div className="p-3">
             <Calendar
               mode="range"
               selected={dateRange}
               onSelect={handleDateRangeSelect}
-              numberOfMonths={2}
+              numberOfMonths={isMobile ? 1 : 2}
               disabled={
                 minDate
                   ? (date) => {
@@ -234,9 +243,9 @@ export function DateTimeRangePicker({
               }
               initialFocus
             />
-            <div className=" pt-3 grid grid-cols-2 gap-6">
+            <div className="pt-3 grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-sm font-semibold">Start time</Label>
+                <Label className="text-xs sm:text-sm font-semibold">Start time</Label>
                 <Input
                   type="time"
                   value={startTimeValue}
@@ -245,7 +254,7 @@ export function DateTimeRangePicker({
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-sm font-semibold">End time</Label>
+                <Label className="text-xs sm:text-sm font-semibold">End time</Label>
                 <Input
                   type="time"
                   value={endTimeValue}

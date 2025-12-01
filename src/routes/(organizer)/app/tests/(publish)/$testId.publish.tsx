@@ -326,21 +326,18 @@ function PublishTestPage() {
             Edit
           </Link>
         </div>
-        <div className="p-3">
-          <div className="flex items-center gap-6">
-            <div>
-              <p className="text-2xl font-semibold tabular-nums">{questionCount}</p>
-              <p className="text-sm text-muted-foreground">
-                {questionCount === 1 ? "Question" : "Questions"}
-              </p>
-            </div>
-            <div className="h-10 w-px bg-border" />
-            <div>
-              <p className="text-2xl font-semibold tabular-nums">{sectionCount}</p>
-              <p className="text-sm text-muted-foreground">
-                {sectionCount === 1 ? "Section" : "Sections"}
-              </p>
-            </div>
+        <div className="p-3 flex items-center gap-3">
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/50">
+            <span className="text-sm font-semibold tabular-nums">{questionCount}</span>
+            <span className="text-sm text-muted-foreground">
+              {questionCount === 1 ? "question" : "questions"}
+            </span>
+          </div>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/50">
+            <span className="text-sm font-semibold tabular-nums">{sectionCount}</span>
+            <span className="text-sm text-muted-foreground">
+              {sectionCount === 1 ? "section" : "sections"}
+            </span>
           </div>
         </div>
       </div>
@@ -348,7 +345,7 @@ function PublishTestPage() {
       {/* Duration Card - Only show when using section durations */}
       {test?.useSectionDurations && totalSectionDuration > 0 && (
         <div className="rounded-xl border bg-card overflow-hidden">
-          <div className="p-3 flex items-center justify-between">
+          <div className="p-3 border-b flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="size-9 rounded-lg bg-violet-500/10 flex items-center justify-center">
                 <ClockIcon className="size-4 text-violet-600" weight="fill" />
@@ -356,7 +353,7 @@ function PublishTestPage() {
               <div>
                 <p className="text-sm font-medium">Duration</p>
                 <p className="text-sm text-muted-foreground">
-                  {totalSectionDuration} min total
+                  Time allocated per section
                 </p>
               </div>
             </div>
@@ -382,6 +379,14 @@ function PublishTestPage() {
               >
                 Edit
               </Link>
+            </div>
+          </div>
+          <div className="p-3">
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">Total:</span>
+              <span className="px-2 py-0.5 rounded-md bg-violet-500/10 text-violet-600 font-medium text-sm">
+                {totalSectionDuration} min
+              </span>
             </div>
           </div>
 
@@ -439,38 +444,30 @@ function PublishTestPage() {
         </div>
         <div className="p-3">
           {hasSchedule && scheduledStart && scheduledEnd ? (
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-4">
-                <div>
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="px-3 py-2 rounded-lg bg-muted/50">
                   <p className="text-sm text-muted-foreground mb-0.5">Starts</p>
-                  <p className="text-base font-medium">
-                    {format(scheduledStart, "MMM d, yyyy")}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {format(scheduledStart, "h:mm a")}
+                  <p className="text-sm font-medium">
+                    {format(scheduledStart, "MMM d, yyyy")} · {format(scheduledStart, "h:mm a")}
                   </p>
                 </div>
-                <div>
+                <div className="px-3 py-2 rounded-lg bg-muted/50">
                   <p className="text-sm text-muted-foreground mb-0.5">Ends</p>
-                  <p className="text-base font-medium">
-                    {format(scheduledEnd, "MMM d, yyyy")}
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    {format(scheduledEnd, "h:mm a")}
+                  <p className="text-sm font-medium">
+                    {format(scheduledEnd, "MMM d, yyyy")} · {format(scheduledEnd, "h:mm a")}
                   </p>
                 </div>
               </div>
-              <div className="pt-2 border-t">
-                <p className="text-sm text-muted-foreground">
-                  Duration:{" "}
-                  <span className="font-medium text-foreground">
-                    {Math.floor(
-                      (scheduledEnd.getTime() - scheduledStart.getTime()) /
-                        (1000 * 60)
-                    )}{" "}
-                    minutes
-                  </span>
-                </p>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <span>Duration:</span>
+                <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 font-medium">
+                  {Math.floor(
+                    (scheduledEnd.getTime() - scheduledStart.getTime()) /
+                      (1000 * 60)
+                  )}{" "}
+                  min
+                </span>
               </div>
             </div>
           ) : (
@@ -503,14 +500,24 @@ function PublishTestPage() {
             Edit
           </Link>
         </div>
-        <div className="p-3">
-          <p className="text-base font-medium capitalize">{accessType}</p>
-          <p className="text-sm text-muted-foreground">
-            {accessType === "public"
-              ? "Anyone with the link can access"
-              : `${participantCount} participant${participantCount !== 1 ? "s" : ""} invited`}
-            {hasPassword && " · Password required"}
-          </p>
+        <div className="p-3 flex items-center gap-2 flex-wrap">
+          <span className={`px-2.5 py-1 rounded-lg text-sm font-medium capitalize ${
+            accessType === "public"
+              ? "bg-emerald-500/10 text-emerald-600"
+              : "bg-amber-500/10 text-amber-600"
+          }`}>
+            {accessType}
+          </span>
+          {accessType === "private" && (
+            <span className="px-2.5 py-1 rounded-lg bg-muted/50 text-sm text-muted-foreground">
+              {participantCount} participant{participantCount !== 1 ? "s" : ""}
+            </span>
+          )}
+          {hasPassword && (
+            <span className="px-2.5 py-1 rounded-lg bg-muted/50 text-sm text-muted-foreground">
+              Password required
+            </span>
+          )}
         </div>
       </div>
 

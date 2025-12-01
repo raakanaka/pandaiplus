@@ -22,7 +22,7 @@ import { motion } from "motion/react";
 const websiteJsonLd = JSON.stringify({
   "@context": "https://schema.org",
   "@type": "WebSite",
-  name: "Evaly",
+  name: "Evaly - Online Assessment Platform",
   alternateName: "Evaly - Online Assessment Platform",
   url: "https://evaly.io",
   description: "Create, deliver, and analyze online tests with real-time monitoring and AI-powered question generation.",

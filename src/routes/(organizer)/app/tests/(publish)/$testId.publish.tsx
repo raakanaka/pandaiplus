@@ -613,7 +613,7 @@ function PublishTestPage() {
           <Button
             variant="secondary"
             size={"lg"}
-            className="shrink-0"
+            className="shrink-0 hidden sm:flex"
             onClick={() =>
               navigate({
                 to: "/app/tests/$testId/questions",
@@ -632,27 +632,22 @@ function PublishTestPage() {
               size={"lg"}
               onClick={handlePublish}
               disabled={hasErrors || isPublishing}
+              className="flex-1 sm:flex-none"
             >
               {isPublishing ? "Publishing..." : "Publish Test"}
             </Button>
           ) : (
             // Scenario 2 & 3: No schedule or invalid schedule - show two buttons
-            <div className="flex gap-2">
+            <div className="flex gap-2 flex-1 sm:flex-none">
               <DialogStartNow testId={testId}>
-                <Button size={"lg"} variant="outline" disabled={hasErrors} className="hidden sm:flex">
+                <Button size={"lg"} variant="outline" disabled={hasErrors} className="flex-1 sm:flex-none">
                   Start Now
-                </Button>
-                <Button size={"lg"} variant="outline" disabled={hasErrors} className="sm:hidden">
-                  Now
                 </Button>
               </DialogStartNow>
 
               <DialogScheduleLater testId={testId}>
-                <Button size={"lg"} disabled={hasErrors} className="hidden sm:flex">
-                  Schedule For Later
-                </Button>
-                <Button size={"lg"} disabled={hasErrors} className="sm:hidden">
-                  Schedule
+                <Button size={"lg"} disabled={hasErrors} className="flex-1 sm:flex-none">
+                  Schedule Later
                 </Button>
               </DialogScheduleLater>
             </div>

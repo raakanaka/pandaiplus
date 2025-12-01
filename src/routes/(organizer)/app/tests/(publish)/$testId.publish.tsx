@@ -305,8 +305,8 @@ function PublishTestPage() {
       )}
 
       {/* Content Summary Card */}
-      <div className="rounded-xl border bg-card p-3">
-        <div className="flex items-center justify-between">
+      <div className="rounded-xl border bg-card overflow-hidden">
+        <div className="p-3 border-b flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="size-9 rounded-lg bg-primary/10 flex items-center justify-center">
               <ListBulletsIcon className="size-4 text-primary" weight="fill" />
@@ -314,7 +314,7 @@ function PublishTestPage() {
             <div>
               <p className="text-sm font-medium">Content</p>
               <p className="text-sm text-muted-foreground">
-                {questionCount} {questionCount === 1 ? "question" : "questions"} · {sectionCount} {sectionCount === 1 ? "section" : "sections"}
+                Questions and sections in your test
               </p>
             </div>
           </div>
@@ -325,6 +325,23 @@ function PublishTestPage() {
           >
             Edit
           </Link>
+        </div>
+        <div className="p-3">
+          <div className="flex items-center gap-6">
+            <div>
+              <p className="text-2xl font-semibold tabular-nums">{questionCount}</p>
+              <p className="text-sm text-muted-foreground">
+                {questionCount === 1 ? "Question" : "Questions"}
+              </p>
+            </div>
+            <div className="h-10 w-px bg-border" />
+            <div>
+              <p className="text-2xl font-semibold tabular-nums">{sectionCount}</p>
+              <p className="text-sm text-muted-foreground">
+                {sectionCount === 1 ? "Section" : "Sections"}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -401,23 +418,17 @@ function PublishTestPage() {
       )}
 
       {/* Schedule Card */}
-      <div className="rounded-xl border bg-card p-3">
-        <div className="flex items-center justify-between">
+      <div className="rounded-xl border bg-card overflow-hidden">
+        <div className="p-3 border-b flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="size-9 rounded-lg bg-emerald-500/10 flex items-center justify-center">
               <CalendarCheckIcon className="size-4 text-emerald-600" weight="fill" />
             </div>
             <div>
               <p className="text-sm font-medium">Schedule</p>
-              {hasSchedule && scheduledStart && scheduledEnd ? (
-                <p className="text-sm text-muted-foreground">
-                  {format(scheduledStart, "MMM d, h:mm a")} → {format(scheduledEnd, "MMM d, h:mm a")}
-                </p>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  Available immediately when published
-                </p>
-              )}
+              <p className="text-sm text-muted-foreground">
+                When the test will be available
+              </p>
             </div>
           </div>
           <DialogScheduleLater testId={testId} showSaveOnly>
@@ -426,22 +437,61 @@ function PublishTestPage() {
             </button>
           </DialogScheduleLater>
         </div>
+        <div className="p-3">
+          {hasSchedule && scheduledStart && scheduledEnd ? (
+            <div className="space-y-3">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm text-muted-foreground mb-0.5">Starts</p>
+                  <p className="text-base font-medium">
+                    {format(scheduledStart, "MMM d, yyyy")}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {format(scheduledStart, "h:mm a")}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground mb-0.5">Ends</p>
+                  <p className="text-base font-medium">
+                    {format(scheduledEnd, "MMM d, yyyy")}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {format(scheduledEnd, "h:mm a")}
+                  </p>
+                </div>
+              </div>
+              <div className="pt-2 border-t">
+                <p className="text-sm text-muted-foreground">
+                  Duration:{" "}
+                  <span className="font-medium text-foreground">
+                    {Math.floor(
+                      (scheduledEnd.getTime() - scheduledStart.getTime()) /
+                        (1000 * 60)
+                    )}{" "}
+                    minutes
+                  </span>
+                </p>
+              </div>
+            </div>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              No schedule set — test will be available immediately when published
+            </p>
+          )}
+        </div>
       </div>
 
       {/* Access Card */}
-      <div className="rounded-xl border bg-card p-3">
-        <div className="flex items-center justify-between">
+      <div className="rounded-xl border bg-card overflow-hidden">
+        <div className="p-3 border-b flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="size-9 rounded-lg bg-amber-500/10 flex items-center justify-center">
               <ShieldCheckIcon className="size-4 text-amber-600" weight="fill" />
             </div>
             <div>
-              <p className="text-sm font-medium capitalize">{accessType}</p>
+              <p className="text-sm font-medium">Access</p>
               <p className="text-sm text-muted-foreground">
-                {accessType === "public"
-                  ? "Anyone with the link"
-                  : `${participantCount} invited`}
-                {hasPassword && " · Password"}
+                Who can take this test
               </p>
             </div>
           </div>
@@ -452,6 +502,15 @@ function PublishTestPage() {
           >
             Edit
           </Link>
+        </div>
+        <div className="p-3">
+          <p className="text-base font-medium capitalize">{accessType}</p>
+          <p className="text-sm text-muted-foreground">
+            {accessType === "public"
+              ? "Anyone with the link can access"
+              : `${participantCount} participant${participantCount !== 1 ? "s" : ""} invited`}
+            {hasPassword && " · Password required"}
+          </p>
         </div>
       </div>
 

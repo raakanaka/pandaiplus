@@ -11,7 +11,7 @@ import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { ChartLineIcon } from "@phosphor-icons/react/dist/csr/ChartLine";
 import { DemoMonitoringOverview, DemoResultsOverview } from "./landing-page-demos";
-import { getWebsiteJsonLd, getSoftwareJsonLd } from "@/lib/seo";
+import { getSoftwareJsonLd } from "@/lib/seo";
 
 // Reusable animation variants
 const fadeInUp = {
@@ -36,16 +36,11 @@ import { TextLoop } from "@/components/ui/text-loop";
 import { HomePagePreview } from "./home-page-preview";
 
 export function HomePage() {
-  const websiteJsonLd = getWebsiteJsonLd();
   const softwareJsonLd = getSoftwareJsonLd();
 
   return (
     <MarketingLayout>
-      {/* JSON-LD Structured Data */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: websiteJsonLd }}
-      />
+      {/* JSON-LD Structured Data for SoftwareApplication */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: softwareJsonLd }}

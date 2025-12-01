@@ -18,6 +18,25 @@ import { ConvexErrorProvider } from "@/components/providers/convex-error-provide
 import { SpinnerGapIcon } from "@phosphor-icons/react/dist/ssr";
 import { motion } from "motion/react";
 
+// WebSite structured data for Google site name
+const websiteJsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Evaly - Online Assessment Platform",
+  alternateName: "Evaly - Online Assessment Platform",
+  url: "https://evaly.io",
+  description: "Create, deliver, and analyze online tests with real-time monitoring and AI-powered question generation.",
+  publisher: {
+    "@type": "Organization",
+    name: "Evaly",
+    url: "https://evaly.io",
+    logo: {
+      "@type": "ImageObject",
+      url: "https://evaly.io/logo.png",
+    },
+  },
+});
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   {
     component: RootComponent,
@@ -40,6 +59,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           href: appCss,
         },
         { rel: "icon", href: "/favicon.ico" },
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: websiteJsonLd,
+        },
       ],
     }),
     notFoundComponent: () => {

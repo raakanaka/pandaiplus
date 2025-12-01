@@ -296,8 +296,9 @@ export default function QuestionsPage() {
         </Alert>
       )}
 
-      <div className="flex flex-row justify-between">
-        <div className="flex flex-row gap-2">
+      <div className="flex flex-col md:flex-row md:justify-between gap-3">
+        {/* Section selector */}
+        <div className="flex flex-row gap-2 flex-wrap">
           <SectionDropdown
             sections={sections}
             selectedSectionId={selectedSectionId}
@@ -317,12 +318,13 @@ export default function QuestionsPage() {
           )}
         </div>
 
-        <div className="flex flex-row gap-2 flex-1 justify-end">
-          <Input placeholder="Search" className="max-w-3xs"></Input>
+        {/* Search and actions */}
+        <div className="flex flex-row gap-2">
+          <Input placeholder="Search" className="flex-1 md:w-64 md:flex-none" />
           {questions.length > 0 && !isTestFinished && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="icon">
+                <Button variant="outline" size="icon" className="shrink-0">
                   <SparkleIcon size={16} />
                 </Button>
               </DropdownMenuTrigger>
@@ -340,8 +342,9 @@ export default function QuestionsPage() {
               referenceId={selectedSectionId}
               order={(questions?.length || 0) + 1}
               triggerButton={
-                <Button rounded={false} variant={"outline"}>
-                  Add Question
+                <Button rounded={false} variant={"outline"} className="shrink-0">
+                  <span className="hidden sm:inline">Add Question</span>
+                  <span className="sm:hidden">Add</span>
                 </Button>
               }
               onSuccessCreateQuestion={(questionId) => {

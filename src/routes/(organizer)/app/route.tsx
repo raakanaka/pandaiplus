@@ -88,7 +88,7 @@ function App() {
             <DashboardSidebar />
             <SidebarInset>
               <DashboardMobileHeader />
-              <main className="container pt-6 px-4 md:px-8 pb-20">
+              <main className="container pt-14 md:pt-6 px-4 md:px-8 pb-20">
                 <Outlet />
               </main>
             </SidebarInset>

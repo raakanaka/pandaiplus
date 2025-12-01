@@ -608,11 +608,12 @@ function PublishTestPage() {
       </div>
 
       {/* Actions - Sticky at bottom */}
-      <div className="fixed bottom-0 left-0 right-0 bg-background border-t shadow-lg ml-(--sidebar-width)">
-        <div className="w-full max-w-2xl mx-auto flex items-center justify-between gap-4 p-4">
+      <div className="fixed bottom-0 left-0 right-0 bg-background border-t shadow-lg md:ml-(--sidebar-width)">
+        <div className="w-full max-w-2xl mx-auto flex items-center justify-between gap-3 p-4">
           <Button
             variant="secondary"
             size={"lg"}
+            className="shrink-0"
             onClick={() =>
               navigate({
                 to: "/app/tests/$testId/questions",
@@ -638,14 +639,20 @@ function PublishTestPage() {
             // Scenario 2 & 3: No schedule or invalid schedule - show two buttons
             <div className="flex gap-2">
               <DialogStartNow testId={testId}>
-                <Button size={"lg"} variant="outline" disabled={hasErrors}>
+                <Button size={"lg"} variant="outline" disabled={hasErrors} className="hidden sm:flex">
                   Start Now
+                </Button>
+                <Button size={"lg"} variant="outline" disabled={hasErrors} className="sm:hidden">
+                  Now
                 </Button>
               </DialogStartNow>
 
               <DialogScheduleLater testId={testId}>
-                <Button size={"lg"} disabled={hasErrors}>
+                <Button size={"lg"} disabled={hasErrors} className="hidden sm:flex">
                   Schedule For Later
+                </Button>
+                <Button size={"lg"} disabled={hasErrors} className="sm:hidden">
+                  Schedule
                 </Button>
               </DialogScheduleLater>
             </div>

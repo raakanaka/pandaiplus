@@ -3,7 +3,7 @@ import { defineConfig } from "vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 import tailwindcss from "@tailwindcss/vite";
 import { cloudflare } from "@cloudflare/vite-plugin";
-import viteReact from '@vitejs/plugin-react'
+import viteReact from "@vitejs/plugin-react";
 import contentCollections from "@content-collections/vite";
 
 export default defineConfig({
@@ -14,14 +14,14 @@ export default defineConfig({
     tsConfigPaths({
       projects: ["./tsconfig.json"],
     }),
-    cloudflare({ viteEnvironment: { name: "ssr" } }),
     tanstackStart(),
-    tailwindcss(),
+    cloudflare({ viteEnvironment: { name: "ssr" } }),
     viteReact({
       babel: {
         plugins: [["babel-plugin-react-compiler", {}]],
       },
     }),
+    tailwindcss(),
     contentCollections(),
   ],
 });

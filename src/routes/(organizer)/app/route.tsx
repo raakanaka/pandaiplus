@@ -11,6 +11,7 @@ import {
 } from "convex/react";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import DashboardSidebar from "@/components/shared/dashboard-sidebar";
+import { DashboardMobileHeader } from "@/components/shared/dashboard-mobile-header";
 import LayoutTransition from "@/components/layout/layout-transition";
 import { useEffect } from "react";
 
@@ -84,10 +85,10 @@ function App() {
           />
         ) : (
           <SidebarProvider>
-            {/* <DashboardNavbar /> */}
             <DashboardSidebar />
-            <SidebarInset className="pt-6 px-4 md:px-8 pb-20">
-              <main className="container">
+            <SidebarInset>
+              <DashboardMobileHeader />
+              <main className="container pt-6 px-4 md:px-8 pb-20">
                 <Outlet />
               </main>
             </SidebarInset>

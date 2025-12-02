@@ -66,7 +66,7 @@ export function MarketingLayout({
   return (
     <div className="min-h-screen flex flex-col bg-background">
       {showHeader && <MarketingHeader />}
-      <main className={cn("flex-1", className)}>
+      <main className={cn("flex-1 pt-20", className)}>
         {children}
       </main>
       {showFooter && <MarketingFooter />}

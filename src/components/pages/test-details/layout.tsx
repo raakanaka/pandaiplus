@@ -160,11 +160,11 @@ export default function TestDetailsLayout() {
   if (test === undefined) {
     return (
       <div className="w-full">
-        <div className="flex flex-row justify-between items-start mb-10">
+        <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6 md:mb-10">
           <Skeleton className="h-8 w-64" />
         </div>
-        <div className="flex flex-row gap-10">
-          <aside className="flex flex-col gap-4 w-40">
+        <div className="flex flex-col md:flex-row gap-6 md:gap-10">
+          <aside className="hidden md:flex flex-col gap-4 w-40">
             <Skeleton className="h-32 w-full" />
             <Skeleton className="h-32 w-full" />
             <Skeleton className="h-32 w-full" />
@@ -185,10 +185,10 @@ export default function TestDetailsLayout() {
   return (
     <div className="w-full">
       {/* Header */}
-      <div className="flex flex-row justify-between items-start mb-10">
+      <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6 md:mb-10">
         <div className="flex flex-col gap-2">
           <div className="flex items-center group">
-            <h1 className="text-2xl font-medium tracking-tight">
+            <h1 className="text-xl md:text-2xl font-medium tracking-tight">
               {test.title || "Untitled Test"}
             </h1>
             <EditTitleDialog testId={test._id} />
@@ -207,8 +207,8 @@ export default function TestDetailsLayout() {
           />
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex gap-2">
+        {/* Action Buttons - Desktop only */}
+        <div className="hidden md:flex gap-2">
           {/* Draft State - Show Review & Publish Button */}
           {isDraft && (
             <Link
@@ -333,9 +333,35 @@ export default function TestDetailsLayout() {
         </div>
       </div>
 
-      <div className="flex flex-row gap-10">
-        {/* Sidebar */}
-        <aside className="flex flex-col gap-4 w-40  sticky top-16 self-start">
+      {/* Mobile Navigation */}
+      <div className="md:hidden overflow-x-auto -mx-4 px-4 mb-6 scrollbar-hide">
+        <div className="flex gap-1 min-w-max">
+          {navSections.flatMap((section) =>
+            section.items.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Button
+                  key={item.path}
+                  variant={isActive(item.path) ? "secondary" : "ghost"}
+                  size="sm"
+                  className={cn("shrink-0", !isActive(item.path) && "text-muted-foreground")}
+                  onClick={() => navigate({
+                    to: item.to,
+                    params: { testId }
+                  })}
+                >
+                  <Icon className="size-4" />
+                  {item.label}
+                </Button>
+              );
+            })
+          )}
+        </div>
+      </div>
+
+      <div className="flex flex-col md:flex-row gap-6 md:gap-10">
+        {/* Sidebar - Hidden on mobile */}
+        <aside className="hidden md:flex flex-col gap-4 w-40 sticky top-16 self-start">
           {navSections.map((section) => (
             <div key={section.title} className="flex flex-col">
               <div className="py-1.5 text-xs font-medium text-muted-foreground">
@@ -364,10 +390,131 @@ export default function TestDetailsLayout() {
         </aside>
 
         {/* Main Content */}
-        <main className="flex-1 pb-20 overflow-y-auto">
+        <main className="flex-1 pb-24 md:pb-20">
           <Outlet />
         </main>
       </div>
+
+      {/* Mobile Bottom Action Bar */}
+      {(isDraft || isScheduledFuture || isTestActive || canShare) && (
+        <div className="fixed bottom-0 left-0 right-0 md:hidden bg-background border-t p-4 flex gap-2 z-50">
+          {isDraft && (
+            <Link
+              to="/app/tests/$testId/publish"
+              params={{ testId }}
+              className="flex-1"
+            >
+              <Button className="w-full">
+                <RocketLaunchIcon className="size-4" weight="bold" />
+                Review & Publish
+              </Button>
+            </Link>
+          )}
+
+          {isScheduledFuture && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="destructive"
+                  disabled={isStopping}
+                  className="flex-1"
+                >
+                  <StopCircleIcon className="size-4" />
+                  Cancel Schedule
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Cancel Scheduled Test?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will cancel the scheduled test. The test will return to draft mode.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <div className="py-4">
+                  <Label htmlFor="cancel-reason-mobile" className="text-sm font-medium">
+                    Reason (Optional)
+                  </Label>
+                  <Textarea
+                    id="cancel-reason-mobile"
+                    placeholder="Why are you cancelling this test?"
+                    value={stopReason}
+                    onChange={(e) => setStopReason(e.target.value)}
+                    className="mt-2"
+                    rows={3}
+                  />
+                </div>
+                <AlertDialogFooter>
+                  <AlertDialogCancel onClick={() => setStopReason("")}>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleStopTest}
+                    className={cn(buttonVariants({ variant: "destructive" }))}
+                  >
+                    {isStopping ? "Cancelling..." : "Yes, Cancel"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
+
+          {isTestActive && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="destructive"
+                  disabled={isStopping}
+                  className="flex-1"
+                >
+                  Stop Test
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Stop Active Test?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will immediately stop the test. Current participants can finish.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <div className="py-4">
+                  <Label htmlFor="stop-reason-mobile" className="text-sm font-medium">
+                    Reason (Optional)
+                  </Label>
+                  <Textarea
+                    id="stop-reason-mobile"
+                    placeholder="Why are you stopping this test?"
+                    value={stopReason}
+                    onChange={(e) => setStopReason(e.target.value)}
+                    className="mt-2"
+                    rows={3}
+                  />
+                </div>
+                <AlertDialogFooter>
+                  <AlertDialogCancel onClick={() => setStopReason("")}>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={handleStopTest}
+                    className={cn(buttonVariants({ variant: "destructive" }))}
+                  >
+                    {isStopping ? "Stopping..." : "Yes, Stop"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          )}
+
+          {canShare && (
+            <Button
+              variant="secondary"
+              className="flex-1"
+              onClick={() => navigate({
+                to: "/app/tests/$testId/share",
+                params: { testId }
+              })}
+            >
+              <ShareNetworkIcon className="size-4" />
+              Share
+            </Button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

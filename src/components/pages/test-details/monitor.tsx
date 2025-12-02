@@ -781,8 +781,8 @@ function TimerWidget({
 
   // Update time every second
   useEffect(() => {
-    if (timer.status === "running") {
-      setNow(Date.now()); // Immediately sync on resume
+    if (timer.status === "running" || timer.status === "not_started") {
+      setNow(Date.now()); // Immediately sync
       const interval = setInterval(() => {
         setNow(Date.now());
       }, 1000);
@@ -927,23 +927,38 @@ function TimerWidget({
           <div className="flex items-center justify-between sm:justify-end gap-4 sm:gap-5 flex-1">
             {/* Timer values */}
             <div className="flex items-center gap-4">
-              <div className="flex items-center gap-1.5">
-                <span className="text-xs text-muted-foreground">Elapsed</span>
-                <span className="font-mono text-sm font-semibold tabular-nums">
-                  {timer.scheduledStartAt ? formatTimer(elapsed) : "--:--"}
-                </span>
-              </div>
-              {remaining !== null && (
+              {timer.status === "not_started" && timer.scheduledStartAt ? (
+                // Show countdown to start
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs text-muted-foreground">Remaining</span>
-                  <span className={cn(
-                    "font-mono text-sm font-semibold tabular-nums",
-                    remaining < 5 * 60 * 1000 && timer.status === "running" && "text-red-500"
-                  )}>
-                    {formatTimer(remaining)}
+                  <span className="text-xs text-muted-foreground">Starts in</span>
+                  <span className="font-mono text-sm font-semibold tabular-nums">
+                    {timer.scheduledStartAt > now
+                      ? formatTimer(timer.scheduledStartAt - now)
+                      : "Starting soon..."}
                   </span>
                 </div>
-              )}
+              ) : timer.status !== "not_started" ? (
+                // Show elapsed and remaining for running/paused/finished
+                <>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs text-muted-foreground">Elapsed</span>
+                    <span className="font-mono text-sm font-semibold tabular-nums">
+                      {timer.scheduledStartAt ? formatTimer(Math.max(0, elapsed)) : "--:--"}
+                    </span>
+                  </div>
+                  {remaining !== null && (
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs text-muted-foreground">Remaining</span>
+                      <span className={cn(
+                        "font-mono text-sm font-semibold tabular-nums",
+                        remaining < 5 * 60 * 1000 && timer.status === "running" && "text-red-500"
+                      )}>
+                        {formatTimer(remaining)}
+                      </span>
+                    </div>
+                  )}
+                </>
+              ) : null}
             </div>
 
             {/* Controls */}

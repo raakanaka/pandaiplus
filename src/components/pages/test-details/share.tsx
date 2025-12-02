@@ -97,22 +97,22 @@ export default function SharePage() {
     <div className="space-y-6">
       {/* Test Code */}
       <div className="rounded-2xl border bg-card overflow-hidden">
-        <div className="p-4 flex items-center justify-between gap-4">
+        <div className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="min-w-0">
             <h3 className="text-sm font-medium">Test Code</h3>
             <p className="text-xs text-muted-foreground mt-0.5">
               Enter at evaly.io/t to join
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <code className="px-3 py-1.5 rounded-md bg-muted/50 border font-mono text-sm select-all">
+          <div className="flex items-center gap-2">
+            <code className="px-3 py-1.5 rounded-md bg-muted/50 border font-mono text-sm select-all truncate">
               {testId}
             </code>
             <Button
               size="icon"
               onClick={handleCopyCode}
               variant="ghost"
-              className="rounded-md h-8 w-8"
+              className="rounded-md h-8 w-8 shrink-0"
             >
               {copiedCode ? <CheckIcon className="size-4" /> : <CopyIcon className="size-4" />}
             </Button>
@@ -129,10 +129,10 @@ export default function SharePage() {
           </p>
         </div>
         <div className="p-4">
-          <div className="flex gap-6 items-start">
-            {/* QR Code - Left Side */}
+          <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
+            {/* QR Code */}
             <div className="space-y-3 shrink-0">
-              <div className="flex items-center justify-center p-3 rounded-xl bg-muted/30 border border">
+              <div className="flex items-center justify-center p-3 rounded-xl bg-muted/30 border">
                 <div
                   ref={qrCodeRef}
                   className="p-2 bg-white rounded-lg shadow-sm"
@@ -162,8 +162,8 @@ export default function SharePage() {
               </div>
             </div>
 
-            {/* Test Link - Right Side */}
-            <div className="flex-1 space-y-3">
+            {/* Test Link */}
+            <div className="flex-1 space-y-3 w-full sm:w-auto">
               <div>
                 <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
                   Test Link
@@ -173,7 +173,7 @@ export default function SharePage() {
                     type="text"
                     value={testLink}
                     readOnly
-                    className="max-w-md font-mono text-sm"
+                    className="flex-1 sm:max-w-md font-mono text-sm"
                   />
                   <Button
                     size="icon"

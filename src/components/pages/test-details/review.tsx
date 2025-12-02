@@ -148,7 +148,7 @@ export default function ReviewPage() {
       </div>
 
       {/* Stats Overview */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <div className="p-4 rounded-2xl border bg-card">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-9 rounded-xl bg-primary/10 flex items-center justify-center">
@@ -171,7 +171,7 @@ export default function ReviewPage() {
           <p className="text-xs text-muted-foreground mt-1">Ready for review</p>
         </div>
 
-        <div className="p-4 rounded-2xl border bg-card">
+        <div className="p-4 rounded-2xl border bg-card col-span-2 sm:col-span-1">
           <div className="flex items-center gap-3 mb-3">
             <div className="size-9 rounded-xl bg-amber-500/10 flex items-center justify-center">
               <TrophyIcon className="size-4 text-amber-500" weight="fill" />
@@ -197,87 +197,92 @@ export default function ReviewPage() {
             No submissions yet
           </div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="pl-4">Participant</TableHead>
-                <TableHead className="text-center">Status</TableHead>
-                <TableHead className="text-center">Progress</TableHead>
-                <TableHead className="text-right">Score</TableHead>
-                <TableHead className="pr-4 text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {results.map((result) => {
-                const initials =
-                  result.participantName
-                    ?.split(" ")
-                    .map((n) => n[0])
-                    .join("")
-                    .toUpperCase() || "?";
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="pl-4 min-w-[180px]">Participant</TableHead>
+                  <TableHead className="text-center hidden sm:table-cell">Status</TableHead>
+                  <TableHead className="text-center hidden sm:table-cell">Progress</TableHead>
+                  <TableHead className="text-right">Score</TableHead>
+                  <TableHead className="pr-4 text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {results.map((result) => {
+                  const initials =
+                    result.participantName
+                      ?.split(" ")
+                      .map((n) => n[0])
+                      .join("")
+                      .toUpperCase() || "?";
 
-                return (
-                  <TableRow key={result.participantId} className="group">
-                    <TableCell className="pl-4">
-                      <div className="flex items-center gap-3">
-                        <Avatar className="size-7">
-                          <AvatarImage src={result.participantImage} />
-                          <AvatarFallback className="text-xs">
-                            {initials}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <div className="text-sm font-medium truncate max-w-[180px]">
-                            {result.participantName || "Anonymous"}
-                          </div>
-                          {result.completedAt && (
-                            <div className="text-xs text-muted-foreground">
-                              {new Date(result.completedAt).toLocaleDateString()}
+                  return (
+                    <TableRow key={result.participantId} className="group">
+                      <TableCell className="pl-4">
+                        <div className="flex items-center gap-3">
+                          <Avatar className="size-7 shrink-0">
+                            <AvatarImage src={result.participantImage} />
+                            <AvatarFallback className="text-xs">
+                              {initials}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div className="min-w-0">
+                            <div className="text-sm font-medium truncate">
+                              {result.participantName || "Anonymous"}
                             </div>
-                          )}
+                            <div className="text-xs text-muted-foreground sm:hidden">
+                              {result.isCompleted ? "Done" : "In Progress"} · {result.completedSectionsCount}/{result.attempts.length}
+                            </div>
+                            {result.completedAt && (
+                              <div className="text-xs text-muted-foreground hidden sm:block">
+                                {new Date(result.completedAt).toLocaleDateString()}
+                              </div>
+                            )}
+                          </div>
                         </div>
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <Badge
-                        variant={result.isCompleted ? "success" : "secondary"}
-                        className="text-xs"
-                      >
-                        {result.isCompleted ? "Done" : "In Progress"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-center">
-                      <span className="text-sm tabular-nums">
-                        {result.completedSectionsCount}/{result.attempts.length}
-                      </span>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="text-sm font-medium tabular-nums">
-                        {result.totalScore}/{result.maxPossibleScore}
-                      </div>
-                      <div className="text-xs text-muted-foreground tabular-nums">
-                        {result.percentage}%
-                      </div>
-                    </TableCell>
-                    <TableCell className="pr-4 text-right">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        disabled={!result.isCompleted}
-                        onClick={() =>
-                          setSelectedParticipantId(result.participantId)
-                        }
-                        className="h-8 text-xs"
-                      >
-                        <FileTextIcon className="size-4" />
-                        Review
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
+                      </TableCell>
+                      <TableCell className="text-center hidden sm:table-cell">
+                        <Badge
+                          variant={result.isCompleted ? "success" : "secondary"}
+                          className="text-xs"
+                        >
+                          {result.isCompleted ? "Done" : "In Progress"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-center hidden sm:table-cell">
+                        <span className="text-sm tabular-nums">
+                          {result.completedSectionsCount}/{result.attempts.length}
+                        </span>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <div className="text-sm font-medium tabular-nums">
+                          {result.totalScore}/{result.maxPossibleScore}
+                        </div>
+                        <div className="text-xs text-muted-foreground tabular-nums">
+                          {result.percentage}%
+                        </div>
+                      </TableCell>
+                      <TableCell className="pr-4 text-right">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={!result.isCompleted}
+                          onClick={() =>
+                            setSelectedParticipantId(result.participantId)
+                          }
+                          className="h-8 text-xs"
+                        >
+                          <FileTextIcon className="size-4" />
+                          <span className="hidden sm:inline">Review</span>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
         )}
       </div>
 
@@ -286,11 +291,11 @@ export default function ReviewPage() {
         open={!!selectedParticipantId}
         onOpenChange={(open) => !open && handleCloseDialog()}
       >
-        <DialogContent className="max-w-4xl max-h-[90vh] p-0 flex flex-col gap-0 rounded-2xl">
-          <DialogHeader className="px-5 py-4 border-b border shrink-0">
-            <div className="flex items-center justify-between">
-              <div className="flex flex-col gap-1.5">
-                <DialogTitle className="text-base font-medium">Review Submission</DialogTitle>
+        <DialogContent className="max-w-4xl max-h-[90vh] sm:max-h-[90vh] h-[100dvh] sm:h-auto p-0 flex flex-col gap-0 rounded-none sm:rounded-2xl">
+          <DialogHeader className="px-4 sm:px-5 py-3 sm:py-4 border-b border shrink-0">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex flex-col gap-1 min-w-0">
+                <DialogTitle className="text-sm sm:text-base font-medium">Review Submission</DialogTitle>
                 {submission?.participant.name && (
                   <div className="flex items-center gap-2">
                     <Avatar className="size-5">
@@ -299,13 +304,13 @@ export default function ReviewPage() {
                         {submission.participant.name.charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-xs text-muted-foreground truncate">
                       {submission.participant.name}
                     </span>
                   </div>
                 )}
               </div>
-              <div className="flex items-center gap-1.5 bg-muted/50 px-1.5 py-1 rounded-lg">
+              <div className="flex items-center gap-1.5 bg-muted/50 px-1.5 py-1 rounded-lg shrink-0">
                 <Button
                   variant="ghost"
                   size="icon"
@@ -318,7 +323,7 @@ export default function ReviewPage() {
                   <CaretLeftIcon className="size-4" />
                 </Button>
 
-                <span className="text-xs text-muted-foreground font-medium min-w-[90px] text-center tabular-nums">
+                <span className="text-xs text-muted-foreground font-medium min-w-[60px] sm:min-w-[90px] text-center tabular-nums">
                   {currentQuestionIndex + 1} / {allQuestions.length}
                 </span>
 
@@ -345,7 +350,7 @@ export default function ReviewPage() {
           {currentQuestion && (
             <>
               <div className="flex-1 overflow-y-auto">
-                <div className="p-5 space-y-6">
+                <div className="p-4 sm:p-5 space-y-4 sm:space-y-6">
                   {/* Question Section */}
                   <div className="rounded-xl border bg-muted/30 p-4 space-y-3">
                     <div className="flex items-center justify-between">
@@ -488,7 +493,7 @@ export default function ReviewPage() {
                       <Label htmlFor="score" className="text-xs">
                         Score (Max: {currentQuestion.question.pointValue || 1})
                       </Label>
-                      <div className="flex gap-3 items-center">
+                      <div className="flex flex-wrap gap-2 sm:gap-3 items-center">
                         <Input
                           id="score"
                           type="number"
@@ -497,7 +502,7 @@ export default function ReviewPage() {
                           max={currentQuestion.question.pointValue || 1}
                           min={0}
                           step={0.5}
-                          className="font-mono h-9 w-24 text-base"
+                          className="font-mono h-9 w-20 sm:w-24 text-base"
                         />
 
                         {/* Quick Buttons */}
@@ -512,7 +517,7 @@ export default function ReviewPage() {
                                 variant="outline"
                                 size="sm"
                                 onClick={() => setLocalScore(val.toString())}
-                                className="h-9 text-xs rounded-lg"
+                                className="h-9 text-xs rounded-lg px-2.5 sm:px-3"
                               >
                                 {multiplier * 100}%
                               </Button>
@@ -539,11 +544,11 @@ export default function ReviewPage() {
                 </div>
               </div>
 
-              <DialogFooter className="px-5 py-3 border-t border">
-                <Button variant="outline" size="sm" onClick={handleCloseDialog} className="rounded-lg">
+              <DialogFooter className="px-4 sm:px-5 py-3 border-t border flex-row gap-2">
+                <Button variant="outline" size="sm" onClick={handleCloseDialog} className="rounded-lg flex-1 sm:flex-none">
                   Close
                 </Button>
-                <Button size="sm" onClick={handleGradeSubmit} className="rounded-lg">
+                <Button size="sm" onClick={handleGradeSubmit} className="rounded-lg flex-1 sm:flex-none">
                   Save & Next
                 </Button>
               </DialogFooter>

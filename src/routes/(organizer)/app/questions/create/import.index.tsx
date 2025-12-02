@@ -2,17 +2,15 @@ import LayoutTransition from "@/components/layout/layout-transition";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
-import { motion } from "motion/react";
-import { Label } from "@/components/ui/label";
-import { ArrowUpIcon } from "@phosphor-icons/react/dist/csr/ArrowUp";
-import TextType from "@/components/TextType";
 import { FilePdfIcon } from "@phosphor-icons/react/dist/csr/FilePdf";
-import { SpinnerIcon } from "@phosphor-icons/react/dist/csr/Spinner";
+import { SpinnerGapIcon } from "@phosphor-icons/react/dist/csr/SpinnerGap";
 import { useState, useRef, useEffect } from "react";
 import type { DragEvent, ChangeEvent } from "react";
 import { UploadIcon } from "@phosphor-icons/react/dist/csr/Upload";
 import { FileIcon } from "@phosphor-icons/react/dist/csr/File";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
+import { PaperPlaneRightIcon } from "@phosphor-icons/react/dist/csr/PaperPlaneRight";
+import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { cn } from "@/lib/utils";
 import { PDFPageSelector } from "@/components/shared/pdf-page-selector";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -22,7 +20,6 @@ import { api } from "@convex/_generated/api";
 import { toast } from "sonner";
 import { PDFDocument } from "pdf-lib";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { TextShimmer } from "@/components/ui/text-shimmer";
 import { Checkbox } from "@/components/ui/checkbox";
 
 
@@ -196,137 +193,141 @@ function RouteComponent() {
   };
 
   return (
-    <div className="relative">
-      <Button variant={"secondary"} onClick={() => navigate({ to: "/app/questions/create" })}>
-        <ArrowLeftIcon  />
-        Back
-      </Button>
-      <motion.div
-        initial={{ opacity: 0.05, scale: 0.9, filter: "blur(30px)" }}
-        animate={{ opacity: 0.1, scale: 1, filter: "blur(100px)" }}
-        exit={{ opacity: 0, scale: 0.5 }}
-        transition={{ duration: 1 }}
-        className="absolute left-1/2 w-2/3 -translate-x-1/2 top-[50vh] h-[400px] rounded-[100%] bg-indigo-500 dark:bg-indigo-600 opacity-10 blur-[90px] pointer-events-none -translate-y-1/2"
-      ></motion.div>
-
-      <div className="mt-[15vh] mx-auto max-w-xl">
-        <TextType
-          text={"Import & Generate Questions"}
-          typingSpeed={75}
-          loop={false}
-          pauseDuration={1500}
-          showCursor={true}
-          cursorCharacter="|"
-          className="text-3xl font-medium px-3"
-        />
-        <h2 className="px-3 mb-6 text-lg text-muted-foreground">
-          Import questions from text, files, or URLs using AI
-        </h2>
-        <div className="space-y-2 p-2.5 bg-indigo-900/10 dark:bg-indigo-100/5 rounded-3xl backdrop-blur-md">
-          <div className="px-2 flex items-center justify-between">
-            <div className="text-sm text-indigo-950/70 dark:text-indigo-100/70 select-none">
-              {processingStatus ? (
-                <TextShimmer>{processingStatus}</TextShimmer>
-              ) : (
-                <p>Hello 👋</p>
-              )}
-            </div>
-            {(textInput.trim() || selectedPdfFile) && !isProcessing && (
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="multiple-choice"
-                  checked={includeMultipleChoice}
-                  onCheckedChange={(checked) => setIncludeMultipleChoice(checked as boolean)}
-                />
-                <label
-                  htmlFor="multiple-choice"
-                  className="text-xs text-indigo-950/70 dark:text-indigo-100/70 cursor-pointer select-none"
-                >
-                  Multiple choice questions
-                </label>
-              </div>
-            )}
+    <div className="w-full max-w-xl mx-auto space-y-4">
+      {/* Header */}
+      <div className="space-y-1">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => navigate({ to: "/app/questions/create" })}
+          className="-ml-2 h-8 text-sm"
+        >
+          <ArrowLeftIcon className="size-4 mr-1.5" />
+          Back
+        </Button>
+        <div>
+          <div className="flex items-center gap-2">
+            <SparkleIcon className="size-5 text-primary" weight="fill" />
+            <h1 className="text-xl font-semibold tracking-tight">
+              Import with AI
+            </h1>
           </div>
-          <div className="p-4 flex flex-col bg-background rounded-2xl shadow-2xl shadow-indigo-900/20 dark:shadow-indigo-300/10">
-            <Label className="mt-2">Type something...</Label>
-            {/* Show selected PDF file if any */}
-            {selectedPdfFile && (
-              <Item variant={"outline"} size={"sm"} className="mt-4">
-                <ItemMedia variant={"icon"}>
-                  <FilePdfIcon className="size-6 text-red-500" />
-                </ItemMedia>
-                <ItemContent>
-                  <ItemTitle>{selectedPdfFile.file.name}</ItemTitle>
-                  <ItemDescription>
-                    {formatPageRange(selectedPdfFile.pages)}
-                  </ItemDescription>
-                </ItemContent>
+          <p className="text-sm text-muted-foreground mt-0.5">
+            Generate questions from text or PDF files
+          </p>
+        </div>
+      </div>
 
-                <ItemActions>
-                  <Button
-                    variant={"secondary-outline"}
-                    size={"icon-sm"}
-                    onClick={handleRemovePdf}
-                  >
-                    <TrashIcon className="size-4" />
-                  </Button>
-                </ItemActions>
-              </Item>
-            )}
-
-            <textarea
-              autoFocus
-              className="mt-2 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none resize-none overflow-y-scroll min-h-[50px] max-h-[40vh] placeholder:font-medium"
-              placeholder={selectedPdfFile ? "Add some extra context..." : "Type or paste your questions here..."}
-              rows={1}
-              value={textInput}
-              onChange={(e) => setTextInput(e.target.value)}
-              onInput={(e) => {
-                const target = e.target as HTMLTextAreaElement;
-                target.style.height = "auto";
-                const newHeight = Math.min(
-                  target.scrollHeight,
-                  window.innerHeight * 0.5
-                );
-                target.style.height = newHeight + "px";
-              }}
-            />
-
-            <div className="mt-4 flex flex-row justify-between items-center">
-              <div className="flex flex-row items-center gap-2">
-                <DialogImportFile onImport={handlePdfImport} existingPdf={selectedPdfFile} />
-                {/* <Button disabled={selectedPdfFile !== null} variant={"secondary-outline"} size={"sm"}>
-                  <BrowserIcon />
-                  Import from URL
-                </Button> */}
-              </div>
-              <div className="flex flex-row justify-end items-center gap-2">
-                <Select value={questionCount} onValueChange={setQuestionCount}>
-                  <SelectTrigger className="w-[140px] h-9">
-                    <SelectValue placeholder="Questions" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="5">5 Questions</SelectItem>
-                    <SelectItem value="10">10 Questions</SelectItem>
-                    <SelectItem value="15">15 Questions</SelectItem>
-                    <SelectItem value="20">20 Questions</SelectItem>
-                  </SelectContent>
-                </Select>
+      {/* Main Card */}
+      <div className="rounded-xl border bg-card overflow-hidden">
+        <div className="p-4 space-y-4">
+          {/* Selected PDF */}
+          {selectedPdfFile && (
+            <Item variant="outline" size="sm">
+              <ItemMedia variant="icon">
+                <FilePdfIcon className="size-5 text-red-500" />
+              </ItemMedia>
+              <ItemContent>
+                <ItemTitle className="text-sm">{selectedPdfFile.file.name}</ItemTitle>
+                <ItemDescription>
+                  {formatPageRange(selectedPdfFile.pages)}
+                </ItemDescription>
+              </ItemContent>
+              <ItemActions>
                 <Button
-                  size={"icon-sm"}
-                  onClick={handleSubmit}
-                  disabled={isProcessing || (!textInput.trim() && !selectedPdfFile)}
+                  variant="ghost"
+                  size="icon-sm"
+                  onClick={handleRemovePdf}
                 >
-                  {isProcessing ? (
-                    <SpinnerIcon className="animate-spin" />
-                  ) : (
-                    <ArrowUpIcon weight="bold" />
-                  )}
+                  <TrashIcon className="size-4" />
                 </Button>
-              </div>
+              </ItemActions>
+            </Item>
+          )}
+
+          {/* Text Input */}
+          <textarea
+            autoFocus
+            className="w-full bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none resize-none overflow-y-auto min-h-[100px] max-h-[40vh] text-sm placeholder:text-muted-foreground"
+            placeholder={selectedPdfFile ? "Add instructions or context for the AI..." : "Describe what questions you want to generate, or paste content to extract questions from..."}
+            rows={4}
+            value={textInput}
+            onChange={(e) => setTextInput(e.target.value)}
+            onInput={(e) => {
+              const target = e.target as HTMLTextAreaElement;
+              target.style.height = "auto";
+              const newHeight = Math.min(
+                target.scrollHeight,
+                window.innerHeight * 0.4
+              );
+              target.style.height = newHeight + "px";
+            }}
+          />
+        </div>
+
+        {/* Footer */}
+        <div className="px-4 py-3 border-t bg-muted/30 space-y-3">
+          {/* Options row */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="multiple-choice"
+                checked={includeMultipleChoice}
+                onCheckedChange={(checked) => setIncludeMultipleChoice(checked as boolean)}
+              />
+              <label
+                htmlFor="multiple-choice"
+                className="text-sm text-muted-foreground cursor-pointer select-none"
+              >
+                Multiple choice
+              </label>
             </div>
+
+            <Select value={questionCount} onValueChange={setQuestionCount}>
+              <SelectTrigger className="w-auto h-8 text-sm gap-1.5">
+                <SelectValue placeholder="10" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="5">5 questions</SelectItem>
+                <SelectItem value="10">10 questions</SelectItem>
+                <SelectItem value="15">15 questions</SelectItem>
+                <SelectItem value="20">20 questions</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          {/* Actions row */}
+          <div className="flex items-center justify-between gap-2">
+            <DialogImportFile onImport={handlePdfImport} existingPdf={selectedPdfFile} />
+
+            <Button
+              onClick={handleSubmit}
+              disabled={isProcessing || (!textInput.trim() && !selectedPdfFile)}
+            >
+              {isProcessing ? (
+                <>
+                  <SpinnerGapIcon className="size-4 animate-spin" />
+                  {processingStatus || "Processing..."}
+                </>
+              ) : (
+                <>
+                  <PaperPlaneRightIcon className="size-4" weight="fill" />
+                  Generate
+                </>
+              )}
+            </Button>
           </div>
         </div>
+      </div>
+
+      {/* Tips */}
+      <div className="rounded-xl border bg-muted/30 p-4">
+        <p className="text-sm font-medium mb-2">Tips for better results</p>
+        <ul className="space-y-1 text-sm text-muted-foreground">
+          <li>• Be specific about the topic and difficulty level</li>
+          <li>• Upload a PDF to extract questions from existing content</li>
+          <li>• Specify the question format you prefer</li>
+        </ul>
       </div>
     </div>
   );

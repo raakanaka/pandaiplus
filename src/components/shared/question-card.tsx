@@ -154,15 +154,15 @@ export default function QuestionCard({
           Question {question.order}
         </Button>
 
-        <div className="flex flex-row gap-2 items-center justify-end">
+        <div className="flex flex-row gap-1 md:gap-2 items-center">
           <Badge
             variant="secondary"
-            className="opacity-0 mr-2 group-hover:opacity-100 transition-opacity duration-100"
+            className="hidden md:flex opacity-0 mr-2 group-hover:opacity-100 transition-opacity duration-100"
           >
             <CursorIcon size={16} /> {displayHoverText}
           </Badge>
 
-          {!isReadonly && onMoveUp && (
+          {!isReadonly && onMoveUp && canMoveUp && (
             <Button
               onClick={(e) => {
                 e.stopPropagation();
@@ -171,17 +171,13 @@ export default function QuestionCard({
               variant="secondary"
               size="icon-xs"
               rounded={false}
-              className={cn(
-                "opacity-0 group-hover:opacity-100 transition-opacity duration-100",
-                !canMoveUp && "hidden"
-              )}
-              disabled={!canMoveUp}
+              className="md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-100"
             >
               <ArrowUpIcon />
             </Button>
           )}
 
-          {!isReadonly && onMoveDown && (
+          {!isReadonly && onMoveDown && canMoveDown && (
             <Button
               onClick={(e) => {
                 e.stopPropagation();
@@ -190,11 +186,7 @@ export default function QuestionCard({
               variant="secondary"
               size="icon-xs"
               rounded={false}
-              className={cn(
-                "opacity-0 group-hover:opacity-100 transition-opacity duration-100",
-                !canMoveDown && "hidden"
-              )}
-              disabled={!canMoveDown}
+              className="md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-100"
             >
               <ArrowDownIcon />
             </Button>
@@ -213,7 +205,6 @@ export default function QuestionCard({
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-48" align="end">
-                {/* Custom menus from menus prop */}
                 {visibleMenus.map((menu, idx) => {
                   const Icon = menu.icon;
                   return (
@@ -232,7 +223,6 @@ export default function QuestionCard({
                   );
                 })}
 
-                {/* Legacy handlers for backward compatibility */}
                 {onEdit && (
                   <DropdownMenuItem
                     onClick={(e) => {

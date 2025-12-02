@@ -9,16 +9,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
-import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
-import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
-import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
-import { format } from "date-fns";
+import { CalendarCheckIcon } from "@phosphor-icons/react/dist/csr/CalendarCheck";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { useState, useMemo, useEffect } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 import { DateTimeRangePicker } from "@/components/pages/test-details/access/components/date-time-range-picker";
 import { useNavigate } from "@tanstack/react-router";
@@ -27,8 +25,8 @@ import { useConvexErrorHandler } from "@/components/providers/convex-error-provi
 type DialogScheduleLaterProps = {
   testId: string;
   children: React.ReactNode;
-  showSaveOnly?: boolean; // If true, show "Save" button instead of "Schedule & Publish"
-  onSaveSuccess?: () => void; // Callback after saving schedule
+  showSaveOnly?: boolean;
+  onSaveSuccess?: () => void;
 };
 
 export function DialogScheduleLater({
@@ -47,7 +45,6 @@ export function DialogScheduleLater({
   const publishTest = useMutation(api.organizer.test.publishTest);
   const updateAccessSettings = useMutation(api.organizer.testAccess.updateAccessSettings);
 
-  // Fetch test data
   const test = useQuery(api.organizer.test.getTestById, {
     testId: testId as Id<"test">,
   });
@@ -60,7 +57,6 @@ export function DialogScheduleLater({
     testId: testId as Id<"test">,
   });
 
-  // Load existing schedule when dialog opens or when accessSettings changes
   useEffect(() => {
     if (open && accessSettings) {
       if (accessSettings.scheduledStartAt) {
@@ -72,11 +68,9 @@ export function DialogScheduleLater({
     }
   }, [open, accessSettings]);
 
-  // Calculate values
   const totalSectionDuration = sections?.reduce((sum, s) => sum + (s.duration || 0), 0) || 0;
   const useSectionDurations = test?.useSectionDurations || false;
 
-  // Validate schedule against section durations
   const validationWarning = useMemo(() => {
     if (!startDateTime || !endDateTime || !useSectionDurations || totalSectionDuration === 0) {
       return null;
@@ -96,7 +90,6 @@ export function DialogScheduleLater({
     return null;
   }, [startDateTime, endDateTime, totalSectionDuration, useSectionDurations]);
 
-  // Validate times
   const timeValidation = useMemo(() => {
     const now = Date.now();
 
@@ -137,7 +130,6 @@ export function DialogScheduleLater({
 
     try {
       if (showSaveOnly) {
-        // Save schedule without publishing
         await updateAccessSettings({
           testId: testId as Id<"test">,
           scheduledStartAt: startDateTime.getTime(),
@@ -148,7 +140,6 @@ export function DialogScheduleLater({
         setOpen(false);
         onSaveSuccess?.();
       } else {
-        // Publish with schedule
         await publishTest({
           testId: testId as Id<"test">,
           startOption: "schedule",
@@ -169,15 +160,16 @@ export function DialogScheduleLater({
 
   const isValid = startDateTime && endDateTime && timeValidation.valid && !validationWarning;
 
+  const durationMinutes = startDateTime && endDateTime
+    ? Math.floor((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60))
+    : 0;
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-xl">
+      <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <CalendarIcon className="h-5 w-5" />
-            Schedule Test
-          </DialogTitle>
+          <DialogTitle>Schedule Test</DialogTitle>
           <DialogDescription>
             Set when the test should start and end. The test will automatically begin and end at the scheduled times.
           </DialogDescription>
@@ -194,72 +186,69 @@ export function DialogScheduleLater({
             minDate={new Date()}
           />
 
-          {/* Time validation error */}
-          {!timeValidation.valid && timeValidation.message && (
-            <Alert variant="destructive">
-              <WarningIcon className="h-4 w-4" />
-              <AlertDescription>{timeValidation.message}</AlertDescription>
-            </Alert>
-          )}
-
-          {/* Section duration validation warning */}
-          {validationWarning && (
-            <Alert variant="destructive">
-              <WarningIcon className="h-4 w-4" />
-              <AlertDescription>
-                <div className="space-y-1">
-                  <p className="font-medium">Schedule conflict detected</p>
-                  <p className="text-sm">
-                    Total section duration: <strong>{validationWarning.totalSectionDuration} min</strong>
-                  </p>
-                  <p className="text-sm">
-                    Test window: <strong>{validationWarning.testWindowMinutes} min</strong>
-                  </p>
-                  <p className="text-sm mt-2">
-                    Please extend the test schedule or reduce section durations in the Questions tab.
-                  </p>
+          <AnimatePresence mode="sync">
+            {/* Time validation error */}
+            {!timeValidation.valid && timeValidation.message && (
+              <motion.div
+                key="time-validation"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden"
+              >
+                <div className="rounded-lg border border-destructive/50 bg-destructive/5 p-3">
+                  <div className="flex items-start gap-2">
+                    <WarningCircleIcon className="size-4 text-destructive shrink-0 mt-0.5" weight="fill" />
+                    <p className="text-sm text-destructive">{timeValidation.message}</p>
+                  </div>
                 </div>
-              </AlertDescription>
-            </Alert>
-          )}
+              </motion.div>
+            )}
 
-          {/* Test Schedule Info */}
-          <div className="rounded-lg border bg-muted/50 p-4 space-y-3">
-            <p className="text-sm font-medium">Test Schedule</p>
-
-            <div className="space-y-2">
-              {/* Start Time */}
-              <div className="flex items-start gap-2">
-                <CalendarIcon className="h-4 w-4 text-muted-foreground mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-xs text-muted-foreground">Starts</p>
-                  <p className="text-sm font-medium">
-                    {startDateTime ? format(startDateTime, "EEE, MMM d, yyyy 'at' h:mm a") : "–"}
-                  </p>
+            {/* Section duration validation warning */}
+            {validationWarning && (
+              <motion.div
+                key="section-validation"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden"
+              >
+                <div className="rounded-lg border border-destructive/50 bg-destructive/5 p-3">
+                  <div className="flex items-start gap-2">
+                    <WarningCircleIcon className="size-4 text-destructive shrink-0 mt-0.5" weight="fill" />
+                    <div className="space-y-1">
+                      <p className="text-sm font-medium text-destructive">Schedule conflict</p>
+                      <p className="text-sm text-destructive/80">
+                        Sections need {validationWarning.totalSectionDuration} min, but window is only {validationWarning.testWindowMinutes} min.
+                      </p>
+                    </div>
+                  </div>
                 </div>
-              </div>
+              </motion.div>
+            )}
 
-              {/* End Time */}
-              <div className="flex items-start gap-2">
-                <ClockIcon className="h-4 w-4 text-muted-foreground mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-xs text-muted-foreground">Ends</p>
-                  <p className="text-sm font-medium">
-                    {endDateTime ? format(endDateTime, "EEE, MMM d, yyyy 'at' h:mm a") : "–"}
-                  </p>
-                  {startDateTime && endDateTime ? (
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Duration: {Math.floor((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60))} minutes
-                    </p>
-                  ): (
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Duration: -
-                    </p>
-                  )}
+            {/* Duration */}
+            {startDateTime && endDateTime && durationMinutes > 0 && (
+              <motion.div
+                key="duration"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden"
+              >
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="text-muted-foreground">Duration:</span>
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 font-medium">
+                    {durationMinutes} min
+                  </span>
                 </div>
-              </div>
-            </div>
-          </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         <DialogFooter>
@@ -269,13 +258,11 @@ export function DialogScheduleLater({
             </Button>
           </DialogClose>
           <Button onClick={handleSave} disabled={!isValid || isPublishing}>
+            <CalendarCheckIcon className="size-4" />
             {isPublishing
-              ? showSaveOnly
-                ? "Saving..."
-                : "Scheduling..."
-              : showSaveOnly
-              ? "Save Schedule"
-              : "Schedule & Publish"}
+              ? showSaveOnly ? "Saving..." : "Scheduling..."
+              : showSaveOnly ? "Save Schedule" : "Schedule & Publish"
+            }
           </Button>
         </DialogFooter>
       </DialogContent>

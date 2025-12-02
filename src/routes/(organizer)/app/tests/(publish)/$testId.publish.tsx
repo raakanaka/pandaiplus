@@ -8,22 +8,20 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { ListBulletsIcon } from "@phosphor-icons/react/dist/csr/ListBullets";
-import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { ShieldCheckIcon } from "@phosphor-icons/react/dist/csr/ShieldCheck";
 import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
 import { CalendarCheckIcon } from "@phosphor-icons/react/dist/csr/CalendarCheck";
 import { RocketLaunchIcon } from "@phosphor-icons/react/dist/csr/RocketLaunch";
 import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
-import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
-import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Input } from "@/components/ui/input";
 import { format } from "date-fns";
 import { DialogStartNow } from "@/components/shared/dialog-start-now";
 import { DialogScheduleLater } from "@/components/shared/dialog-schedule-later";
-import { DurationSection } from "@/components/pages/test-details/settings/section-duration";
 import { EditTitleDialog } from "@/components/pages/test-details/edit-title-dialog";
 import LayoutTransition from "@/components/layout/layout-transition";
 
@@ -52,7 +50,6 @@ function PublishTestPage() {
   const { testId } = Route.useParams();
   const navigate = useNavigate();
   const [isPublishing, setIsPublishing] = useState(false);
-  const [showSectionBreakdown, setShowSectionBreakdown] = useState(false);
 
   // Fetch test data
   const test = useQuery(api.organizer.test.getTestById, {
@@ -81,6 +78,11 @@ function PublishTestPage() {
   // Mutations
   const publishTest = useMutation(api.organizer.test.publishTest);
   const updateAccessSettings = useMutation(api.organizer.testAccess.updateAccessSettings);
+  const toggleUseSectionDurations = useMutation(api.organizer.test.toggleUseSectionDurations);
+  const updateSection = useMutation(api.organizer.testSection.update);
+
+  // Local duration state for editing
+  const [localDurations, setLocalDurations] = useState<Record<string, number | undefined>>({});
 
   // Redirect to monitor if test is already published
   useEffect(() => {
@@ -99,8 +101,14 @@ function PublishTestPage() {
   const participantCount =
     (participants?.length || 0) +
     (participantGroups?.reduce((sum, pg) => sum + pg.members, 0) || 0);
+  // Calculate total duration using local values when available
   const totalSectionDuration =
-    sections?.reduce((sum, s) => sum + (s.duration || 0), 0) || 0;
+    sections?.reduce((sum, s) => {
+      const duration = localDurations[s._id] !== undefined
+        ? localDurations[s._id] || 0
+        : s.duration || 0;
+      return sum + duration;
+    }, 0) || 0;
 
   const hasSchedule = !!(
     accessSettings?.scheduledStartAt && accessSettings?.scheduledEndAt
@@ -113,6 +121,17 @@ function PublishTestPage() {
     : undefined;
 
   const accessType = test?.access || "public";
+
+  // Calculate schedule window in minutes
+  const scheduleWindowMinutes = hasSchedule && scheduledStart && scheduledEnd
+    ? Math.floor((scheduledEnd.getTime() - scheduledStart.getTime()) / (1000 * 60))
+    : null;
+
+  // Check if durations exceed schedule
+  const durationExceedsSchedule =
+    test?.useSectionDurations &&
+    scheduleWindowMinutes !== null &&
+    totalSectionDuration > scheduleWindowMinutes;
   const hasPassword = !!accessSettings?.password;
   const isAlreadyPublished = !!test?.heldAt;
 
@@ -203,6 +222,67 @@ function PublishTestPage() {
 
   const hasErrors = errors.length > 0;
 
+  // Handle duration change with auto-save
+  const handleDurationChange = useCallback(
+    async (sectionId: string, value: string) => {
+      const section = sections?.find((s) => s._id === sectionId);
+      if (!section) return;
+
+      const numValue = value === "" ? undefined : parseInt(value, 10);
+      setLocalDurations((prev) => ({ ...prev, [sectionId]: numValue }));
+
+      // Auto-save after a short delay
+      if (numValue !== undefined && !isNaN(numValue) && numValue >= 0) {
+        try {
+          await updateSection({
+            sectionId: sectionId as Id<"testSection">,
+            data: {
+              title: section.title || "",
+              duration: numValue,
+            },
+          });
+        } catch (error) {
+          console.error("Failed to update section duration:", error);
+        }
+      }
+    },
+    [sections, updateSection]
+  );
+
+  const handleToggleSectionDurations = async (enabled: boolean) => {
+    try {
+      await toggleUseSectionDurations({
+        testId: testId as Id<"test">,
+        useSectionDurations: enabled,
+      });
+
+      // When disabling, reset all section durations to null
+      if (!enabled && sections) {
+        await Promise.all(
+          sections.map((section) =>
+            updateSection({
+              sectionId: section._id,
+              data: {
+                title: section.title || "",
+                duration: undefined,
+              },
+            })
+          )
+        );
+        setLocalDurations({});
+      }
+
+      toast.success(
+        enabled
+          ? "Section durations enabled"
+          : "Section durations disabled"
+      );
+    } catch (error) {
+      const errorMessage = getErrorMessage(error, "Failed to update duration mode");
+      toast.error(errorMessage);
+    }
+  };
+
   const handleRemoveSchedule = async () => {
     try {
       await updateAccessSettings({
@@ -291,42 +371,62 @@ function PublishTestPage() {
       </div>
 
       {/* Errors */}
-      {errors.length > 0 && (
-        <div className="rounded-xl border border-destructive/50 bg-destructive/5 p-3">
-          <div className="flex items-start gap-2.5">
-            <WarningCircleIcon className="size-4 text-destructive shrink-0 mt-0.5" weight="fill" />
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-destructive">Cannot Publish</p>
-              <ul className="mt-1 space-y-0.5">
-                {errors.map((error, index) => (
-                  <li key={index} className="text-sm text-destructive/80">
-                    • {error}
-                  </li>
-                ))}
-              </ul>
+      <AnimatePresence>
+        {errors.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden"
+          >
+            <div className="rounded-xl border border-destructive/50 bg-destructive/5 p-3">
+              <div className="flex items-start gap-2.5">
+                <WarningCircleIcon className="size-4 text-destructive shrink-0 mt-0.5" weight="fill" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-destructive">Cannot Publish</p>
+                  <ul className="mt-1 space-y-0.5">
+                    {errors.map((error, index) => (
+                      <li key={index} className="text-sm text-destructive/80">
+                        • {error}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Warnings */}
-      {warnings.length > 0 && (
-        <div className="rounded-xl border border-amber-500/50 bg-amber-500/5 p-3">
-          <div className="flex items-start gap-2.5">
-            <WarningIcon className="size-4 text-amber-600 shrink-0 mt-0.5" weight="fill" />
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-amber-700 dark:text-amber-500">Warning</p>
-              <ul className="mt-1 space-y-0.5">
-                {warnings.map((warning, index) => (
-                  <li key={index} className="text-sm text-amber-600/80 dark:text-amber-500/80">
-                    • {warning}
-                  </li>
-                ))}
-              </ul>
+      <AnimatePresence>
+        {warnings.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden"
+          >
+            <div className="rounded-xl border border-amber-500/50 bg-amber-500/5 p-3">
+              <div className="flex items-start gap-2.5">
+                <WarningIcon className="size-4 text-amber-600 shrink-0 mt-0.5" weight="fill" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium text-amber-700 dark:text-amber-500">Warning</p>
+                  <ul className="mt-1 space-y-0.5">
+                    {warnings.map((warning, index) => (
+                      <li key={index} className="text-sm text-amber-600/80 dark:text-amber-500/80">
+                        • {warning}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Content Summary Card */}
       <div className="rounded-xl border bg-card overflow-hidden">
@@ -345,96 +445,121 @@ function PublishTestPage() {
             Edit
           </Link>
         </div>
-        <div className="px-4 py-3 flex items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/50">
-            <span className="text-sm font-semibold tabular-nums">{questionCount}</span>
-            <span className="text-sm text-muted-foreground">
-              {questionCount === 1 ? "question" : "questions"}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/50">
-            <span className="text-sm font-semibold tabular-nums">{sectionCount}</span>
-            <span className="text-sm text-muted-foreground">
-              {sectionCount === 1 ? "section" : "sections"}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Duration Card - Only show when using section durations */}
-      {test?.useSectionDurations && totalSectionDuration > 0 && (
-        <div className="rounded-xl border bg-card overflow-hidden">
-          <div className="px-4 py-3 border-b flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="size-9 rounded-lg bg-violet-500/10 flex items-center justify-center">
-                <ClockIcon className="size-4 text-violet-600" weight="fill" />
-              </div>
-              <p className="text-sm font-medium">Duration</p>
-            </div>
-            <div className="flex items-center gap-3">
-              {sections && sections.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => setShowSectionBreakdown(!showSectionBreakdown)}
-                  className="text-sm text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
-                >
-                  {showSectionBreakdown ? (
-                    <CaretDownIcon className="h-3.5 w-3.5" />
-                  ) : (
-                    <CaretRightIcon className="h-3.5 w-3.5" />
-                  )}
-                  Details
-                </button>
-              )}
-              <Link
-                to="/app/tests/$testId/questions"
-                params={{ testId }}
-                className="text-sm text-primary hover:underline"
-              >
-                Edit
-              </Link>
-            </div>
-          </div>
-          <div className="px-4 py-3">
-            <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">Total:</span>
-              <span className="px-2 py-0.5 rounded-md bg-violet-500/10 text-violet-600 font-medium text-sm">
-                {totalSectionDuration} min
+        <div className="px-4 py-3">
+          {sectionCount <= 1 ? (
+            // Single section - just show question count
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/50 w-fit">
+              <span className="text-sm font-semibold tabular-nums">{questionCount}</span>
+              <span className="text-sm text-muted-foreground">
+                {questionCount === 1 ? "question" : "questions"}
               </span>
             </div>
-          </div>
+          ) : (
+            // Multiple sections - show section list
+            <div className="space-y-2">
+              {sections?.map((section, index) => {
+                const currentDuration =
+                  localDurations[section._id] !== undefined
+                    ? localDurations[section._id]
+                    : section.duration;
 
-          {/* Section breakdown */}
-          {showSectionBreakdown && sections && sections.length > 1 && (
-            <div className="border-t">
-              <table className="w-full text-sm">
-                <thead className="bg-muted/50">
-                  <tr>
-                    <th className="text-left px-3 py-2 font-medium text-muted-foreground">
-                      Section
-                    </th>
-                    <th className="text-right px-3 py-2 font-medium text-muted-foreground">
-                      Duration
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sections.map((section, index) => (
-                    <tr key={section._id} className="border-t">
-                      <td className="px-3 py-2 text-muted-foreground">
-                        {index + 1}. {section.title || "Untitled"}
-                      </td>
-                      <td className="px-3 py-2 text-right text-muted-foreground font-medium tabular-nums">
-                        {section.duration || 0} min
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                return (
+                  <div
+                    key={section._id}
+                    className="flex items-center justify-between px-3 py-2 rounded-lg bg-muted/50"
+                  >
+                    <span className="text-sm">
+                      {index + 1}. {section.title || "Untitled"}
+                    </span>
+                    <div className="flex items-center gap-3">
+                      <span className="text-sm text-muted-foreground">
+                        {section.numOfQuestions || 0} {(section.numOfQuestions || 0) === 1 ? "question" : "questions"}
+                      </span>
+                      {test?.useSectionDurations && (
+                        <div className="flex items-center gap-1.5">
+                          <Input
+                            type="number"
+                            min="1"
+                            placeholder="0"
+                            value={currentDuration ?? ""}
+                            onChange={(e) => handleDurationChange(section._id, e.target.value)}
+                            className="w-16 h-7 text-sm text-center"
+                          />
+                          <span className="text-sm text-muted-foreground">min</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+              {/* Total row */}
+              <div className="flex items-center justify-between px-3 pt-2 border-t">
+                <span className="text-sm font-medium">Total</span>
+                <div className="flex items-center gap-3">
+                  <span className="text-sm font-medium">
+                    {questionCount} {questionCount === 1 ? "question" : "questions"}
+                  </span>
+                  {test?.useSectionDurations && (
+                    <span className={`text-sm font-medium tabular-nums ${
+                      durationExceedsSchedule ? "text-destructive" : "text-violet-600"
+                    }`}>
+                      {totalSectionDuration} min
+                      {scheduleWindowMinutes !== null && (
+                        <span className="text-muted-foreground font-normal"> / {scheduleWindowMinutes} min</span>
+                      )}
+                    </span>
+                  )}
+                </div>
+              </div>
+              {/* Inline error when duration exceeds schedule */}
+              <AnimatePresence>
+                {durationExceedsSchedule && scheduleWindowMinutes !== null && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden"
+                  >
+                    <div className="px-3 py-2 mt-2 rounded-lg bg-destructive/10 border border-destructive/20">
+                      <p className="text-sm text-destructive">
+                        Total duration exceeds schedule window by {totalSectionDuration - scheduleWindowMinutes} min
+                      </p>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           )}
         </div>
-      )}
+        {/* Section Duration Toggle - only show when multiple sections */}
+        {sectionCount > 1 && (
+          <div className="px-4 py-3 border-t flex items-center justify-between">
+            <div>
+              <p className="text-sm font-medium">Section Durations</p>
+              <p className="text-sm text-muted-foreground">
+                Set time limits for each section
+              </p>
+            </div>
+            {test?.useSectionDurations ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleToggleSectionDurations(false)}
+              >
+                Disable
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                onClick={() => handleToggleSectionDurations(true)}
+              >
+                Enable
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
 
       {/* Schedule Card */}
       <div className="rounded-xl border bg-card overflow-hidden">
@@ -533,12 +658,6 @@ function PublishTestPage() {
           )}
         </div>
       </div>
-
-      {/* Duration Settings Section */}
-      <DurationSection
-        testId={testId}
-        useSectionDurations={test?.useSectionDurations ?? false}
-      />
 
       {/* What Happens Next */}
       {!hasErrors && (

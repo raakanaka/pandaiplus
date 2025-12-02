@@ -80,7 +80,22 @@ function PublishTestPage() {
   // Mutations
   const publishTest = useMutation(api.organizer.test.publishTest);
   const updateAccessSettings = useMutation(api.organizer.testAccess.updateAccessSettings);
-  const toggleUseSectionDurations = useMutation(api.organizer.test.toggleUseSectionDurations);
+  const toggleUseSectionDurations = useMutation(
+    api.organizer.test.toggleUseSectionDurations
+  ).withOptimisticUpdate((localStore, args) => {
+    const currentValue = localStore.getQuery(api.organizer.test.getTestById, {
+      testId: args.testId,
+    });
+    if (!currentValue) return;
+    localStore.setQuery(
+      api.organizer.test.getTestById,
+      { testId: args.testId },
+      {
+        ...currentValue,
+        useSectionDurations: args.useSectionDurations,
+      }
+    );
+  });
   const updateSection = useMutation(api.organizer.testSection.update);
 
   // Local duration state for editing

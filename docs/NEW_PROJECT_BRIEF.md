@@ -108,18 +108,13 @@ A simple, embeddable quiz and assessment tool designed specifically for course c
 
 ## Name
 
-TBD - Options being considered:
-- Certly
-- Gradekit
-- Passmark
-- Quizly
-- (your choice)
+TBD
 
 ---
 
 ## Next Steps
 
-1. Pick a name & secure domain
+1. Pick name & secure domain
 2. Set up monorepo (ElysiaJS + TanStack Start)
 3. Build quiz creator (reuse UI components from Evaly)
 4. Build embed widget

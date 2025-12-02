@@ -45,8 +45,9 @@ export function HomePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: softwareJsonLd }}
       />
+
       {/* Hero Section */}
-      <section className="relative pt-16 pb-12 md:pt-44 md:pb-16 overflow-hidden bg-background">
+      <section className="relative pt-8 pb-12 md:pt-28 md:pb-16 overflow-hidden bg-background">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-12">
             <div className="mb-4 text-sm font-medium text-muted-foreground">

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import Lenis from "lenis";
 import { MarketingHeader } from "./marketing-header";
 import { MarketingFooter } from "./marketing-footer";
+import { PromoBanner } from "./promo-banner";
 import { cn } from "@/lib/utils";
 import { useLocation } from "@tanstack/react-router";
 
@@ -65,6 +66,7 @@ export function MarketingLayout({
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
+      <PromoBanner />
       {showHeader && <MarketingHeader />}
       <main className={cn("flex-1 pt-20", className)}>
         {children}

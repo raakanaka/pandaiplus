@@ -34,20 +34,20 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
   return (
     <header
       className={cn(
-        "fixed top-4 left-0 right-0 z-50 flex justify-center px-4",
+        "sticky top-2 z-40 flex justify-center px-4 py-2",
         className
       )}
     >
       {/* Mobile Nav - Full Width */}
-      <nav className="md:hidden flex items-center justify-between w-full px-4 py-3 rounded-xl bg-foreground backdrop-blur-md border border-border/20">
+      <nav className="md:hidden flex items-center justify-between w-full px-4 py-3 rounded-full bg-muted/90 backdrop-blur-md">
         <Link to="/" className="flex items-center">
-          <span className="font-semibold text-sm text-background">Evaly</span>
+          <span className="font-semibold text-sm">Evaly</span>
         </Link>
 
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
           <SheetTrigger asChild>
-            <button className="flex items-center justify-center w-8 h-8 rounded-lg hover:bg-background/10 transition-colors">
-              <ListIcon className="w-5 h-5 text-background" weight="bold" />
+            <button className="flex items-center justify-center w-8 h-8 rounded-full hover:bg-muted transition-colors">
+              <ListIcon className="w-5 h-5" weight="bold" />
             </button>
           </SheetTrigger>
           <SheetContent side="right" className="w-full sm:w-[340px] p-0 border-l-0 sm:border-l">
@@ -148,7 +148,7 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
                   </Button>
                 </Link>
                 <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="block">
-                  <Button className="w-full rounded-full">
+                  <Button className="w-full" rounded>
                     Register
                     <ArrowRightIcon className="w-4 h-4" />
                   </Button>
@@ -160,17 +160,17 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
       </nav>
 
       {/* Desktop Nav - Centered Pill */}
-      <nav className="hidden md:flex items-center gap-0.5 px-1.5 py-1.5 rounded-xl bg-foreground backdrop-blur-md border border-border/20">
+      <nav className="hidden md:flex items-center gap-0.5 px-1.5 py-1.5 rounded-full bg-muted/90 backdrop-blur-md">
         {/* Logo */}
-        <Link to="/" className="flex items-center px-3 py-1.5 rounded-lg hover:bg-background/10 transition-colors">
-          <span className="font-semibold text-sm text-background">Evaly</span>
+        <Link to="/" className="flex items-center px-3 py-1.5 rounded-full border bg-card transition-colors">
+          <span className="font-medium text-sm">Evaly</span>
         </Link>
 
         {/* Desktop Nav Links */}
         <div className="flex items-center gap-0.5">
           <Popover open={solutionsOpen} onOpenChange={setSolutionsOpen}>
             <PopoverTrigger asChild>
-              <button className="text-sm text-background/80 hover:text-background px-3 py-1.5 rounded-lg hover:bg-background/10 transition-colors flex items-center gap-1">
+              <button className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-muted transition-colors flex items-center gap-1">
                 Solutions
                 <CaretDownIcon className={cn("w-3 h-3 transition-transform", solutionsOpen && "rotate-180")} />
               </button>
@@ -240,25 +240,25 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
 
           <Link
             to="/features"
-            className="text-sm text-background/80 hover:text-background px-3 py-1.5 rounded-lg hover:bg-background/10 transition-colors"
+            className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-muted transition-colors"
           >
             Features
           </Link>
           <Link
             to="/pricing"
-            className="text-sm text-background/80 hover:text-background px-3 py-1.5 rounded-lg hover:bg-background/10 transition-colors"
+            className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-muted transition-colors"
           >
             Pricing
           </Link>
           <Link
             to="/docs"
-            className="text-sm text-background/80 hover:text-background px-3 py-1.5 rounded-lg hover:bg-background/10 transition-colors"
+            className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-muted transition-colors"
           >
             Docs
           </Link>
           <Link
             to="/login"
-            className="text-sm text-background/80 hover:text-background px-3 py-1.5 rounded-lg hover:bg-background/10 transition-colors"
+            className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-muted transition-colors"
           >
             Login
           </Link>
@@ -266,7 +266,7 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
 
         {/* Desktop Register Button */}
         <Link to="/register" className="ml-0.5">
-          <Button size="sm" className="rounded-lg h-8 px-4 text-sm bg-background text-foreground hover:bg-background/90">
+          <Button size="sm" rounded>
             Register
           </Button>
         </Link>

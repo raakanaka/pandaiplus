@@ -3,6 +3,7 @@ import { useQuery } from "convex-helpers/react/cache";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
+import { XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
@@ -13,11 +14,12 @@ import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle"
 import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
 import { CalendarCheckIcon } from "@phosphor-icons/react/dist/csr/CalendarCheck";
 import { RocketLaunchIcon } from "@phosphor-icons/react/dist/csr/RocketLaunch";
+import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
 import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/utils";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { format } from "date-fns";
 import { DialogStartNow } from "@/components/shared/dialog-start-now";
 import { DialogScheduleLater } from "@/components/shared/dialog-schedule-later";
@@ -78,6 +80,14 @@ function PublishTestPage() {
 
   // Mutations
   const publishTest = useMutation(api.organizer.test.publishTest);
+  const updateAccessSettings = useMutation(api.organizer.testAccess.updateAccessSettings);
+
+  // Redirect to monitor if test is already published
+  useEffect(() => {
+    if (test?.isPublished) {
+      navigate({ to: "/app/tests/$testId/monitor", params: { testId } });
+    }
+  }, [test?.isPublished, navigate, testId]);
 
   // Calculate values
   const questionCount =
@@ -193,6 +203,20 @@ function PublishTestPage() {
 
   const hasErrors = errors.length > 0;
 
+  const handleRemoveSchedule = async () => {
+    try {
+      await updateAccessSettings({
+        testId: testId as Id<"test">,
+        scheduledStartAt: null,
+        scheduledEndAt: null,
+      });
+      toast.success("Schedule removed");
+    } catch (error) {
+      const errorMessage = getErrorMessage(error, "Failed to remove schedule");
+      toast.error(errorMessage);
+    }
+  };
+
   const handlePublish = async () => {
     setIsPublishing(true);
 
@@ -306,7 +330,7 @@ function PublishTestPage() {
 
       {/* Content Summary Card */}
       <div className="rounded-xl border bg-card overflow-hidden">
-        <div className="p-3 border-b flex items-center justify-between">
+        <div className="px-4 py-3 border-b flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="size-9 rounded-lg bg-primary/10 flex items-center justify-center">
               <ListBulletsIcon className="size-4 text-primary" weight="fill" />
@@ -326,7 +350,7 @@ function PublishTestPage() {
             Edit
           </Link>
         </div>
-        <div className="p-3 flex items-center gap-3">
+        <div className="px-4 py-3 flex items-center gap-3">
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/50">
             <span className="text-sm font-semibold tabular-nums">{questionCount}</span>
             <span className="text-sm text-muted-foreground">
@@ -345,7 +369,7 @@ function PublishTestPage() {
       {/* Duration Card - Only show when using section durations */}
       {test?.useSectionDurations && totalSectionDuration > 0 && (
         <div className="rounded-xl border bg-card overflow-hidden">
-          <div className="p-3 border-b flex items-center justify-between">
+          <div className="px-4 py-3 border-b flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="size-9 rounded-lg bg-violet-500/10 flex items-center justify-center">
                 <ClockIcon className="size-4 text-violet-600" weight="fill" />
@@ -381,7 +405,7 @@ function PublishTestPage() {
               </Link>
             </div>
           </div>
-          <div className="p-3">
+          <div className="px-4 py-3">
             <div className="flex items-center gap-2">
               <span className="text-sm text-muted-foreground">Total:</span>
               <span className="px-2 py-0.5 rounded-md bg-violet-500/10 text-violet-600 font-medium text-sm">
@@ -424,7 +448,7 @@ function PublishTestPage() {
 
       {/* Schedule Card */}
       <div className="rounded-xl border bg-card overflow-hidden">
-        <div className="p-3 border-b flex items-center justify-between">
+        <div className="px-4 py-3 border-b flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="size-9 rounded-lg bg-emerald-500/10 flex items-center justify-center">
               <CalendarCheckIcon className="size-4 text-emerald-600" weight="fill" />
@@ -442,7 +466,7 @@ function PublishTestPage() {
             </button>
           </DialogScheduleLater>
         </div>
-        <div className="p-3">
+        <div className="px-4 py-3">
           {hasSchedule && scheduledStart && scheduledEnd ? (
             <div className="space-y-2">
               <div className="grid grid-cols-2 gap-3">
@@ -459,15 +483,24 @@ function PublishTestPage() {
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span>Duration:</span>
-                <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 font-medium">
-                  {Math.floor(
-                    (scheduledEnd.getTime() - scheduledStart.getTime()) /
-                      (1000 * 60)
-                  )}{" "}
-                  min
-                </span>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <span>Duration:</span>
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 font-medium">
+                    {Math.floor(
+                      (scheduledEnd.getTime() - scheduledStart.getTime()) /
+                        (1000 * 60)
+                    )}{" "}
+                    min
+                  </span>
+                </div>
+                <button
+                  onClick={handleRemoveSchedule}
+                  className="text-sm text-muted-foreground hover:text-destructive flex items-center gap-1 transition-colors"
+                >
+                  <XIcon className="size-3.5" />
+                  Remove
+                </button>
               </div>
             </div>
           ) : (
@@ -480,7 +513,7 @@ function PublishTestPage() {
 
       {/* Access Card */}
       <div className="rounded-xl border bg-card overflow-hidden">
-        <div className="p-3 border-b flex items-center justify-between">
+        <div className="px-4 py-3 border-b flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <div className="size-9 rounded-lg bg-amber-500/10 flex items-center justify-center">
               <ShieldCheckIcon className="size-4 text-amber-600" weight="fill" />
@@ -500,7 +533,7 @@ function PublishTestPage() {
             Edit
           </Link>
         </div>
-        <div className="p-3 flex items-center gap-2 flex-wrap">
+        <div className="px-4 py-3 flex items-center gap-2 flex-wrap">
           <span className={`px-2.5 py-1 rounded-lg text-sm font-medium capitalize ${
             accessType === "public"
               ? "bg-emerald-500/10 text-emerald-600"
@@ -554,26 +587,13 @@ function PublishTestPage() {
 
       {/* Actions - Sticky at bottom */}
       <div className="fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-sm border-t md:ml-(--sidebar-width)">
-        <div className="w-full max-w-xl mx-auto flex items-center justify-end gap-2 p-3">
-          <Button
-            variant="ghost"
-            className="shrink-0 hidden sm:flex"
-            onClick={() =>
-              navigate({
-                to: "/app/tests/$testId/questions",
-                params: { testId },
-              })
-            }
-            disabled={isPublishing}
-          >
-            Cancel
-          </Button>
-
+        <div className="w-full max-w-xl mx-auto p-3">
           {/* Conditional button rendering based on schedule validity */}
           {scheduleIsValid ? (
             <Button
               onClick={handlePublish}
               disabled={hasErrors || isPublishing}
+              className="w-full"
             >
               <RocketLaunchIcon className="size-4" />
               {isPublishing ? "Publishing..." : "Publish"}
@@ -581,13 +601,14 @@ function PublishTestPage() {
           ) : (
             <div className="flex gap-2">
               <DialogStartNow testId={testId}>
-                <Button variant="outline" disabled={hasErrors}>
+                <Button variant="secondary-outline" disabled={hasErrors} className="flex-1">
+                  <PlayIcon className="size-4" weight="fill" />
                   Start Now
                 </Button>
               </DialogStartNow>
 
               <DialogScheduleLater testId={testId}>
-                <Button disabled={hasErrors}>
+                <Button disabled={hasErrors} className="flex-1">
                   <CalendarCheckIcon className="size-4" />
                   Schedule
                 </Button>

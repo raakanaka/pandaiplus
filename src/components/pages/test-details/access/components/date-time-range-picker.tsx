@@ -2,16 +2,131 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import {Calendar as CalendarIcon} from "@phosphor-icons/react/dist/csr/Calendar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { CalendarBlankIcon } from "@phosphor-icons/react/dist/csr/CalendarBlank";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { useState, useEffect } from "react";
 import type { DateRange } from "react-day-picker";
+
+// Time picker component
+type TimePickerProps = {
+  value: Date | undefined;
+  onChange: (date: Date) => void;
+  disabled?: boolean;
+  label: string;
+};
+
+function TimePicker({ value, onChange, disabled, label }: TimePickerProps) {
+  const hours = value ? value.getHours() : 0;
+  const minutes = value ? value.getMinutes() : 0;
+  const isPM = hours >= 12;
+  const displayHour = hours % 12 || 12;
+
+  const handleHourChange = (hourStr: string) => {
+    if (!value) return;
+    const hour = parseInt(hourStr, 10);
+    const newDate = new Date(value);
+    const newHour = isPM ? (hour === 12 ? 12 : hour + 12) : (hour === 12 ? 0 : hour);
+    newDate.setHours(newHour);
+    newDate.setSeconds(0);
+    newDate.setMilliseconds(0);
+    onChange(newDate);
+  };
+
+  const handleMinuteChange = (minuteStr: string) => {
+    if (!value) return;
+    const minute = parseInt(minuteStr, 10);
+    const newDate = new Date(value);
+    newDate.setMinutes(minute);
+    newDate.setSeconds(0);
+    newDate.setMilliseconds(0);
+    onChange(newDate);
+  };
+
+  const handlePeriodChange = (period: string) => {
+    if (!value) return;
+    const newDate = new Date(value);
+    const currentHour = newDate.getHours();
+    if (period === "PM" && currentHour < 12) {
+      newDate.setHours(currentHour + 12);
+    } else if (period === "AM" && currentHour >= 12) {
+      newDate.setHours(currentHour - 12);
+    }
+    onChange(newDate);
+  };
+
+  const hourOptions = Array.from({ length: 12 }, (_, i) => i + 1);
+  const minuteOptions = Array.from({ length: 12 }, (_, i) => i * 5);
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-1.5">
+        <ClockIcon className="size-3.5 text-muted-foreground" />
+        <span className="text-xs font-medium text-muted-foreground">{label}</span>
+      </div>
+      <div className="flex gap-1">
+        <Select
+          value={value ? displayHour.toString() : undefined}
+          onValueChange={handleHourChange}
+          disabled={disabled}
+        >
+          <SelectTrigger className="w-[52px] h-9 px-2">
+            <SelectValue placeholder="--" />
+          </SelectTrigger>
+          <SelectContent>
+            {hourOptions.map((hour) => (
+              <SelectItem key={hour} value={hour.toString()}>
+                {hour}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <span className="flex items-center text-muted-foreground">:</span>
+        <Select
+          value={value ? minutes.toString() : undefined}
+          onValueChange={handleMinuteChange}
+          disabled={disabled}
+        >
+          <SelectTrigger className="w-[52px] h-9 px-2">
+            <SelectValue placeholder="--" />
+          </SelectTrigger>
+          <SelectContent>
+            {minuteOptions.map((minute) => (
+              <SelectItem key={minute} value={minute.toString()}>
+                {minute.toString().padStart(2, "0")}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select
+          value={value ? (isPM ? "PM" : "AM") : undefined}
+          onValueChange={handlePeriodChange}
+          disabled={disabled}
+        >
+          <SelectTrigger className="w-[58px] h-9 px-2">
+            <SelectValue placeholder="--" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="AM">AM</SelectItem>
+            <SelectItem value="PM">PM</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+    </div>
+  );
+}
 
 type DateTimeRangePickerProps = {
   startValue: Date | undefined;
@@ -32,12 +147,11 @@ export function DateTimeRangePicker({
   className,
   minDate,
   disabled = false,
-  label = "Schedule",
+  label,
 }: DateTimeRangePickerProps) {
   const [open, setOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
-  // Check if mobile viewport
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 640);
     checkMobile();
@@ -45,18 +159,6 @@ export function DateTimeRangePicker({
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  // Convert Date to HH:mm format
-  const dateToTimeString = (date: Date | undefined) => {
-    if (!date) return "";
-    const hours = date.getHours().toString().padStart(2, "0");
-    const minutes = date.getMinutes().toString().padStart(2, "0");
-    return `${hours}:${minutes}`;
-  };
-
-  const startTimeValue = dateToTimeString(startValue);
-  const endTimeValue = dateToTimeString(endValue);
-
-  // Convert to DateRange for the Calendar component
   const dateRange: DateRange | undefined =
     startValue || endValue
       ? {
@@ -72,15 +174,12 @@ export function DateTimeRangePicker({
       return;
     }
 
-    // Handle start date
     if (range.from) {
       const newStartDate = new Date(range.from);
       if (startValue) {
-        // Preserve existing time
         newStartDate.setHours(startValue.getHours());
         newStartDate.setMinutes(startValue.getMinutes());
       } else {
-        // Default to 10 minutes from now
         const tenMinutesFromNow = new Date(Date.now() + 10 * 60 * 1000);
         newStartDate.setHours(tenMinutesFromNow.getHours());
         newStartDate.setMinutes(tenMinutesFromNow.getMinutes());
@@ -90,21 +189,16 @@ export function DateTimeRangePicker({
       onStartChange(undefined);
     }
 
-    // Handle end date
     if (range.to) {
       const newEndDate = new Date(range.to);
       if (endValue) {
-        // Preserve existing time
         newEndDate.setHours(endValue.getHours());
         newEndDate.setMinutes(endValue.getMinutes());
       } else {
-        // Default to 1 hour from start time
-        // Start time is either the existing startValue or will be 10 minutes from now
         let baseTime: Date;
         if (startValue) {
           baseTime = new Date(startValue);
         } else if (range.from) {
-          // Use the newly set start date (10 minutes from now)
           const tenMinutesFromNow = new Date(Date.now() + 10 * 60 * 1000);
           baseTime = new Date(range.from);
           baseTime.setHours(tenMinutesFromNow.getHours());
@@ -123,50 +217,6 @@ export function DateTimeRangePicker({
     }
   }
 
-  function handleStartTimeChange(e: React.ChangeEvent<HTMLInputElement>) {
-    if (!startValue) return;
-
-    const timeValue = e.target.value;
-    if (!timeValue) return; // Handle empty input
-
-    const [hoursStr, minutesStr] = timeValue.split(":");
-    const hours = parseInt(hoursStr, 10);
-    const minutes = parseInt(minutesStr, 10);
-
-    // Only update if we have valid numbers
-    if (isNaN(hours) || isNaN(minutes)) return;
-
-    const newDate = new Date(startValue);
-    newDate.setHours(hours);
-    newDate.setMinutes(minutes);
-    newDate.setSeconds(0);
-    newDate.setMilliseconds(0);
-
-    onStartChange(newDate);
-  }
-
-  function handleEndTimeChange(e: React.ChangeEvent<HTMLInputElement>) {
-    if (!endValue) return;
-
-    const timeValue = e.target.value;
-    if (!timeValue) return; // Handle empty input
-
-    const [hoursStr, minutesStr] = timeValue.split(":");
-    const hours = parseInt(hoursStr, 10);
-    const minutes = parseInt(minutesStr, 10);
-
-    // Only update if we have valid numbers
-    if (isNaN(hours) || isNaN(minutes)) return;
-
-    const newDate = new Date(endValue);
-    newDate.setHours(hours);
-    newDate.setMinutes(minutes);
-    newDate.setSeconds(0);
-    newDate.setMilliseconds(0);
-
-    onEndChange(newDate);
-  }
-
   function formatTime(date: Date) {
     const hours = date.getHours();
     const minutes = date.getMinutes();
@@ -176,55 +226,47 @@ export function DateTimeRangePicker({
     return `${displayHours}:${displayMinutes} ${ampm}`;
   }
 
-  function formatDisplayValue() {
-    if (!startValue && !endValue) {
-      return "Pick a date range and time";
-    }
-
-    if (startValue && !endValue) {
-      return `${format(startValue, "MMM d, yyyy")} at ${formatTime(startValue)}`;
-    }
-
-    if (!startValue && endValue) {
-      return `Until ${format(endValue, "MMM d, yyyy")} at ${formatTime(endValue)}`;
-    }
-
-    if (startValue && endValue) {
-      // Check if same day
-      const isSameDay =
-        startValue.getDate() === endValue.getDate() &&
-        startValue.getMonth() === endValue.getMonth() &&
-        startValue.getFullYear() === endValue.getFullYear();
-
-      if (isSameDay) {
-        return `${format(startValue, "MMM d, yyyy")} • ${formatTime(startValue)} - ${formatTime(endValue)}`;
-      } else {
-        return `${format(startValue, "MMM d, yyyy")} ${formatTime(startValue)} - ${format(endValue, "MMM d, yyyy")} ${formatTime(endValue)}`;
-      }
-    }
-
-    return "Pick a date range and time";
-  }
+  const hasSelection = startValue || endValue;
 
   return (
     <div className={cn("space-y-2", className)}>
-      {label && <Label>{label}</Label>}
+      {label && <p className="text-sm font-medium">{label}</p>}
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
           <Button
-            variant="secondary"
+            variant="outline"
             className={cn(
-              "w-full justify-start text-left font-normal",
-              !startValue && !endValue && "text-muted-foreground",
+              "w-full justify-start text-left font-normal h-auto py-2.5 px-3",
+              !hasSelection && "text-muted-foreground",
             )}
             disabled={disabled}
           >
-            {formatDisplayValue()}
-            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+            <div className="flex items-center gap-3 w-full">
+              <CalendarBlankIcon className="size-4 text-muted-foreground shrink-0" />
+              {hasSelection ? (
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <div className="flex flex-col">
+                    <span className="text-xs text-muted-foreground">Start</span>
+                    <span className="text-sm font-medium">
+                      {startValue ? `${format(startValue, "MMM d")} · ${formatTime(startValue)}` : "–"}
+                    </span>
+                  </div>
+                  <ArrowRightIcon className="size-3.5 text-muted-foreground shrink-0 mx-1" />
+                  <div className="flex flex-col">
+                    <span className="text-xs text-muted-foreground">End</span>
+                    <span className="text-sm font-medium">
+                      {endValue ? `${format(endValue, "MMM d")} · ${formatTime(endValue)}` : "–"}
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <span className="text-sm">Select date and time range</span>
+              )}
+            </div>
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0 max-h-[80vh] overflow-y-auto" align="start">
-          <div className="p-3">
+        <PopoverContent className="w-auto p-0" align="start">
+          <div className="p-3 space-y-3">
             <Calendar
               mode="range"
               selected={dateRange}
@@ -241,24 +283,21 @@ export function DateTimeRangePicker({
                     }
                   : undefined
               }
-              initialFocus
+              autoFocus
             />
-            <div className="pt-3 grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label className="text-xs sm:text-sm font-semibold">Start time</Label>
-                <Input
-                  type="time"
-                  value={startTimeValue}
-                  onChange={handleStartTimeChange}
+
+            <div className="border-t pt-3">
+              <div className="grid grid-cols-2 gap-4">
+                <TimePicker
+                  label="Start time"
+                  value={startValue}
+                  onChange={onStartChange}
                   disabled={!startValue || disabled}
                 />
-              </div>
-              <div className="space-y-2">
-                <Label className="text-xs sm:text-sm font-semibold">End time</Label>
-                <Input
-                  type="time"
-                  value={endTimeValue}
-                  onChange={handleEndTimeChange}
+                <TimePicker
+                  label="End time"
+                  value={endValue}
+                  onChange={onEndChange}
                   disabled={!endValue || disabled}
                 />
               </div>

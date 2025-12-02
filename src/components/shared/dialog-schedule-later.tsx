@@ -9,14 +9,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
-import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
-import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
-import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
+import { CalendarCheckIcon } from "@phosphor-icons/react/dist/csr/CalendarCheck";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { format } from "date-fns";
 import { useState, useMemo, useEffect } from "react";
 import { toast } from "sonner";
@@ -27,8 +26,8 @@ import { useConvexErrorHandler } from "@/components/providers/convex-error-provi
 type DialogScheduleLaterProps = {
   testId: string;
   children: React.ReactNode;
-  showSaveOnly?: boolean; // If true, show "Save" button instead of "Schedule & Publish"
-  onSaveSuccess?: () => void; // Callback after saving schedule
+  showSaveOnly?: boolean;
+  onSaveSuccess?: () => void;
 };
 
 export function DialogScheduleLater({
@@ -47,7 +46,6 @@ export function DialogScheduleLater({
   const publishTest = useMutation(api.organizer.test.publishTest);
   const updateAccessSettings = useMutation(api.organizer.testAccess.updateAccessSettings);
 
-  // Fetch test data
   const test = useQuery(api.organizer.test.getTestById, {
     testId: testId as Id<"test">,
   });
@@ -60,7 +58,6 @@ export function DialogScheduleLater({
     testId: testId as Id<"test">,
   });
 
-  // Load existing schedule when dialog opens or when accessSettings changes
   useEffect(() => {
     if (open && accessSettings) {
       if (accessSettings.scheduledStartAt) {
@@ -72,11 +69,9 @@ export function DialogScheduleLater({
     }
   }, [open, accessSettings]);
 
-  // Calculate values
   const totalSectionDuration = sections?.reduce((sum, s) => sum + (s.duration || 0), 0) || 0;
   const useSectionDurations = test?.useSectionDurations || false;
 
-  // Validate schedule against section durations
   const validationWarning = useMemo(() => {
     if (!startDateTime || !endDateTime || !useSectionDurations || totalSectionDuration === 0) {
       return null;
@@ -96,7 +91,6 @@ export function DialogScheduleLater({
     return null;
   }, [startDateTime, endDateTime, totalSectionDuration, useSectionDurations]);
 
-  // Validate times
   const timeValidation = useMemo(() => {
     const now = Date.now();
 
@@ -137,7 +131,6 @@ export function DialogScheduleLater({
 
     try {
       if (showSaveOnly) {
-        // Save schedule without publishing
         await updateAccessSettings({
           testId: testId as Id<"test">,
           scheduledStartAt: startDateTime.getTime(),
@@ -148,7 +141,6 @@ export function DialogScheduleLater({
         setOpen(false);
         onSaveSuccess?.();
       } else {
-        // Publish with schedule
         await publishTest({
           testId: testId as Id<"test">,
           startOption: "schedule",
@@ -169,15 +161,16 @@ export function DialogScheduleLater({
 
   const isValid = startDateTime && endDateTime && timeValidation.valid && !validationWarning;
 
+  const durationMinutes = startDateTime && endDateTime
+    ? Math.floor((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60))
+    : 0;
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{children}</DialogTrigger>
-      <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <CalendarIcon className="h-5 w-5" />
-            Schedule Test
-          </DialogTitle>
+          <DialogTitle>Schedule Test</DialogTitle>
           <DialogDescription>
             Set when the test should start and end. The test will automatically begin and end at the scheduled times.
           </DialogDescription>
@@ -196,70 +189,63 @@ export function DialogScheduleLater({
 
           {/* Time validation error */}
           {!timeValidation.valid && timeValidation.message && (
-            <Alert variant="destructive">
-              <WarningIcon className="h-4 w-4" />
-              <AlertDescription>{timeValidation.message}</AlertDescription>
-            </Alert>
+            <div className="rounded-lg border border-destructive/50 bg-destructive/5 p-3">
+              <div className="flex items-start gap-2">
+                <WarningCircleIcon className="size-4 text-destructive shrink-0 mt-0.5" weight="fill" />
+                <p className="text-sm text-destructive">{timeValidation.message}</p>
+              </div>
+            </div>
           )}
 
           {/* Section duration validation warning */}
           {validationWarning && (
-            <Alert variant="destructive">
-              <WarningIcon className="h-4 w-4" />
-              <AlertDescription>
+            <div className="rounded-lg border border-destructive/50 bg-destructive/5 p-3">
+              <div className="flex items-start gap-2">
+                <WarningCircleIcon className="size-4 text-destructive shrink-0 mt-0.5" weight="fill" />
                 <div className="space-y-1">
-                  <p className="font-medium">Schedule conflict detected</p>
-                  <p className="text-sm">
-                    Total section duration: <strong>{validationWarning.totalSectionDuration} min</strong>
+                  <p className="text-sm font-medium text-destructive">Schedule conflict</p>
+                  <p className="text-sm text-destructive/80">
+                    Sections need {validationWarning.totalSectionDuration} min, but window is only {validationWarning.testWindowMinutes} min.
                   </p>
-                  <p className="text-sm">
-                    Test window: <strong>{validationWarning.testWindowMinutes} min</strong>
-                  </p>
-                  <p className="text-sm mt-2">
-                    Please extend the test schedule or reduce section durations in the Questions tab.
-                  </p>
-                </div>
-              </AlertDescription>
-            </Alert>
-          )}
-
-          {/* Test Schedule Info */}
-          <div className="rounded-lg border bg-muted/50 p-4 space-y-3">
-            <p className="text-sm font-medium">Test Schedule</p>
-
-            <div className="space-y-2">
-              {/* Start Time */}
-              <div className="flex items-start gap-2">
-                <CalendarIcon className="h-4 w-4 text-muted-foreground mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-xs text-muted-foreground">Starts</p>
-                  <p className="text-sm font-medium">
-                    {startDateTime ? format(startDateTime, "EEE, MMM d, yyyy 'at' h:mm a") : "–"}
-                  </p>
-                </div>
-              </div>
-
-              {/* End Time */}
-              <div className="flex items-start gap-2">
-                <ClockIcon className="h-4 w-4 text-muted-foreground mt-0.5" />
-                <div className="flex-1">
-                  <p className="text-xs text-muted-foreground">Ends</p>
-                  <p className="text-sm font-medium">
-                    {endDateTime ? format(endDateTime, "EEE, MMM d, yyyy 'at' h:mm a") : "–"}
-                  </p>
-                  {startDateTime && endDateTime ? (
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Duration: {Math.floor((endDateTime.getTime() - startDateTime.getTime()) / (1000 * 60))} minutes
-                    </p>
-                  ): (
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Duration: -
-                    </p>
-                  )}
                 </div>
               </div>
             </div>
-          </div>
+          )}
+
+          {/* Schedule Preview */}
+          {(startDateTime || endDateTime) && (
+            <div className="rounded-lg border bg-muted/30 p-3 space-y-3">
+              <p className="text-sm font-medium">Preview</p>
+
+              <div className="flex items-center gap-2 text-sm">
+                <div className="flex-1 px-3 py-2 rounded-md bg-background border">
+                  <p className="text-xs text-muted-foreground mb-0.5">Start</p>
+                  <p className="font-medium">
+                    {startDateTime ? format(startDateTime, "MMM d, h:mm a") : "–"}
+                  </p>
+                </div>
+                <ArrowRightIcon className="size-4 text-muted-foreground shrink-0" />
+                <div className="flex-1 px-3 py-2 rounded-md bg-background border">
+                  <p className="text-xs text-muted-foreground mb-0.5">End</p>
+                  <p className="font-medium">
+                    {endDateTime ? format(endDateTime, "MMM d, h:mm a") : "–"}
+                  </p>
+                </div>
+              </div>
+
+              {startDateTime && endDateTime && durationMinutes > 0 && (
+                <div className="flex items-center gap-2 text-sm">
+                  <span className="text-muted-foreground">Duration:</span>
+                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 font-medium">
+                    {durationMinutes >= 60
+                      ? `${Math.floor(durationMinutes / 60)}h ${durationMinutes % 60}m`
+                      : `${durationMinutes} min`
+                    }
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <DialogFooter>
@@ -269,13 +255,11 @@ export function DialogScheduleLater({
             </Button>
           </DialogClose>
           <Button onClick={handleSave} disabled={!isValid || isPublishing}>
+            <CalendarCheckIcon className="size-4" />
             {isPublishing
-              ? showSaveOnly
-                ? "Saving..."
-                : "Scheduling..."
-              : showSaveOnly
-              ? "Save Schedule"
-              : "Schedule & Publish"}
+              ? showSaveOnly ? "Saving..." : "Scheduling..."
+              : showSaveOnly ? "Save Schedule" : "Schedule & Publish"
+            }
           </Button>
         </DialogFooter>
       </DialogContent>

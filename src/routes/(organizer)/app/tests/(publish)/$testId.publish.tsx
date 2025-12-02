@@ -335,12 +335,7 @@ function PublishTestPage() {
             <div className="size-9 rounded-lg bg-primary/10 flex items-center justify-center">
               <ListBulletsIcon className="size-4 text-primary" weight="fill" />
             </div>
-            <div>
-              <p className="text-sm font-medium">Content</p>
-              <p className="text-sm text-muted-foreground">
-                Questions and sections in your test
-              </p>
-            </div>
+            <p className="text-sm font-medium">Content</p>
           </div>
           <Link
             to="/app/tests/$testId/questions"
@@ -374,12 +369,7 @@ function PublishTestPage() {
               <div className="size-9 rounded-lg bg-violet-500/10 flex items-center justify-center">
                 <ClockIcon className="size-4 text-violet-600" weight="fill" />
               </div>
-              <div>
-                <p className="text-sm font-medium">Duration</p>
-                <p className="text-sm text-muted-foreground">
-                  Time allocated per section
-                </p>
-              </div>
+              <p className="text-sm font-medium">Duration</p>
             </div>
             <div className="flex items-center gap-3">
               {sections && sections.length > 1 && (
@@ -453,12 +443,7 @@ function PublishTestPage() {
             <div className="size-9 rounded-lg bg-emerald-500/10 flex items-center justify-center">
               <CalendarCheckIcon className="size-4 text-emerald-600" weight="fill" />
             </div>
-            <div>
-              <p className="text-sm font-medium">Schedule</p>
-              <p className="text-sm text-muted-foreground">
-                When the test will be available
-              </p>
-            </div>
+            <p className="text-sm font-medium">Schedule</p>
           </div>
           <DialogScheduleLater testId={testId} showSaveOnly>
             <button className="text-sm text-primary hover:underline">
@@ -518,12 +503,7 @@ function PublishTestPage() {
             <div className="size-9 rounded-lg bg-amber-500/10 flex items-center justify-center">
               <ShieldCheckIcon className="size-4 text-amber-600" weight="fill" />
             </div>
-            <div>
-              <p className="text-sm font-medium">Access</p>
-              <p className="text-sm text-muted-foreground">
-                Who can take this test
-              </p>
-            </div>
+            <p className="text-sm font-medium">Access</p>
           </div>
           <Link
             to="/app/tests/$testId/access"

@@ -15,9 +15,8 @@ import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
 import { CalendarCheckIcon } from "@phosphor-icons/react/dist/csr/CalendarCheck";
 import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
-import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
-import { format } from "date-fns";
 import { useState, useMemo, useEffect } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import { toast } from "sonner";
 import { DateTimeRangePicker } from "@/components/pages/test-details/access/components/date-time-range-picker";
 import { useNavigate } from "@tanstack/react-router";
@@ -187,65 +186,69 @@ export function DialogScheduleLater({
             minDate={new Date()}
           />
 
-          {/* Time validation error */}
-          {!timeValidation.valid && timeValidation.message && (
-            <div className="rounded-lg border border-destructive/50 bg-destructive/5 p-3">
-              <div className="flex items-start gap-2">
-                <WarningCircleIcon className="size-4 text-destructive shrink-0 mt-0.5" weight="fill" />
-                <p className="text-sm text-destructive">{timeValidation.message}</p>
-              </div>
-            </div>
-          )}
-
-          {/* Section duration validation warning */}
-          {validationWarning && (
-            <div className="rounded-lg border border-destructive/50 bg-destructive/5 p-3">
-              <div className="flex items-start gap-2">
-                <WarningCircleIcon className="size-4 text-destructive shrink-0 mt-0.5" weight="fill" />
-                <div className="space-y-1">
-                  <p className="text-sm font-medium text-destructive">Schedule conflict</p>
-                  <p className="text-sm text-destructive/80">
-                    Sections need {validationWarning.totalSectionDuration} min, but window is only {validationWarning.testWindowMinutes} min.
-                  </p>
+          <AnimatePresence mode="sync">
+            {/* Time validation error */}
+            {!timeValidation.valid && timeValidation.message && (
+              <motion.div
+                key="time-validation"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden"
+              >
+                <div className="rounded-lg border border-destructive/50 bg-destructive/5 p-3">
+                  <div className="flex items-start gap-2">
+                    <WarningCircleIcon className="size-4 text-destructive shrink-0 mt-0.5" weight="fill" />
+                    <p className="text-sm text-destructive">{timeValidation.message}</p>
+                  </div>
                 </div>
-              </div>
-            </div>
-          )}
+              </motion.div>
+            )}
 
-          {/* Schedule Preview */}
-          {(startDateTime || endDateTime) && (
-            <div className="rounded-lg border bg-muted/30 p-3 space-y-3">
-              <p className="text-sm font-medium">Preview</p>
-
-              <div className="flex items-center gap-2 text-sm">
-                <div className="flex-1 px-3 py-2 rounded-md bg-background border">
-                  <p className="text-xs text-muted-foreground mb-0.5">Start</p>
-                  <p className="font-medium">
-                    {startDateTime ? format(startDateTime, "MMM d, h:mm a") : "–"}
-                  </p>
+            {/* Section duration validation warning */}
+            {validationWarning && (
+              <motion.div
+                key="section-validation"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden"
+              >
+                <div className="rounded-lg border border-destructive/50 bg-destructive/5 p-3">
+                  <div className="flex items-start gap-2">
+                    <WarningCircleIcon className="size-4 text-destructive shrink-0 mt-0.5" weight="fill" />
+                    <div className="space-y-1">
+                      <p className="text-sm font-medium text-destructive">Schedule conflict</p>
+                      <p className="text-sm text-destructive/80">
+                        Sections need {validationWarning.totalSectionDuration} min, but window is only {validationWarning.testWindowMinutes} min.
+                      </p>
+                    </div>
+                  </div>
                 </div>
-                <ArrowRightIcon className="size-4 text-muted-foreground shrink-0" />
-                <div className="flex-1 px-3 py-2 rounded-md bg-background border">
-                  <p className="text-xs text-muted-foreground mb-0.5">End</p>
-                  <p className="font-medium">
-                    {endDateTime ? format(endDateTime, "MMM d, h:mm a") : "–"}
-                  </p>
-                </div>
-              </div>
+              </motion.div>
+            )}
 
-              {startDateTime && endDateTime && durationMinutes > 0 && (
+            {/* Duration */}
+            {startDateTime && endDateTime && durationMinutes > 0 && (
+              <motion.div
+                key="duration"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
+                className="overflow-hidden"
+              >
                 <div className="flex items-center gap-2 text-sm">
                   <span className="text-muted-foreground">Duration:</span>
                   <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 font-medium">
-                    {durationMinutes >= 60
-                      ? `${Math.floor(durationMinutes / 60)}h ${durationMinutes % 60}m`
-                      : `${durationMinutes} min`
-                    }
+                    {durationMinutes} min
                   </span>
                 </div>
-              )}
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
         <DialogFooter>

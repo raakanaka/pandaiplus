@@ -491,9 +491,11 @@ function PublishTestPage() {
                       <span className="text-sm truncate">{section.title || "Untitled"}</span>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <Badge variant="secondary">
-                        {section.numOfQuestions || 0} {(section.numOfQuestions || 0) === 1 ? "question" : "questions"}
-                      </Badge>
+                      <div className="w-24 flex justify-end">
+                        <Badge variant="secondary">
+                          {section.numOfQuestions || 0} {(section.numOfQuestions || 0) === 1 ? "question" : "questions"}
+                        </Badge>
+                      </div>
                       <AnimatePresence>
                         {test?.useSectionDurations && (
                           <motion.div
@@ -523,25 +525,27 @@ function PublishTestPage() {
               <div className="flex items-center justify-between h-10 mt-1">
                 <span className="text-sm font-medium">Total</span>
                 <div className="flex items-center gap-3">
-                  <Badge variant="outline">
-                    {questionCount} {questionCount === 1 ? "question" : "questions"}
-                  </Badge>
+                  <div className="w-24 flex justify-end">
+                    <Badge variant="outline">
+                      {questionCount} {questionCount === 1 ? "question" : "questions"}
+                    </Badge>
+                  </div>
                   <AnimatePresence>
                     {test?.useSectionDurations && (
-                      <motion.span
+                      <motion.div
                         initial={{ opacity: 0, width: 0 }}
                         animate={{ opacity: 1, width: "auto" }}
                         exit={{ opacity: 0, width: 0 }}
                         transition={{ duration: 0.15 }}
-                        className={`text-sm tabular-nums w-[86px] text-right overflow-hidden ${
-                          durationExceedsSchedule ? "text-destructive" : "text-muted-foreground"
-                        }`}
+                        className="flex items-center gap-1 overflow-hidden"
                       >
-                        <span className="font-medium">{totalSectionDuration}</span>
-                        {scheduleWindowMinutes !== null && (
-                          <span className="text-muted-foreground"> / {scheduleWindowMinutes}</span>
-                        )}
-                      </motion.span>
+                        <span className={`w-14 h-7 text-sm text-right flex items-center justify-end tabular-nums ${
+                          durationExceedsSchedule ? "text-destructive font-medium" : ""
+                        }`}>
+                          {totalSectionDuration}
+                        </span>
+                        <span className="text-xs text-muted-foreground w-6">min</span>
+                      </motion.div>
                     )}
                   </AnimatePresence>
                 </div>

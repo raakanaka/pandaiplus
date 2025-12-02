@@ -22,6 +22,7 @@ import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { useQuery } from "convex/react";
 import { api } from "@convex/_generated/api";
+import { DashboardWelcome } from "@/components/shared/dashboard-welcome";
 
 export const Route = createFileRoute("/(organizer)/app/")({
   component: () => (
@@ -46,12 +47,20 @@ export const Route = createFileRoute("/(organizer)/app/")({
 function RouteComponent() {
   const navigate = useNavigate();
 
+  // Check if user has any tests (for welcome state)
+  const hasAnyTests = useQuery(api.organizer.dashboard.hasAnyTests);
+
   // Fetch dashboard data from Convex
   const activeTests = useQuery(api.organizer.dashboard.getActiveTests);
   const pendingReviews = useQuery(api.organizer.dashboard.getPendingReviewCount);
   const todayCompletions = useQuery(api.organizer.dashboard.getTodayCompletions);
   const needsAttention = useQuery(api.organizer.dashboard.getNeedsAttention);
   const recentActivity = useQuery(api.organizer.dashboard.getRecentActivity);
+
+  // Show welcome state for new users with no tests
+  if (hasAnyTests !== undefined && !hasAnyTests.hasTests) {
+    return <DashboardWelcome />;
+  }
 
   return (
     <div className="space-y-6 pb-12">

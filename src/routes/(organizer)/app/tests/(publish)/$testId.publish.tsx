@@ -19,6 +19,8 @@ import { getErrorMessage } from "@/lib/utils";
 import { useState, useEffect, useCallback } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { DialogStartNow } from "@/components/shared/dialog-start-now";
 import { DialogScheduleLater } from "@/components/shared/dialog-schedule-later";
@@ -448,15 +450,12 @@ function PublishTestPage() {
         <div className="px-4 py-3">
           {sectionCount <= 1 ? (
             // Single section - just show question count
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-muted/50 w-fit">
-              <span className="text-sm font-semibold tabular-nums">{questionCount}</span>
-              <span className="text-sm text-muted-foreground">
-                {questionCount === 1 ? "question" : "questions"}
-              </span>
-            </div>
+            <Badge variant="secondary">
+              {questionCount} {questionCount === 1 ? "question" : "questions"}
+            </Badge>
           ) : (
             // Multiple sections - show section list
-            <div className="space-y-2">
+            <div className="space-y-0">
               {sections?.map((section, index) => {
                 const currentDuration =
                   localDurations[section._id] !== undefined
@@ -466,49 +465,66 @@ function PublishTestPage() {
                 return (
                   <div
                     key={section._id}
-                    className="flex items-center justify-between px-3 py-2 rounded-lg bg-muted/50"
+                    className="flex items-center justify-between py-2 border-b border-border/50 last:border-0"
                   >
-                    <span className="text-sm">
-                      {index + 1}. {section.title || "Untitled"}
-                    </span>
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm text-muted-foreground">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="text-sm text-muted-foreground w-5">{index + 1}.</span>
+                      <span className="text-sm truncate">{section.title || "Untitled"}</span>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <Badge variant="secondary">
                         {section.numOfQuestions || 0} {(section.numOfQuestions || 0) === 1 ? "question" : "questions"}
-                      </span>
-                      {test?.useSectionDurations && (
-                        <div className="flex items-center gap-1.5">
-                          <Input
-                            type="number"
-                            min="1"
-                            placeholder="0"
-                            value={currentDuration ?? ""}
-                            onChange={(e) => handleDurationChange(section._id, e.target.value)}
-                            className="w-16 h-7 text-sm text-center"
-                          />
-                          <span className="text-sm text-muted-foreground">min</span>
-                        </div>
-                      )}
+                      </Badge>
+                      <AnimatePresence>
+                        {test?.useSectionDurations && (
+                          <motion.div
+                            initial={{ opacity: 0, width: 0 }}
+                            animate={{ opacity: 1, width: "auto" }}
+                            exit={{ opacity: 0, width: 0 }}
+                            transition={{ duration: 0.15 }}
+                            className="flex items-center gap-1 overflow-hidden"
+                          >
+                            <Input
+                              type="number"
+                              min="1"
+                              placeholder="0"
+                              value={currentDuration ?? ""}
+                              onChange={(e) => handleDurationChange(section._id, e.target.value)}
+                              className="w-14 h-7 text-sm text-right px-2 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                            />
+                            <span className="text-xs text-muted-foreground w-6">min</span>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
                   </div>
                 );
               })}
               {/* Total row */}
-              <div className="flex items-center justify-between px-3 pt-2 border-t">
+              <div className="flex items-center justify-between pt-2 mt-1">
                 <span className="text-sm font-medium">Total</span>
                 <div className="flex items-center gap-3">
-                  <span className="text-sm font-medium">
+                  <Badge variant="outline">
                     {questionCount} {questionCount === 1 ? "question" : "questions"}
-                  </span>
-                  {test?.useSectionDurations && (
-                    <span className={`text-sm font-medium tabular-nums ${
-                      durationExceedsSchedule ? "text-destructive" : "text-violet-600"
-                    }`}>
-                      {totalSectionDuration} min
-                      {scheduleWindowMinutes !== null && (
-                        <span className="text-muted-foreground font-normal"> / {scheduleWindowMinutes} min</span>
-                      )}
-                    </span>
-                  )}
+                  </Badge>
+                  <AnimatePresence>
+                    {test?.useSectionDurations && (
+                      <motion.span
+                        initial={{ opacity: 0, width: 0 }}
+                        animate={{ opacity: 1, width: "auto" }}
+                        exit={{ opacity: 0, width: 0 }}
+                        transition={{ duration: 0.15 }}
+                        className={`text-sm tabular-nums w-[86px] text-right overflow-hidden ${
+                          durationExceedsSchedule ? "text-destructive" : "text-muted-foreground"
+                        }`}
+                      >
+                        <span className="font-medium">{totalSectionDuration}</span>
+                        {scheduleWindowMinutes !== null && (
+                          <span className="text-muted-foreground"> / {scheduleWindowMinutes}</span>
+                        )}
+                      </motion.span>
+                    )}
+                  </AnimatePresence>
                 </div>
               </div>
               {/* Inline error when duration exceeds schedule */}
@@ -521,11 +537,9 @@ function PublishTestPage() {
                     transition={{ duration: 0.2 }}
                     className="overflow-hidden"
                   >
-                    <div className="px-3 py-2 mt-2 rounded-lg bg-destructive/10 border border-destructive/20">
-                      <p className="text-sm text-destructive">
-                        Total duration exceeds schedule window by {totalSectionDuration - scheduleWindowMinutes} min
-                      </p>
-                    </div>
+                    <p className="text-xs text-destructive pt-2">
+                      Exceeds schedule by {totalSectionDuration - scheduleWindowMinutes} min
+                    </p>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -534,29 +548,12 @@ function PublishTestPage() {
         </div>
         {/* Section Duration Toggle - only show when multiple sections */}
         {sectionCount > 1 && (
-          <div className="px-4 py-3 border-t flex items-center justify-between">
-            <div>
-              <p className="text-sm font-medium">Section Durations</p>
-              <p className="text-sm text-muted-foreground">
-                Set time limits for each section
-              </p>
-            </div>
-            {test?.useSectionDurations ? (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleToggleSectionDurations(false)}
-              >
-                Disable
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                onClick={() => handleToggleSectionDurations(true)}
-              >
-                Enable
-              </Button>
-            )}
+          <div className="px-4 py-2.5 border-t bg-muted/30 flex items-center justify-between">
+            <span className="text-sm text-muted-foreground">Time limits per section</span>
+            <Switch
+              checked={test?.useSectionDurations ?? false}
+              onCheckedChange={handleToggleSectionDurations}
+            />
           </div>
         )}
       </div>
@@ -618,6 +615,17 @@ function PublishTestPage() {
               No schedule set — test will be available immediately when published
             </p>
           )}
+        </div>
+        {/* Footer */}
+        <div className="px-4 py-2.5 border-t bg-muted/30 flex items-center justify-between">
+          <span className="text-sm text-muted-foreground">
+            {hasSchedule ? "Auto-start & auto-end" : "Set a schedule for timed access"}
+          </span>
+          <DialogScheduleLater testId={testId} showSaveOnly>
+            <Button variant="ghost" size="sm" className="h-7 text-xs">
+              {hasSchedule ? "Change" : "Schedule"}
+            </Button>
+          </DialogScheduleLater>
         </div>
       </div>
 

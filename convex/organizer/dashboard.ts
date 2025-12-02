@@ -1046,3 +1046,23 @@ function formatTimeAgo(timestamp: number, now: number): string {
   if (hours < 24) return `${hours}h ago`;
   return `${days}d ago`;
 }
+
+/**
+ * Check if user has any tests (for onboarding state)
+ */
+export const hasAnyTests = query({
+  args: {},
+  handler: async (ctx) => {
+    const { organizationId } = await getCurrentOrganizationContext(ctx);
+
+    const firstTest = await ctx.db
+      .query("test")
+      .withIndex("by_organization_id", (q: any) =>
+        q.eq("organizationId", organizationId)
+      )
+      .filter((q: any) => q.eq(q.field("deletedAt"), undefined))
+      .first();
+
+    return { hasTests: !!firstTest };
+  },
+});

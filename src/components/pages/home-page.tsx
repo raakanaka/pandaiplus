@@ -73,13 +73,13 @@ export function HomePage() {
             </div>
 
             <h1 className="text-3xl sm:text-4xl tracking-tighter leading-tight sm:leading-12 font-medium md:text-balance mb-6">
-              Every answer. Every insight. <br className="hidden sm:block" />
-              The moment it happens.
+              Create, Run, and Grade <br className="hidden sm:block" />
+              Tests in Real-Time
             </h1>
 
-            <p className="w-full max-w-md text-muted-foreground mb-8 leading-relaxed">
-              Build smarter tests with AI, monitor participants live,
-              and get results that actually mean something.
+            <p className="w-full max-w-lg text-muted-foreground mb-8 leading-relaxed">
+              Stop waiting for results. See every answer the moment it happens.
+              Build tests with AI, monitor live, and get instant insights.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center gap-4">
@@ -100,15 +100,15 @@ export function HomePage() {
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
               <div className="flex items-center gap-1.5">
                 <CheckCircleIcon className="h-3.5 w-3.5 text-primary shrink-0" weight="fill" />
-                <span>Free forever plan</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <CheckCircleIcon className="h-3.5 w-3.5 text-primary shrink-0" weight="fill" />
-                <span>GDPR-compliant</span>
+                <span>Free plan available</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <CheckCircleIcon className="h-3.5 w-3.5 text-primary shrink-0" weight="fill" />
                 <span>No credit card required</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <CheckCircleIcon className="h-3.5 w-3.5 text-primary shrink-0" weight="fill" />
+                <span>Set up in minutes</span>
               </div>
             </div>
           </div>
@@ -320,69 +320,41 @@ export function HomePage() {
             viewport={{ once: true, margin: "-100px" }}
             variants={staggerContainer}
           >
-            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="p-5 rounded-2xl border  bg-card">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
-                <LightningIcon weight="fill" className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-medium mb-2">Teachers & Educators</h3>
-              <p className="text-muted-foreground text-xs leading-relaxed">
-                Create engaging assessments, monitor student progress in real-time, and provide instant feedback.
-              </p>
-            </motion.div>
-
-            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="p-5 rounded-2xl border  bg-card">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
-                <UsersIcon weight="fill" className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-medium mb-2">HR & Recruitment</h3>
-              <p className="text-muted-foreground text-xs leading-relaxed">
-                Screen candidates efficiently with skills assessments and make data-driven hiring decisions.
-              </p>
-            </motion.div>
-
-            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="p-5 rounded-2xl border  bg-card">
-              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
-                <CheckCircleIcon weight="fill" className="w-5 h-5" />
-              </div>
-              <h3 className="text-base font-medium mb-2">Training Programs</h3>
-              <p className="text-muted-foreground text-xs leading-relaxed">
-                Evaluate learning outcomes and measure knowledge retention across your organization.
-              </p>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* Pricing / Beta Program */}
-      <section className="py-16 md:py-20 bg-background">
-        <div className="container mx-auto px-4 md:px-6 max-w-5xl">
-          <motion.div
-            className="max-w-2xl mx-auto text-center"
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={staggerContainer}
-          >
-            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4">
-              Beta Program
-            </motion.div>
-            <motion.h2 variants={fadeInUp} transition={{ duration: 0.4 }} className="text-2xl md:text-3xl font-medium tracking-tight mb-4">
-              Free during beta
-            </motion.h2>
-            <motion.p variants={fadeInUp} transition={{ duration: 0.4 }} className="text-sm text-muted-foreground mb-8">
-              We're currently in beta. Sign up now and get full access to all features at no cost.
-            </motion.p>
-            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link to="/app">
-                <Button className="rounded-full">
-                  Get Started Free
-                  <ArrowRightIcon />
-                </Button>
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
+              <Link to="/solutions/$slug" params={{ slug: "educators" }} className="block p-5 rounded-2xl border bg-card hover:border-primary/50 transition-colors h-full group">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
+                  <LightningIcon weight="fill" className="w-5 h-5" />
+                </div>
+                <h3 className="text-base font-medium mb-2 group-hover:text-primary transition-colors">Teachers & Educators</h3>
+                <p className="text-muted-foreground text-xs leading-relaxed">
+                  Create engaging assessments, monitor student progress in real-time, and provide instant feedback.
+                </p>
               </Link>
             </motion.div>
-            <motion.p variants={fadeInUp} transition={{ duration: 0.4 }} className="text-xs text-muted-foreground mt-4">
-              No credit card required • Early access to new features
-            </motion.p>
+
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
+              <Link to="/solutions/$slug" params={{ slug: "recruitment" }} className="block p-5 rounded-2xl border bg-card hover:border-primary/50 transition-colors h-full group">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
+                  <UsersIcon weight="fill" className="w-5 h-5" />
+                </div>
+                <h3 className="text-base font-medium mb-2 group-hover:text-primary transition-colors">HR & Recruitment</h3>
+                <p className="text-muted-foreground text-xs leading-relaxed">
+                  Screen candidates efficiently with skills assessments and make data-driven hiring decisions.
+                </p>
+              </Link>
+            </motion.div>
+
+            <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
+              <Link to="/solutions/$slug" params={{ slug: "training-centers" }} className="block p-5 rounded-2xl border bg-card hover:border-primary/50 transition-colors h-full group">
+                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
+                  <CheckCircleIcon weight="fill" className="w-5 h-5" />
+                </div>
+                <h3 className="text-base font-medium mb-2 group-hover:text-primary transition-colors">Training Programs</h3>
+                <p className="text-muted-foreground text-xs leading-relaxed">
+                  Evaluate learning outcomes and measure knowledge retention across your organization.
+                </p>
+              </Link>
+            </motion.div>
           </motion.div>
         </div>
       </section>
@@ -515,7 +487,7 @@ export function HomePage() {
             </div>
 
             <div className="mt-6 text-xs text-muted-foreground">
-              No credit card required • Free during beta
+              No credit card required • Free plan available
             </div>
           </motion.div>
         </div>

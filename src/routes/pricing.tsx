@@ -386,7 +386,7 @@ function PricingPage() {
             </div>
 
             <div className="mt-6 text-xs text-muted-foreground">
-              No credit card required • Free during beta
+              No credit card required • Free plan available
             </div>
           </motion.div>
         </div>

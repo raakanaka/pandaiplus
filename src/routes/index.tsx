@@ -5,7 +5,7 @@ import { getSeoMeta } from "@/lib/seo";
 export const Route = createFileRoute("/")({
   component: HomePage,
   head: () => getSeoMeta({
-    title: "Evaly - Modern Online Assessment Platform",
-    description: "Create, distribute, and analyze tests with ease. Built for educators, trainers, and HR teams who want powerful features without the complexity.",
+    title: "Evaly - Create, Run, and Grade Tests in Real-Time",
+    description: "Stop waiting for results. Create tests with AI, monitor participants live, and see every answer the moment it happens. Free for educators, HR teams, and trainers.",
   }),
 });

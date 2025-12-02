@@ -1,6 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { XLogoIcon } from "@phosphor-icons/react/dist/csr/XLogo";
+import { SunIcon } from "@phosphor-icons/react/dist/csr/Sun";
+import { MoonIcon } from "@phosphor-icons/react/dist/csr/Moon";
+import { MonitorIcon } from "@phosphor-icons/react/dist/csr/Monitor";
 import { cn } from "@/lib/utils";
+import { useTheme } from "@/components/theme-provider";
 
 const footerLinks = {
   product: {
@@ -39,6 +43,8 @@ interface MarketingFooterProps {
 }
 
 export function MarketingFooter({ className }: MarketingFooterProps) {
+  const { theme, setTheme } = useTheme();
+
   return (
     <footer className={cn("border-t  bg-muted/20", className)}>
       <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 md:py-16">
@@ -91,7 +97,40 @@ export function MarketingFooter({ className }: MarketingFooterProps) {
         <div className="mt-12 md:mt-16 pt-6 md:pt-8 border-t ">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground text-center sm:text-left">
             <p>© {new Date().getFullYear()} Evaly. All rights reserved.</p>
-            <p>Built for better assessments.</p>
+
+            {/* Theme Toggle */}
+            <div className="flex items-center gap-1 p-1 rounded-lg bg-muted">
+              <button
+                onClick={() => setTheme("light")}
+                className={cn(
+                  "flex items-center justify-center w-8 h-8 rounded-md transition-colors",
+                  theme === "light" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                )}
+                aria-label="Light mode"
+              >
+                <SunIcon className="w-4 h-4" weight={theme === "light" ? "fill" : "regular"} />
+              </button>
+              <button
+                onClick={() => setTheme("dark")}
+                className={cn(
+                  "flex items-center justify-center w-8 h-8 rounded-md transition-colors",
+                  theme === "dark" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                )}
+                aria-label="Dark mode"
+              >
+                <MoonIcon className="w-4 h-4" weight={theme === "dark" ? "fill" : "regular"} />
+              </button>
+              <button
+                onClick={() => setTheme("system")}
+                className={cn(
+                  "flex items-center justify-center w-8 h-8 rounded-md transition-colors",
+                  theme === "system" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                )}
+                aria-label="System theme"
+              >
+                <MonitorIcon className="w-4 h-4" weight={theme === "system" ? "fill" : "regular"} />
+              </button>
+            </div>
           </div>
         </div>
       </div>

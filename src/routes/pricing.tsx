@@ -4,9 +4,11 @@ import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { TagIcon } from "@phosphor-icons/react/dist/csr/Tag";
 import { MarketingLayout } from "@/components/marketing";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 const fadeInUp = {
   hidden: { opacity: 0, y: 20 },
@@ -109,7 +111,7 @@ function PricingPage() {
   return (
     <MarketingLayout>
       {/* Hero */}
-      <section className="pt-24 md:pt-40 pb-6 bg-background">
+      <section className="pt-8 md:pt-24 pb-6 bg-background">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <motion.div
             className="text-center max-w-2xl mx-auto"
@@ -169,6 +171,26 @@ function PricingPage() {
               >
                 Yearly
                 <span className="ml-1.5 text-xs text-primary">Save 17%</span>
+              </button>
+            </motion.div>
+
+            {/* Promo Code Box */}
+            <motion.div
+              variants={fadeInUp}
+              transition={{ duration: 0.4 }}
+              className="mt-6"
+            >
+              <button
+                onClick={() => {
+                  navigator.clipboard.writeText("EVALY35");
+                  toast.success("Promo code copied!");
+                }}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-dashed border-primary/50 bg-primary/5 hover:bg-primary/10 transition-colors"
+              >
+                <TagIcon className="size-4 text-primary" weight="fill" />
+                <span className="text-sm">
+                  Use code <span className="font-semibold text-primary">EVALY35</span> for 35% off first 3 months
+                </span>
               </button>
             </motion.div>
           </motion.div>

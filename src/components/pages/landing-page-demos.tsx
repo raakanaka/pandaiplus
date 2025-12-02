@@ -230,41 +230,41 @@ export function DemoResultsOverview() {
     <div className="space-y-3">
       {/* Stats */}
       <div className="grid grid-cols-4 gap-2">
-        <div className="p-3 rounded-xl border  bg-card">
+        <div className="p-3 rounded-xl border bg-card text-left">
           <div className="flex items-center gap-2 mb-2">
             <div className="size-6 rounded-lg bg-primary/10 flex items-center justify-center">
               <UsersIcon className="size-3 text-primary" weight="fill" />
             </div>
-            <span className="text-[10px] text-muted-foreground">Total</span>
+            <span className="text-[10px] text-muted-foreground">Participants</span>
           </div>
-          <div className="text-lg font-semibold">35</div>
+          <div className="text-lg font-semibold text-left">35</div>
         </div>
-        <div className="p-3 rounded-xl border  bg-card">
+        <div className="p-3 rounded-xl border bg-card text-left">
           <div className="flex items-center gap-2 mb-2">
             <div className="size-6 rounded-lg bg-emerald-500/10 flex items-center justify-center">
               <TrophyIcon className="size-3 text-emerald-500" weight="fill" />
             </div>
             <span className="text-[10px] text-muted-foreground">Highest</span>
           </div>
-          <div className="text-lg font-semibold">95%</div>
+          <div className="text-lg font-semibold text-left">95%</div>
         </div>
-        <div className="p-3 rounded-xl border  bg-card">
+        <div className="p-3 rounded-xl border bg-card text-left">
           <div className="flex items-center gap-2 mb-2">
             <div className="size-6 rounded-lg bg-amber-500/10 flex items-center justify-center">
               <TargetIcon className="size-3 text-amber-500" weight="fill" />
             </div>
             <span className="text-[10px] text-muted-foreground">Average</span>
           </div>
-          <div className="text-lg font-semibold">87%</div>
+          <div className="text-lg font-semibold text-left">87%</div>
         </div>
-        <div className="p-3 rounded-xl border  bg-card">
+        <div className="p-3 rounded-xl border bg-card text-left">
           <div className="flex items-center gap-2 mb-2">
             <div className="size-6 rounded-lg bg-purple-500/10 flex items-center justify-center">
               <ClockIcon className="size-3 text-purple-500" weight="fill" />
             </div>
             <span className="text-[10px] text-muted-foreground">Avg Time</span>
           </div>
-          <div className="text-lg font-semibold">28m</div>
+          <div className="text-lg font-semibold text-left">28m</div>
         </div>
       </div>
 

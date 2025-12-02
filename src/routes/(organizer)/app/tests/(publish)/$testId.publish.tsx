@@ -395,20 +395,22 @@ function PublishTestPage() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden"
+            className="overflow-hidden -mt-3 first:mt-0"
           >
-            <div className="rounded-xl border border-destructive/50 bg-destructive/5 p-3">
-              <div className="flex items-start gap-2.5">
-                <WarningCircleIcon className="size-4 text-destructive shrink-0 mt-0.5" weight="fill" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-destructive">Cannot Publish</p>
-                  <ul className="mt-1 space-y-0.5">
-                    {errors.map((error, index) => (
-                      <li key={index} className="text-sm text-destructive/80">
-                        • {error}
-                      </li>
-                    ))}
-                  </ul>
+            <div className="pt-3">
+              <div className="rounded-xl border border-destructive/50 bg-destructive/5 p-3">
+                <div className="flex items-start gap-2.5">
+                  <WarningCircleIcon className="size-4 text-destructive shrink-0 mt-0.5" weight="fill" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-destructive">Cannot Publish</p>
+                    <ul className="mt-1 space-y-0.5">
+                      {errors.map((error, index) => (
+                        <li key={index} className="text-sm text-destructive/80">
+                          • {error}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </div>
             </div>
@@ -424,20 +426,22 @@ function PublishTestPage() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="overflow-hidden"
+            className="overflow-hidden -mt-3 first:mt-0"
           >
-            <div className="rounded-xl border border-amber-500/50 bg-amber-500/5 p-3">
-              <div className="flex items-start gap-2.5">
-                <WarningIcon className="size-4 text-amber-600 shrink-0 mt-0.5" weight="fill" />
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-amber-700 dark:text-amber-500">Warning</p>
-                  <ul className="mt-1 space-y-0.5">
-                    {warnings.map((warning, index) => (
-                      <li key={index} className="text-sm text-amber-600/80 dark:text-amber-500/80">
-                        • {warning}
-                      </li>
-                    ))}
-                  </ul>
+            <div className="pt-3">
+              <div className="rounded-xl border border-amber-500/50 bg-amber-500/5 p-3">
+                <div className="flex items-start gap-2.5">
+                  <WarningIcon className="size-4 text-amber-600 shrink-0 mt-0.5" weight="fill" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-amber-700 dark:text-amber-500">Warning</p>
+                    <ul className="mt-1 space-y-0.5">
+                      {warnings.map((warning, index) => (
+                        <li key={index} className="text-sm text-amber-600/80 dark:text-amber-500/80">
+                          • {warning}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               </div>
             </div>

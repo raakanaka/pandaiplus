@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/accordion";
 import { TextLoop } from "@/components/ui/text-loop";
 import { HomePagePreview } from "./home-page-preview";
+import { Testimonials } from "@/components/shared/testimonials";
 
 export function HomePage() {
   const softwareJsonLd = getSoftwareJsonLd();
@@ -50,26 +51,9 @@ export function HomePage() {
       <section className="relative pt-8 pb-12 md:pt-28 md:pb-16 overflow-hidden bg-background">
         <div className="container mx-auto px-4 md:px-6 max-w-5xl">
           <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-12">
-            <div className="mb-4 text-sm font-medium text-muted-foreground">
-              An Alternative to{' '}
-              <TextLoop
-                className="text-primary"
-                interval={2.5}
-                mode="wait"
-                transition={{ duration: 0.4 }}
-                variants={{
-                  initial: { y: 15, opacity: 0, filter: 'blur(6px)' },
-                  animate: { y: 0, opacity: 1, filter: 'blur(0px)' },
-                  exit: { y: -15, opacity: 0, filter: 'blur(6px)' },
-                }}
-              >
-                <span>Testportal</span>
-                <span>Google Forms</span>
-                <span>Typeform</span>
-                <span>Kahoot</span>
-                <span>ClassMarker</span>
-                <span>ProProfs</span>
-              </TextLoop>
+            <div className="mb-4 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+              <UsersIcon className="h-4 w-4 text-primary" weight="fill" />
+              <span>Trusted by <span className="font-medium text-foreground">160+ organizations</span></span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl tracking-tighter leading-tight sm:leading-12 font-medium md:text-balance mb-6">
@@ -358,6 +342,9 @@ export function HomePage() {
           </motion.div>
         </div>
       </section>
+
+      {/* Testimonials */}
+      <Testimonials />
 
       {/* FAQ Section */}
       <section className="py-16 md:py-20 bg-muted/20">

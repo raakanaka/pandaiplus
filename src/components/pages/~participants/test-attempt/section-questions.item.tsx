@@ -26,10 +26,12 @@ const SectionQuestionItem = ({
   question,
   answer,
   testAttemptId,
+  questionNumber,
 }: {
   question: DataModel["question"]["document"];
   answer?: DataModel["testAttemptAnswer"]["document"];
   testAttemptId: Id<"testAttempt">;
+  questionNumber: number;
 }) => {
   // Using TanStack Query mutations for all answer operations
   const { mutate: setAnswerMutation, isPending: isAnswerPending } = useMutation({
@@ -53,7 +55,7 @@ const SectionQuestionItem = ({
       {/* Header */}
       <div className="flex flex-row items-center mb-1 justify-between">
         <Label className="flex items-center gap-2">
-          Question {question.order}
+          Question {questionNumber}
           {isFlagged && (
             <button
               type="button"

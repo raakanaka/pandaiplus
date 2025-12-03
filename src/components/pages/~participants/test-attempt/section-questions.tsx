@@ -47,7 +47,7 @@ const SectionQuestions = ({
         className
       )}
     >
-      {questions.map((question) => {
+      {questions.map((question, index) => {
         const answer = answersByQuestionId.get(question._id);
         return (
           <SectionQuestionItem
@@ -55,6 +55,7 @@ const SectionQuestions = ({
             question={question}
             answer={answer}
             testAttemptId={testAttemptId}
+            questionNumber={index + 1}
           />
         );
       })}

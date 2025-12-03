@@ -1,16 +1,11 @@
 import { useEffect, useState, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
+import { CalendarDotsIcon } from "@phosphor-icons/react/dist/csr/CalendarDots";
 import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
+import { Switch } from "@/components/ui/switch";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
@@ -166,54 +161,28 @@ export function SchedulingSection({
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <Card>
-        <CardHeader className="flex flex-row justify-between items-center">
-          <div>
-            <CardTitle>Test Scheduling</CardTitle>
-            <CardDescription>
-              {isPublished
-                ? "Cannot change schedule while test is published. Cancel or stop the test first."
-                : "Set when the test should be available"}
-            </CardDescription>
+      <div className="rounded-2xl border bg-card overflow-hidden">
+        <div className="p-4 border-b">
+          <div className="flex items-center gap-3">
+            <div className="size-9 rounded-xl bg-blue-500/10 flex items-center justify-center">
+              <CalendarDotsIcon className="size-4 text-blue-600" weight="fill" />
+            </div>
+            <div className="flex-1">
+              <h3 className="text-sm font-medium">Test Scheduling</h3>
+              <p className="text-xs text-muted-foreground">
+                {isPublished
+                  ? "Cannot change schedule while test is published. Cancel or stop the test first."
+                  : "Set when the test should be available"}
+              </p>
+            </div>
+            <Switch
+              id="scheduling-enabled"
+              checked={enabled}
+              onCheckedChange={handleToggle}
+              disabled={isPublished}
+            />
           </div>
-
-          <div className="flex flex-row gap-2">
-            {enabled ? (
-              <>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => handleToggle(false)}
-                  disabled={isPublished}
-                >
-                  Disable
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={
-                    !startDateTime ||
-                    !endDateTime ||
-                    !isDirty ||
-                    !isValid ||
-                    isPublished ||
-                    !!validationWarning
-                  }
-                >
-                  Save Schedule
-                </Button>
-              </>
-            ) : (
-              <Button
-                type="button"
-                onClick={() => handleToggle(true)}
-                disabled={isPublished}
-              >
-                <PlusIcon className="size-4 mr-1" />
-                Enable
-              </Button>
-            )}
-          </div>
-        </CardHeader>
+        </div>
         <AnimatePresence>
           {enabled && (
             <motion.div
@@ -221,7 +190,7 @@ export function SchedulingSection({
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
             >
-              <CardContent className="space-y-4">
+              <div className="p-4 space-y-4">
                 <Controller
                   name="startDateTime"
                   control={control}
@@ -241,16 +210,18 @@ export function SchedulingSection({
                         },
                       }}
                       render={({ field: endField }) => (
-                        <DateTimeRangePicker
-                          label="Test Schedule"
-                          startValue={startField.value}
-                          endValue={endField.value}
-                          onStartChange={startField.onChange}
-                          onEndChange={endField.onChange}
-                          minDate={new Date()}
-                          disabled={isPublished}
-                          className="max-w-sm"
-                        />
+                        <div className="space-y-2">
+                          <Label>Test Schedule</Label>
+                          <DateTimeRangePicker
+                            startValue={startField.value}
+                            endValue={endField.value}
+                            onStartChange={startField.onChange}
+                            onEndChange={endField.onChange}
+                            minDate={new Date()}
+                            disabled={isPublished}
+                            className="max-w-sm"
+                          />
+                        </div>
                       )}
                     />
                   )}
@@ -284,11 +255,28 @@ export function SchedulingSection({
                     </AlertDescription>
                   </Alert>
                 )}
-              </CardContent>
+              </div>
+              <div className="px-4 py-3 border-t border flex justify-end bg-muted/30">
+                <Button
+                  type="submit"
+                  disabled={
+                    !startDateTime ||
+                    !endDateTime ||
+                    !isDirty ||
+                    !isValid ||
+                    isPublished ||
+                    !!validationWarning
+                  }
+                  variant={isDirty && isValid && !validationWarning ? "default" : "secondary"}
+                  className="rounded-lg"
+                >
+                  Save Changes
+                </Button>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
-      </Card>
+      </div>
     </form>
   );
 }

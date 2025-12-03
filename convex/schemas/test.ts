@@ -36,6 +36,10 @@ export const test = defineTable({
   password: v.optional(v.string()),
   allowedEmailDomains: v.optional(v.array(v.string())),
   allowedIpAddresses: v.optional(v.array(v.string())),
+
+  // Randomization settings
+  randomizeQuestions: v.optional(v.boolean()),
+  randomizeAnswers: v.optional(v.boolean()),
 }).index("by_organization_id", ["organizationId"]);
 
 export const testParticipant = defineTable({

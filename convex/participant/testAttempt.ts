@@ -3,6 +3,11 @@ import { mutation, query } from "../_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { internal } from "../_generated/api";
 import { checkConcurrentParticipantsLimit } from "../common/usage";
+import {
+  seededShuffle,
+  createQuestionSeed,
+  createAnswerSeed,
+} from "../common/shuffle";
 
 export const start = mutation({
   args: {
@@ -251,25 +256,59 @@ export const getById = query({
       .filter((q) => q.lte(q.field("deletedAt"), 0))
       .collect();
 
-    // Order questions by order and remove the answer from the question options
-    const orderedQuestions = questions
-      .sort((a, b) => a.order - b.order)
-      .map((question) => {
-        const options = question.options?.map((option) => {
-          return {
-            ...option,
-            isCorrect: false, // Remaining the correct answer for the question
-          };
-        });
-        return {
-          ...question,
-          options,
-        };
-      });
+    // Fetch test to check randomization settings
+    const test = await ctx.db.get(testAttempt.testId);
+
+    // Sort questions by order first (base ordering)
+    let orderedQuestions = questions.sort((a, b) => a.order - b.order);
+
+    // Apply question randomization if enabled
+    if (test?.randomizeQuestions) {
+      const questionSeed = createQuestionSeed(
+        testAttempt.participantId,
+        testAttempt._id
+      );
+      orderedQuestions = seededShuffle(orderedQuestions, questionSeed);
+    }
+
+    // Question types that have options to randomize
+    // Excluded: matching-pairs (randomizing would change meaning), slider-scale (order is meaningful)
+    const RANDOMIZABLE_OPTION_TYPES = [
+      "multiple-choice",
+      "yes-or-no",
+      "dropdown",
+    ];
+
+    // Process questions: mask correct answers and optionally randomize options
+    const processedQuestions = orderedQuestions.map((question) => {
+      let options = question.options?.map((option) => ({
+        ...option,
+        isCorrect: false, // Mask the correct answer
+      }));
+
+      // Apply answer option randomization if enabled
+      if (
+        test?.randomizeAnswers &&
+        options &&
+        RANDOMIZABLE_OPTION_TYPES.includes(question.type)
+      ) {
+        const answerSeed = createAnswerSeed(
+          testAttempt.participantId,
+          testAttempt._id,
+          question._id
+        );
+        options = seededShuffle(options, answerSeed);
+      }
+
+      return {
+        ...question,
+        options,
+      };
+    });
 
     return {
       ...testAttempt,
-      questions: orderedQuestions,
+      questions: processedQuestions,
       isDurationExpired,
     };
   },

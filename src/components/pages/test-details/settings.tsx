@@ -22,6 +22,7 @@ import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { NoteIcon } from "@phosphor-icons/react/dist/csr/Note";
 import { GearIcon } from "@phosphor-icons/react/dist/csr/Gear";
 import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
+import { ShuffleIcon } from "@phosphor-icons/react/dist/csr/Shuffle";
 import { getErrorMessage } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -35,6 +36,7 @@ import { toast } from "sonner";
 import { SchedulingSection } from "./settings/section-scheduling";
 import { DurationSection } from "./settings/section-duration";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 
 export default function SettingsPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
@@ -320,6 +322,98 @@ export default function SettingsPage() {
             </div>
           </div>
         </form>
+
+        {/* Randomization Settings */}
+        <div className="rounded-2xl border bg-card overflow-hidden">
+          <div className="p-4 border-b">
+            <div className="flex items-center gap-3">
+              <div className="size-9 rounded-xl bg-violet-500/10 flex items-center justify-center">
+                <ShuffleIcon className="size-4 text-violet-600" weight="fill" />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium">Randomization</h3>
+                <p className="text-xs text-muted-foreground">
+                  Randomize questions and answers for each participant
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="p-4 space-y-4">
+            {/* Randomize Questions Toggle */}
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label htmlFor="randomize-questions" className="text-sm font-medium">
+                  Randomize Question Order
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Each participant sees questions in a different random order
+                </p>
+              </div>
+              <Switch
+                id="randomize-questions"
+                checked={test.randomizeQuestions ?? false}
+                onCheckedChange={async (checked) => {
+                  try {
+                    await updateTest({
+                      testId: test._id,
+                      data: {
+                        title: test.title,
+                        description: test.description || "",
+                        access: test.access,
+                        showResultImmediately: test.showResultImmediately,
+                        isPublished: test.isPublished,
+                        randomizeQuestions: checked,
+                        randomizeAnswers: test.randomizeAnswers,
+                      },
+                    });
+                    toast.success(checked ? "Question randomization enabled" : "Question randomization disabled");
+                  } catch (error) {
+                    const errorMessage = getErrorMessage(error, "Failed to update settings");
+                    toast.error(errorMessage);
+                  }
+                }}
+              />
+            </div>
+
+            <div className="border-t" />
+
+            {/* Randomize Answers Toggle */}
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label htmlFor="randomize-answers" className="text-sm font-medium">
+                  Randomize Answer Options
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  Answer choices appear in different order for each participant
+                </p>
+              </div>
+              <Switch
+                id="randomize-answers"
+                checked={test.randomizeAnswers ?? false}
+                onCheckedChange={async (checked) => {
+                  try {
+                    await updateTest({
+                      testId: test._id,
+                      data: {
+                        title: test.title,
+                        description: test.description || "",
+                        access: test.access,
+                        showResultImmediately: test.showResultImmediately,
+                        isPublished: test.isPublished,
+                        randomizeQuestions: test.randomizeQuestions,
+                        randomizeAnswers: checked,
+                      },
+                    });
+                    toast.success(checked ? "Answer randomization enabled" : "Answer randomization disabled");
+                  } catch (error) {
+                    const errorMessage = getErrorMessage(error, "Failed to update settings");
+                    toast.error(errorMessage);
+                  }
+                }}
+              />
+            </div>
+          </div>
+        </div>
 
         {/* Test Scheduling */}
         {accessSettings && (

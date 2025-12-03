@@ -16,6 +16,7 @@ import type * as common_email from "../common/email.js";
 import type * as common_grading from "../common/grading.js";
 import type * as common_permissions from "../common/permissions.js";
 import type * as common_planLimits from "../common/planLimits.js";
+import type * as common_shuffle from "../common/shuffle.js";
 import type * as common_storage from "../common/storage.js";
 import type * as common_usage from "../common/usage.js";
 import type * as contact from "../contact.js";
@@ -102,6 +103,7 @@ declare const fullApi: ApiFromModules<{
   "common/grading": typeof common_grading;
   "common/permissions": typeof common_permissions;
   "common/planLimits": typeof common_planLimits;
+  "common/shuffle": typeof common_shuffle;
   "common/storage": typeof common_storage;
   "common/usage": typeof common_usage;
   contact: typeof contact;

@@ -73,11 +73,13 @@ export default function TestDetailsLayout() {
   // Determine current state
   // Check finishedAt first - if test is finished, it's finished regardless of isPublished
   const isFinished = !!finishedAt;
-  const isScheduledFuture = !isFinished && isPublished && scheduledStartAt && scheduledStartAt > now;
-  const isTestActive = !isFinished && isPublished && scheduledStartAt && scheduledStartAt <= now;
-  const isDraft = !isFinished && !isPublished;
+  // Test is also finished if scheduledEndAt has passed (automatic end)
+  const isScheduleEnded = !isFinished && !!scheduledEndAt && scheduledEndAt < now;
+  const isScheduledFuture = !isFinished && !isScheduleEnded && isPublished && scheduledStartAt && scheduledStartAt > now;
+  const isTestActive = !isFinished && !isScheduleEnded && isPublished && scheduledStartAt && scheduledStartAt <= now;
+  const isDraft = !isFinished && !isScheduleEnded && !isPublished;
 
-  const canShare = isPublished && !isFinished;
+  const canShare = isPublished && !isFinished && !isScheduleEnded;
 
   const handleStopTest = async () => {
     if (!test?._id) return;
@@ -199,11 +201,11 @@ export default function TestDetailsLayout() {
               isDraft ? "draft" :
                 isScheduledFuture ? "scheduled" :
                   isTestActive ? "active" :
-                    isFinished ? "finished" : "draft"
+                    (isFinished || isScheduleEnded) ? "finished" : "draft"
             }
             scheduledStartAt={scheduledStartAt}
             scheduledEndAt={scheduledEndAt}
-            finishedAt={finishedAt}
+            finishedAt={finishedAt ?? (isScheduleEnded ? scheduledEndAt : undefined)}
           />
         </div>
 

@@ -322,6 +322,8 @@ export const updateTest = mutation({
       isPublished: v.boolean(),
       description: v.optional(v.string()),
       finishedAt: v.optional(v.number()),
+      randomizeQuestions: v.optional(v.boolean()),
+      randomizeAnswers: v.optional(v.boolean()),
     }),
   },
   handler: async (ctx, args) => {
@@ -344,6 +346,8 @@ export const updateTest = mutation({
         isPublished: args.data.isPublished,
         description: args.data.description,
         finishedAt: args.data.finishedAt,
+        randomizeQuestions: args.data.randomizeQuestions,
+        randomizeAnswers: args.data.randomizeAnswers,
         // Clear job IDs when cancelling jobs
         activationJobId: undefined,
         finishJobId: undefined,
@@ -356,6 +360,8 @@ export const updateTest = mutation({
         isPublished: args.data.isPublished,
         description: args.data.description,
         finishedAt: args.data.finishedAt,
+        randomizeQuestions: args.data.randomizeQuestions,
+        randomizeAnswers: args.data.randomizeAnswers,
       });
     }
   },
@@ -423,6 +429,8 @@ export const duplicateTest = mutation({
       isPublished: false,
       showResultImmediately: test.showResultImmediately,
       description: test.description,
+      randomizeQuestions: test.randomizeQuestions,
+      randomizeAnswers: test.randomizeAnswers,
       // Note: activationJobId, finishJobId, and type are intentionally excluded
       // Duplicates should never inherit scheduler jobs or deprecated fields from the original test
     });

@@ -355,7 +355,7 @@ export default function MonitorPage() {
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="progress">Question Progress</TabsTrigger>
+          <TabsTrigger value="progress">Progress</TabsTrigger>
         </TabsList>
 
         {/* Overview Tab */}
@@ -512,7 +512,7 @@ export default function MonitorPage() {
               <div className="p-4 border-b">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div>
-                    <h3 className="text-sm font-medium">Question Progress</h3>
+                    <h3 className="text-sm font-medium">Progress</h3>
                     <p className="text-xs text-muted-foreground mt-0.5">
                       Real-time answer tracking
                     </p>

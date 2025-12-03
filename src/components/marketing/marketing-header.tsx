@@ -23,6 +23,7 @@ import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
 import { Authenticated, Unauthenticated, AuthLoading } from "convex/react";
 import { SpinnerGapIcon } from "@phosphor-icons/react/dist/csr/SpinnerGap";
+import { motion, AnimatePresence } from "motion/react";
 
 interface MarketingHeaderProps {
   className?: string;
@@ -144,37 +145,63 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
 
               {/* Mobile Menu Footer */}
               <div className="px-6 py-6 border-t space-y-3">
-                <AuthLoading>
-                  <div className="flex justify-center py-4">
-                    <SpinnerGapIcon className="w-5 h-5 animate-spin text-muted-foreground" />
-                  </div>
-                </AuthLoading>
-                <Unauthenticated>
-                  <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="block">
-                    <Button variant="outline" className="w-full rounded-full">
-                      Login
-                    </Button>
-                  </Link>
-                  <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="block">
-                    <Button className="w-full" rounded>
-                      Register
-                      <ArrowRightIcon className="w-4 h-4" />
-                    </Button>
-                  </Link>
-                </Unauthenticated>
-                <Authenticated>
-                  <Link to="/app" onClick={() => setMobileMenuOpen(false)} className="block">
-                    <Button variant="outline" className="w-full rounded-full">
-                      Create Test
-                    </Button>
-                  </Link>
-                  <Link to="/t" onClick={() => setMobileMenuOpen(false)} className="block">
-                    <Button className="w-full" rounded>
-                      Join Test
-                      <ArrowRightIcon className="w-4 h-4" />
-                    </Button>
-                  </Link>
-                </Authenticated>
+                <AnimatePresence mode="wait">
+                  <AuthLoading>
+                    <motion.div
+                      key="loading"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="flex justify-center py-4"
+                    >
+                      <SpinnerGapIcon className="w-5 h-5 animate-spin text-muted-foreground" />
+                    </motion.div>
+                  </AuthLoading>
+                  <Unauthenticated>
+                    <motion.div
+                      key="unauthenticated"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.2 }}
+                      className="space-y-3"
+                    >
+                      <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="block">
+                        <Button variant="outline" className="w-full rounded-full">
+                          Login
+                        </Button>
+                      </Link>
+                      <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="block">
+                        <Button className="w-full" rounded>
+                          Register
+                          <ArrowRightIcon className="w-4 h-4" />
+                        </Button>
+                      </Link>
+                    </motion.div>
+                  </Unauthenticated>
+                  <Authenticated>
+                    <motion.div
+                      key="authenticated"
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -10 }}
+                      transition={{ duration: 0.2 }}
+                      className="space-y-3"
+                    >
+                      <Link to="/app" onClick={() => setMobileMenuOpen(false)} className="block">
+                        <Button variant="outline" className="w-full rounded-full">
+                          Create Test
+                        </Button>
+                      </Link>
+                      <Link to="/t" onClick={() => setMobileMenuOpen(false)} className="block">
+                        <Button className="w-full" rounded>
+                          Join Test
+                          <ArrowRightIcon className="w-4 h-4" />
+                        </Button>
+                      </Link>
+                    </motion.div>
+                  </Authenticated>
+                </AnimatePresence>
               </div>
             </div>
           </SheetContent>
@@ -289,31 +316,56 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
         </div>
 
         {/* Desktop Auth Buttons */}
-        <AuthLoading>
-          <div className="px-3 py-1.5">
-            <SpinnerGapIcon className="w-4 h-4 animate-spin text-muted-foreground" />
-          </div>
-        </AuthLoading>
-        <Unauthenticated>
-          <Link to="/register" className="ml-0.5">
-            <Button size="sm" rounded>
-              Register
-            </Button>
-          </Link>
-        </Unauthenticated>
-        <Authenticated>
-          <Link
-            to="/t"
-            className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-muted transition-colors"
-          >
-            Join Test
-          </Link>
-          <Link to="/app" className="ml-0.5">
-            <Button size="sm" rounded>
-              Create Test
-            </Button>
-          </Link>
-        </Authenticated>
+        <AnimatePresence mode="wait">
+          <AuthLoading>
+            <motion.div
+              key="loading"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="px-3 py-1.5"
+            >
+              <SpinnerGapIcon className="w-4 h-4 animate-spin text-muted-foreground" />
+            </motion.div>
+          </AuthLoading>
+          <Unauthenticated>
+            <motion.div
+              key="unauthenticated"
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.2 }}
+            >
+              <Link to="/register" className="ml-0.5">
+                <Button size="sm" rounded>
+                  Register
+                </Button>
+              </Link>
+            </motion.div>
+          </Unauthenticated>
+          <Authenticated>
+            <motion.div
+              key="authenticated"
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.2 }}
+              className="flex items-center gap-0.5"
+            >
+              <Link
+                to="/t"
+                className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-muted transition-colors"
+              >
+                Join Test
+              </Link>
+              <Link to="/app" className="ml-0.5">
+                <Button size="sm" rounded>
+                  Create Test
+                </Button>
+              </Link>
+            </motion.div>
+          </Authenticated>
+        </AnimatePresence>
       </nav>
     </header>
   );

@@ -21,7 +21,8 @@ import { solutionsByUserType, solutionsByUseCase } from "@/data/solutions";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
-import { Authenticated, Unauthenticated } from "convex/react";
+import { Authenticated, Unauthenticated, AuthLoading } from "convex/react";
+import { SpinnerGapIcon } from "@phosphor-icons/react/dist/csr/SpinnerGap";
 
 interface MarketingHeaderProps {
   className?: string;
@@ -143,6 +144,11 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
 
               {/* Mobile Menu Footer */}
               <div className="px-6 py-6 border-t space-y-3">
+                <AuthLoading>
+                  <div className="flex justify-center py-4">
+                    <SpinnerGapIcon className="w-5 h-5 animate-spin text-muted-foreground" />
+                  </div>
+                </AuthLoading>
                 <Unauthenticated>
                   <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="block">
                     <Button variant="outline" className="w-full rounded-full">
@@ -283,6 +289,11 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
         </div>
 
         {/* Desktop Auth Buttons */}
+        <AuthLoading>
+          <div className="px-3 py-1.5">
+            <SpinnerGapIcon className="w-4 h-4 animate-spin text-muted-foreground" />
+          </div>
+        </AuthLoading>
         <Unauthenticated>
           <Link to="/register" className="ml-0.5">
             <Button size="sm" rounded>

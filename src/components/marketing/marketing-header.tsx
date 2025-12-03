@@ -21,6 +21,7 @@ import { solutionsByUserType, solutionsByUseCase } from "@/data/solutions";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
+import { Authenticated, Unauthenticated } from "convex/react";
 
 interface MarketingHeaderProps {
   className?: string;
@@ -141,18 +142,33 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
               </div>
 
               {/* Mobile Menu Footer */}
-              <div className="px-6 py-6 border-t  space-y-3">
-                <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="block">
-                  <Button variant="outline" className="w-full rounded-full">
-                    Login
-                  </Button>
-                </Link>
-                <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="block">
-                  <Button className="w-full" rounded>
-                    Register
-                    <ArrowRightIcon className="w-4 h-4" />
-                  </Button>
-                </Link>
+              <div className="px-6 py-6 border-t space-y-3">
+                <Unauthenticated>
+                  <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="block">
+                    <Button variant="outline" className="w-full rounded-full">
+                      Login
+                    </Button>
+                  </Link>
+                  <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="block">
+                    <Button className="w-full" rounded>
+                      Register
+                      <ArrowRightIcon className="w-4 h-4" />
+                    </Button>
+                  </Link>
+                </Unauthenticated>
+                <Authenticated>
+                  <Link to="/app" onClick={() => setMobileMenuOpen(false)} className="block">
+                    <Button variant="outline" className="w-full rounded-full">
+                      Create Test
+                    </Button>
+                  </Link>
+                  <Link to="/t" onClick={() => setMobileMenuOpen(false)} className="block">
+                    <Button className="w-full" rounded>
+                      Join Test
+                      <ArrowRightIcon className="w-4 h-4" />
+                    </Button>
+                  </Link>
+                </Authenticated>
               </div>
             </div>
           </SheetContent>
@@ -256,20 +272,37 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
           >
             Docs
           </Link>
-          <Link
-            to="/login"
-            className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-muted transition-colors"
-          >
-            Login
-          </Link>
+          <Unauthenticated>
+            <Link
+              to="/login"
+              className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-muted transition-colors"
+            >
+              Login
+            </Link>
+          </Unauthenticated>
         </div>
 
-        {/* Desktop Register Button */}
-        <Link to="/register" className="ml-0.5">
-          <Button size="sm" rounded>
-            Register
-          </Button>
-        </Link>
+        {/* Desktop Auth Buttons */}
+        <Unauthenticated>
+          <Link to="/register" className="ml-0.5">
+            <Button size="sm" rounded>
+              Register
+            </Button>
+          </Link>
+        </Unauthenticated>
+        <Authenticated>
+          <Link
+            to="/t"
+            className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-muted transition-colors"
+          >
+            Join Test
+          </Link>
+          <Link to="/app" className="ml-0.5">
+            <Button size="sm" rounded>
+              Create Test
+            </Button>
+          </Link>
+        </Authenticated>
       </nav>
     </header>
   );

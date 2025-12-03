@@ -29,7 +29,7 @@ function ChangelogPage() {
   return (
     <MarketingLayout>
       {/* Hero */}
-      <Section className="pt-16 pb-8">
+      <Section className="pt-16">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -49,13 +49,11 @@ function ChangelogPage() {
       </Section>
 
       {/* Changelog Entries */}
-      <Section className="pt-8">
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-2xl mx-auto mb-16">
           {entries.map((entry, index) => (
             <ChangelogEntry key={entry.version} entry={entry} index={index} />
           ))}
         </div>
-      </Section>
     </MarketingLayout>
   );
 }

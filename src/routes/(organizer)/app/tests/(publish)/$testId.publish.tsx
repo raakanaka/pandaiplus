@@ -662,7 +662,7 @@ function PublishTestPage() {
             <p className="text-sm font-medium">Access</p>
           </div>
           <Link
-            to="/app/tests/$testId/access"
+            to="/app/tests/$testId/share"
             params={{ testId }}
             className="text-sm text-primary hover:underline"
           >

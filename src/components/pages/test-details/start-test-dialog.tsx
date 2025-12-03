@@ -326,7 +326,7 @@ export function StartTestDialog() {
                   <h3 className="font-medium text-sm">Access Control</h3>
                 </div>
                 <Link
-                  to="/app/tests/$testId/access"
+                  to="/app/tests/$testId/share"
                   params={{ testId }}
                   className="text-xs text-primary hover:underline flex items-center gap-1"
                   onClick={() => setReviewOpen(false)}

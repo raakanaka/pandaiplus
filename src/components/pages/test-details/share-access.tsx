@@ -4,17 +4,34 @@ import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
+import { LinkIcon } from "@phosphor-icons/react/dist/csr/Link";
 import { useState, useRef } from "react";
 import { useParams } from "@tanstack/react-router";
 import { QRCodeSVG } from "qrcode.react";
+import { useQuery } from "convex-helpers/react/cache";
+import { api } from "@convex/_generated/api";
+import type { Id } from "@convex/_generated/dataModel";
+import { AccessTypeSection } from "./access/section-access-type";
+import { PasswordSection } from "./access/section-password";
+import { WhitelistSection } from "./access/section-whitelist";
+import { RestrictionsSection } from "./access/section-restrictions";
+import { Skeleton } from "@/components/ui/skeleton";
 
-export default function SharePage() {
+export default function ShareAccessPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
   const qrCodeRef = useRef<HTMLDivElement>(null);
 
+  // Fetch test and access settings
+  const test = useQuery(api.organizer.test.getTestById, {
+    testId: testId as Id<"test">,
+  });
+  const accessSettings = useQuery(api.organizer.testAccess.getAccessSettings, {
+    testId: testId as Id<"test">,
+  });
+
   // State for UI controls
   const [copiedLink, setCopiedLink] = useState(false);
-  // const [copiedEmbed, setCopiedEmbed] = useState(false);
+  const [copiedCode, setCopiedCode] = useState(false);
 
   // Get base URL from environment or window location
   const baseUrl =
@@ -24,7 +41,6 @@ export default function SharePage() {
 
   // Generate test link
   const testLink = `${baseUrl}/s/${testId}`;
-  // const embedCode = `<iframe src="${baseUrl}/embed/${testId}" width="100%" height="600" frameborder="0"></iframe>`;
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(testLink);
@@ -32,18 +48,17 @@ export default function SharePage() {
     setTimeout(() => setCopiedLink(false), 2000);
   };
 
-  // const handleCopyEmbed = () => {
-  //   navigator.clipboard.writeText(embedCode);
-  //   setCopiedEmbed(true);
-  //   setTimeout(() => setCopiedEmbed(false), 2000);
-  // };
+  const handleCopyCode = () => {
+    navigator.clipboard.writeText(testId);
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 2000);
+  };
 
   const handleDownloadQR = (format: "png" | "svg") => {
     const svg = qrCodeRef.current?.querySelector("svg");
     if (!svg) return;
 
     if (format === "svg") {
-      // DownloadIcon as SVG
       const svgData = new XMLSerializer().serializeToString(svg);
       const svgBlob = new Blob([svgData], {
         type: "image/svg+xml;charset=utf-8",
@@ -57,7 +72,6 @@ export default function SharePage() {
       document.body.removeChild(downloadLink);
       URL.revokeObjectURL(svgUrl);
     } else {
-      // DownloadIcon as PNG
       const canvas = document.createElement("canvas");
       const ctx = canvas.getContext("2d");
       const svgData = new XMLSerializer().serializeToString(svg);
@@ -85,50 +99,39 @@ export default function SharePage() {
     }
   };
 
-  const [copiedCode, setCopiedCode] = useState(false);
+  // Loading state
+  if (!test || !accessSettings) {
+    return (
+      <div className="space-y-6">
+        <Skeleton className="h-24 w-full rounded-2xl" />
+        <Skeleton className="h-48 w-full rounded-2xl" />
+        <Skeleton className="h-32 w-full rounded-2xl" />
+      </div>
+    );
+  }
 
-  const handleCopyCode = () => {
-    navigator.clipboard.writeText(testId);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2000);
-  };
+  const isPublic = accessSettings.access === "public";
+  const isPrivate = accessSettings.access === "private";
 
   return (
     <div className="space-y-6">
-      {/* Test Code */}
-      <div className="rounded-2xl border bg-card overflow-hidden">
-        <div className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="text-sm font-medium">Test Code</h3>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Enter at evaly.io/t to join
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <code className="px-3 py-1.5 rounded-md bg-muted/50 border font-mono text-sm select-all truncate">
-              {testId}
-            </code>
-            <Button
-              size="icon"
-              onClick={handleCopyCode}
-              variant="ghost"
-              className="rounded-md h-8 w-8 shrink-0"
-            >
-              {copiedCode ? <CheckIcon className="size-4" /> : <CopyIcon className="size-4" />}
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      {/* Share Options */}
+      {/* Share Section */}
       <div className="rounded-2xl border bg-card overflow-hidden">
         <div className="p-4 border-b">
-          <h3 className="text-sm font-medium">Direct Link</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Share the direct link or QR code with participants
-          </p>
+          <div className="flex items-center gap-3">
+            <div className="size-9 rounded-xl bg-primary/10 flex items-center justify-center">
+              <LinkIcon className="size-4 text-primary" weight="fill" />
+            </div>
+            <div>
+              <h3 className="text-sm font-medium">Share Test</h3>
+              <p className="text-xs text-muted-foreground">
+                Share the link or QR code with participants
+              </p>
+            </div>
+          </div>
         </div>
-        <div className="p-4">
+        <div className="p-4 space-y-4">
+          {/* Direct Link & QR Code */}
           <div className="flex flex-col sm:flex-row gap-6 items-center sm:items-start">
             {/* QR Code */}
             <div className="space-y-3 shrink-0">
@@ -166,7 +169,7 @@ export default function SharePage() {
             <div className="flex-1 space-y-3 w-full sm:w-auto">
               <div>
                 <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-2">
-                  Test Link
+                  Direct Link
                 </h4>
                 <div className="flex gap-2 flex-row items-center">
                   <Input
@@ -181,7 +184,11 @@ export default function SharePage() {
                     variant="outline"
                     className="rounded-lg shrink-0"
                   >
-                    {copiedLink ? <CheckIcon className="size-4" /> : <CopyIcon className="size-4" />}
+                    {copiedLink ? (
+                      <CheckIcon className="size-4" />
+                    ) : (
+                      <CopyIcon className="size-4" />
+                    )}
                   </Button>
                   <Button
                     variant="outline"
@@ -194,13 +201,56 @@ export default function SharePage() {
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
-                Share this link directly or let participants scan the QR code to access your test.
+                Share this link directly or let participants scan the QR code to
+                access your test.
               </p>
+
+              {/* Test Code */}
+              <div className="flex items-center gap-3 pt-1">
+                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-muted/50 border border-border/50">
+                  <span className="text-xs text-muted-foreground">Code</span>
+                  <span className="text-xs text-muted-foreground/50">•</span>
+                  <code className="font-mono text-sm font-medium text-foreground tracking-tight">
+                    {testId}
+                  </code>
+                  <Button
+                    size="icon-xs"
+                    onClick={handleCopyCode}
+                    variant="ghost"
+                    className="ml-1 -mr-1"
+                  >
+                    {copiedCode ? (
+                      <CheckIcon className="size-3 text-emerald-500" />
+                    ) : (
+                      <CopyIcon className="size-3" />
+                    )}
+                  </Button>
+                </div>
+                <span className="text-xs text-muted-foreground">
+                  evaly.io/t
+                </span>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
+      {/* Access Control Section */}
+      <AccessTypeSection testId={testId} initialValue={accessSettings.access}>
+        <WhitelistSection testId={testId} visible={isPrivate} />
+        <RestrictionsSection
+          testId={testId}
+          initialDomains={accessSettings.allowedEmailDomains}
+          initialIPs={accessSettings.allowedIpAddresses}
+          visible={isPublic}
+        />
+      </AccessTypeSection>
+
+      {/* Password Protection */}
+      <PasswordSection
+        testId={testId}
+        initialPassword={accessSettings.password}
+      />
     </div>
   );
 }

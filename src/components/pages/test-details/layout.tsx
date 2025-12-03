@@ -1,7 +1,6 @@
 import { Outlet, useParams, useNavigate, useLocation } from "@tanstack/react-router";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { GearIcon } from "@phosphor-icons/react/dist/csr/Gear";
-import { ShieldIcon } from "@phosphor-icons/react/dist/csr/Shield";
 import { ChartLineIcon } from "@phosphor-icons/react/dist/csr/ChartLine";
 import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
 import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar";
@@ -116,12 +115,6 @@ export default function TestDetailsLayout() {
           label: "Settings",
           icon: GearIcon,
           to: "/app/tests/$testId/settings"
-        },
-        {
-          path: "/access",
-          label: "Access",
-          icon: ShieldIcon,
-          to: "/app/tests/$testId/access"
         },
         {
           path: "/share",

@@ -1,21 +1,21 @@
 import { createFileRoute } from "@tanstack/react-router";
-import SharePage from "@/components/pages/test-details/share";
+import ShareAccessPage from "@/components/pages/test-details/share-access";
 import LayoutTransition from "@/components/layout/layout-transition";
 
 export const Route = createFileRoute("/(organizer)/app/tests/$testId/share")({
   component: ()=> (
     <LayoutTransition>
-      <SharePage />
+      <ShareAccessPage />
     </LayoutTransition>
   ),
   head: () => ({
     meta: [
       {
-        title: "Share Test | Evaly",
+        title: "Share & Access | Evaly",
       },
       {
         name: "description",
-        content: "Share your test with participants",
+        content: "Share your test and manage access controls",
       },
     ],
   }),

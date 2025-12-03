@@ -15,6 +15,7 @@ import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as FeaturesRouteImport } from './routes/features'
 import { Route as CustomersRouteImport } from './routes/customers'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as ChangelogRouteImport } from './routes/changelog'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as OfficeRouteRouteImport } from './routes/office/route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -93,6 +94,11 @@ const CustomersRoute = CustomersRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChangelogRoute = ChangelogRouteImport.update({
+  id: '/changelog',
+  path: '/changelog',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -365,6 +371,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/office': typeof OfficeRouteRouteWithChildren
   '/about': typeof AboutRoute
+  '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
   '/features': typeof FeaturesRoute
@@ -421,6 +428,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
   '/features': typeof FeaturesRoute
@@ -476,6 +484,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/office': typeof OfficeRouteRouteWithChildren
   '/about': typeof AboutRoute
+  '/changelog': typeof ChangelogRoute
   '/contact': typeof ContactRoute
   '/customers': typeof CustomersRoute
   '/features': typeof FeaturesRoute
@@ -535,6 +544,7 @@ export interface FileRouteTypes {
     | '/'
     | '/office'
     | '/about'
+    | '/changelog'
     | '/contact'
     | '/customers'
     | '/features'
@@ -591,6 +601,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/about'
+    | '/changelog'
     | '/contact'
     | '/customers'
     | '/features'
@@ -645,6 +656,7 @@ export interface FileRouteTypes {
     | '/'
     | '/office'
     | '/about'
+    | '/changelog'
     | '/contact'
     | '/customers'
     | '/features'
@@ -703,6 +715,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   OfficeRouteRoute: typeof OfficeRouteRouteWithChildren
   AboutRoute: typeof AboutRoute
+  ChangelogRoute: typeof ChangelogRoute
   ContactRoute: typeof ContactRoute
   CustomersRoute: typeof CustomersRoute
   FeaturesRoute: typeof FeaturesRoute
@@ -768,6 +781,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/changelog': {
+      id: '/changelog'
+      path: '/changelog'
+      fullPath: '/changelog'
+      preLoaderRoute: typeof ChangelogRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -1227,6 +1247,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   OfficeRouteRoute: OfficeRouteRouteWithChildren,
   AboutRoute: AboutRoute,
+  ChangelogRoute: ChangelogRoute,
   ContactRoute: ContactRoute,
   CustomersRoute: CustomersRoute,
   FeaturesRoute: FeaturesRoute,

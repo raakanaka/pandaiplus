@@ -52,6 +52,30 @@ const docs = defineCollection({
   },
 });
 
+const changelog = defineCollection({
+  name: "changelog",
+  directory: "content/changelog",
+  include: "**/*.mdx",
+  schema: z.object({
+    version: z.string(),
+    date: z.string(),
+    features: z.array(z.string()).optional(),
+    fixes: z.array(z.string()).optional(),
+    improvements: z.array(z.string()).optional(),
+  }),
+  transform: async (document, context) => {
+    const mdx = await compileMDX(context, document, {
+      remarkPlugins: [remarkGfm],
+    });
+    const slug = document._meta.path.replace(/\.mdx$/, "");
+    return {
+      ...document,
+      mdx,
+      slug,
+    };
+  },
+});
+
 export default defineConfig({
-  collections: [posts, docs],
+  collections: [posts, docs, changelog],
 });

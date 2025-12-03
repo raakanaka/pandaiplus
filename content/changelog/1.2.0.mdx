@@ -1,0 +1,24 @@
+---
+version: "1.2.0"
+date: "2025-12-04"
+features:
+  - "Question and answer randomization for tests"
+  - "Deterministic shuffle ensures consistent order per participant"
+improvements:
+  - "Updated Test Scheduling UI to match settings page design"
+  - "Improved question numbering when randomization is enabled"
+fixes:
+  - "Fixed test status showing 'Live' after scheduled end time passed"
+---
+
+## Question Randomization
+
+You can now randomize the order of questions and answer options for each participant. This helps prevent cheating by ensuring each test-taker sees a unique arrangement.
+
+### How it works
+
+- **Randomize Questions**: Each participant sees questions in a different order
+- **Randomize Answers**: Answer options are shuffled for multiple-choice, yes/no, and dropdown questions
+- **Deterministic**: The same participant always sees the same order if they refresh or resume
+
+Enable these options in your test's Settings page under the new "Randomization" section.

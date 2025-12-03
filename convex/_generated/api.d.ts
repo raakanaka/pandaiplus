@@ -58,6 +58,7 @@ import type * as participant_testSession from "../participant/testSession.js";
 import type * as passwordReset from "../passwordReset.js";
 import type * as polar from "../polar.js";
 import type * as polar_helpers from "../polar_helpers.js";
+import type * as presence from "../presence.js";
 import type * as schemas_aiThreads from "../schemas/aiThreads.js";
 import type * as schemas_organization from "../schemas/organization.js";
 import type * as schemas_organizationInvitation from "../schemas/organizationInvitation.js";
@@ -143,6 +144,7 @@ declare const fullApi: ApiFromModules<{
   passwordReset: typeof passwordReset;
   polar: typeof polar;
   polar_helpers: typeof polar_helpers;
+  presence: typeof presence;
   "schemas/aiThreads": typeof schemas_aiThreads;
   "schemas/organization": typeof schemas_organization;
   "schemas/organizationInvitation": typeof schemas_organizationInvitation;
@@ -3690,6 +3692,68 @@ export declare const components: {
         "internal",
         { id: string; metadata?: Record<string, any>; userId: string },
         string
+      >;
+    };
+  };
+  presence: {
+    public: {
+      disconnect: FunctionReference<
+        "mutation",
+        "internal",
+        { sessionToken: string },
+        null
+      >;
+      heartbeat: FunctionReference<
+        "mutation",
+        "internal",
+        {
+          interval?: number;
+          roomId: string;
+          sessionId: string;
+          userId: string;
+        },
+        { roomToken: string; sessionToken: string }
+      >;
+      list: FunctionReference<
+        "query",
+        "internal",
+        { limit?: number; roomToken: string },
+        Array<{
+          data?: any;
+          lastDisconnected: number;
+          online: boolean;
+          userId: string;
+        }>
+      >;
+      listRoom: FunctionReference<
+        "query",
+        "internal",
+        { limit?: number; onlineOnly?: boolean; roomId: string },
+        Array<{ lastDisconnected: number; online: boolean; userId: string }>
+      >;
+      listUser: FunctionReference<
+        "query",
+        "internal",
+        { limit?: number; onlineOnly?: boolean; userId: string },
+        Array<{ lastDisconnected: number; online: boolean; roomId: string }>
+      >;
+      removeRoom: FunctionReference<
+        "mutation",
+        "internal",
+        { roomId: string },
+        null
+      >;
+      removeRoomUser: FunctionReference<
+        "mutation",
+        "internal",
+        { roomId: string; userId: string },
+        null
+      >;
+      updateRoomUser: FunctionReference<
+        "mutation",
+        "internal",
+        { data?: any; roomId: string; userId: string },
+        null
       >;
     };
   };

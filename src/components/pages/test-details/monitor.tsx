@@ -48,7 +48,6 @@ import { HourglassIcon } from "@phosphor-icons/react/dist/csr/Hourglass";
 import { TrendUpIcon } from "@phosphor-icons/react/dist/csr/TrendUp";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
-import { CircleIcon } from "@phosphor-icons/react/dist/csr/Circle";
 import { PauseIcon } from "@phosphor-icons/react/dist/csr/Pause";
 import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
 import { StopIcon } from "@phosphor-icons/react/dist/csr/Stop";
@@ -77,6 +76,17 @@ export default function MonitorPage() {
   const questionProgress = useQuery(api.organizer.testMonitoring.getQuestionProgress, {
     testId: testId as Id<"test">,
   });
+
+  // Fetch real-time presence data
+  const onlinePresence = useQuery(api.presence.listByRoom, {
+    roomId: testId,
+  });
+
+  // Create a set of online user IDs for quick lookup
+  const onlineUserIds = useMemo(() => {
+    if (!onlinePresence) return new Set<string>();
+    return new Set(onlinePresence.map((p) => p.userId));
+  }, [onlinePresence]);
 
   // Filter and sort progress grid
   const filteredAndSortedProgressGrid = useMemo(() => {
@@ -420,7 +430,9 @@ export default function MonitorPage() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredParticipants.map((participant) => (
+                  {filteredParticipants.map((participant) => {
+                    const isOnline = onlineUserIds.has(participant.participantId);
+                    return (
                     <TableRow key={participant.participantId} className="group">
                       <TableCell className="pl-4">
                         <div className="flex items-center gap-3">
@@ -431,11 +443,8 @@ export default function MonitorPage() {
                                 {participant.name.charAt(0).toUpperCase()}
                               </AvatarFallback>
                             </Avatar>
-                            {participant.isInProgress && (
-                              <CircleIcon
-                                className="absolute -bottom-0.5 -right-0.5 size-2.5 fill-emerald-500 stroke-background"
-                                strokeWidth={3}
-                              />
+                            {isOnline && (
+                              <span className="absolute -bottom-0.5 -right-0.5 size-2.5 rounded-full bg-green-500 border-2 border-background" />
                             )}
                           </div>
                           <div className="min-w-0">
@@ -481,7 +490,8 @@ export default function MonitorPage() {
                         </span>
                       </TableCell>
                     </TableRow>
-                  ))}
+                    );
+                  })}
                 </TableBody>
               </Table>
             )}

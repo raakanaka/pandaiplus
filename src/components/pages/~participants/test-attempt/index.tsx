@@ -33,6 +33,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useConvexMutation } from "@convex-dev/react-query";
 import SectionFinished from "./section-finished";
 import { motion, AnimatePresence } from "motion/react";
+import usePresence from "@convex-dev/presence/react";
 
 const TestAttemptPage = ({
   testId,
@@ -48,6 +49,13 @@ const TestAttemptPage = ({
   const test = useQuery(api.participant.test.getById, {
     id: testId,
   });
+
+  // Track participant presence for real-time monitoring
+  usePresence(
+    api.presence,
+    testId, // room = test ID
+    testAttempt?.participantId ?? "" // user = participant ID
+  );
 
   if (testAttempt === undefined || test === undefined) {
     return <LoadingScreen message="Loading test attempt..." />;

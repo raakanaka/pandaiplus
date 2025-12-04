@@ -10,6 +10,8 @@ import { ShareNetworkIcon } from "@phosphor-icons/react/dist/csr/ShareNetwork";
 import { StopCircleIcon } from "@phosphor-icons/react/dist/csr/StopCircle";
 import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { useMemo, useState } from "react";
@@ -47,6 +49,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@tanstack/react-router";
@@ -74,6 +82,24 @@ export default function TestDetailsLayout() {
   const [isStopping, setIsStopping] = useState(false);
   const [stopReason, setStopReason] = useState("");
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
+
+  // Generate test link
+  const baseUrl = typeof window !== "undefined" ? window.location.origin : "https://evaly.io";
+  const testLink = `${baseUrl}/s/${testId}`;
+
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(testLink);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  const handleCopyId = () => {
+    navigator.clipboard.writeText(testId);
+    setCopiedId(true);
+    setTimeout(() => setCopiedId(false), 2000);
+  };
 
   // Mutations
   const stopTest = useConvexMutationRaw(api.organizer.test.stopTest);
@@ -350,17 +376,89 @@ export default function TestDetailsLayout() {
             )}
 
             {canShare && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => navigate({
-                  to: "/app/tests/$testId/share",
-                  params: { testId }
-                })}
-              >
-                <ShareNetworkIcon className="size-3.5" />
-                Share
-              </Button>
+              <Popover>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    <ShareNetworkIcon className="size-3.5" />
+                    Share
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent align="end" className="w-80">
+                  <div className="space-y-4">
+                    <div className="space-y-2">
+                      <h4 className="text-sm font-medium">Share Test</h4>
+                      <p className="text-xs text-muted-foreground">
+                        Copy the link or test ID to share with participants
+                      </p>
+                    </div>
+
+                    {/* Test Link */}
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-muted-foreground">Test Link</label>
+                      <div className="flex gap-2">
+                        <Input
+                          value={testLink}
+                          readOnly
+                          className="flex-1 h-8 text-xs font-mono"
+                        />
+                        <Button
+                          size="icon-sm"
+                          variant="outline"
+                          onClick={handleCopyLink}
+                        >
+                          {copiedLink ? (
+                            <CheckIcon className="size-3.5 text-emerald-500" />
+                          ) : (
+                            <CopyIcon className="size-3.5" />
+                          )}
+                        </Button>
+                        <Button
+                          size="icon-sm"
+                          variant="outline"
+                          onClick={() => window.open(testLink, "_blank")}
+                        >
+                          <ArrowSquareOutIcon className="size-3.5" />
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Test ID */}
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-medium text-muted-foreground">Test ID</label>
+                      <div className="flex gap-2">
+                        <code className="flex-1 h-8 px-3 flex items-center rounded-md bg-muted border font-mono text-xs">
+                          {testId}
+                        </code>
+                        <Button
+                          size="icon-sm"
+                          variant="outline"
+                          onClick={handleCopyId}
+                        >
+                          {copiedId ? (
+                            <CheckIcon className="size-3.5 text-emerald-500" />
+                          ) : (
+                            <CopyIcon className="size-3.5" />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+
+                    {/* Link to full share page */}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="w-full"
+                      onClick={() => navigate({
+                        to: "/app/tests/$testId/share",
+                        params: { testId }
+                      })}
+                    >
+                      More sharing options
+                      <ArrowSquareOutIcon className="size-3.5 ml-1" />
+                    </Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
             )}
 
             {/* Actions Menu */}
@@ -571,17 +669,89 @@ export default function TestDetailsLayout() {
           )}
 
           {canShare && (
-            <Button
-              variant="secondary"
-              className="flex-1"
-              onClick={() => navigate({
-                to: "/app/tests/$testId/share",
-                params: { testId }
-              })}
-            >
-              <ShareNetworkIcon className="size-4" />
-              Share
-            </Button>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button variant="secondary" className="flex-1">
+                  <ShareNetworkIcon className="size-4" />
+                  Share
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="center" className="w-80">
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <h4 className="text-sm font-medium">Share Test</h4>
+                    <p className="text-xs text-muted-foreground">
+                      Copy the link or test ID to share with participants
+                    </p>
+                  </div>
+
+                  {/* Test Link */}
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-muted-foreground">Test Link</label>
+                    <div className="flex gap-2">
+                      <Input
+                        value={testLink}
+                        readOnly
+                        className="flex-1 h-8 text-xs font-mono"
+                      />
+                      <Button
+                        size="icon-sm"
+                        variant="outline"
+                        onClick={handleCopyLink}
+                      >
+                        {copiedLink ? (
+                          <CheckIcon className="size-3.5 text-emerald-500" />
+                        ) : (
+                          <CopyIcon className="size-3.5" />
+                        )}
+                      </Button>
+                      <Button
+                        size="icon-sm"
+                        variant="outline"
+                        onClick={() => window.open(testLink, "_blank")}
+                      >
+                        <ArrowSquareOutIcon className="size-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Test ID */}
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-muted-foreground">Test ID</label>
+                    <div className="flex gap-2">
+                      <code className="flex-1 h-8 px-3 flex items-center rounded-md bg-muted border font-mono text-xs">
+                        {testId}
+                      </code>
+                      <Button
+                        size="icon-sm"
+                        variant="outline"
+                        onClick={handleCopyId}
+                      >
+                        {copiedId ? (
+                          <CheckIcon className="size-3.5 text-emerald-500" />
+                        ) : (
+                          <CopyIcon className="size-3.5" />
+                        )}
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Link to full share page */}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full"
+                    onClick={() => navigate({
+                      to: "/app/tests/$testId/share",
+                      params: { testId }
+                    })}
+                  >
+                    More sharing options
+                    <ArrowSquareOutIcon className="size-3.5 ml-1" />
+                  </Button>
+                </div>
+              </PopoverContent>
+            </Popover>
           )}
         </div>
       )}

@@ -117,27 +117,30 @@ export function FillInTheBlankInput({
         const blankId = part.blankId || "";
         const value = answers[blankId] || "";
         const option = optionMap.get(blankId);
-        // Calculate minimum width based on expected answer length (min 4ch, max 20ch)
-        const minWidth = Math.max(4, Math.min(option?.text.length || 8, 20));
-        // Dynamic width: use input length if longer than min, +2 for padding
-        const charWidth = Math.max(minWidth, value.length) + 2;
+        // Minimum placeholder width based on expected answer
+        const minPlaceholder = "_".repeat(Math.max(4, Math.min(option?.text.length || 8, 20)));
+        // Use value or placeholder for width measurement
+        const displayText = value || minPlaceholder;
 
         return (
-          <input
-            key={index}
-            type="text"
-            value={value}
-            onChange={(e) => onAnswerChange(blankId, e.target.value)}
-            onBlur={onBlur}
-            disabled={disabled}
-            className={cn(
-              "inline-block bg-transparent border-0 border-b-2 border-dashed",
-              "border-muted-foreground/40 focus:border-primary focus:border-solid",
-              "text-center text-sm py-0.5 mx-1 outline-none transition-[border-color]",
-              disabled && "opacity-50 cursor-not-allowed"
-            )}
-            style={{ width: `${charWidth}ch` }}
-          />
+          <span key={index} className="relative inline-block mx-0.5">
+            {/* Hidden span to measure text width */}
+            <span className="invisible text-sm font-bold px-1 whitespace-pre">{displayText}</span>
+            {/* Actual input positioned on top */}
+            <input
+              type="text"
+              value={value}
+              onChange={(e) => onAnswerChange(blankId, e.target.value)}
+              onBlur={onBlur}
+              disabled={disabled}
+              className={cn(
+                "absolute inset-0 bg-transparent border-0 border-b-2 border-dashed",
+                "border-muted-foreground/40 focus:border-primary focus:border-solid",
+                "text-sm font-bold py-0.5 px-1 outline-none transition-[border-color]",
+                disabled && "opacity-50 cursor-not-allowed"
+              )}
+            />
+          </span>
         );
       })}
     </span>

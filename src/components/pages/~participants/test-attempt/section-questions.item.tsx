@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
@@ -11,9 +10,10 @@ import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { FlagIcon } from "@phosphor-icons/react/dist/csr/Flag";
 import { XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { useMutation } from "@tanstack/react-query";
 import { useConvexMutation } from "@convex-dev/react-query";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import type { NonUndefined } from "react-hook-form";
 import { toast } from "sonner";
 import {
@@ -23,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { parseQuestionParts } from "@/lib/fill-in-the-blank";
+import { debounce } from "@tanstack/react-pacer";
 
 const SectionQuestionItem = ({
   question,
@@ -53,6 +54,7 @@ const SectionQuestionItem = ({
   });
 
   const isFlagged = answer?.isFlagged;
+  const [showFillBlankSaved, setShowFillBlankSaved] = useState(false);
 
   return (
     <div className="group">
@@ -83,9 +85,16 @@ const SectionQuestionItem = ({
           )}
         </Label>
         <div className={cn(
-          "flex flex-row gap-2 items-start transition-opacity duration-100",
-          isFlagged ? "opacity-100" : "opacity-0 group-hover:opacity-100"
+          "flex flex-row gap-2 items-center transition-opacity duration-100",
+          isFlagged || showFillBlankSaved ? "opacity-100" : "opacity-0 group-hover:opacity-100"
         )}>
+          {/* Saved indicator for fill-in-the-blank */}
+          {showFillBlankSaved && (
+            <span className="text-xs text-muted-foreground animate-in fade-in duration-200 flex items-center">
+              <CheckIcon className="size-3 mr-0.5" />
+              Saved
+            </span>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant={"ghost"} size={"icon-xs"} disabled={isFlagPending}>
@@ -123,6 +132,7 @@ const SectionQuestionItem = ({
           answer={answer}
           questionId={question._id}
           testAttemptId={testAttemptId}
+          onSaveStateChange={setShowFillBlankSaved}
         />
       ) : (
         /* Standard question display */
@@ -398,20 +408,23 @@ const MultipleChoiceSingleOption = ({
 
 /**
  * Fill in the Blank Question Component
- * Displays question text with inline input fields for blanks
+ * Displays question text with inline underline-style input fields for blanks
  * Answers are stored as JSON string in answerText field with format: {"blankId": "answer", ...}
  */
 const FillInTheBlankQuestion = ({
   questionText,
+  options,
   answer,
   questionId,
   testAttemptId,
+  onSaveStateChange,
 }: {
   questionText: string;
   options: NonUndefined<DataModel["question"]["document"]["options"]>;
   answer?: DataModel["testAttemptAnswer"]["document"];
   questionId: Id<"question">;
   testAttemptId: Id<"testAttempt">;
+  onSaveStateChange?: (showSaved: boolean) => void;
 }) => {
   // Parse stored answers from JSON string
   const parseStoredAnswers = useCallback((): Record<string, string> => {
@@ -424,96 +437,113 @@ const FillInTheBlankQuestion = ({
   }, [answer?.answerText]);
 
   const [localAnswers, setLocalAnswers] = useState<Record<string, string>>(parseStoredAnswers);
+  const savedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Use TanStack Query mutation for saving
-  const { mutate: saveAnswer, isPending: isSaving } = useMutation({
+  // Create option map for quick lookup
+  const optionMap = useMemo(() => new Map(options.map((o) => [o.id, o])), [options]);
+
+  // Mutation for saving - no success toast, only error toast
+  const { mutate: saveAnswer } = useMutation({
     mutationFn: useConvexMutation(api.participant.testAttemptAnswer.setAnswer),
     onSuccess: () => {
-      toast.success("Answer saved");
+      // Show subtle saved indicator via callback
+      onSaveStateChange?.(true);
+      if (savedTimeoutRef.current) {
+        clearTimeout(savedTimeoutRef.current);
+      }
+      savedTimeoutRef.current = setTimeout(() => onSaveStateChange?.(false), 1500);
     },
     onError: (error) => {
       toast.error(getErrorMessage(error, "Failed to save answer"));
     }
   });
 
+  // Create debounced save function
+  const debouncedSave = useMemo(
+    () =>
+      debounce(
+        (answers: Record<string, string>) => {
+          saveAnswer({
+            questionId,
+            testAttemptId,
+            answerText: JSON.stringify(answers),
+          });
+        },
+        { wait: 600 }
+      ),
+    [saveAnswer, questionId, testAttemptId]
+  );
+
   // Update local state if answer changes from outside
   useEffect(() => {
     setLocalAnswers(parseStoredAnswers());
   }, [parseStoredAnswers]);
 
-  const handleSave = useCallback(() => {
-    saveAnswer({
-      questionId,
-      testAttemptId,
-      answerText: JSON.stringify(localAnswers),
-    });
-  }, [saveAnswer, questionId, testAttemptId, localAnswers]);
-
-  const handleBlankChange = useCallback((blankId: string, value: string) => {
-    setLocalAnswers((prev) => ({
-      ...prev,
-      [blankId]: value,
-    }));
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (savedTimeoutRef.current) {
+        clearTimeout(savedTimeoutRef.current);
+      }
+    };
   }, []);
 
-  // Check if there are unsaved changes
-  const storedAnswers = parseStoredAnswers();
-  const hasChanges = JSON.stringify(localAnswers) !== JSON.stringify(storedAnswers);
+  const handleBlankChange = useCallback(
+    (blankId: string, value: string) => {
+      const newAnswers = { ...localAnswers, [blankId]: value };
+      setLocalAnswers(newAnswers);
+      debouncedSave(newAnswers);
+    },
+    [localAnswers, debouncedSave]
+  );
+
+  // Immediate save on blur (backup for debounce)
+  const handleBlur = useCallback(() => {
+    const storedAnswers = parseStoredAnswers();
+    if (JSON.stringify(localAnswers) !== JSON.stringify(storedAnswers)) {
+      saveAnswer({
+        questionId,
+        testAttemptId,
+        answerText: JSON.stringify(localAnswers),
+      });
+    }
+  }, [localAnswers, parseStoredAnswers, saveAnswer, questionId, testAttemptId]);
 
   // Parse question into text and blank parts
   const parts = parseQuestionParts(questionText);
 
   return (
-    <div className="space-y-3">
-      {/* Question with inline inputs */}
-      <p className="text-sm leading-loose">
-        {parts.map((part, index) => {
-          if (part.type === "text") {
-            return <span key={index}>{part.content}</span>;
-          }
+    <p className="text-sm leading-[2.2]">
+      {parts.map((part, index) => {
+        if (part.type === "text") {
+          return <span key={index}>{part.content}</span>;
+        }
 
-          const blankId = part.blankId || "";
-          const value = localAnswers[blankId] || "";
+        const blankId = part.blankId || "";
+        const value = localAnswers[blankId] || "";
+        const option = optionMap.get(blankId);
+        // Calculate minimum width based on expected answer length (min 4ch, max 20ch)
+        const minWidth = Math.max(4, Math.min(option?.text.length || 8, 20));
+        // Dynamic width: use input length if longer than min, +2 for padding
+        const charWidth = Math.max(minWidth, value.length) + 2;
 
-          return (
-            <Input
-              key={index}
-              value={value}
-              onChange={(e) => handleBlankChange(blankId, e.target.value)}
-              onBlur={() => {
-                if (hasChanges) {
-                  handleSave();
-                }
-              }}
-              disabled={isSaving}
-              className="inline-flex w-32 h-7 mx-1 px-2 text-sm align-baseline"
-              placeholder={`Blank ${(part.blankIndex ?? 0) + 1}`}
-            />
-          );
-        })}
-      </p>
-
-      {/* Save button when there are changes */}
-      {hasChanges && (
-        <div className="flex justify-end">
-          <Button
-            onClick={handleSave}
-            disabled={isSaving}
-            size="sm"
-            className="h-7"
-          >
-            {isSaving ? (
-              <>
-                <CircleNotchIcon className="animate-spin mr-2" />
-                Saving...
-              </>
-            ) : (
-              "Save Answer"
+        return (
+          <input
+            key={index}
+            type="text"
+            value={value}
+            onChange={(e) => handleBlankChange(blankId, e.target.value)}
+            onBlur={handleBlur}
+            className={cn(
+              "inline-block bg-transparent border-0 border-b-2 border-dashed",
+              "border-muted-foreground/40 focus:border-primary focus:border-solid",
+              "text-center text-sm py-0.5 mx-1 outline-none transition-[border-color]"
             )}
-          </Button>
-        </div>
-      )}
-    </div>
+            style={{ width: `${charWidth}ch` }}
+          />
+        );
+      })}
+    </p>
   );
 };
 

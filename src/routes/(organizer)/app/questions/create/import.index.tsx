@@ -20,7 +20,10 @@ import { api } from "@convex/_generated/api";
 import { toast } from "sonner";
 import { PDFDocument } from "pdf-lib";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
+import { CheckSquareIcon } from "@phosphor-icons/react/dist/csr/CheckSquare";
+import { ToggleLeftIcon } from "@phosphor-icons/react/dist/csr/ToggleLeft";
+import { AlignLeftIcon } from "@phosphor-icons/react/dist/csr/AlignLeft";
+import { CursorIcon } from "@phosphor-icons/react/dist/csr/Cursor";
 
 
 export const Route = createFileRoute("/(organizer)/app/questions/create/import/")({
@@ -56,7 +59,7 @@ function RouteComponent() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [processingStatus, setProcessingStatus] = useState<string>("");
   const [questionCount, setQuestionCount] = useState<string>("10");
-  const [includeMultipleChoice, setIncludeMultipleChoice] = useState(false);
+  const [questionType, setQuestionType] = useState<string>("multiple-choice");
 
   const handlePdfImport = (file: File, pages: number[]) => {
     setSelectedPdfFile({ file, pages });
@@ -145,7 +148,7 @@ function RouteComponent() {
         userId: user._id,
         organizationId: user.selectedOrganizationId,
         maxQuestions: parseInt(questionCount),
-        includeMultipleChoice: includeMultipleChoice,
+        questionType: questionType,
       });
 
       if (result.success && result.threadId) {
@@ -269,19 +272,37 @@ function RouteComponent() {
         <div className="px-4 py-3 border-t bg-muted/30 space-y-3">
           {/* Options row */}
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="multiple-choice"
-                checked={includeMultipleChoice}
-                onCheckedChange={(checked) => setIncludeMultipleChoice(checked as boolean)}
-              />
-              <label
-                htmlFor="multiple-choice"
-                className="text-sm text-muted-foreground cursor-pointer select-none"
-              >
-                Multiple choice
-              </label>
-            </div>
+            <Select value={questionType} onValueChange={setQuestionType}>
+              <SelectTrigger className="w-auto h-8 text-sm gap-1.5">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="multiple-choice">
+                  <span className="flex items-center gap-2">
+                    <CheckSquareIcon className="size-4" />
+                    Multiple Choice
+                  </span>
+                </SelectItem>
+                <SelectItem value="yes-or-no">
+                  <span className="flex items-center gap-2">
+                    <ToggleLeftIcon className="size-4" />
+                    Yes or No
+                  </span>
+                </SelectItem>
+                <SelectItem value="text-field">
+                  <span className="flex items-center gap-2">
+                    <AlignLeftIcon className="size-4" />
+                    Text Field
+                  </span>
+                </SelectItem>
+                <SelectItem value="fill-the-blank">
+                  <span className="flex items-center gap-2">
+                    <CursorIcon className="size-4" />
+                    Fill in the Blank
+                  </span>
+                </SelectItem>
+              </SelectContent>
+            </Select>
 
             <Select value={questionCount} onValueChange={setQuestionCount}>
               <SelectTrigger className="w-auto h-8 text-sm gap-1.5">

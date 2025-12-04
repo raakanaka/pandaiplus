@@ -6,19 +6,13 @@ import { Agent, createThread as createAgentThread } from "@convex-dev/agent";
 import { google } from "@ai-sdk/google";
 import type { Id } from "../_generated/dataModel";
 
-// Define the question generator agent
-const questionGeneratorAgent = new Agent(components.agent, {
-  name: "Question Generator",
-  languageModel: google("gemini-2.5-flash"),
-  instructions: `You are an expert educator creating high-quality exam questions.
+// Base instructions for question generation
+const baseInstructions = `You are an expert educator creating high-quality exam questions.
 
 IMPORTANT RULES:
 1. ALWAYS use the SAME LANGUAGE as the input content (English, Indonesian, Japanese, etc.)
 2. Generate the number of questions requested by the user. If no specific number is requested, generate questions based on content depth (maximum 20 questions)
-3. Question Type Rules:
-   - If user requests "multiple-choice questions with options", generate ONLY "multiple-choice" type with options array
-   - If user requests "text field questions without options", generate ONLY "text-field" or "yes-or-no" types WITHOUT options array
-   - Follow the user's explicit request for question type
+3. Follow the user's explicit request for question type EXACTLY
 4. Keep questions clear and focused on testing understanding
 5. NEVER use phrases that reference the source material in ANY language, such as:
    - "according to the text", "based on the passage", "in the document"
@@ -31,26 +25,88 @@ Output in valid JSON format with this structure:
 {
   "title": "A descriptive title (max 40 chars, same language as content)",
   "description": "A concise description of what the questions cover (max 15 words, same language as content)",
-  "questions": [
-    {
-      "question": "The question text (same language as content)",
-      "type": "multiple-choice" | "yes-or-no" | "text-field",
-      "options": [
-        { "text": "option text", "isCorrect": true/false }
-      ] // ONLY include if content has options OR user requests multiple-choice
-    }
-  ]
+  "questions": [...]
 }
 
 Examples:
 - Content in Indonesian → Generate Indonesian questions
-- Content with answer choices → Use "multiple-choice" type with options
-- Content without choices → Use "text-field" type, omit options array
-- Simple true/false content → Use "yes-or-no" type
 - BAD: "According to the text, what is photosynthesis?"
 - GOOD: "What is the process by which plants convert sunlight into energy?"
 - BAD: "Menurut teks, apa potensi manusia sebagai Al-Insan?"
-- GOOD: "Apa potensi yang dimiliki manusia sebagai Al-Insan dalam Islam?"`,
+- GOOD: "Apa potensi yang dimiliki manusia sebagai Al-Insan dalam Islam?"`;
+
+// Question type specific instructions
+const questionTypeInstructions: Record<string, string> = {
+  "multiple-choice": `
+Generate ONLY "multiple-choice" type questions with exactly 4 options each.
+One option must be marked as correct (isCorrect: true), the others as incorrect.
+
+Question format:
+{
+  "question": "The question text",
+  "type": "multiple-choice",
+  "options": [
+    { "text": "Option A", "isCorrect": false },
+    { "text": "Option B", "isCorrect": true },
+    { "text": "Option C", "isCorrect": false },
+    { "text": "Option D", "isCorrect": false }
+  ]
+}`,
+
+  "yes-or-no": `
+Generate ONLY "yes-or-no" type questions with exactly 2 options: "Yes" and "No".
+Mark the correct answer with isCorrect: true.
+
+Question format:
+{
+  "question": "Is [statement]?",
+  "type": "yes-or-no",
+  "options": [
+    { "text": "Yes", "isCorrect": true },
+    { "text": "No", "isCorrect": false }
+  ]
+}`,
+
+  "text-field": `
+Generate ONLY "text-field" type questions. These are open-ended questions where participants type their answer freely.
+Do NOT include an options array for this type.
+
+Question format:
+{
+  "question": "What is [concept]? Explain your answer.",
+  "type": "text-field"
+}`,
+
+  "fill-the-blank": `
+Generate ONLY "fill-the-blank" type questions. Use {{blank:ID}} placeholders in the question text where participants need to fill in answers.
+Each blank must have a unique ID (use simple numbers like "1", "2", "3").
+For each blank, include a corresponding option with:
+- id: matching the blank ID (e.g., "1", "2")
+- text: containing the correct answer
+- isCorrect: true
+
+Question format:
+{
+  "question": "The capital of France is {{blank:1}} and it is located on the {{blank:2}} river.",
+  "type": "fill-the-blank",
+  "options": [
+    { "id": "1", "text": "Paris", "isCorrect": true },
+    { "id": "2", "text": "Seine", "isCorrect": true }
+  ]
+}
+
+IMPORTANT for fill-the-blank:
+- Keep answers short (1-3 words per blank)
+- Make blanks test key concepts or facts
+- Avoid blanks that could have multiple valid answers
+- Each question should have 1-3 blanks maximum`,
+};
+
+// Define the question generator agent
+const questionGeneratorAgent = new Agent(components.agent, {
+  name: "Question Generator",
+  languageModel: google("gemini-2.5-flash"),
+  instructions: baseInstructions,
 });
 
 // Define the question refiner agent
@@ -86,7 +142,7 @@ export const generateQuestions = action({
     fileUrl: v.optional(v.string()), // R2 CDN URL
     selectedPages: v.optional(v.array(v.number())),
     maxQuestions: v.optional(v.number()),
-    includeMultipleChoice: v.optional(v.boolean()),
+    questionType: v.optional(v.string()), // "multiple-choice" | "yes-or-no" | "text-field" | "fill-the-blank"
     // Auth context - must be passed from frontend
     userId: v.id("users"),
     organizationId: v.id("organization"),
@@ -150,7 +206,7 @@ export const generateQuestions = action({
       fileUrl: args.fileUrl,
       selectedPages: args.selectedPages,
       maxQuestions: args.maxQuestions,
-      includeMultipleChoice: args.includeMultipleChoice,
+      questionType: args.questionType,
       organizationId,
     });
 
@@ -172,7 +228,7 @@ export const generateQuestionsBackground = internalAction({
     fileUrl: v.optional(v.string()),
     selectedPages: v.optional(v.array(v.number())),
     maxQuestions: v.optional(v.number()),
-    includeMultipleChoice: v.optional(v.boolean()),
+    questionType: v.optional(v.string()), // "multiple-choice" | "yes-or-no" | "text-field" | "fill-the-blank"
     organizationId: v.id("organization"),
   },
   handler: async (ctx, args) => {
@@ -202,10 +258,9 @@ export const generateQuestionsBackground = internalAction({
 
       // Build message content with PDF if provided
       const maxQuestionsText = args.maxQuestions ? ` Generate exactly ${args.maxQuestions} questions.` : "";
-      const questionTypeText = args.includeMultipleChoice
-        ? " Generate multiple-choice questions with options."
-        : " Generate text field questions without multiple-choice options.";
-      const promptText = (args.prompt || "Generate questions from this content.") + maxQuestionsText + questionTypeText;
+      const questionType = args.questionType || "multiple-choice";
+      const typeInstruction = questionTypeInstructions[questionType] || questionTypeInstructions["multiple-choice"];
+      const promptText = (args.prompt || "Generate questions from this content.") + maxQuestionsText + "\n\n" + typeInstruction;
 
       let messageContent: any;
       if (args.fileUrl) {
@@ -288,8 +343,10 @@ export const generateQuestionsBackground = internalAction({
           questionData: {
             question: questionData.question,
             type: questionData.type || "text-field",
+            // For fill-the-blank, preserve the AI-generated ID that matches {{blank:ID}}
+            // For other types, generate a UUID
             options: questionData.options?.map((opt: any) => ({
-              id: crypto.randomUUID(),
+              id: opt.id || crypto.randomUUID(),
               text: opt.text,
               isCorrect: opt.isCorrect,
             })) || [],
@@ -483,8 +540,10 @@ Please provide the refined questions in the same JSON format.`;
           questionData: {
             question: questionData.question,
             type: questionData.type || "text-field",
+            // For fill-the-blank, preserve the AI-generated ID that matches {{blank:ID}}
+            // For other types, generate a UUID
             options: questionData.options?.map((opt: any) => ({
-              id: crypto.randomUUID(),
+              id: opt.id || crypto.randomUUID(),
               text: opt.text,
               isCorrect: opt.isCorrect,
             })) || [],

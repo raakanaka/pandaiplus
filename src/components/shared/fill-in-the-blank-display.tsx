@@ -1,8 +1,8 @@
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { parseQuestionParts } from "@/lib/fill-in-the-blank";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { XIcon } from "@phosphor-icons/react/dist/csr/X";
+import { useMemo } from "react";
 
 interface BlankOption {
   id: string;
@@ -37,24 +37,13 @@ export function FillInTheBlankPreview({
         }
 
         const option = part.blankId ? optionMap.get(part.blankId) : undefined;
-        const blankNum = (part.blankIndex ?? 0) + 1;
         const answer = option?.text || "";
 
         return (
           <span
             key={index}
-            className="relative inline-flex items-end mx-1 align-baseline"
+            className="inline-flex items-end mx-1 align-baseline"
           >
-            {/* Number badge - top left */}
-            <span className={cn(
-              "absolute -top-2.5 -left-1 text-[9px] font-bold leading-none",
-              answer
-                ? "text-emerald-600 dark:text-emerald-400"
-                : "text-muted-foreground"
-            )}>
-              {blankNum}
-            </span>
-
             {showAnswers && answer ? (
               /* Filled: Each character on its own underline */
               <span className="inline-flex items-end gap-px">
@@ -96,11 +85,14 @@ export function FillInTheBlankPreview({
 
 /**
  * Interactive fill-in-the-blank for participants to answer
+ * Uses underline-only styling for a worksheet-like experience
  */
 export function FillInTheBlankInput({
   questionText,
+  options,
   answers,
   onAnswerChange,
+  onBlur,
   disabled = false,
   className,
 }: {
@@ -108,13 +100,15 @@ export function FillInTheBlankInput({
   options: BlankOption[];
   answers: Record<string, string>;
   onAnswerChange: (blankId: string, value: string) => void;
+  onBlur?: () => void;
   disabled?: boolean;
   className?: string;
 }) {
   const parts = parseQuestionParts(questionText);
+  const optionMap = useMemo(() => new Map(options.map((o) => [o.id, o])), [options]);
 
   return (
-    <span className={cn("leading-loose", className)}>
+    <span className={cn("leading-[2.2]", className)}>
       {parts.map((part, index) => {
         if (part.type === "text") {
           return <span key={index}>{part.content}</span>;
@@ -122,15 +116,27 @@ export function FillInTheBlankInput({
 
         const blankId = part.blankId || "";
         const value = answers[blankId] || "";
+        const option = optionMap.get(blankId);
+        // Calculate minimum width based on expected answer length (min 4ch, max 20ch)
+        const minWidth = Math.max(4, Math.min(option?.text.length || 8, 20));
+        // Dynamic width: use input length if longer than min, +2 for padding
+        const charWidth = Math.max(minWidth, value.length) + 2;
 
         return (
-          <Input
+          <input
             key={index}
+            type="text"
             value={value}
             onChange={(e) => onAnswerChange(blankId, e.target.value)}
+            onBlur={onBlur}
             disabled={disabled}
-            className="inline-flex w-32 h-7 mx-1 px-2 text-sm align-baseline"
-            placeholder={`Blank ${(part.blankIndex ?? 0) + 1}`}
+            className={cn(
+              "inline-block bg-transparent border-0 border-b-2 border-dashed",
+              "border-muted-foreground/40 focus:border-primary focus:border-solid",
+              "text-center text-sm py-0.5 mx-1 outline-none transition-[border-color]",
+              disabled && "opacity-50 cursor-not-allowed"
+            )}
+            style={{ width: `${charWidth}ch` }}
           />
         );
       })}

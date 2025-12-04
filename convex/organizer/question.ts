@@ -84,7 +84,7 @@ export const create = mutation({
       referenceId,
       originalReferenceId: undefined, // standalone questions don't have original reference
       order: 1, // standalone questions always have order 1
-      question: args.question || "<p></p>", // default question or provided question
+      question: args.question || "", // default question or provided question
       options,
     });
 
@@ -167,7 +167,7 @@ export const createInitialQuestions = mutation({
       referenceId: args.referenceId,
       originalReferenceId: undefined, // questions created directly in sections don't have original reference
       order: args.order,
-      question: "<p></p>", // default question
+      question: "", // default question
       options,
     });
 

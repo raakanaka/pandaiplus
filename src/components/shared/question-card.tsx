@@ -202,7 +202,7 @@ export default function QuestionCard({
                   rounded={false}
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <DotsThreeVerticalIcon />
+                  <DotsThreeVerticalIcon className="size-4" weight="bold"/>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent className="w-48" align="end">

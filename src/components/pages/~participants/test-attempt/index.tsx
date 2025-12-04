@@ -3,14 +3,6 @@ import { NavigationWarning } from "./navigation-warning";
 import type { Id } from "@convex/_generated/dataModel";
 import SectionQuestions from "./section-questions";
 import TimeAndDate from "../time-and-date";
-import {
-  Item,
-  ItemDescription,
-  ItemTitle,
-  ItemContent,
-  ItemMedia,
-  ItemActions,
-} from "@/components/ui/item";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -27,13 +19,16 @@ import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
 import LoadingScreen from "@/components/shared/loading-screen";
 import { NotFound } from "../../not-found";
-import { LightningIcon } from "@phosphor-icons/react/dist/csr/Lightning";
 import { PauseCircleIcon } from "@phosphor-icons/react/dist/csr/PauseCircle";
+import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { FlagIcon } from "@phosphor-icons/react/dist/csr/Flag";
+import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { useMutation } from "@tanstack/react-query";
 import { useConvexMutation } from "@convex-dev/react-query";
 import SectionFinished from "./section-finished";
 import { motion, AnimatePresence } from "motion/react";
 import usePresence from "@convex-dev/presence/react";
+import { useCountdown } from "@/hooks/use-countdown";
 
 const TestAttemptPage = ({
   testId,
@@ -50,6 +45,14 @@ const TestAttemptPage = ({
     id: testId,
   });
 
+  const answers = useQuery(api.participant.testAttemptAnswer.getByAttemptId, {
+    testAttemptId: testAttemptId,
+  });
+
+  const testSections = useQuery(api.participant.testSection.getByTestId, {
+    testId: testId,
+  });
+
   // Track participant presence for real-time monitoring
   usePresence(
     api.presence,
@@ -57,17 +60,40 @@ const TestAttemptPage = ({
     testAttempt?.participantId ?? "" // user = participant ID,
   );
 
-  if (testAttempt === undefined || test === undefined) {
+  if (testAttempt === undefined || test === undefined || answers === undefined || testSections === undefined) {
     return <LoadingScreen message="Loading test attempt..." />;
   }
 
-  if (testAttempt === null) {
+  if (testAttempt === null || test === null) {
     return <NotFound />;
   }
 
   if (testAttempt.finishedAt){
     return <SectionFinished testId={testId} />;
   }
+
+  const currentSection = testSections.find(
+    (section) => section._id === testAttempt.testSectionId
+  );
+
+  // Calculate remaining time
+  let endTime: number | undefined;
+  if (test.useSectionDurations && currentSection?.duration) {
+    const sectionEndTime = testAttempt.startedAt + (currentSection.duration * 60 * 1000);
+    endTime = sectionEndTime;
+  }
+  if (test.scheduledEndAt) {
+    if (!endTime || test.scheduledEndAt < endTime) {
+      endTime = test.scheduledEndAt;
+    }
+  }
+
+  // Calculate progress
+  const totalQuestions = testAttempt.questions.length;
+  const answeredQuestions = answers.filter(
+    (a) => (a.answerOptions && a.answerOptions.length > 0) || (a.answerText && a.answerText.trim() !== "")
+  ).length;
+  const flaggedQuestions = answers.filter((a) => a.isFlagged).length;
 
   return (
     <div className="select-none">
@@ -84,7 +110,13 @@ const TestAttemptPage = ({
         testAttemptId={testAttemptId}
       />
       <div className="flex flex-col items-center justify-center py-4 gap-3">
-        <FinishEarly testAttemptId={testAttemptId} />
+        <FinishEarly
+          testAttemptId={testAttemptId}
+          totalQuestions={totalQuestions}
+          answeredQuestions={answeredQuestions}
+          flaggedQuestions={flaggedQuestions}
+          endTime={endTime}
+        />
         <TimeAndDate />
       </div>
     </div>
@@ -128,49 +160,113 @@ const PauseOverlay = () => {
   );
 };
 
-const FinishEarly = ({ testAttemptId }: { testAttemptId: Id<"testAttempt"> }) => {
+const FinishEarly = ({
+  testAttemptId,
+  totalQuestions,
+  answeredQuestions,
+  flaggedQuestions,
+  endTime,
+}: {
+  testAttemptId: Id<"testAttempt">;
+  totalQuestions: number;
+  answeredQuestions: number;
+  flaggedQuestions: number;
+  endTime?: number;
+}) => {
   const { mutateAsync: finish, isPending: isFinishing } = useMutation({
     mutationFn: useConvexMutation(api.participant.testAttempt.finish),
   });
+  const { timeLeft } = useCountdown(endTime);
+  const progressPercent = totalQuestions > 0 ? Math.round((answeredQuestions / totalQuestions) * 100) : 0;
+  const unansweredCount = totalQuestions - answeredQuestions;
+
   return (
-    <Item variant="outline" className="max-w-screen-lg w-full">
-      <ItemMedia variant="icon">
-        <LightningIcon />
-      </ItemMedia>
-      <ItemContent>
-        <ItemTitle>Finish Early</ItemTitle>
-        <ItemDescription>You can finish the test early.</ItemDescription>
-      </ItemContent>
-      <ItemActions>
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button variant="secondary">Finish Now</Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>
-                Are you sure you want to finish?
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                This will submit your test and you won't be able to make any
-                changes after this action.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction
-                onClick={async () => {
-                  await finish({id: testAttemptId});
-                }}
-                disabled={isFinishing}
-              >
-                {isFinishing ? "Finishing..." : "Finish Test"}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </ItemActions>
-    </Item>
+    <div className="container max-w-screen-md px-4">
+      <div className="border rounded-xl p-4 bg-card">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          {/* Stats */}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+            <div className="flex items-center gap-2">
+              <CheckCircleIcon className="size-4 text-emerald-500" weight="fill" />
+              <span className="text-muted-foreground">
+                <span className="font-medium text-foreground">{answeredQuestions}</span>
+                <span className="text-muted-foreground">/{totalQuestions} answered</span>
+              </span>
+            </div>
+            {flaggedQuestions > 0 && (
+              <div className="flex items-center gap-2">
+                <FlagIcon className="size-4 text-amber-500" weight="fill" />
+                <span className="text-muted-foreground">
+                  <span className="font-medium text-foreground">{flaggedQuestions}</span> flagged
+                </span>
+              </div>
+            )}
+            {timeLeft && (
+              <div className="flex items-center gap-2">
+                <ClockIcon className="size-4 text-muted-foreground" />
+                <span className="text-muted-foreground">
+                  <span className="font-medium text-foreground">{timeLeft}</span> left
+                </span>
+              </div>
+            )}
+          </div>
+
+          {/* Finish Button */}
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="outline" size="sm">
+                Finish Test
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Ready to submit?</AlertDialogTitle>
+                <AlertDialogDescription className="space-y-3">
+                  <span className="block">
+                    You've answered <span className="font-medium text-foreground">{answeredQuestions}</span> of{" "}
+                    <span className="font-medium text-foreground">{totalQuestions}</span> questions ({progressPercent}%).
+                  </span>
+                  {unansweredCount > 0 && (
+                    <span className="block text-amber-600">
+                      {unansweredCount} question{unansweredCount > 1 ? "s" : ""} still unanswered.
+                    </span>
+                  )}
+                  {flaggedQuestions > 0 && (
+                    <span className="block text-amber-600">
+                      {flaggedQuestions} question{flaggedQuestions > 1 ? "s" : ""} flagged for review.
+                    </span>
+                  )}
+                  <span className="block">
+                    Once submitted, you won't be able to make any changes.
+                  </span>
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Review Answers</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={async () => {
+                    await finish({ id: testAttemptId });
+                  }}
+                  disabled={isFinishing}
+                >
+                  {isFinishing ? "Submitting..." : "Submit Test"}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+
+        {/* Progress bar */}
+        <div className="mt-3">
+          <div className="h-1.5 bg-muted rounded-full overflow-hidden">
+            <div
+              className="h-full bg-emerald-500 rounded-full transition-all duration-300"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
   );
 };
 

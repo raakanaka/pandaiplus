@@ -287,7 +287,7 @@ export function FillInTheBlankEditor({
               </p>
             ) : (
               <p className="text-muted-foreground/60 text-sm">
-                Click to start typing your question...
+                Enter your question here. Use ____ for blanks.
               </p>
             )}
           </div>

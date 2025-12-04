@@ -775,7 +775,15 @@ const QuestionEditorSection = ({
   }
 
   // Get the lazy-loaded editor component
-  const EditorComponent = QuestionEditors[editorType];
+  const EditorComponent = editorType ? QuestionEditors[editorType] : null;
+
+  if (!EditorComponent) {
+    return (
+      <div className="rounded-xl border-2 border-dashed border-border p-4 min-h-[120px] flex items-center justify-center">
+        <TextShimmer>Loading...</TextShimmer>
+      </div>
+    );
+  }
 
   return (
     <Controller

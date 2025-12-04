@@ -15,30 +15,30 @@ export default defineConfig({
       projects: ["./tsconfig.json"],
     }),
     tanstackStart({
-      prerender: {
-        enabled: true,
-        autoSubfolderIndex: true,
-        crawlLinks: true,
-        concurrency: 10,
-        // Only prerender marketing/static pages, not app routes
-        filter: ({ path }) => {
-          // Prerender these marketing pages
-          const prerenderPaths = [
-            "/",
-            "/changelog",
-            "/blog",
-            "/docs",
-            "/features",
-            "/pricing",
-            "/privacy",
-            "/terms",
-          ];
-          // Check if path starts with any prerender path
-          return prerenderPaths.some(
-            (p) => path === p || path.startsWith(`${p}/`)
-          );
-        },
-      },
+      // prerender: {
+      //   enabled: true,
+      //   autoSubfolderIndex: true,
+      //   crawlLinks: true,
+      //   concurrency: 10,
+      //   // Only prerender marketing/static pages, not app routes
+      //   filter: ({ path }) => {
+      //     // Prerender these marketing pages
+      //     const prerenderPaths = [
+      //       "/",
+      //       "/changelog",
+      //       "/blog",
+      //       "/docs",
+      //       "/features",
+      //       "/pricing",
+      //       "/privacy",
+      //       "/terms",
+      //     ];
+      //     // Check if path starts with any prerender path
+      //     return prerenderPaths.some(
+      //       (p) => path === p || path.startsWith(`${p}/`)
+      //     );
+      //   },
+      // },
     }),
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     viteReact({

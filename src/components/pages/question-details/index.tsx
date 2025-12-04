@@ -9,7 +9,7 @@ import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { X as XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Separator } from "@/components/ui/separator";
 import dayjs from "dayjs";
@@ -41,12 +41,15 @@ import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
 import { TextShimmer } from "@/components/ui/text-shimmer";
-import { Editor } from "@/components/shared/editor/editor";
-import { question } from "@convex/schemas/question";
 import QuestionTypeSelection from "@/components/shared/question-type-selection";
 import { getDefaultOptions } from "@/lib/get-default-options";
 import { useNavigate, useSearch, useBlocker } from "@tanstack/react-router";
 import LayoutTransition from "@/components/layout/layout-transition";
+import { countBlanks } from "@/lib/fill-in-the-blank";
+import {
+  getQuestionEditorType,
+  QuestionEditors,
+} from "@/components/shared/question-editors";
 
 dayjs.extend(relativeTime);
 
@@ -117,11 +120,12 @@ const EditQuestion = () => {
     reValidateMode: "onChange",
   });
 
-  const { allowMultipleAnswers, options } = watch();
+  const { allowMultipleAnswers, options, question: watchedQuestionText, type: watchedType } = watch();
   const isOptionsType =
-    question?.type === "multiple-choice" || question?.type === "yes-or-no";
+    watchedType === "multiple-choice" || watchedType === "yes-or-no";
+  const isFillInTheBlank = watchedType === "fill-the-blank";
 
-  // Validate options
+  // Validate options for multiple choice
   const validateOptions = () => {
     if (!isOptionsType || !options) return true;
 
@@ -156,6 +160,30 @@ const EditQuestion = () => {
     const uniqueOptionTexts = new Set(optionTexts.filter((text) => text)); // Filter out empty strings
     if (uniqueOptionTexts.size < optionTexts.filter((text) => text).length) {
       return "All options must have unique values";
+    }
+
+    return true;
+  };
+
+  // Validate blanks for fill-the-blank questions
+  const validateBlanks = () => {
+    if (!isFillInTheBlank) return true;
+
+    const blankCount = countBlanks(watchedQuestionText || "");
+
+    // Check if there is at least 1 blank in question text
+    if (blankCount === 0) {
+      return "Add at least 1 blank to your question";
+    }
+
+    // Check if all blanks have correct answer text
+    if (options) {
+      const emptyBlanks = options.filter(
+        (option) => !option.text || option.text.trim() === ""
+      );
+      if (emptyBlanks.length > 0) {
+        return "All blanks must have a correct answer";
+      }
     }
 
     return true;
@@ -418,15 +446,56 @@ const EditQuestion = () => {
                 value={field.value || undefined}
                 onValueChange={(value) => {
                   if (isTestFinished) return;
+                  const previousType = field.value;
                   field.onChange(value);
 
-                  // if the question type is changed, then reset the options with the default options of the new question type
-                  const defaultOptions = getDefaultOptions(value);
-                  if (defaultOptions) {
+                  // Try to preserve question text when switching types
+                  const currentQuestionText = watchedQuestionText || "";
+
+                  if (value === "fill-the-blank" && previousType !== "fill-the-blank") {
+                    // Converting FROM HTML to plain text
+                    // Strip HTML tags and keep the text content
+                    const tempDiv = document.createElement("div");
+                    tempDiv.innerHTML = currentQuestionText;
+                    const plainText = tempDiv.textContent || tempDiv.innerText || "";
+
+                    // Convert any ___ to blank markers with new IDs
+                    const UNDERSCORE_PATTERN = /_{3,}/g;
+                    const newOptions: Array<{ id: string; text: string; isCorrect: boolean }> = [];
+                    const convertedText = plainText.trim().replace(UNDERSCORE_PATTERN, () => {
+                      const id = nanoid(5);
+                      newOptions.push({
+                        id,
+                        text: "",
+                        isCorrect: true,
+                      });
+                      return `{{blank:${id}}}`;
+                    });
+
+                    setValue("question", convertedText);
+                    setValue("options", newOptions);
+                  } else if (value !== "fill-the-blank" && previousType === "fill-the-blank") {
+                    // Converting FROM plain text (with blank markers) to HTML
+                    // Remove blank markers and wrap in paragraph
+                    const cleanText = currentQuestionText
+                      .replace(/\{\{blank:[a-zA-Z0-9_-]+\}\}/g, "___")
+                      .trim();
+                    if (cleanText) {
+                      setValue("question", `<p>${cleanText}</p>`);
+                    }
+                    // Reset options for the new type
+                    const defaultOptions = getDefaultOptions(value);
                     setValue("options", defaultOptions);
-                    setValue("allowMultipleAnswers", false);
-                    clearErrors();
+                  } else {
+                    // For other type changes, just reset options
+                    const defaultOptions = getDefaultOptions(value);
+                    if (defaultOptions) {
+                      setValue("options", defaultOptions);
+                    }
                   }
+
+                  setValue("allowMultipleAnswers", false);
+                  clearErrors();
                 }}
               />
             )}
@@ -522,51 +591,15 @@ const EditQuestion = () => {
       </div>
 
       <div className="pb-4">
-        <Controller
+        <QuestionEditorSection
           control={control}
-          name="question"
-          rules={{
-            validate: () => {
-              if (questionTextLength < MIN_QUESTION_LENGTH) {
-                return `Question text must be at least ${MIN_QUESTION_LENGTH} characters`;
-              }
-              if (questionTextLength > MAX_QUESTION_LENGTH) {
-                return `Question text must be less than ${MAX_QUESTION_LENGTH} characters`;
-              }
-              return true;
-            },
-          }}
-          render={({ field }) => (
-            <div className="relative">
-              <Editor
-                disabled={question === undefined}
-                onContentLengthChange={setQuestionTextLength}
-                value={field.value || ""}
-                onChange={field.onChange}
-                placeholder="Type your question here..."
-                editorClassName={cn(
-                  errors.question ? "border-destructive" : ""
-                )}
-                toolbarClassName={cn(
-                  "sticky top-0",
-                  errors.question ? "border-destructive" : ""
-                )}
-              />
-              <p className="absolute bottom-3 right-3 text-xs text-muted-foreground">
-                {questionTextLength} / {MAX_QUESTION_LENGTH}
-              </p>
-              <span
-                className={cn(
-                  "text-xs text-muted-foreground mt-2",
-                  errors.question ? "text-destructive" : ""
-                )}
-              >
-                {errors.question ? (
-                  <span className="ml-2">{errors.question?.message}</span>
-                ) : null}
-              </span>
-            </div>
-          )}
+          watchedType={watchedType}
+          isFillInTheBlank={isFillInTheBlank}
+          questionTextLength={questionTextLength}
+          setQuestionTextLength={setQuestionTextLength}
+          validateBlanks={validateBlanks}
+          isDisabled={question === undefined}
+          error={errors.question?.message}
         />
 
         {isOptionsType && !isLoading ? (
@@ -621,7 +654,7 @@ const EditQuestion = () => {
                   onChange={(value) => {
                     field.onChange(value);
                   }}
-                  type={question?.type}
+                  type={watchedType}
                   allowMultipleAnswers={allowMultipleAnswers === true}
                   isDisabled={false}
                 />
@@ -634,6 +667,7 @@ const EditQuestion = () => {
             )}
           />
         ) : null}
+
       </div>
 
       {/* Unsaved changes warning dialog */}
@@ -702,6 +736,106 @@ const EditQuestion = () => {
   );
 };
 
+const MAX_QUESTION_LENGTH_DISPLAY = 3000;
+
+/**
+ * Question Editor Section
+ * Renders the appropriate editor based on question type.
+ * Lazy loads the editor component to avoid loading unused editors.
+ */
+const QuestionEditorSection = ({
+  control,
+  watchedType,
+  isFillInTheBlank,
+  questionTextLength,
+  setQuestionTextLength,
+  validateBlanks,
+  isDisabled,
+  error,
+}: {
+  control: ReturnType<typeof useForm<DataModel["question"]["document"]>>["control"];
+  watchedType: DataModel["question"]["document"]["type"] | undefined;
+  isFillInTheBlank: boolean;
+  questionTextLength: number;
+  setQuestionTextLength: (length: number) => void;
+  validateBlanks: () => true | string;
+  isDisabled: boolean;
+  error?: string;
+}) => {
+  // Determine the editor type based on question type
+  const editorType = watchedType ? getQuestionEditorType(watchedType) : null;
+
+  // Show loading skeleton until question type is known
+  if (!editorType) {
+    return (
+      <div className="rounded-xl border-2 border-dashed border-border p-4 min-h-[120px] flex items-center justify-center">
+        <TextShimmer>Loading...</TextShimmer>
+      </div>
+    );
+  }
+
+  // Get the lazy-loaded editor component
+  const EditorComponent = QuestionEditors[editorType];
+
+  return (
+    <Controller
+      control={control}
+      name="question"
+      rules={{
+        validate: () => {
+          if (isFillInTheBlank) {
+            return validateBlanks();
+          }
+          if (questionTextLength < MIN_QUESTION_LENGTH) {
+            return `Question text must be at least ${MIN_QUESTION_LENGTH} characters`;
+          }
+          if (questionTextLength > MAX_QUESTION_LENGTH) {
+            return `Question text must be less than ${MAX_QUESTION_LENGTH} characters`;
+          }
+          return true;
+        },
+      }}
+      render={({ field: questionField }) => (
+        <Controller
+          control={control}
+          name="options"
+          render={({ field: optionsField }) => (
+            <div className="relative">
+              <Suspense
+                fallback={
+                  <div className="rounded-xl border-2 border-dashed border-border p-4 min-h-[120px] flex items-center justify-center">
+                    <TextShimmer>Loading editor...</TextShimmer>
+                  </div>
+                }
+              >
+                <EditorComponent
+                  value={questionField.value || ""}
+                  onChange={questionField.onChange}
+                  options={optionsField.value || []}
+                  onOptionsChange={optionsField.onChange}
+                  onContentLengthChange={setQuestionTextLength}
+                  disabled={isDisabled}
+                />
+              </Suspense>
+              {/* Character count for non-fill-in-the-blank types */}
+              {!isFillInTheBlank && (
+                <p className="absolute bottom-3 right-3 text-xs text-muted-foreground">
+                  {questionTextLength} / {MAX_QUESTION_LENGTH_DISPLAY}
+                </p>
+              )}
+              {error && (
+                <span className="text-xs text-destructive mt-2 block">
+                  {error}
+                </span>
+              )}
+            </div>
+          )}
+        />
+      )}
+    />
+  );
+};
+
 const Options = ({
   value,
   onChange,
@@ -712,7 +846,7 @@ const Options = ({
   value: DataModel["question"]["document"]["options"];
   onChange: (options: DataModel["question"]["document"]["options"]) => void;
   allowMultipleAnswers: boolean;
-  type: DataModel["question"]["document"]["type"];
+  type?: DataModel["question"]["document"]["type"];
   isDisabled?: boolean;
 }) => {
   const onChangeOption = (
@@ -1000,7 +1134,7 @@ const Pagination = ({ referenceId }: { referenceId: string }) => {
       >
         <CaretLeftIcon />
       </Button>
-      {question && currentQuestion ? (
+      {questions && currentQuestion ? (
         <div className="gap-0.5 flex flex-row items-center text-base select-none">
           {currentQuestion?.order}
           <span className="text-sm">/</span>

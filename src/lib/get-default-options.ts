@@ -2,7 +2,7 @@ import { nanoid } from "nanoid";
 import type { QuestionType } from "./question-type";
 
 export const getDefaultOptions = (type: QuestionType) => {
-  switch (type) { 
+  switch (type) {
     case "multiple-choice":
       return Array.from({ length: 4 }, (_, index) => ({
         id: nanoid(5),
@@ -13,6 +13,12 @@ export const getDefaultOptions = (type: QuestionType) => {
       return [
         { id: nanoid(5), text: "Yes", isCorrect: true },
         { id: nanoid(5), text: "No", isCorrect: false },
+      ];
+    case "fill-the-blank":
+      // Fill in the blank uses options to store correct answers for each blank
+      // Each option represents a blank: id is the blank identifier, text is the correct answer
+      return [
+        { id: nanoid(5), text: "", isCorrect: true },
       ];
     default:
       return [];

@@ -13,6 +13,14 @@ const MANUAL_REVIEW_TYPES = [
 ] as const;
 
 /**
+ * Helper function to normalize text for comparison
+ * Trims whitespace and converts to lowercase
+ */
+function normalizeText(text: string): string {
+  return text.trim().toLowerCase();
+}
+
+/**
  * Check if a question type requires manual review
  */
 export function requiresManualReview(questionType: string): boolean {
@@ -69,8 +77,28 @@ export function calculateIsCorrect(
       }
       return false;
 
-    case "text-field":
     case "fill-the-blank":
+      // Fill in the blank: compare each blank answer (case-insensitive)
+      if (question.options && answer.answerText) {
+        try {
+          const participantAnswers: Record<string, string> = JSON.parse(answer.answerText);
+
+          // Check if all blanks are answered correctly
+          return question.options.every((blank) => {
+            const participantAnswer = participantAnswers[blank.id];
+            if (!participantAnswer) return false;
+
+            // Case-insensitive comparison
+            return normalizeText(participantAnswer) === normalizeText(blank.text);
+          });
+        } catch {
+          // Invalid JSON, consider incorrect
+          return false;
+        }
+      }
+      return false;
+
+    case "text-field":
     case "file-upload":
     case "audio-response":
     case "video-response":

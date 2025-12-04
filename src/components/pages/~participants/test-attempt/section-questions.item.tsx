@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,7 +13,7 @@ import { XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { useMutation } from "@tanstack/react-query";
 import { useConvexMutation } from "@convex-dev/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import type { NonUndefined } from "react-hook-form";
 import { toast } from "sonner";
 import {
@@ -21,6 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { parseQuestionParts } from "@/lib/fill-in-the-blank";
 
 const SectionQuestionItem = ({
   question,
@@ -112,11 +114,23 @@ const SectionQuestionItem = ({
         </div>
       </div>
 
-      {/* Question */}
-      <div
-        dangerouslySetInnerHTML={{ __html: question.question }}
-        className="custom-prose"
-      />
+      {/* Question - Different display for fill-in-the-blank */}
+      {question.type === "fill-the-blank" ? (
+        /* Fill in the Blank: Show question with inline input fields */
+        <FillInTheBlankQuestion
+          questionText={question.question}
+          options={question.options || []}
+          answer={answer}
+          questionId={question._id}
+          testAttemptId={testAttemptId}
+        />
+      ) : (
+        /* Standard question display */
+        <div
+          dangerouslySetInnerHTML={{ __html: question.question }}
+          className="custom-prose"
+        />
+      )}
 
       {/* Type: Multiple Choice */}
       {question.type === "multiple-choice" || question.type === "yes-or-no" ? (
@@ -379,6 +393,127 @@ const MultipleChoiceSingleOption = ({
         );
       })}
     </RadioGroup>
+  );
+};
+
+/**
+ * Fill in the Blank Question Component
+ * Displays question text with inline input fields for blanks
+ * Answers are stored as JSON string in answerText field with format: {"blankId": "answer", ...}
+ */
+const FillInTheBlankQuestion = ({
+  questionText,
+  answer,
+  questionId,
+  testAttemptId,
+}: {
+  questionText: string;
+  options: NonUndefined<DataModel["question"]["document"]["options"]>;
+  answer?: DataModel["testAttemptAnswer"]["document"];
+  questionId: Id<"question">;
+  testAttemptId: Id<"testAttempt">;
+}) => {
+  // Parse stored answers from JSON string
+  const parseStoredAnswers = useCallback((): Record<string, string> => {
+    if (!answer?.answerText) return {};
+    try {
+      return JSON.parse(answer.answerText);
+    } catch {
+      return {};
+    }
+  }, [answer?.answerText]);
+
+  const [localAnswers, setLocalAnswers] = useState<Record<string, string>>(parseStoredAnswers);
+
+  // Use TanStack Query mutation for saving
+  const { mutate: saveAnswer, isPending: isSaving } = useMutation({
+    mutationFn: useConvexMutation(api.participant.testAttemptAnswer.setAnswer),
+    onSuccess: () => {
+      toast.success("Answer saved");
+    },
+    onError: (error) => {
+      toast.error(getErrorMessage(error, "Failed to save answer"));
+    }
+  });
+
+  // Update local state if answer changes from outside
+  useEffect(() => {
+    setLocalAnswers(parseStoredAnswers());
+  }, [parseStoredAnswers]);
+
+  const handleSave = useCallback(() => {
+    saveAnswer({
+      questionId,
+      testAttemptId,
+      answerText: JSON.stringify(localAnswers),
+    });
+  }, [saveAnswer, questionId, testAttemptId, localAnswers]);
+
+  const handleBlankChange = useCallback((blankId: string, value: string) => {
+    setLocalAnswers((prev) => ({
+      ...prev,
+      [blankId]: value,
+    }));
+  }, []);
+
+  // Check if there are unsaved changes
+  const storedAnswers = parseStoredAnswers();
+  const hasChanges = JSON.stringify(localAnswers) !== JSON.stringify(storedAnswers);
+
+  // Parse question into text and blank parts
+  const parts = parseQuestionParts(questionText);
+
+  return (
+    <div className="space-y-3">
+      {/* Question with inline inputs */}
+      <p className="text-sm leading-loose">
+        {parts.map((part, index) => {
+          if (part.type === "text") {
+            return <span key={index}>{part.content}</span>;
+          }
+
+          const blankId = part.blankId || "";
+          const value = localAnswers[blankId] || "";
+
+          return (
+            <Input
+              key={index}
+              value={value}
+              onChange={(e) => handleBlankChange(blankId, e.target.value)}
+              onBlur={() => {
+                if (hasChanges) {
+                  handleSave();
+                }
+              }}
+              disabled={isSaving}
+              className="inline-flex w-32 h-7 mx-1 px-2 text-sm align-baseline"
+              placeholder={`Blank ${(part.blankIndex ?? 0) + 1}`}
+            />
+          );
+        })}
+      </p>
+
+      {/* Save button when there are changes */}
+      {hasChanges && (
+        <div className="flex justify-end">
+          <Button
+            onClick={handleSave}
+            disabled={isSaving}
+            size="sm"
+            className="h-7"
+          >
+            {isSaving ? (
+              <>
+                <CircleNotchIcon className="animate-spin mr-2" />
+                Saving...
+              </>
+            ) : (
+              "Save Answer"
+            )}
+          </Button>
+        </div>
+      )}
+    </div>
   );
 };
 

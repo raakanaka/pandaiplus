@@ -34,6 +34,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import {
+  FillInTheBlankPreview,
+  FillInTheBlankReviewDisplay,
+} from "@/components/shared/fill-in-the-blank-display";
 
 export default function ReviewPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
@@ -347,12 +351,24 @@ export default function ReviewPage() {
                         {currentQuestion.question.pointValue || 1} pts
                       </Badge>
                     </div>
-                    <div
-                      className="custom-prose max-w-none text-sm"
-                      dangerouslySetInnerHTML={{
-                        __html: currentQuestion.question.question,
-                      }}
-                    />
+
+                    {/* Question content - different display for fill-in-the-blank */}
+                    {currentQuestion.question.type === "fill-the-blank" ? (
+                      <div className="text-sm">
+                        <FillInTheBlankPreview
+                          questionText={currentQuestion.question.question}
+                          options={currentQuestion.question.options || []}
+                          showAnswers={true}
+                        />
+                      </div>
+                    ) : (
+                      <div
+                        className="custom-prose max-w-none text-sm"
+                        dangerouslySetInnerHTML={{
+                          __html: currentQuestion.question.question,
+                        }}
+                      />
+                    )}
 
                     {/* Correct Answer for MC */}
                     {currentQuestion.question.type === "multiple-choice" &&
@@ -452,12 +468,30 @@ export default function ReviewPage() {
                           )}
 
                         {/* Text Answer */}
-                        {(currentQuestion.question.type === "text-field" ||
-                          currentQuestion.question.type ===
-                            "fill-the-blank") &&
+                        {currentQuestion.question.type === "text-field" &&
                           currentQuestion.answer.answerText && (
                             <div className="p-3 rounded-xl border bg-muted/30">
                               {currentQuestion.answer.answerText}
+                            </div>
+                          )}
+
+                        {/* Fill in the Blank Answer */}
+                        {currentQuestion.question.type === "fill-the-blank" &&
+                          currentQuestion.question.options && (
+                            <div className="p-3 rounded-xl border bg-muted/30">
+                              <FillInTheBlankReviewDisplay
+                                questionText={currentQuestion.question.question}
+                                options={currentQuestion.question.options}
+                                answers={(() => {
+                                  try {
+                                    return currentQuestion.answer?.answerText
+                                      ? JSON.parse(currentQuestion.answer.answerText)
+                                      : {};
+                                  } catch {
+                                    return {};
+                                  }
+                                })()}
+                              />
                             </div>
                           )}
                       </div>

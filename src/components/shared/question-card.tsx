@@ -26,6 +26,7 @@ import { useState } from "react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@convex/_generated/api";
 import type { MenuAction } from "./question-card.types";
+import { FillInTheBlankPreview } from "./fill-in-the-blank-display";
 
 type Question = FunctionReturnType<
   typeof api.organizer.testSection.getByTestId
@@ -253,42 +254,62 @@ export default function QuestionCard({
       </div>
 
       {/* Question Text */}
-      <div
-        className={cn("mt-2 custom-prose max-w-none", questionClampClass)}
-        dangerouslySetInnerHTML={{
-          __html:
-            !question.question || question.question === "<p></p>"
-              ? `<p class='text-muted-foreground italic'>No question content. Click to edit.</p>`
-              : question.question,
-        }}
-      />
+      {question.type === "fill-the-blank" ? (
+        /* Fill in the Blank: Show question with inline blanks */
+        <div className={cn("mt-2 text-sm", questionClampClass)}>
+          {!question.question || question.question === "" ? (
+            <p className="text-muted-foreground italic">
+              No question content. Click to edit.
+            </p>
+          ) : (
+            <FillInTheBlankPreview
+              questionText={question.question}
+              options={question.options || []}
+              showAnswers={true}
+            />
+          )}
+        </div>
+      ) : (
+        /* Standard HTML question content */
+        <div
+          className={cn("mt-2 custom-prose max-w-none", questionClampClass)}
+          dangerouslySetInnerHTML={{
+            __html:
+              !question.question || question.question === "<p></p>"
+                ? `<p class='text-muted-foreground italic'>No question content. Click to edit.</p>`
+                : question.question,
+          }}
+        />
+      )}
 
-      {/* Question Options */}
-      {question.options && question.options.length > 0 && (
-        <div className="flex flex-col gap-1 mt-4">
-          {question.options.map((option, optionIndex) => (
-            <div
-              key={option.id}
-              className={cn(
-                "flex flex-row gap-2",
-                option.isCorrect ? "text-primary" : "text-muted-foreground"
-              )}
-            >
-              <p
+      {/* Question Options (only for multiple-choice types) */}
+      {question.type !== "fill-the-blank" &&
+        question.options &&
+        question.options.length > 0 && (
+          <div className="flex flex-col gap-1 mt-4">
+            {question.options.map((option, optionIndex) => (
+              <div
+                key={option.id}
                 className={cn(
-                  "text-muted-foreground",
-                  option.isCorrect
-                    ? "text-primary font-medium"
-                    : "text-muted-foreground"
+                  "flex flex-row gap-2",
+                  option.isCorrect ? "text-primary" : "text-muted-foreground"
                 )}
               >
-                {String.fromCharCode(65 + optionIndex).toLocaleLowerCase()}.
-              </p>
-              <p className="line-clamp-1">{option.text}</p>
-            </div>
-          ))}
-        </div>
-      )}
+                <p
+                  className={cn(
+                    "text-muted-foreground",
+                    option.isCorrect
+                      ? "text-primary font-medium"
+                      : "text-muted-foreground"
+                  )}
+                >
+                  {String.fromCharCode(65 + optionIndex).toLocaleLowerCase()}.
+                </p>
+                <p className="line-clamp-1">{option.text}</p>
+              </div>
+            ))}
+          </div>
+        )}
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>

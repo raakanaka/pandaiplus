@@ -53,10 +53,10 @@ export const questionTypes = {
   },
   "fill-the-blank": {
     value: "fill-the-blank",
-    label: "Fill the Blank",
+    label: "Fill in the Blank",
     icon: CursorIcon,
     group: "input",
-    isHidden: true
+    isHidden: false
   },
   "audio-response": {
     value: "audio-response",

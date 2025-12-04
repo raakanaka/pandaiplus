@@ -370,7 +370,7 @@ const MultipleChoiceSingleOption = ({
                 answer?.answerOptions?.[0] === option.id
                   ? "text-primary"
                   : "text-primary/70",
-                isDisabled && "opacity-50"
+                isDisabled && "opacity-70 cursor-not-allowed"
               )}
             >
               {option.text}

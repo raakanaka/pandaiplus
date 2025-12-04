@@ -369,8 +369,8 @@ const MultipleChoiceSingleOption = ({
                 "leading-7 group-hover/radiogroup:text-primary -mt-1 transition-colors text-[15px] w-full",
                 answer?.answerOptions?.[0] === option.id
                   ? "text-primary"
-                  : "text-primary/70",
-                isDisabled && "opacity-70 cursor-not-allowed"
+                  : "text-primary/80",
+                isDisabled && "text-primary/80 cursor-not-allowed"
               )}
             >
               {option.text}

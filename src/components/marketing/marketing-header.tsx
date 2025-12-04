@@ -21,9 +21,11 @@ import { solutionsByUserType, solutionsByUseCase } from "@/data/solutions";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { ListIcon } from "@phosphor-icons/react/dist/csr/List";
+import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
+import { ClockCounterClockwiseIcon } from "@phosphor-icons/react/dist/csr/ClockCounterClockwise";
+import { BookOpenIcon } from "@phosphor-icons/react/dist/csr/BookOpen";
 import { Authenticated, Unauthenticated, AuthLoading } from "convex/react";
 import { SpinnerGapIcon } from "@phosphor-icons/react/dist/csr/SpinnerGap";
-import { motion, AnimatePresence } from "motion/react";
 
 interface MarketingHeaderProps {
   className?: string;
@@ -31,8 +33,10 @@ interface MarketingHeaderProps {
 
 export function MarketingHeader({ className }: MarketingHeaderProps) {
   const [solutionsOpen, setSolutionsOpen] = useState(false);
+  const [productOpen, setProductOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSolutionsOpen, setMobileSolutionsOpen] = useState(false);
+  const [mobileProductOpen, setMobileProductOpen] = useState(false);
 
   return (
     <header
@@ -60,27 +64,64 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
                 {/* Main Navigation */}
                 <div className="space-y-1">
                   <Link
-                    to="/features"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block py-3 text-lg font-medium hover:text-primary transition-colors"
-                  >
-                    Features
-                  </Link>
-                  <Link
                     to="/pricing"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block py-3 text-lg font-medium hover:text-primary transition-colors"
                   >
                     Pricing
                   </Link>
-                  <Link
-                    to="/docs"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block py-3 text-lg font-medium hover:text-primary transition-colors"
-                  >
-                    Docs
-                  </Link>
                 </div>
+
+                {/* Product Section - Collapsible */}
+                <Collapsible open={mobileProductOpen} onOpenChange={setMobileProductOpen}>
+                  <CollapsibleTrigger className="flex items-center justify-between w-full py-3 text-lg font-medium hover:text-primary transition-colors">
+                    Product
+                    <CaretDownIcon className={cn("w-5 h-5 text-muted-foreground transition-transform duration-200", mobileProductOpen && "rotate-180")} />
+                  </CollapsibleTrigger>
+                  <CollapsibleContent className="overflow-hidden data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0">
+                    <div className="pt-2 pb-4 space-y-1">
+                      <Link
+                        to="/features"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-start gap-3 p-3 rounded-xl hover:bg-muted transition-colors"
+                      >
+                        <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                          <SparkleIcon className="w-4 h-4" weight="fill" />
+                        </div>
+                        <div>
+                          <div className="font-medium text-sm">Features</div>
+                          <div className="text-xs text-muted-foreground">Explore what Evaly can do</div>
+                        </div>
+                      </Link>
+                      <Link
+                        to="/changelog"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-start gap-3 p-3 rounded-xl hover:bg-muted transition-colors"
+                      >
+                        <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                          <ClockCounterClockwiseIcon className="w-4 h-4" weight="fill" />
+                        </div>
+                        <div>
+                          <div className="font-medium text-sm">Changelog</div>
+                          <div className="text-xs text-muted-foreground">Latest updates and releases</div>
+                        </div>
+                      </Link>
+                      <Link
+                        to="/docs"
+                        onClick={() => setMobileMenuOpen(false)}
+                        className="flex items-start gap-3 p-3 rounded-xl hover:bg-muted transition-colors"
+                      >
+                        <div className="p-2 rounded-lg bg-primary/10 text-primary">
+                          <BookOpenIcon className="w-4 h-4" weight="fill" />
+                        </div>
+                        <div>
+                          <div className="font-medium text-sm">Documentation</div>
+                          <div className="text-xs text-muted-foreground">Guides and references</div>
+                        </div>
+                      </Link>
+                    </div>
+                  </CollapsibleContent>
+                </Collapsible>
 
                 {/* Solutions Section - Collapsible */}
                 <Collapsible open={mobileSolutionsOpen} onOpenChange={setMobileSolutionsOpen}>
@@ -145,63 +186,41 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
 
               {/* Mobile Menu Footer */}
               <div className="px-6 py-6 border-t space-y-3">
-                <AnimatePresence mode="wait">
-                  <AuthLoading>
-                    <motion.div
-                      key="loading"
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      className="flex justify-center py-4"
-                    >
-                      <SpinnerGapIcon className="w-5 h-5 animate-spin text-muted-foreground" />
-                    </motion.div>
-                  </AuthLoading>
-                  <Unauthenticated>
-                    <motion.div
-                      key="unauthenticated"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
-                      className="space-y-3"
-                    >
-                      <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="block">
-                        <Button variant="outline" className="w-full rounded-full">
-                          Login
-                        </Button>
-                      </Link>
-                      <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="block">
-                        <Button className="w-full" rounded>
-                          Register
-                          <ArrowRightIcon className="w-4 h-4" />
-                        </Button>
-                      </Link>
-                    </motion.div>
-                  </Unauthenticated>
-                  <Authenticated>
-                    <motion.div
-                      key="authenticated"
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -10 }}
-                      transition={{ duration: 0.2 }}
-                      className="space-y-3"
-                    >
-                      <Link to="/app" onClick={() => setMobileMenuOpen(false)} className="block">
-                        <Button variant="outline" className="w-full rounded-full">
-                          Create Test
-                        </Button>
-                      </Link>
-                      <Link to="/t" onClick={() => setMobileMenuOpen(false)} className="block">
-                        <Button className="w-full" rounded>
-                          Join Test
-                          <ArrowRightIcon className="w-4 h-4" />
-                        </Button>
-                      </Link>
-                    </motion.div>
-                  </Authenticated>
-                </AnimatePresence>
+                <AuthLoading>
+                  <div className="flex justify-center py-4">
+                    <SpinnerGapIcon className="w-5 h-5 animate-spin text-muted-foreground" />
+                  </div>
+                </AuthLoading>
+                <Unauthenticated>
+                  <div className="space-y-3">
+                    <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="block">
+                      <Button variant="outline" className="w-full rounded-full">
+                        Login
+                      </Button>
+                    </Link>
+                    <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="block">
+                      <Button className="w-full" rounded>
+                        Register
+                        <ArrowRightIcon className="w-4 h-4" />
+                      </Button>
+                    </Link>
+                  </div>
+                </Unauthenticated>
+                <Authenticated>
+                  <div className="space-y-3">
+                    <Link to="/app" onClick={() => setMobileMenuOpen(false)} className="block">
+                      <Button variant="outline" className="w-full rounded-full">
+                        Create Test
+                      </Button>
+                    </Link>
+                    <Link to="/t" onClick={() => setMobileMenuOpen(false)} className="block">
+                      <Button className="w-full" rounded>
+                        Join Test
+                        <ArrowRightIcon className="w-4 h-4" />
+                      </Button>
+                    </Link>
+                  </div>
+                </Authenticated>
               </div>
             </div>
           </SheetContent>
@@ -287,23 +306,62 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
             </PopoverContent>
           </Popover>
 
-          <Link
-            to="/features"
-            className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-muted transition-colors"
-          >
-            Features
-          </Link>
+          <Popover open={productOpen} onOpenChange={setProductOpen}>
+            <PopoverTrigger asChild>
+              <button className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-muted transition-colors flex items-center gap-1">
+                Product
+                <CaretDownIcon className={cn("w-3 h-3 transition-transform", productOpen && "rotate-180")} />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent className="w-[280px] p-2 rounded-2xl" align="start" sideOffset={12}>
+              <div className="space-y-1">
+                <Link
+                  to="/features"
+                  onClick={() => setProductOpen(false)}
+                  className="group flex items-start gap-3 p-3 rounded-xl hover:bg-muted transition-colors"
+                >
+                  <div className="p-2 rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                    <SparkleIcon className="w-4 h-4" weight="fill" />
+                  </div>
+                  <div>
+                    <div className="font-medium text-sm">Features</div>
+                    <div className="text-xs text-muted-foreground">Explore what Evaly can do</div>
+                  </div>
+                </Link>
+                <Link
+                  to="/changelog"
+                  onClick={() => setProductOpen(false)}
+                  className="group flex items-start gap-3 p-3 rounded-xl hover:bg-muted transition-colors"
+                >
+                  <div className="p-2 rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                    <ClockCounterClockwiseIcon className="w-4 h-4" weight="fill" />
+                  </div>
+                  <div>
+                    <div className="font-medium text-sm">Changelog</div>
+                    <div className="text-xs text-muted-foreground">Latest updates and releases</div>
+                  </div>
+                </Link>
+                <Link
+                  to="/docs"
+                  onClick={() => setProductOpen(false)}
+                  className="group flex items-start gap-3 p-3 rounded-xl hover:bg-muted transition-colors"
+                >
+                  <div className="p-2 rounded-lg bg-primary/10 text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors">
+                    <BookOpenIcon className="w-4 h-4" weight="fill" />
+                  </div>
+                  <div>
+                    <div className="font-medium text-sm">Documentation</div>
+                    <div className="text-xs text-muted-foreground">Guides and references</div>
+                  </div>
+                </Link>
+              </div>
+            </PopoverContent>
+          </Popover>
           <Link
             to="/pricing"
             className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-muted transition-colors"
           >
             Pricing
-          </Link>
-          <Link
-            to="/docs"
-            className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-muted transition-colors"
-          >
-            Docs
           </Link>
           <Unauthenticated>
             <Link
@@ -316,56 +374,33 @@ export function MarketingHeader({ className }: MarketingHeaderProps) {
         </div>
 
         {/* Desktop Auth Buttons */}
-        <AnimatePresence mode="wait">
-          <AuthLoading>
-            <motion.div
-              key="loading"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="px-3 py-1.5"
+        <AuthLoading>
+          <div className="px-3 py-1.5">
+            <SpinnerGapIcon className="w-4 h-4 animate-spin text-muted-foreground" />
+          </div>
+        </AuthLoading>
+        <Unauthenticated>
+          <Link to="/register" className="ml-0.5">
+            <Button size="sm" rounded>
+              Register
+            </Button>
+          </Link>
+        </Unauthenticated>
+        <Authenticated>
+          <div className="flex items-center gap-0.5">
+            <Link
+              to="/t"
+              className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-muted transition-colors"
             >
-              <SpinnerGapIcon className="w-4 h-4 animate-spin text-muted-foreground" />
-            </motion.div>
-          </AuthLoading>
-          <Unauthenticated>
-            <motion.div
-              key="unauthenticated"
-              initial={{ opacity: 0, x: 10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10 }}
-              transition={{ duration: 0.2 }}
-            >
-              <Link to="/register" className="ml-0.5">
-                <Button size="sm" rounded>
-                  Register
-                </Button>
-              </Link>
-            </motion.div>
-          </Unauthenticated>
-          <Authenticated>
-            <motion.div
-              key="authenticated"
-              initial={{ opacity: 0, x: 10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10 }}
-              transition={{ duration: 0.2 }}
-              className="flex items-center gap-0.5"
-            >
-              <Link
-                to="/t"
-                className="text-sm text-muted-foreground hover:text-foreground px-3 py-1.5 rounded-lg hover:bg-muted transition-colors"
-              >
-                Join Test
-              </Link>
-              <Link to="/app" className="ml-0.5">
-                <Button size="sm" rounded>
-                  Create Test
-                </Button>
-              </Link>
-            </motion.div>
-          </Authenticated>
-        </AnimatePresence>
+              Join Test
+            </Link>
+            <Link to="/app" className="ml-0.5">
+              <Button size="sm" rounded>
+                Create Test
+              </Button>
+            </Link>
+          </div>
+        </Authenticated>
       </nav>
     </header>
   );

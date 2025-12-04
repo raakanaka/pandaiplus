@@ -1,4 +1,6 @@
 import { Image } from "@tiptap/extension-image";
+import { ReactNodeViewRenderer } from "@tiptap/react";
+import ImageNodeView from "./image-node-view";
 
 const UpdatedImage = Image.extend({
   name: "image",
@@ -12,6 +14,9 @@ const UpdatedImage = Image.extend({
         default: null,
       },
     };
+  },
+  addNodeView() {
+    return ReactNodeViewRenderer(ImageNodeView);
   },
 });
 

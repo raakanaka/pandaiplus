@@ -15,7 +15,6 @@ export const create = mutation({
       v.literal("fill-the-blank"),
       v.literal("audio-response"),
       v.literal("video-response"),
-      v.literal("dropdown"),
       v.literal("matching-pairs"),
       v.literal("slider-scale")
     ),
@@ -102,7 +101,6 @@ export const createInitialQuestions = mutation({
       v.literal("fill-the-blank"),
       v.literal("audio-response"),
       v.literal("video-response"),
-      v.literal("dropdown"),
       v.literal("matching-pairs"),
       v.literal("slider-scale")
     ),
@@ -282,7 +280,6 @@ export const update = mutation({
           v.literal("fill-the-blank"),
           v.literal("audio-response"),
           v.literal("video-response"),
-          v.literal("dropdown"),
           v.literal("matching-pairs"),
           v.literal("slider-scale")
         )

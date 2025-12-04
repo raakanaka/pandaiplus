@@ -37,6 +37,7 @@ import type * as organizer_aiQuestionActions from "../organizer/aiQuestionAction
 import type * as organizer_aiQuestions from "../organizer/aiQuestions.js";
 import type * as organizer_billing from "../organizer/billing.js";
 import type * as organizer_dashboard from "../organizer/dashboard.js";
+import type * as organizer_editorMedia from "../organizer/editorMedia.js";
 import type * as organizer_grading from "../organizer/grading.js";
 import type * as organizer_invitation from "../organizer/invitation.js";
 import type * as organizer_organization from "../organizer/organization.js";
@@ -127,6 +128,7 @@ declare const fullApi: ApiFromModules<{
   "organizer/aiQuestions": typeof organizer_aiQuestions;
   "organizer/billing": typeof organizer_billing;
   "organizer/dashboard": typeof organizer_dashboard;
+  "organizer/editorMedia": typeof organizer_editorMedia;
   "organizer/grading": typeof organizer_grading;
   "organizer/invitation": typeof organizer_invitation;
   "organizer/organization": typeof organizer_organization;

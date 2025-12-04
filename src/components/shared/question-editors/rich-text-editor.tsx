@@ -11,6 +11,7 @@ export default function RichTextEditor({
   onChange,
   disabled,
   onContentLengthChange,
+  onMediaUpload,
 }: QuestionEditorProps) {
   return (
     <Editor
@@ -19,6 +20,7 @@ export default function RichTextEditor({
       value={value}
       onChange={onChange}
       placeholder="Type your question here..."
+      onMediaUpload={onMediaUpload}
     />
   );
 }

@@ -297,7 +297,6 @@ export const getById = query({
     const RANDOMIZABLE_OPTION_TYPES = [
       "multiple-choice",
       "yes-or-no",
-      "dropdown",
     ];
 
     // Process questions: mask correct answers and optionally randomize options

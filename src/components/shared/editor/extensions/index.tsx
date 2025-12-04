@@ -5,13 +5,16 @@ import StarterKit from "@tiptap/starter-kit";
 import Link from "@tiptap/extension-link";
 import TiptapImage from "@tiptap/extension-image";
 import { UploadImagesPlugin } from "../plugins/upload-images";
+import { UploadMediaPlugin } from "../plugins/upload-media";
 import { cx } from "class-variance-authority";
 import UpdatedImage from "./updated-image";
 import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
 import { ReactNodeViewRenderer } from "@tiptap/react";
 import CodeBlock from "./code-block";
 import { createLowlight, all } from "lowlight";
-import Placeholder from '@tiptap/extension-placeholder';
+import Placeholder from "@tiptap/extension-placeholder";
+import { Audio } from "./audio";
+import { Video } from "./video";
 
 const lowlight = createLowlight(all);
 
@@ -67,5 +70,23 @@ export const extensions = (params: { limit?: number, placeholder?: string }) => 
   }),
   Placeholder.configure({
     placeholder: params.placeholder || "Write something...",
+  }),
+  Audio.extend({
+    addProseMirrorPlugins() {
+      return [
+        UploadMediaPlugin({
+          mediaClass: cx("opacity-40 rounded-lg border border-stone-200 p-4"),
+        }),
+      ];
+    },
+  }).configure({
+    HTMLAttributes: {
+      class: cx("rounded-lg border border-muted w-full"),
+    },
+  }),
+  Video.configure({
+    HTMLAttributes: {
+      class: cx("rounded-lg border border-muted w-full"),
+    },
   }),
 ];

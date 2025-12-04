@@ -197,7 +197,6 @@
        prose-p:mb-6 prose-p:leading-normal prose-p:text-primary
        [&>p:only-child]:mb-0
        prose-a:text-foreground prose-a:underline-offset-4 prose-a:decoration-1 prose-a:decoration-foreground/30 prose-a:font-medium
-       prose-img:my-2;
   }
 
   .custom-prose :where(h1, h2, h3) {

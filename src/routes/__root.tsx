@@ -15,8 +15,7 @@ import { cn } from "@/lib/utils.ts";
 import type { ReactNode } from "react";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ConvexErrorProvider } from "@/components/providers/convex-error-provider";
-import { SpinnerGapIcon } from "@phosphor-icons/react/dist/ssr";
-import { motion } from "motion/react";
+import { motion, AnimatePresence } from "motion/react";
 
 // WebSite structured data for Google site name
 const websiteJsonLd = JSON.stringify({
@@ -122,17 +121,29 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
       <body className={cn("antialiased")}>
         <ThemeProvider defaultTheme="system" storageKey="evaly-ui-theme">
           <ConvexErrorProvider>
-            {status.isLoading ? (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.5 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.5 }}
-                transition={{ duration: 0.3 }}
-                className="fixed top-4 right-4 z-[9999]"
-              >
-                <SpinnerGapIcon className="size-6 animate-spin" />
-              </motion.div>
-            ) : null}
+            <AnimatePresence>
+              {status.isLoading && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="fixed top-0 left-0 right-0 z-[9999] h-1"
+                >
+                  <motion.div
+                    className="h-full bg-primary"
+                    initial={{ width: "0%" }}
+                    animate={{ width: "90%" }}
+                    transition={{ duration: 10, ease: "easeOut" }}
+                  />
+                  <motion.div
+                    className="absolute top-0 right-0 h-full w-24 bg-gradient-to-r from-transparent to-primary/50"
+                    animate={{ opacity: [0.5, 1, 0.5] }}
+                    transition={{ duration: 1, repeat: Infinity }}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
             {children}
             <Toaster
               position="top-center"

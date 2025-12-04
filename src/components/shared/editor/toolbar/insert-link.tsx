@@ -119,11 +119,10 @@ const InsertLink = ({ editor }: { editor: Editor }) => {
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
         <Button
-          size={"icon-sm"}
-          
+          size={"icon"}
           variant={editor.isActive("link") ? "secondary" : "ghost"}
         >
-          <LinkIcon size={16} />
+          <LinkIcon weight="duotone" className="text-primary"/>
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-80">

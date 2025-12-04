@@ -5,7 +5,6 @@ import { UploadIcon } from "@phosphor-icons/react/dist/csr/Upload";
 import { CursorIcon } from "@phosphor-icons/react/dist/csr/Cursor";
 import { MicrophoneIcon } from "@phosphor-icons/react/dist/csr/Microphone";
 import { VideoIcon } from "@phosphor-icons/react/dist/csr/Video";
-import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { ListNumbersIcon } from "@phosphor-icons/react/dist/csr/ListNumbers";
 import { SlidersIcon } from "@phosphor-icons/react/dist/csr/Sliders";
 import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
@@ -70,13 +69,6 @@ export const questionTypes = {
     label: "Video Response",
     icon: VideoIcon,
     group: "input",
-    isHidden: true
-  },
-  "dropdown": {
-    value: "dropdown",
-    label: "Dropdown",
-    icon: CaretDownIcon,
-    group: "choice",
     isHidden: true
   },
   "ranking": {
@@ -202,7 +194,6 @@ export const QUESTION_TYPES = [
   "fill-the-blank",
   "audio-response",
   "video-response",
-  "dropdown",
   "matching-pairs",
   "slider-scale",
   // "ranking",

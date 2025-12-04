@@ -1,3 +1,4 @@
+import type { MediaType } from "@/components/shared/editor/editor.media-upload";
 import { Button } from "@/components/ui/button";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
@@ -50,6 +51,7 @@ import {
   getQuestionEditorType,
   QuestionEditors,
 } from "@/components/shared/question-editors";
+import { useEditorMediaUpload } from "@/hooks/use-editor-media-upload";
 
 dayjs.extend(relativeTime);
 
@@ -62,6 +64,7 @@ const EditQuestion = () => {
     from: "/(organizer)/app/questions/details",
   });
   const [questionTextLength, setQuestionTextLength] = useState(0);
+  const { uploadMedia, isUploading } = useEditorMediaUpload();
   const updateQuestion = useMutation(
     api.organizer.question.update
   ).withOptimisticUpdate((localStore, args) => {
@@ -223,7 +226,7 @@ const EditQuestion = () => {
   const [shouldNavigateAfterSave, setShouldNavigateAfterSave] = useState(false);
 
   useBlocker({
-    condition: isDirty,
+    condition: isDirty || isUploading,
     blockerFn: () => {
       return new Promise((resolve) => {
         setPendingNavigation(() => resolve);
@@ -410,7 +413,7 @@ const EditQuestion = () => {
           </Button>
           {isDirty && ((testId && selectedSectionId) || bankId) ? (
             <Button
-              disabled={!isDirty}
+              disabled={!isDirty || isUploading}
               variant={isDirty ? "secondary" : "secondary"}
               onClick={handleSubmit(async (data) => {
                 setShouldNavigateAfterSave(true);
@@ -422,17 +425,17 @@ const EditQuestion = () => {
                 // If not success, shouldNavigateAfterSave stays true for the regrade dialog
               })}
             >
-              Save & Back
+              {isUploading ? "Uploading..." : "Save & Back"}
             </Button>
           ) : null}
           <Button
-            disabled={!isDirty}
+            disabled={!isDirty || isUploading}
             variant={isDirty ? "default" : "secondary"}
             onClick={handleSubmit((data) => {
               onSubmit(data);
             })}
           >
-            Save
+            {isUploading ? "Uploading..." : "Save"}
           </Button>
         </div>
       </div>
@@ -601,6 +604,7 @@ const EditQuestion = () => {
           validateBlanks={validateBlanks}
           isDisabled={question === undefined}
           error={errors.question?.message}
+          onMediaUpload={uploadMedia}
         />
 
         {isOptionsType && !isLoading ? (
@@ -753,6 +757,7 @@ const QuestionEditorSection = ({
   validateBlanks,
   isDisabled,
   error,
+  onMediaUpload,
 }: {
   control: ReturnType<typeof useForm<DataModel["question"]["document"]>>["control"];
   watchedType: DataModel["question"]["document"]["type"] | undefined;
@@ -762,6 +767,7 @@ const QuestionEditorSection = ({
   validateBlanks: () => true | string;
   isDisabled: boolean;
   error?: string;
+  onMediaUpload: (file: File, mediaType: MediaType) => Promise<string>;
 }) => {
   // Determine the editor type based on question type
   const editorType = watchedType ? getQuestionEditorType(watchedType) : null;
@@ -824,6 +830,7 @@ const QuestionEditorSection = ({
                   onOptionsChange={optionsField.onChange}
                   onContentLengthChange={setQuestionTextLength}
                   disabled={isDisabled}
+                  onMediaUpload={onMediaUpload}
                 />
               </Suspense>
               {/* Character count for non-fill-in-the-blank types */}

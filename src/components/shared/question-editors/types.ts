@@ -1,3 +1,5 @@
+import type { MediaType } from "@/components/shared/editor/editor.media-upload";
+
 /**
  * Common props interface for all question editors.
  * Each editor must implement this interface for consistency.
@@ -15,4 +17,6 @@ export interface QuestionEditorProps {
   disabled?: boolean;
   /** Callback for content length changes (used by rich-text editor) */
   onContentLengthChange?: (length: number) => void;
+  /** Callback for media upload (audio/video) */
+  onMediaUpload?: (file: File, mediaType: MediaType) => Promise<string>;
 }

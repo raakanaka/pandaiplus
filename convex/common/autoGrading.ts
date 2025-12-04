@@ -62,21 +62,6 @@ export function calculateIsCorrect(
       }
       return false;
 
-    case "dropdown":
-      // Dropdown works like single-choice multiple choice
-      if (question.options && answer.answerOptions) {
-        const correctOptionIds = question.options
-          .filter((opt) => opt.isCorrect)
-          .map((opt) => opt.id);
-
-        return (
-          correctOptionIds.length === 1 &&
-          answer.answerOptions.length === 1 &&
-          correctOptionIds[0] === answer.answerOptions[0]
-        );
-      }
-      return false;
-
     case "fill-the-blank":
       // Fill in the blank: compare each blank answer (case-insensitive)
       if (question.options && answer.answerText) {

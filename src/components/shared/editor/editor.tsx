@@ -7,6 +7,12 @@ import {
   handleImagePaste,
   uploadFn,
 } from "./editor.image-upload";
+import {
+  handleMediaDrop,
+  handleMediaPaste,
+  uploadMediaFn,
+  type MediaType,
+} from "./editor.media-upload";
 import { EditorToolbar } from "./toolbar";
 import { handleCommandNavigation } from "./extensions/command-navigation";
 import { cn } from "@/lib/utils";
@@ -21,6 +27,7 @@ interface Props {
   editorClassName?: string;
   toolbarClassName?: string;
   autofocus?: boolean | "start" | "end" | number;
+  onMediaUpload?: (file: File, mediaType: MediaType) => Promise<string>;
 }
 
 export const Editor = ({
@@ -33,6 +40,7 @@ export const Editor = ({
   toolbarClassName,
   autofocus = false,
   disabled = false,
+  onMediaUpload,
 }: Props) => {
   const editor = useEditor({
     extensions: extensions({ limit: maxLength, placeholder: placeholder }),
@@ -53,9 +61,18 @@ export const Editor = ({
         return removeColorStyleHtml(html);
       },
       handleKeyDown: (_, event) => handleCommandNavigation(event),
-      handlePaste: (view, event) => handleImagePaste(view, event, uploadFn),
-      handleDrop: (view, event, _slice, moved) =>
-        handleImageDrop(view, event, moved, uploadFn),
+      handlePaste: (view, event) => {
+        // Try image first, then media
+        if (handleImagePaste(view, event, uploadFn)) return true;
+        if (onMediaUpload && handleMediaPaste(view, event, uploadMediaFn, onMediaUpload)) return true;
+        return false;
+      },
+      handleDrop: (view, event, _slice, moved) => {
+        // Try image first, then media
+        if (handleImageDrop(view, event, moved, uploadFn)) return true;
+        if (onMediaUpload && handleMediaDrop(view, event, moved, uploadMediaFn, onMediaUpload)) return true;
+        return false;
+      },
     },
     onUpdate: ({ editor }) => {
       onChange?.(editor.getHTML());
@@ -81,7 +98,8 @@ export const Editor = ({
         {editor && (
           <EditorToolbar
             editor={editor}
-            className={cn("rounded-t-md bg-card", toolbarClassName)}
+            className={cn("rounded-t-md", toolbarClassName)}
+            onMediaUpload={onMediaUpload}
           />
         )}
         <EditorContent

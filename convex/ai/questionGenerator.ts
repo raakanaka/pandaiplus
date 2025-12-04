@@ -288,8 +288,8 @@ export const generateQuestionsBackground = internalAction({
           questionData: {
             question: questionData.question,
             type: questionData.type || "text-field",
-            options: questionData.options?.map((opt: any, idx: number) => ({
-              id: `opt-${idx + 1}`,
+            options: questionData.options?.map((opt: any) => ({
+              id: crypto.randomUUID(),
               text: opt.text,
               isCorrect: opt.isCorrect,
             })) || [],
@@ -483,8 +483,8 @@ Please provide the refined questions in the same JSON format.`;
           questionData: {
             question: questionData.question,
             type: questionData.type || "text-field",
-            options: questionData.options?.map((opt: any, idx: number) => ({
-              id: `opt-${idx + 1}`,
+            options: questionData.options?.map((opt: any) => ({
+              id: crypto.randomUUID(),
               text: opt.text,
               isCorrect: opt.isCorrect,
             })) || [],

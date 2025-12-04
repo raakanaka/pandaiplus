@@ -33,6 +33,8 @@ const SectionQuestionItem = ({
   testAttemptId: Id<"testAttempt">;
   questionNumber: number;
 }) => {
+  // Create unique prefix for HTML IDs to avoid collisions across questions
+  const htmlIdPrefix = `q-${question._id}-`;
   // Using TanStack Query mutations for all answer operations
   const { mutate: setAnswerMutation, isPending: isAnswerPending } = useMutation({
     mutationFn: useConvexMutation(api.participant.testAttemptAnswer.setAnswer),
@@ -130,6 +132,7 @@ const SectionQuestionItem = ({
               options={question.options ?? []}
               answer={answer}
               isDisabled={isAnswerPending}
+              htmlIdPrefix={htmlIdPrefix}
               onAnswerChange={(options) => {
                 setAnswerMutation({
                   questionId: question._id,
@@ -143,6 +146,7 @@ const SectionQuestionItem = ({
               options={question.options}
               answer={answer}
               isDisabled={isAnswerPending}
+              htmlIdPrefix={htmlIdPrefix}
               onAnswerChange={(option) => {
                 setAnswerMutation({
                   questionId: question._id,
@@ -251,6 +255,7 @@ const MultipleChoiceMultiOptions = ({
   answer,
   onAnswerChange,
   isDisabled,
+  htmlIdPrefix,
 }: {
   options: NonUndefined<DataModel["question"]["document"]["options"]>;
   answer?: DataModel["testAttemptAnswer"]["document"];
@@ -258,6 +263,7 @@ const MultipleChoiceMultiOptions = ({
     options: NonUndefined<DataModel["question"]["document"]["options"]>
   ) => void;
   isDisabled?: boolean;
+  htmlIdPrefix: string;
 }) => {
   const handleCheckboxChange = (
     option: NonUndefined<DataModel["question"]["document"]["options"]>[number]
@@ -282,32 +288,35 @@ const MultipleChoiceMultiOptions = ({
   };
   return (
     <div className="flex flex-col mt-2 gap-3">
-      {options?.map((option) => (
-        <div key={option.id} className="flex flex-row gap-3 group/checkboxes">
-          <Checkbox
-            id={option.id}
-            checked={answer?.answerOptions?.includes(option.id)}
-            onCheckedChange={(checked) => {
-              if (checked) {
-                handleCheckboxChange(option);
-              } else {
-                handleCheckboxChange(option);
-              }
-            }}
-            className="group-hover/checkboxes:border-primary/50 transition-colors"
-            disabled={isDisabled}
-          />
-          <Label
-            htmlFor={option.id}
-            className={cn(
-              "text-primary/70 leading-7 group-hover/checkboxes:text-primary -mt-0.5 transition-colors text-[15px] w-full",
-              isDisabled && "opacity-50"
-            )}
-          >
-            {option.text}
-          </Label>
-        </div>
-      ))}
+      {options?.map((option) => {
+        const uniqueId = `${htmlIdPrefix}${option.id}`;
+        return (
+          <div key={option.id} className="flex flex-row gap-3 group/checkboxes">
+            <Checkbox
+              id={uniqueId}
+              checked={answer?.answerOptions?.includes(option.id)}
+              onCheckedChange={(checked) => {
+                if (checked) {
+                  handleCheckboxChange(option);
+                } else {
+                  handleCheckboxChange(option);
+                }
+              }}
+              className="group-hover/checkboxes:border-primary/50 transition-colors"
+              disabled={isDisabled}
+            />
+            <Label
+              htmlFor={uniqueId}
+              className={cn(
+                "text-primary/70 leading-7 group-hover/checkboxes:text-primary -mt-0.5 transition-colors text-[15px] w-full",
+                isDisabled && "opacity-50"
+              )}
+            >
+              {option.text}
+            </Label>
+          </div>
+        );
+      })}
     </div>
   );
 };
@@ -317,6 +326,7 @@ const MultipleChoiceSingleOption = ({
   answer,
   onAnswerChange,
   isDisabled,
+  htmlIdPrefix,
 }: {
   options: DataModel["question"]["document"]["options"];
   answer?: DataModel["testAttemptAnswer"]["document"];
@@ -324,6 +334,7 @@ const MultipleChoiceSingleOption = ({
     option: NonUndefined<DataModel["question"]["document"]["options"]>[number]
   ) => void;
   isDisabled?: boolean;
+  htmlIdPrefix: string;
 }) => {
   return (
     <RadioGroup
@@ -337,33 +348,36 @@ const MultipleChoiceSingleOption = ({
       }}
       disabled={isDisabled}
     >
-      {options?.map((option) => (
-        <div key={option.id} className="flex flex-row gap-3 group/radiogroup">
-          <RadioGroupItem
-            value={option.id}
-            id={option.id}
-            className={cn(
-              "group-hover/radiogroup:border-primary/50 transition-colors",
-              answer?.answerOptions?.[0] === option.id
-                ? "border-primary"
-                : "border-border"
-            )}
-            disabled={isDisabled}
-          />
-          <Label
-            htmlFor={option.id}
-            className={cn(
-              "leading-7 group-hover/radiogroup:text-primary -mt-1 transition-colors text-[15px] w-full",
-              answer?.answerOptions?.[0] === option.id
-                ? "text-primary"
-                : "text-primary/70",
-              isDisabled && "opacity-50"
-            )}
-          >
-            {option.text}
-          </Label>
-        </div>
-      ))}
+      {options?.map((option) => {
+        const uniqueId = `${htmlIdPrefix}${option.id}`;
+        return (
+          <div key={option.id} className="flex flex-row gap-3 group/radiogroup">
+            <RadioGroupItem
+              value={option.id}
+              id={uniqueId}
+              className={cn(
+                "group-hover/radiogroup:border-primary/50 transition-colors",
+                answer?.answerOptions?.[0] === option.id
+                  ? "border-primary"
+                  : "border-border"
+              )}
+              disabled={isDisabled}
+            />
+            <Label
+              htmlFor={uniqueId}
+              className={cn(
+                "leading-7 group-hover/radiogroup:text-primary -mt-1 transition-colors text-[15px] w-full",
+                answer?.answerOptions?.[0] === option.id
+                  ? "text-primary"
+                  : "text-primary/70",
+                isDisabled && "opacity-50"
+              )}
+            >
+              {option.text}
+            </Label>
+          </div>
+        );
+      })}
     </RadioGroup>
   );
 };

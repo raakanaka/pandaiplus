@@ -9,6 +9,7 @@ import { UploadIcon } from "@phosphor-icons/react/dist/csr/Upload";
 import { FileIcon } from "@phosphor-icons/react/dist/csr/File";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { cn } from "@/lib/utils";
@@ -209,7 +210,7 @@ function RouteComponent() {
 
   return (
     <div className="w-full max-w-xl mx-auto">
-      {/* Back Button - Fixed position */}
+      {/* Back Button */}
       <div className="mb-4">
         <Button
           variant="ghost"
@@ -222,8 +223,14 @@ function RouteComponent() {
         </Button>
       </div>
 
-      {/* Centered Content */}
-      <div className="min-h-[calc(100vh-14rem)] flex flex-col justify-center space-y-4">
+      {/* Title */}
+      <div className="mb-6">
+        <h1 className="text-2xl font-semibold">Import Questions</h1>
+        <p className="text-muted-foreground mt-1">Let AI generate questions from your content</p>
+      </div>
+
+      {/* Content */}
+      <div className="space-y-4">
 
         {/* Main Content */}
         <AnimatePresence mode="wait" initial={false}>
@@ -337,14 +344,17 @@ function ContentStep({
         </div>
       </div>
 
-      <div className="rounded-xl border bg-muted/30 p-4">
-        <p className="text-sm font-medium mb-2">Tips for better results</p>
-        <ul className="space-y-1 text-sm text-muted-foreground">
+      <details className="rounded-xl border bg-muted/30 group">
+        <summary className="p-4 text-sm font-medium cursor-pointer list-none flex items-center justify-between select-none">
+          Tips for better results
+          <CaretDownIcon className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
+        </summary>
+        <ul className="px-4 pb-4 space-y-1 text-sm text-muted-foreground">
           <li>• Be specific about the topic and difficulty level</li>
           <li>• Upload a PDF to extract questions from existing content</li>
           <li>• Include context about the subject matter</li>
         </ul>
-      </div>
+      </details>
     </div>
   );
 }

@@ -16,6 +16,9 @@ import { LockKeyIcon } from "@phosphor-icons/react/dist/csr/LockKey";
 import { EyeSlashIcon } from "@phosphor-icons/react/dist/csr/EyeSlash";
 import { CalendarIcon } from "@phosphor-icons/react/dist/csr/Calendar";
 import { UserPlusIcon } from "@phosphor-icons/react/dist/csr/UserPlus";
+import { ListBulletsIcon } from "@phosphor-icons/react/dist/csr/ListBullets";
+import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
+import { PauseIcon } from "@phosphor-icons/react/dist/csr/Pause";
 import { CrownIcon } from "@phosphor-icons/react/dist/csr/Crown";
 import { PencilSimpleIcon } from "@phosphor-icons/react/dist/csr/PencilSimple";
 import { cn } from "@/lib/utils";
@@ -707,6 +710,89 @@ export function DemoScheduling() {
           <span className="text-muted-foreground">Late submissions</span>
           <span className="font-medium">Not allowed</span>
         </div>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Demo component for Real-time Activity Log
+ */
+export function DemoActivityLog() {
+  const activities = [
+    { type: "participant_joined", name: "Sarah Chen", time: "Just now", icon: UserPlusIcon, color: "text-emerald-500", bgColor: "bg-emerald-500/10" },
+    { type: "section_completed", name: "Mike Johnson", time: "2m ago", detail: "Section 1", icon: CheckCircleIcon, color: "text-blue-500", bgColor: "bg-blue-500/10" },
+    { type: "test_submitted", name: "Emily Davis", time: "5m ago", icon: CheckCircleIcon, color: "text-emerald-500", bgColor: "bg-emerald-500/10" },
+    { type: "test_paused", name: null, time: "8m ago", icon: PauseIcon, color: "text-amber-500", bgColor: "bg-amber-500/10" },
+    { type: "test_resumed", name: null, time: "6m ago", icon: PlayIcon, color: "text-emerald-500", bgColor: "bg-emerald-500/10" },
+    { type: "time_extended", name: null, time: "10m ago", detail: "+15 min", icon: ClockIcon, color: "text-blue-500", bgColor: "bg-blue-500/10" },
+    { type: "participant_joined", name: "Alex Kim", time: "12m ago", icon: UserPlusIcon, color: "text-emerald-500", bgColor: "bg-emerald-500/10" },
+  ];
+
+  const getActivityLabel = (activity: typeof activities[0]) => {
+    switch (activity.type) {
+      case "participant_joined":
+        return "joined the test";
+      case "section_completed":
+        return `completed ${activity.detail}`;
+      case "test_submitted":
+        return "submitted the test";
+      case "test_paused":
+        return "Test paused";
+      case "test_resumed":
+        return "Test resumed";
+      case "time_extended":
+        return `Time extended ${activity.detail}`;
+      default:
+        return "Activity";
+    }
+  };
+
+  return (
+    <div className="rounded-xl border bg-card overflow-hidden">
+      {/* Header */}
+      <div className="p-3 border-b flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="size-6 rounded-lg bg-purple-500/10 flex items-center justify-center">
+            <ListBulletsIcon className="size-3 text-purple-500" weight="fill" />
+          </div>
+          <span className="text-xs font-medium">Activity Log</span>
+        </div>
+        <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+          <div className="size-1.5 rounded-full bg-emerald-500 animate-pulse mr-1" />
+          Live
+        </Badge>
+      </div>
+
+      {/* Activity List */}
+      <div className="divide-y divide-border/30">
+        {activities.map((activity, idx) => {
+          const Icon = activity.icon;
+          const isOrganizerAction = !activity.name;
+
+          return (
+            <div key={idx} className="px-3 py-2 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className={cn("size-6 rounded-full flex items-center justify-center", activity.bgColor)}>
+                  <Icon className={cn("size-3", activity.color)} weight="fill" />
+                </div>
+                <span className="text-xs">
+                  {!isOrganizerAction && (
+                    <span className="font-medium">{activity.name} </span>
+                  )}
+                  <span className="text-muted-foreground">{getActivityLabel(activity)}</span>
+                </span>
+              </div>
+              <span className="text-[10px] text-muted-foreground whitespace-nowrap">{activity.time}</span>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Footer */}
+      <div className="px-3 py-2 border-t bg-muted/30 flex items-center justify-between">
+        <span className="text-[10px] text-muted-foreground">Showing latest activities</span>
+        <button className="text-[10px] text-primary hover:underline">View all</button>
       </div>
     </div>
   );

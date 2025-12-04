@@ -17,6 +17,7 @@ import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { BroadcastIcon } from "@phosphor-icons/react/dist/csr/Broadcast";
 import { PulseIcon } from "@phosphor-icons/react/dist/csr/Pulse";
 import { GridNineIcon } from "@phosphor-icons/react/dist/csr/GridNine";
+import { ListBulletsIcon } from "@phosphor-icons/react/dist/csr/ListBullets";
 import { cn } from "@/lib/utils";
 import {
   DemoMonitoringOverview,
@@ -27,6 +28,7 @@ import {
   DemoAntiCheating,
   DemoTeamCollab,
   DemoScheduling,
+  DemoActivityLog,
 } from "@/components/pages/landing-page-demos";
 
 export const Route = createFileRoute("/features")({
@@ -51,7 +53,7 @@ const realtimeFeatures: {
   title: string;
   description: string;
   benefits: string[];
-  demoComponent?: "monitoring" | "results" | "questionGrid" | "antiCheating";
+  demoComponent?: "monitoring" | "results" | "questionGrid" | "antiCheating" | "activityLog";
 }[] = [
   {
     icon: BroadcastIcon,
@@ -91,6 +93,19 @@ const realtimeFeatures: {
       "Identify struggling participants",
     ],
     demoComponent: "questionGrid",
+  },
+  {
+    icon: ListBulletsIcon,
+    title: "Real-time Activity Log",
+    description:
+      "Track every action as it happens. See when participants join, complete sections, submit tests, and monitor organizer actions like pausing or extending time.",
+    benefits: [
+      "Live event tracking",
+      "Search by participant name",
+      "Filter by event type",
+      "Track organizer actions",
+    ],
+    demoComponent: "activityLog",
   },
   {
     icon: ShieldCheckIcon,
@@ -208,7 +223,7 @@ interface FeatureCardProps {
     title: string;
     description: string;
     benefits: string[];
-    demoComponent?: "monitoring" | "results" | "questionGrid" | "antiCheating";
+    demoComponent?: "monitoring" | "results" | "questionGrid" | "antiCheating" | "activityLog";
   };
   reversed?: boolean;
 }
@@ -224,6 +239,8 @@ function FeatureCard({ feature, reversed = false }: FeatureCardProps) {
         return <DemoQuestionProgressGrid />;
       case "antiCheating":
         return <DemoAntiCheating />;
+      case "activityLog":
+        return <DemoActivityLog />;
       default:
         return (
           <div className="aspect-video bg-muted/50 rounded-lg border flex items-center justify-center">

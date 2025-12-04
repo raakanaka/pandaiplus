@@ -28,6 +28,7 @@ export default defineConfig({
             "/changelog",
             "/blog",
             "/docs",
+            "/features",
             "/pricing",
             "/privacy",
             "/terms",

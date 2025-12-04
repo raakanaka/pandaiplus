@@ -205,7 +205,7 @@ export function FillInTheBlankEditor({
               onBlur={handleFinishEditing}
               onKeyDown={handleKeyDown}
               placeholder="Type your question here. Use ___ (underscores) to create blanks..."
-              className="w-full min-h-[80px] bg-transparent border-none outline-none resize-none text-sm leading-[2.4] placeholder:text-muted-foreground/60"
+              className="w-full min-h-[80px] bg-transparent border-none outline-none resize-none text-base leading-[2.4] placeholder:text-muted-foreground/60"
               disabled={disabled}
             />
             <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/50">
@@ -222,7 +222,7 @@ export function FillInTheBlankEditor({
           /* Preview Mode - Rich display with blanks */
           <div className="p-4 min-h-[80px]">
             {questionText && parts.length > 0 ? (
-              <p className="text-sm leading-[2.4] min-h-[80px]">
+              <p className="text-base leading-[2.4] min-h-[80px]">
                 {parts.map((part, index) => {
                   if (part.type === "text") {
                     return <span key={index}>{part.content}</span>;
@@ -257,10 +257,10 @@ export function FillInTheBlankEditor({
                               key={i}
                               className={cn(
                                 "inline-flex flex-col items-center",
-                                char === " " ? "w-1.5" : "w-[9px]"
+                                char === " " ? "w-2" : "w-2.5"
                               )}
                             >
-                              <span className="text-emerald-700 dark:text-emerald-300 font-medium text-sm leading-none">
+                              <span className="text-emerald-700 dark:text-emerald-300 font-medium text-base leading-none">
                                 {char === " " ? "\u00A0" : char}
                               </span>
                               <span className="w-full h-[1.5px] bg-emerald-500/50 mt-px" />
@@ -275,7 +275,7 @@ export function FillInTheBlankEditor({
                               key={i}
                               className="inline-flex flex-col items-center w-[9px]"
                             >
-                              <span className="text-transparent text-sm leading-none">_</span>
+                              <span className="text-transparent text-base leading-none">_</span>
                               <span className="w-full h-[1.5px] bg-muted-foreground/40 mt-px" />
                             </span>
                           ))}
@@ -286,7 +286,7 @@ export function FillInTheBlankEditor({
                 })}
               </p>
             ) : (
-              <p className="text-muted-foreground/60 text-sm">
+              <p className="text-muted-foreground/60 text-base">
                 Enter your question here. Use ____ for blanks.
               </p>
             )}
@@ -334,7 +334,7 @@ export function FillInTheBlankEditor({
                       }
                       placeholder="Enter correct answer"
                       className={cn(
-                        "flex-1 h-8 text-sm transition-all",
+                        "flex-1 h-8 text-base transition-all",
                         option?.text
                           ? "border-emerald-500/30 focus-visible:ring-emerald-500/20"
                           : "border-dashed"
@@ -356,7 +356,7 @@ export function FillInTheBlankEditor({
       {blankCount === 0 && questionText && (
         <div className="flex items-center gap-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
           <div className="size-2 rounded-full bg-amber-500 animate-pulse" />
-          <p className="text-sm text-amber-700 dark:text-amber-400">
+          <p className="text-base text-amber-700 dark:text-amber-400">
             Add at least one blank using <code className="px-1 py-0.5 rounded bg-amber-500/20 font-mono text-xs">___</code>
           </p>
         </div>

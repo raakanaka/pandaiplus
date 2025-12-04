@@ -273,6 +273,20 @@ export const update = mutation({
     id: v.id("question"),
     data: v.object({
       question: v.string(),
+      type: v.optional(
+        v.union(
+          v.literal("multiple-choice"),
+          v.literal("yes-or-no"),
+          v.literal("text-field"),
+          v.literal("file-upload"),
+          v.literal("fill-the-blank"),
+          v.literal("audio-response"),
+          v.literal("video-response"),
+          v.literal("dropdown"),
+          v.literal("matching-pairs"),
+          v.literal("slider-scale")
+        )
+      ),
       options: v.optional(
         v.array(
           v.object({

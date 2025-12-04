@@ -323,6 +323,7 @@ const EditQuestion = () => {
         id: question._id,
         data: {
           question: data.question,
+          type: data.type,
           options: data.options,
           allowMultipleAnswers: data.allowMultipleAnswers,
         },

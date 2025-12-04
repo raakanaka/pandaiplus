@@ -27,6 +27,7 @@ import type { FunctionReturnType } from "convex/server";
 import { api } from "@convex/_generated/api";
 import type { MenuAction } from "./question-card.types";
 import { FillInTheBlankPreview } from "./fill-in-the-blank-display";
+import { RichContentRenderer } from "./rich-content-renderer";
 
 type Question = FunctionReturnType<
   typeof api.organizer.testSection.getByTestId
@@ -271,15 +272,16 @@ export default function QuestionCard({
         </div>
       ) : (
         /* Standard HTML question content */
-        <div
-          className={cn("mt-2 custom-prose max-w-none", questionClampClass)}
-          dangerouslySetInnerHTML={{
-            __html:
-              !question.question || question.question === "<p></p>"
-                ? `<p class='text-muted-foreground italic'>No question content. Click to edit.</p>`
-                : question.question,
-          }}
-        />
+        !question.question || question.question === "<p></p>" ? (
+          <p className="mt-2 text-muted-foreground italic">
+            No question content. Click to edit.
+          </p>
+        ) : (
+          <RichContentRenderer
+            content={question.question}
+            className={cn("mt-2", questionClampClass)}
+          />
+        )
       )}
 
       {/* Question Options (only for multiple-choice types) */}

@@ -23,6 +23,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { parseQuestionParts } from "@/lib/fill-in-the-blank";
+import { RichContentRenderer } from "@/components/shared/rich-content-renderer";
 
 const SectionQuestionItem = ({
   question,
@@ -135,10 +136,7 @@ const SectionQuestionItem = ({
         />
       ) : (
         /* Standard question display */
-        <div
-          dangerouslySetInnerHTML={{ __html: question.question }}
-          className="custom-prose"
-        />
+        <RichContentRenderer content={question.question} />
       )}
 
       {/* Type: Multiple Choice */}

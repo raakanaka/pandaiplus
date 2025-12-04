@@ -8,6 +8,10 @@ import type { Icon } from "@phosphor-icons/react";
 import { ListChecksIcon } from "@phosphor-icons/react/dist/csr/ListChecks";
 import { ShareNetworkIcon } from "@phosphor-icons/react/dist/csr/ShareNetwork";
 import { StopCircleIcon } from "@phosphor-icons/react/dist/csr/StopCircle";
+import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
+import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
+import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { cn, getErrorMessage } from "@/lib/utils";
@@ -27,14 +31,33 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Link } from "@tanstack/react-router";
 import { TestStatusBadge } from "./test-status-badge";
-import { useMutation } from "convex/react";
+import { useMutation as useConvexMutationRaw } from "convex/react";
+import { useMutation } from "@tanstack/react-query";
+import { useConvexMutation } from "@convex-dev/react-query";
 import { toast } from "sonner";
 import { EditTitleDialog } from "./edit-title-dialog";
 import { RocketLaunchIcon } from "@phosphor-icons/react/dist/ssr";
+import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 type NavItem = {
   path: string;
@@ -47,11 +70,36 @@ export default function TestDetailsLayout() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
   const navigate = useNavigate();
   const location = useLocation();
+  const { handleError } = useConvexErrorHandler();
   const [isStopping, setIsStopping] = useState(false);
   const [stopReason, setStopReason] = useState("");
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
   // Mutations
-  const stopTest = useMutation(api.organizer.test.stopTest);
+  const stopTest = useConvexMutationRaw(api.organizer.test.stopTest);
+
+  const { mutate: duplicateTest, isPending: isDuplicating } = useMutation({
+    mutationFn: useConvexMutation(api.organizer.test.duplicateTest),
+    onSuccess: (newTestId) => {
+      toast.success("Test duplicated successfully");
+      navigate({ to: `/app/tests/${newTestId}/questions` });
+    },
+    onError: (error) => {
+      handleError(error);
+    },
+  });
+
+  const { mutate: deleteTest, isPending: isDeleting } = useMutation({
+    mutationFn: useConvexMutation(api.organizer.test.deleteTest),
+    onSuccess: () => {
+      toast.success("Test deleted successfully");
+      setDeleteDialogOpen(false);
+      navigate({ to: "/app/tests" });
+    },
+    onError: (error) => {
+      handleError(error);
+    },
+  });
 
   // Fetch test data
   const test = useQuery(api.organizer.test.getTestById, {
@@ -314,6 +362,70 @@ export default function TestDetailsLayout() {
                 Share
               </Button>
             )}
+
+            {/* Actions Menu */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon-xs">
+                  <DotsThreeIcon className="size-5" weight="bold" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem
+                  onClick={() => duplicateTest({ testId: test._id })}
+                  disabled={isDuplicating}
+                >
+                  {isDuplicating ? (
+                    <CircleNotchIcon className="size-4 mr-2 animate-spin" />
+                  ) : (
+                    <CopyIcon className="size-4 mr-2" />
+                  )}
+                  {isDuplicating ? "Duplicating..." : "Duplicate"}
+                </DropdownMenuItem>
+
+                <DropdownMenuSeparator />
+
+                <DropdownMenuItem
+                  onClick={() => setDeleteDialogOpen(true)}
+                  className="text-destructive focus:text-destructive"
+                  disabled={isDuplicating}
+                >
+                  <TrashIcon className="size-4 mr-2" />
+                  Delete
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* Delete Confirmation Dialog */}
+            <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Delete Test</DialogTitle>
+                  <DialogDescription>
+                    Are you sure you want to delete this test? This action cannot be undone.
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <DialogClose asChild>
+                    <Button variant="secondary" disabled={isDeleting}>Cancel</Button>
+                  </DialogClose>
+                  <Button
+                    variant="destructive"
+                    onClick={() => deleteTest({ testId: test._id })}
+                    disabled={isDeleting}
+                  >
+                    {isDeleting ? (
+                      <>
+                        <CircleNotchIcon className="size-4 mr-2 animate-spin" />
+                        Deleting...
+                      </>
+                    ) : (
+                      "Delete"
+                    )}
+                  </Button>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
           </div>
         </div>
 

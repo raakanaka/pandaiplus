@@ -8,6 +8,7 @@ import { validateSectionDurationsAgainstTestWindow } from "./testSection";
 import { paginationOptsValidator } from "convex/server";
 import { checkActiveTestsLimit, getOrganizationPlan, getEffectiveLimits } from "../common/usage";
 import { isUnlimited } from "../common/planLimits";
+import { logActivity } from "../common/activityLog";
 
 /**
  * Check if scheduling a test in a time window would exceed the active tests limit
@@ -828,6 +829,13 @@ export const stopTest = mutation({
     // If it's just scheduled for the future, we're only cancelling (not finishing)
     if (hasStarted) {
       await finishTestWithReason(ctx, args.testId, args.reason);
+
+      // Log activity for test ended
+      await logActivity(ctx, {
+        testId: args.testId,
+        eventType: "test_ended",
+        metadata: args.reason ? { reason: args.reason } : undefined,
+      });
     }
 
     return { success: true };
@@ -875,6 +883,12 @@ export const pauseTest = mutation({
       finishJobId: undefined,
     });
 
+    // Log activity
+    await logActivity(ctx, {
+      testId: args.testId,
+      eventType: "test_paused",
+    });
+
     return { success: true };
   },
 });
@@ -920,6 +934,12 @@ export const resumeTest = mutation({
     }
 
     await ctx.db.patch(args.testId, updates);
+
+    // Log activity
+    await logActivity(ctx, {
+      testId: args.testId,
+      eventType: "test_resumed",
+    });
 
     return { success: true };
   },
@@ -995,6 +1015,13 @@ export const extendTestTime = mutation({
     }
 
     await ctx.db.patch(args.testId, updates);
+
+    // Log activity
+    await logActivity(ctx, {
+      testId: args.testId,
+      eventType: "time_extended",
+      metadata: args.additionalMinutes ? { minutes: args.additionalMinutes } : undefined,
+    });
 
     return { success: true, newEndTime: newScheduledEndAt };
   },

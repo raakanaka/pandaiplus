@@ -8,6 +8,7 @@ import {
   createQuestionSeed,
   createAnswerSeed,
 } from "../common/shuffle";
+import { logActivity } from "../common/activityLog";
 
 export const start = mutation({
   args: {
@@ -190,6 +191,15 @@ export const start = mutation({
       });
     }
 
+    // Check if this is the first attempt for this user+test (for activity logging)
+    const existingAttempts = await ctx.db
+      .query("testAttempt")
+      .withIndex("by_participant_test", (q) =>
+        q.eq("participantId", userId).eq("testId", test._id)
+      )
+      .first();
+    const isFirstAttempt = !existingAttempts;
+
     // If not, create a new test attempt
     const newTestAttemptId = await ctx.db.insert("testAttempt", {
       participantId: userId,
@@ -202,6 +212,17 @@ export const start = mutation({
 
     if (!newTestAttempt) {
       throw new ConvexError("Failed to create test attempt");
+    }
+
+    // Log participant_joined only on first section start
+    if (isFirstAttempt) {
+      await logActivity(ctx, {
+        testId: test._id,
+        eventType: "participant_joined",
+        participantId: userId,
+        participantName: user?.name,
+        participantEmail: user?.email,
+      });
     }
 
     return newTestAttempt;
@@ -381,6 +402,49 @@ export const finish = mutation({
     } catch (error) {
       // Log error but don't fail the finish operation
       console.error("Failed to fill in missing grades:", error);
+    }
+
+    // Log activity - section completed
+    const section = await ctx.db.get(testAttempt.testSectionId);
+    const user = await ctx.db.get(userId);
+    await logActivity(ctx, {
+      testId: testAttempt.testId,
+      eventType: "section_completed",
+      participantId: userId,
+      participantName: user?.name,
+      participantEmail: user?.email,
+      metadata: {
+        sectionName: section?.title,
+        sectionId: section?._id,
+      },
+    });
+
+    // Check if all sections are complete - if so, log test_submitted
+    const allSections = await ctx.db
+      .query("testSection")
+      .withIndex("by_test_id", (q) => q.eq("testId", testAttempt.testId))
+      .filter((q) => q.lte(q.field("deletedAt"), 0))
+      .collect();
+
+    const allAttempts = await ctx.db
+      .query("testAttempt")
+      .withIndex("by_participant_test", (q) =>
+        q.eq("participantId", userId).eq("testId", testAttempt.testId)
+      )
+      .collect();
+
+    // Count completed sections (including the current one we just finished)
+    const completedSections = allAttempts.filter((a) => a.finishedAt || a._id === args.id).length;
+    const totalSections = allSections.length;
+
+    if (completedSections >= totalSections && totalSections > 0) {
+      await logActivity(ctx, {
+        testId: testAttempt.testId,
+        eventType: "test_submitted",
+        participantId: userId,
+        participantName: user?.name,
+        participantEmail: user?.email,
+      });
     }
 
     return args.id;

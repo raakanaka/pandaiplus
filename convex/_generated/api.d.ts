@@ -11,6 +11,7 @@
 import type * as PlunkPasswordReset from "../PlunkPasswordReset.js";
 import type * as ai_questionGenerator from "../ai/questionGenerator.js";
 import type * as auth from "../auth.js";
+import type * as common_activityLog from "../common/activityLog.js";
 import type * as common_autoGrading from "../common/autoGrading.js";
 import type * as common_email from "../common/email.js";
 import type * as common_grading from "../common/grading.js";
@@ -45,6 +46,7 @@ import type * as organizer_questionLibrary from "../organizer/questionLibrary.js
 import type * as organizer_subscription from "../organizer/subscription.js";
 import type * as organizer_test from "../organizer/test.js";
 import type * as organizer_testAccess from "../organizer/testAccess.js";
+import type * as organizer_testActivity from "../organizer/testActivity.js";
 import type * as organizer_testMonitoring from "../organizer/testMonitoring.js";
 import type * as organizer_testResult from "../organizer/testResult.js";
 import type * as organizer_testSection from "../organizer/testSection.js";
@@ -71,6 +73,7 @@ import type * as schemas_question from "../schemas/question.js";
 import type * as schemas_questionGrade from "../schemas/questionGrade.js";
 import type * as schemas_questionLibrary from "../schemas/questionLibrary.js";
 import type * as schemas_test from "../schemas/test.js";
+import type * as schemas_testActivityLog from "../schemas/testActivityLog.js";
 import type * as schemas_testAttempt from "../schemas/testAttempt.js";
 import type * as schemas_testSection from "../schemas/testSection.js";
 import type * as schemas_testSession from "../schemas/testSession.js";
@@ -98,6 +101,7 @@ declare const fullApi: ApiFromModules<{
   PlunkPasswordReset: typeof PlunkPasswordReset;
   "ai/questionGenerator": typeof ai_questionGenerator;
   auth: typeof auth;
+  "common/activityLog": typeof common_activityLog;
   "common/autoGrading": typeof common_autoGrading;
   "common/email": typeof common_email;
   "common/grading": typeof common_grading;
@@ -132,6 +136,7 @@ declare const fullApi: ApiFromModules<{
   "organizer/subscription": typeof organizer_subscription;
   "organizer/test": typeof organizer_test;
   "organizer/testAccess": typeof organizer_testAccess;
+  "organizer/testActivity": typeof organizer_testActivity;
   "organizer/testMonitoring": typeof organizer_testMonitoring;
   "organizer/testResult": typeof organizer_testResult;
   "organizer/testSection": typeof organizer_testSection;
@@ -158,6 +163,7 @@ declare const fullApi: ApiFromModules<{
   "schemas/questionGrade": typeof schemas_questionGrade;
   "schemas/questionLibrary": typeof schemas_questionLibrary;
   "schemas/test": typeof schemas_test;
+  "schemas/testActivityLog": typeof schemas_testActivityLog;
   "schemas/testAttempt": typeof schemas_testAttempt;
   "schemas/testSection": typeof schemas_testSection;
   "schemas/testSession": typeof schemas_testSession;

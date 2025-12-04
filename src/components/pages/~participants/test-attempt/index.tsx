@@ -54,7 +54,7 @@ const TestAttemptPage = ({
   usePresence(
     api.presence,
     testId, // room = test ID
-    testAttempt?.participantId ?? "" // user = participant ID
+    testAttempt?.participantId ?? "" // user = participant ID,
   );
 
   if (testAttempt === undefined || test === undefined) {

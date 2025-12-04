@@ -19,6 +19,7 @@ import { questionGrade } from "./schemas/questionGrade";
 import { testSession } from "./schemas/testSession";
 import { aiThreads, aiThreadMessages } from "./schemas/aiThreads";
 import { passwordResetTokens } from "./schemas/passwordResetToken";
+import { testActivityLog } from "./schemas/testActivityLog";
 
 export default defineSchema({
   ...authTables,
@@ -44,4 +45,5 @@ export default defineSchema({
   aiThreads,
   aiThreadMessages,
   passwordResetTokens,
+  testActivityLog,
 });

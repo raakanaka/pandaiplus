@@ -27,17 +27,18 @@ import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
 import { ShareNetworkIcon } from "@phosphor-icons/react/dist/csr/ShareNetwork";
 import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar";
-import { EyeIcon } from "@phosphor-icons/react/dist/csr/Eye";
 import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
 import { LockKeyIcon } from "@phosphor-icons/react/dist/csr/LockKey";
 import { GlobeIcon } from "@phosphor-icons/react/dist/csr/Globe";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { PauseIcon } from "@phosphor-icons/react/dist/csr/Pause";
 import { toast } from "sonner";
-import { useMutation } from "convex/react";
+import { useMutation } from "@tanstack/react-query";
+import { useConvexMutation } from "@convex-dev/react-query";
 import { api } from "@convex/_generated/api";
 import { useState } from "react";
 import { LightningIcon } from "@phosphor-icons/react/dist/ssr";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
 
 dayjs.extend(relativeTime);
@@ -54,9 +55,29 @@ type TestWithStats = DataModel["test"]["document"] & {
 const TableTest = ({ data }: { data: TestWithStats }) => {
   const { handleError } = useConvexErrorHandler();
   const navigate = useNavigate();
-  const duplicateTest = useMutation(api.organizer.test.duplicateTest);
-  const deleteTest = useMutation(api.organizer.test.deleteTest);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+
+  const { mutate: duplicateTest, isPending: isDuplicating } = useMutation({
+    mutationFn: useConvexMutation(api.organizer.test.duplicateTest),
+    onSuccess: (newTestId) => {
+      toast.success("Test duplicated successfully");
+      navigate({ to: `/app/tests/${newTestId}/questions` });
+    },
+    onError: (error) => {
+      handleError(error);
+    },
+  });
+
+  const { mutate: deleteTest, isPending: isDeleting } = useMutation({
+    mutationFn: useConvexMutation(api.organizer.test.deleteTest),
+    onSuccess: () => {
+      toast.success("Test deleted successfully");
+      setDeleteDialogOpen(false);
+    },
+    onError: (error) => {
+      handleError(error);
+    },
+  });
 
   const now = Date.now();
   const scheduledStart = data.scheduledStartAt;
@@ -105,17 +126,10 @@ const TableTest = ({ data }: { data: TestWithStats }) => {
   })();
 
   // Quick action handlers
-  const handleDuplicate = async (e: React.MouseEvent) => {
+  const handleDuplicate = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-
-    try {
-      const newTestId = await duplicateTest({ testId: data._id });
-      toast.success("Test duplicated successfully");
-      navigate({ to: `/app/tests/${newTestId}/questions` });
-    } catch (error) {
-      handleError(error);
-    }
+    duplicateTest({ testId: data._id });
   };
 
   const handleShare = async (e: React.MouseEvent) => {
@@ -144,28 +158,14 @@ const TableTest = ({ data }: { data: TestWithStats }) => {
     navigate({ to: `/app/tests/${data._id}/results` });
   };
 
-  const handlePreview = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-
-    navigate({ to: redirectLink });
-  };
-
   const handleRowClick = () => {
     navigate({ to: redirectLink });
   };
 
-  const handleDelete = async (e: React.MouseEvent) => {
+  const handleDelete = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-
-    try {
-      await deleteTest({ testId: data._id });
-      toast.success("Test deleted successfully");
-      setDeleteDialogOpen(false);
-    } catch (error) {
-      handleError(error);
-    }
+    deleteTest({ testId: data._id });
   };
 
   const handleDeleteClick = (e: React.MouseEvent) => {
@@ -291,9 +291,13 @@ const TableTest = ({ data }: { data: TestWithStats }) => {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={handleDuplicate}>
-                <CopyIcon className="size-4 mr-2" />
-                Duplicate
+              <DropdownMenuItem onClick={handleDuplicate} disabled={isDuplicating}>
+                {isDuplicating ? (
+                  <CircleNotchIcon className="size-4 mr-2 animate-spin" />
+                ) : (
+                  <CopyIcon className="size-4 mr-2" />
+                )}
+                {isDuplicating ? "Duplicating..." : "Duplicate"}
               </DropdownMenuItem>
 
               {data.isPublished && (
@@ -310,14 +314,13 @@ const TableTest = ({ data }: { data: TestWithStats }) => {
                 </DropdownMenuItem>
               )}
 
-              <DropdownMenuItem onClick={handlePreview}>
-                <EyeIcon className="size-4 mr-2" />
-                Preview
-              </DropdownMenuItem>
-
               <DropdownMenuSeparator />
 
-              <DropdownMenuItem onClick={handleDeleteClick} className="text-destructive focus:text-destructive">
+              <DropdownMenuItem
+                onClick={handleDeleteClick}
+                className="text-destructive focus:text-destructive"
+                disabled={isDuplicating}
+              >
                 <TrashIcon className="size-4 mr-2" />
                 Delete
               </DropdownMenuItem>
@@ -340,10 +343,17 @@ const TableTest = ({ data }: { data: TestWithStats }) => {
               </DialogHeader>
               <DialogFooter>
                 <DialogClose asChild>
-                  <Button variant="secondary">Cancel</Button>
+                  <Button variant="secondary" disabled={isDeleting}>Cancel</Button>
                 </DialogClose>
-                <Button variant="destructive" onClick={handleDelete}>
-                  Delete
+                <Button variant="destructive" onClick={handleDelete} disabled={isDeleting}>
+                  {isDeleting ? (
+                    <>
+                      <CircleNotchIcon className="size-4 mr-2 animate-spin" />
+                      Deleting...
+                    </>
+                  ) : (
+                    "Delete"
+                  )}
                 </Button>
               </DialogFooter>
             </DialogContent>

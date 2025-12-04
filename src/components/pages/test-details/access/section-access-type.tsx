@@ -1,11 +1,4 @@
 import { useEffect, useState } from "react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useMutation } from "convex/react";
@@ -13,6 +6,7 @@ import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { toast } from "sonner";
 import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
+import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 
 type AccessTypeSectionProps = {
   testId: string;
@@ -52,16 +46,21 @@ export function AccessTypeSection({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center gap-2">
-          <CardTitle>Who can access this test?</CardTitle>
+    <div className="rounded-2xl border bg-card overflow-hidden">
+      <div className="p-4 border-b">
+        <div className="flex items-center gap-3">
+          <div className="size-9 rounded-xl bg-blue-500/10 flex items-center justify-center">
+            <UsersIcon className="size-4 text-blue-600" weight="fill" />
+          </div>
+          <div>
+            <h3 className="text-sm font-medium">Access Control</h3>
+            <p className="text-xs text-muted-foreground">
+              Choose who is allowed to take this test
+            </p>
+          </div>
         </div>
-        <CardDescription>
-          Choose who is allowed to take this test
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+      </div>
+      <div className="p-4 space-y-4">
         <RadioGroup
           value={accessType}
           onValueChange={(val) => handleChange(val as "public" | "private")}
@@ -90,7 +89,7 @@ export function AccessTypeSection({
           </div>
         </RadioGroup>
         {children}
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   );
 }

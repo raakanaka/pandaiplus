@@ -1,18 +1,11 @@
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CopyIcon } from "@phosphor-icons/react/dist/csr/Copy";
 import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
+import { LockKeyIcon } from "@phosphor-icons/react/dist/csr/LockKey";
 import { AnimatePresence, motion } from "framer-motion";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
@@ -124,11 +117,20 @@ export function PasswordSection({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Password Protection</CardTitle>
-        <CardDescription>Require a password to access the test</CardDescription>
-      </CardHeader>
+    <div className="rounded-2xl border bg-card overflow-hidden">
+      <div className="p-4 border-b">
+        <div className="flex items-center gap-3">
+          <div className="size-9 rounded-xl bg-amber-500/10 flex items-center justify-center">
+            <LockKeyIcon className="size-4 text-amber-600" weight="fill" />
+          </div>
+          <div>
+            <h3 className="text-sm font-medium">Password Protection</h3>
+            <p className="text-xs text-muted-foreground">
+              Require a password to access the test
+            </p>
+          </div>
+        </div>
+      </div>
       <AnimatePresence>
         {requirePassword && (
           <motion.div
@@ -136,7 +138,7 @@ export function PasswordSection({
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
           >
-            <CardContent>
+            <div className="p-4 border-b">
               <div onBlur={handlePasswordBlur} className="space-y-2">
                 <Label htmlFor="password">Test password</Label>
                 <div className="flex items-center gap-2 max-w-xs">
@@ -177,11 +179,11 @@ export function PasswordSection({
                   </Button>
                 </div>
               </div>
-            </CardContent>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
-      <CardFooter className="px-6 py-4 flex justify-end gap-2">
+      <div className="px-4 py-3 flex justify-end gap-2 bg-muted/30">
         {requirePassword ? (
           <Button
             type="button"
@@ -199,7 +201,7 @@ export function PasswordSection({
             Enable
           </Button>
         )}
-      </CardFooter>
-    </Card>
+      </div>
+    </div>
   );
 }

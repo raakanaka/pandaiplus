@@ -118,13 +118,7 @@ export default function ReviewPage() {
 
   if (!results) {
     return (
-      <div className="space-y-8">
-        <div>
-          <h2 className="text-xl font-medium tracking-tight">Review</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Grade and provide feedback on submissions
-          </p>
-        </div>
+      <div className="space-y-6">
         <div className="rounded-2xl border bg-card p-12 text-center text-muted-foreground text-sm">
           Loading...
         </div>
@@ -138,15 +132,7 @@ export default function ReviewPage() {
     : 0;
 
   return (
-    <div className="space-y-8">
-      {/* Page Header */}
-      <div>
-        <h2 className="text-xl font-medium tracking-tight">Review</h2>
-        <p className="text-sm text-muted-foreground mt-1">
-          Grade and provide feedback on submissions
-        </p>
-      </div>
-
+    <div className="space-y-6">
       {/* Stats Overview */}
       <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
         <div className="p-4 rounded-2xl border bg-card">

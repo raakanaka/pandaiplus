@@ -196,7 +196,8 @@ export default function AnalyticsPage() {
         });
       });
 
-      const totalQuestions = correctCount + wrongCount + needsReviewCount + unansweredCount;
+      const totalQuestions =
+        correctCount + wrongCount + needsReviewCount + unansweredCount;
       const answeredCount = correctCount + wrongCount + needsReviewCount;
 
       return {
@@ -253,16 +254,15 @@ export default function AnalyticsPage() {
   }, [questionProgress, progressSearch, progressSort]);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-xl font-medium tracking-tight">Results</h2>
-          <p className="text-sm text-muted-foreground mt-1">
-            Performance overview and detailed analytics
-          </p>
-        </div>
-        <Button onClick={handleExport} variant="outline" size="sm" className="rounded-full">
+      <div className="flex justify-end">
+        <Button
+          onClick={handleExport}
+          variant="outline"
+          size="sm"
+          className="rounded-full"
+        >
           <DownloadIcon className="size-4" />
           Export CSV
         </Button>
@@ -275,7 +275,9 @@ export default function AnalyticsPage() {
             <div className="size-9 rounded-xl bg-primary/10 flex items-center justify-center">
               <UsersIcon className="size-4 text-primary" weight="fill" />
             </div>
-            <span className="text-xs text-muted-foreground font-medium">Participants</span>
+            <span className="text-xs text-muted-foreground font-medium">
+              Participants
+            </span>
           </div>
           <div className="text-2xl font-semibold tracking-tight">
             {analytics?.overview.totalParticipants || 0}
@@ -290,7 +292,9 @@ export default function AnalyticsPage() {
             <div className="size-9 rounded-xl bg-amber-500/10 flex items-center justify-center">
               <TrophyIcon className="size-4 text-amber-500" weight="fill" />
             </div>
-            <span className="text-xs text-muted-foreground font-medium">Avg Score</span>
+            <span className="text-xs text-muted-foreground font-medium">
+              Avg Score
+            </span>
           </div>
           <div className="text-2xl font-semibold tracking-tight">
             {analytics?.overview.averageScore
@@ -298,7 +302,8 @@ export default function AnalyticsPage() {
               : "-"}
           </div>
           <p className="text-xs text-muted-foreground mt-1">
-            Median: {analytics?.overview.medianScore
+            Median:{" "}
+            {analytics?.overview.medianScore
               ? `${Math.round(analytics.overview.medianScore)}%`
               : "-"}
           </p>
@@ -309,7 +314,9 @@ export default function AnalyticsPage() {
             <div className="size-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
               <TargetIcon className="size-4 text-emerald-500" weight="fill" />
             </div>
-            <span className="text-xs text-muted-foreground font-medium">Completion</span>
+            <span className="text-xs text-muted-foreground font-medium">
+              Completion
+            </span>
           </div>
           <div className="text-2xl font-semibold tracking-tight">
             {progress?.completitionRate
@@ -317,7 +324,8 @@ export default function AnalyticsPage() {
               : "-"}
           </div>
           <p className="text-xs text-muted-foreground mt-1">
-            {progress?.submissions || 0} of {analytics?.overview.totalParticipants || 0}
+            {progress?.submissions || 0} of{" "}
+            {analytics?.overview.totalParticipants || 0}
           </p>
         </div>
 
@@ -326,7 +334,9 @@ export default function AnalyticsPage() {
             <div className="size-9 rounded-xl bg-blue-500/10 flex items-center justify-center">
               <ClockIcon className="size-4 text-blue-500" weight="fill" />
             </div>
-            <span className="text-xs text-muted-foreground font-medium">Avg Time</span>
+            <span className="text-xs text-muted-foreground font-medium">
+              Avg Time
+            </span>
           </div>
           <div className="text-2xl font-semibold tracking-tight">
             {formatTime(progress?.averageTime)}
@@ -373,7 +383,7 @@ export default function AnalyticsPage() {
         </div>
 
         {!filteredAndSortedParticipants ||
-          filteredAndSortedParticipants.length === 0 ? (
+        filteredAndSortedParticipants.length === 0 ? (
           <div className="p-12 text-center text-muted-foreground text-sm">
             {resultsWithScores?.length === 0
               ? "No results yet"
@@ -395,12 +405,14 @@ export default function AnalyticsPage() {
               {filteredAndSortedParticipants.map((participant, idx) => (
                 <TableRow key={participant.participantId} className="group">
                   <TableCell className="pl-4">
-                    <span className={cn(
-                      "text-sm font-medium tabular-nums",
-                      idx === 0 && "text-amber-500",
-                      idx === 1 && "text-zinc-400",
-                      idx === 2 && "text-amber-700"
-                    )}>
+                    <span
+                      className={cn(
+                        "text-sm font-medium tabular-nums",
+                        idx === 0 && "text-amber-500",
+                        idx === 1 && "text-zinc-400",
+                        idx === 2 && "text-amber-700"
+                      )}
+                    >
                       {idx + 1}
                     </span>
                   </TableCell>
@@ -431,7 +443,9 @@ export default function AnalyticsPage() {
                   </TableCell>
                   <TableCell className="text-center">
                     <Badge
-                      variant={participant.isCompleted ? "success" : "secondary"}
+                      variant={
+                        participant.isCompleted ? "success" : "secondary"
+                      }
                       className="text-xs"
                     >
                       {participant.isCompleted ? "Done" : "In Progress"}
@@ -456,7 +470,9 @@ export default function AnalyticsPage() {
           <div className="p-4 border-b">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="text-sm font-medium">Question-by-Question Progress</h3>
+                <h3 className="text-sm font-medium">
+                  Question-by-Question Progress
+                </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
                   Detailed breakdown of each participant's answers
                 </p>
@@ -495,7 +511,10 @@ export default function AnalyticsPage() {
               {/* Legend */}
               <div className="flex items-center gap-5 text-xs">
                 <div className="flex items-center gap-1.5">
-                  <CheckCircleIcon className="size-4 text-emerald-500" weight="fill" />
+                  <CheckCircleIcon
+                    className="size-4 text-emerald-500"
+                    weight="fill"
+                  />
                   <span className="text-muted-foreground">Correct</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -503,11 +522,17 @@ export default function AnalyticsPage() {
                   <span className="text-muted-foreground">Wrong</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <HourglassIcon className="size-4 text-amber-500" weight="fill" />
+                  <HourglassIcon
+                    className="size-4 text-amber-500"
+                    weight="fill"
+                  />
                   <span className="text-muted-foreground">Needs Review</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <MinusCircleIcon className="size-4 text-muted-foreground/50" weight="fill" />
+                  <MinusCircleIcon
+                    className="size-4 text-muted-foreground/50"
+                    weight="fill"
+                  />
                   <span className="text-muted-foreground">Unanswered</span>
                 </div>
               </div>
@@ -520,21 +545,32 @@ export default function AnalyticsPage() {
                 />
               ) : (
                 <Tabs
-                  defaultValue={filteredAndSortedProgressGrid.sections[0].sectionId}
+                  defaultValue={
+                    filteredAndSortedProgressGrid.sections[0].sectionId
+                  }
                   className="w-full"
                 >
                   <TabsList className="w-full justify-start">
                     {filteredAndSortedProgressGrid.sections.map((section) => (
-                      <TabsTrigger key={section.sectionId} value={section.sectionId}>
+                      <TabsTrigger
+                        key={section.sectionId}
+                        value={section.sectionId}
+                      >
                         {section.sectionTitle}
-                        <Badge variant="secondary" className="ml-1.5 text-[10px] px-1.5 py-0">
+                        <Badge
+                          variant="secondary"
+                          className="ml-1.5 text-[10px] px-1.5 py-0"
+                        >
                           {section.questions.length}
                         </Badge>
                       </TabsTrigger>
                     ))}
                   </TabsList>
                   {filteredAndSortedProgressGrid.sections.map((section) => (
-                    <TabsContent key={section.sectionId} value={section.sectionId}>
+                    <TabsContent
+                      key={section.sectionId}
+                      value={section.sectionId}
+                    >
                       <QuestionProgressTable
                         section={section}
                         grid={filteredAndSortedProgressGrid.grid}
@@ -654,16 +690,28 @@ function QuestionProgressTable({
                   <td key={q.questionId} className="py-2.5 px-1">
                     <div className="flex justify-center">
                       {q.status === "correct" && (
-                        <CheckCircleIcon className="size-5 text-emerald-500" weight="fill" />
+                        <CheckCircleIcon
+                          className="size-5 text-emerald-500"
+                          weight="fill"
+                        />
                       )}
                       {q.status === "wrong" && (
-                        <XCircleIcon className="size-5 text-red-500" weight="fill" />
+                        <XCircleIcon
+                          className="size-5 text-red-500"
+                          weight="fill"
+                        />
                       )}
                       {q.status === "needs_review" && (
-                        <HourglassIcon className="size-5 text-amber-500" weight="fill" />
+                        <HourglassIcon
+                          className="size-5 text-amber-500"
+                          weight="fill"
+                        />
                       )}
                       {q.status === "unanswered" && (
-                        <MinusCircleIcon className="size-5 text-muted-foreground/30" weight="fill" />
+                        <MinusCircleIcon
+                          className="size-5 text-muted-foreground/30"
+                          weight="fill"
+                        />
                       )}
                     </div>
                   </td>

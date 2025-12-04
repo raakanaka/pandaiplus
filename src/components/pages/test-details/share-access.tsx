@@ -118,15 +118,34 @@ export default function ShareAccessPage() {
       {/* Share Section */}
       <div className="rounded-2xl border bg-card overflow-hidden">
         <div className="p-4 border-b">
-          <div className="flex items-center gap-3">
-            <div className="size-9 rounded-xl bg-primary/10 flex items-center justify-center">
-              <LinkIcon className="size-4 text-primary" weight="fill" />
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="size-9 rounded-xl bg-primary/10 flex items-center justify-center">
+                <LinkIcon className="size-4 text-primary" weight="fill" />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium">Share Test</h3>
+                <p className="text-xs text-muted-foreground">
+                  Share the link or QR code with participants
+                </p>
+              </div>
             </div>
-            <div>
-              <h3 className="text-sm font-medium">Share Test</h3>
-              <p className="text-xs text-muted-foreground">
-                Share the link or QR code with participants
-              </p>
+            {/* Test Code */}
+            <div className="flex items-center gap-2">
+              <code className="px-2.5 py-1 rounded-md bg-muted border font-mono text-sm">
+                {testId}
+              </code>
+              <Button
+                size="icon-sm"
+                onClick={handleCopyCode}
+                variant="ghost"
+              >
+                {copiedCode ? (
+                  <CheckIcon className="size-3.5 text-emerald-500" />
+                ) : (
+                  <CopyIcon className="size-3.5" />
+                )}
+              </Button>
             </div>
           </div>
         </div>
@@ -204,32 +223,6 @@ export default function ShareAccessPage() {
                 Share this link directly or let participants scan the QR code to
                 access your test.
               </p>
-
-              {/* Test Code */}
-              <div className="flex items-center gap-3 pt-1">
-                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-muted/50 border border-border/50">
-                  <span className="text-xs text-muted-foreground">Code</span>
-                  <span className="text-xs text-muted-foreground/50">•</span>
-                  <code className="font-mono text-sm font-medium text-foreground tracking-tight">
-                    {testId}
-                  </code>
-                  <Button
-                    size="icon-xs"
-                    onClick={handleCopyCode}
-                    variant="ghost"
-                    className="ml-1 -mr-1"
-                  >
-                    {copiedCode ? (
-                      <CheckIcon className="size-3 text-emerald-500" />
-                    ) : (
-                      <CopyIcon className="size-3" />
-                    )}
-                  </Button>
-                </div>
-                <span className="text-xs text-muted-foreground">
-                  evaly.io/t
-                </span>
-              </div>
             </div>
           </div>
         </div>

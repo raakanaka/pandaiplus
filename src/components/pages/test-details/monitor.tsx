@@ -47,7 +47,6 @@ import { MinusCircleIcon } from "@phosphor-icons/react/dist/csr/MinusCircle";
 import { HourglassIcon } from "@phosphor-icons/react/dist/csr/Hourglass";
 import { TrendUpIcon } from "@phosphor-icons/react/dist/csr/TrendUp";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
-import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
 import { PauseIcon } from "@phosphor-icons/react/dist/csr/Pause";
 import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
 import { StopIcon } from "@phosphor-icons/react/dist/csr/Stop";
@@ -227,59 +226,10 @@ export default function MonitorPage() {
     return `${seconds}s`;
   };
 
-  // Export to CSV
-  const handleExport = () => {
-    const exportData = filteredParticipants || [];
-    if (exportData.length === 0) {
-      return;
-    }
-
-    const headers = ["Name", "Email", "Status", "Current Section", "Progress", "Time Elapsed"];
-    const rows = exportData.map((p) => [
-      p.name,
-      p.email,
-      p.isCompleted ? "Completed" : "Active",
-      p.currentSection || "N/A",
-      `${p.completedSections}/${p.totalSections}`,
-      formatTime(p.timeElapsed),
-    ]);
-
-    const csvContent = [
-      headers.join(","),
-      ...rows.map((row) => row.map((cell) => `"${cell}"`).join(",")),
-    ].join("\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    const url = URL.createObjectURL(blob);
-    link.setAttribute("href", url);
-    link.setAttribute("download", `test-monitor-${Date.now()}.csv`);
-    link.style.visibility = "hidden";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   return (
     <div className="space-y-6">
-      {/* Header + Timer */}
+      {/* Timer Widget */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-xl font-medium tracking-tight">Monitor</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Real-time participant tracking
-            </p>
-          </div>
-          {activeTab === "overview" && (
-            <Button onClick={handleExport} variant="outline" size="sm" className="rounded-full">
-              <DownloadIcon />
-              Export CSV
-            </Button>
-          )}
-        </div>
-
-        {/* Timer Widget */}
         {overview?.timer && (
           <TimerWidget
             testId={testId as Id<"test">}

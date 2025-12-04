@@ -1,14 +1,15 @@
 import { Outlet, useParams, useNavigate, useLocation } from "@tanstack/react-router";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { GearIcon } from "@phosphor-icons/react/dist/csr/Gear";
-import { ChartLineIcon } from "@phosphor-icons/react/dist/csr/ChartLine";
+import { PulseIcon } from "@phosphor-icons/react/dist/csr/Pulse";
 import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
 import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar";
 import type { Icon } from "@phosphor-icons/react";
-import { TreeIcon } from "@phosphor-icons/react/dist/csr/Tree";
+import { ListChecksIcon } from "@phosphor-icons/react/dist/csr/ListChecks";
 import { ShareNetworkIcon } from "@phosphor-icons/react/dist/csr/ShareNetwork";
 import { StopCircleIcon } from "@phosphor-icons/react/dist/csr/StopCircle";
 import { useMemo, useState } from "react";
+import { motion } from "motion/react";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
@@ -40,11 +41,6 @@ type NavItem = {
   label: string;
   icon: Icon;
   to: string;
-};
-
-type NavSection = {
-  title: string;
-  items: NavItem[];
 };
 
 export default function TestDetailsLayout() {
@@ -100,74 +96,80 @@ export default function TestDetailsLayout() {
     }
   };
 
-  const navSections: NavSection[] = useMemo(() => [
+  const navItems: NavItem[] = useMemo(() => [
     {
-      title: "Build",
-      items: [
-        {
-          path: "/questions",
-          label: "Questions",
-          icon: TreeIcon,
-          to: "/app/tests/$testId/questions"
-        },
-        {
-          path: "/settings",
-          label: "Settings",
-          icon: GearIcon,
-          to: "/app/tests/$testId/settings"
-        },
-        {
-          path: "/share",
-          label: "Share",
-          icon: ShareNetworkIcon,
-          to: "/app/tests/$testId/share"
-        }
-      ]
+      path: "/questions",
+      label: "Questions",
+      icon: ListChecksIcon,
+      to: "/app/tests/$testId/questions"
     },
     {
-      title: "Results",
-      items: [
-        {
-          path: "/monitor",
-          label: "Monitor",
-          icon: ChartLineIcon,
-          to: "/app/tests/$testId/monitor"
-        },
-        {
-          path: "/review",
-          label: "Review",
-          icon: FileTextIcon,
-          to: "/app/tests/$testId/review"
-        },
-        {
-          path: "/results",
-          label: "Results",
-          icon: ChartBarIcon,
-          to: "/app/tests/$testId/results"
-        }
-      ]
+      path: "/settings",
+      label: "Settings",
+      icon: GearIcon,
+      to: "/app/tests/$testId/settings"
+    },
+    {
+      path: "/share",
+      label: "Share",
+      icon: ShareNetworkIcon,
+      to: "/app/tests/$testId/share"
+    },
+    {
+      path: "/monitor",
+      label: "Monitor",
+      icon: PulseIcon,
+      to: "/app/tests/$testId/monitor"
+    },
+    {
+      path: "/review",
+      label: "Review",
+      icon: FileTextIcon,
+      to: "/app/tests/$testId/review"
+    },
+    {
+      path: "/results",
+      label: "Results",
+      icon: ChartBarIcon,
+      to: "/app/tests/$testId/results"
     }
   ], []);
+
+  // Filter nav items based on test state
+  const filteredNavItems = useMemo(() => {
+    return navItems.filter(item => {
+      // Hide Results section items in Draft (no participants yet)
+      if (isDraft && ["/monitor", "/review", "/results"].includes(item.path)) {
+        return false;
+      }
+      // Hide Share when Finished (test is over)
+      if ((isFinished || isScheduleEnded) && item.path === "/share") {
+        return false;
+      }
+      return true;
+    });
+  }, [navItems, isDraft, isFinished, isScheduleEnded]);
 
   const isActive = (path: string) => location.pathname.includes(path);
 
   // Loading state
   if (test === undefined) {
     return (
-      <div className="w-full">
-        <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6 md:mb-10">
-          <Skeleton className="h-8 w-64" />
+      <div className="w-full max-w-5xl mx-auto">
+        <div className="flex flex-col gap-4 mb-6">
+          <div className="flex justify-between items-start">
+            <div>
+              <Skeleton className="h-7 w-48 mb-2" />
+              <Skeleton className="h-5 w-24" />
+            </div>
+            <Skeleton className="h-8 w-24 hidden md:block" />
+          </div>
+          <div className="flex gap-2">
+            <Skeleton className="h-10 w-32 rounded-xl" />
+            <Skeleton className="h-10 w-32 rounded-xl" />
+          </div>
         </div>
-        <div className="flex flex-col md:flex-row gap-6 md:gap-10">
-          <aside className="hidden md:flex flex-col gap-4 w-40">
-            <Skeleton className="h-32 w-full" />
-            <Skeleton className="h-32 w-full" />
-            <Skeleton className="h-32 w-full" />
-          </aside>
-          <main className="flex-1">
-            <Skeleton className="h-96 w-full" />
-          </main>
-        </div>
+          <Skeleton className="h-96 w-full rounded-2xl" />
       </div>
     );
   }
@@ -178,217 +180,178 @@ export default function TestDetailsLayout() {
   }
 
   return (
-    <div className="w-full">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6 md:mb-10">
-        <div className="flex flex-col gap-2">
+    <div className="w-full max-w-5xl mx-auto">
+      {/* Header with Title, Nav, and Actions */}
+      <div className="flex flex-col gap-4 mb-6">
+        {/* Title Row */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center group">
-            <h1 className="text-xl md:text-2xl font-medium tracking-tight">
+            <h1 className="text-lg md:text-xl font-medium tracking-tight">
               {test.title || "Untitled Test"}
             </h1>
             <EditTitleDialog testId={test._id} />
           </div>
-          {/* Status Badge */}
-          <TestStatusBadge
-            status={
-              isDraft ? "draft" :
-                isScheduledFuture ? "scheduled" :
-                  isTestActive ? "active" :
-                    (isFinished || isScheduleEnded) ? "finished" : "draft"
-            }
-            scheduledStartAt={scheduledStartAt}
-            scheduledEndAt={scheduledEndAt}
-            finishedAt={finishedAt ?? (isScheduleEnded ? scheduledEndAt : undefined)}
-          />
-        </div>
 
-        {/* Action Buttons - Desktop only */}
-        <div className="hidden md:flex gap-2">
-          {/* Draft State - Show Review & Publish Button */}
-          {isDraft && (
-            <Link
-              to="/app/tests/$testId/publish"
-              params={{ testId }}
-            >
-              <Button>
-                <RocketLaunchIcon className="size-4" weight="bold" />
-                Review & Publish
-              </Button>
-            </Link>
-          )}
-
-          {/* Scheduled State - Show Cancel Schedule Only */}
-          {isScheduledFuture && (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="destructive"
-                  disabled={isStopping}
-                >
-                  <StopCircleIcon className="size-4" />
-                  Cancel Schedule
+          {/* Status & Action Buttons - Desktop */}
+          <div className="hidden md:flex items-center gap-3 shrink-0">
+            <TestStatusBadge
+              status={
+                isDraft ? "draft" :
+                  isScheduledFuture ? "scheduled" :
+                    isTestActive ? "active" :
+                      (isFinished || isScheduleEnded) ? "finished" : "draft"
+              }
+              scheduledStartAt={scheduledStartAt}
+              scheduledEndAt={scheduledEndAt}
+              finishedAt={finishedAt ?? (isScheduleEnded ? scheduledEndAt : undefined)}
+            />
+            {isDraft && (
+              <Link to="/app/tests/$testId/publish" params={{ testId }}>
+                <Button size="sm">
+                  <RocketLaunchIcon className="size-3.5" weight="bold" />
+                  Publish
                 </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Cancel Scheduled Test?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This will cancel the scheduled test. The test will return to draft mode and will not start at the scheduled time.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <div className="py-4">
-                  <Label htmlFor="cancel-reason" className="text-sm font-medium">
-                    Reason (Optional)
-                  </Label>
-                  <Textarea
-                    id="cancel-reason"
-                    placeholder="Why are you cancelling this test?"
-                    value={stopReason}
-                    onChange={(e) => setStopReason(e.target.value)}
-                    className="mt-2"
-                    rows={3}
-                  />
-                  <p className="text-xs text-muted-foreground mt-1">
-                    This helps track why tests are cancelled
-                  </p>
-                </div>
-                <AlertDialogFooter>
-                  <AlertDialogCancel onClick={() => setStopReason("")}>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={handleStopTest}
-                    className={cn(buttonVariants({ variant: "destructive" }))}
-                  >
-                    {isStopping ? "Cancelling..." : "Yes, Cancel Schedule"}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          )}
+              </Link>
+            )}
 
-          {/* Active State - Show Stop Test Button */}
-          {isTestActive && (
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="destructive"
-                  disabled={isStopping}
-                >
-                  Stop Test
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Stop Active Test?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This will immediately stop the test and prevent any new participants from joining. Participants currently taking the test will be able to finish their attempt.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <div className="py-4">
-                  <Label htmlFor="stop-reason" className="text-sm font-medium">
-                    Reason (Optional)
-                  </Label>
-                  <Textarea
-                    id="stop-reason"
-                    placeholder="Why are you stopping this test?"
-                    value={stopReason}
-                    onChange={(e) => setStopReason(e.target.value)}
-                    className="mt-2"
-                    rows={3}
-                  />
-                  <p className="text-xs text-muted-foreground mt-1">
-                    This helps track why tests are stopped
-                  </p>
-                </div>
-                <AlertDialogFooter>
-                  <AlertDialogCancel onClick={() => setStopReason("")}>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={handleStopTest}
-                    className={cn(buttonVariants({ variant: "destructive" }))}
-                  >
-                    {isStopping ? "Stopping..." : "Yes, Stop Test"}
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          )}
-
-          {/* Share Button - Show for scheduled and active tests */}
-          {canShare && (
-            <Button
-              variant="secondary"
-              onClick={() => navigate({
-                to: "/app/tests/$testId/share",
-                params: { testId }
-              })}
-            >
-              <ShareNetworkIcon className="size-4" />
-              Share
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {/* Mobile Navigation */}
-      <div className="md:hidden overflow-x-auto -mx-4 px-4 mb-6 scrollbar-hide">
-        <div className="flex gap-1 min-w-max">
-          {navSections.flatMap((section) =>
-            section.items.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Button
-                  key={item.path}
-                  variant={isActive(item.path) ? "secondary" : "ghost"}
-                  size="sm"
-                  className={cn("shrink-0", !isActive(item.path) && "text-muted-foreground")}
-                  onClick={() => navigate({
-                    to: item.to,
-                    params: { testId }
-                  })}
-                >
-                  <Icon className="size-4" />
-                  {item.label}
-                </Button>
-              );
-            })
-          )}
-        </div>
-      </div>
-
-      <div className="flex flex-col md:flex-row gap-6 md:gap-10">
-        {/* Sidebar - Hidden on mobile */}
-        <aside className="hidden md:flex flex-col gap-4 w-40 sticky top-16 self-start">
-          {navSections.map((section) => (
-            <div key={section.title} className="flex flex-col">
-              <div className="py-1.5 text-xs font-medium text-muted-foreground">
-                {section.title}
-              </div>
-              {section.items.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Button
-                    key={item.path}
-                    variant={"ghost"}
-                    className={cn("justify-start -ml-3 h-10 font-normal", isActive(item.path) ? "" : "text-muted-foreground")}
-                    rounded={false}
-                    onClick={() => navigate({
-                      to: item.to,
-                      params: { testId }
-                    })}
-                  >
-                    <Icon className="size-4" />
-                    {item.label}
+            {isScheduledFuture && (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive" size="sm" disabled={isStopping}>
+                    <StopCircleIcon className="size-3.5" />
+                    Cancel
                   </Button>
-                );
-              })}
-            </div>
-          ))}
-        </aside>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Cancel Scheduled Test?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will cancel the scheduled test. The test will return to draft mode and will not start at the scheduled time.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <div className="py-4">
+                    <Label htmlFor="cancel-reason" className="text-sm font-medium">
+                      Reason (Optional)
+                    </Label>
+                    <Textarea
+                      id="cancel-reason"
+                      placeholder="Why are you cancelling this test?"
+                      value={stopReason}
+                      onChange={(e) => setStopReason(e.target.value)}
+                      className="mt-2"
+                      rows={3}
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      This helps track why tests are cancelled
+                    </p>
+                  </div>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setStopReason("")}>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={handleStopTest}
+                      className={cn(buttonVariants({ variant: "destructive" }))}
+                    >
+                      {isStopping ? "Cancelling..." : "Yes, Cancel Schedule"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
 
-        {/* Main Content */}
-        <main className="flex-1 pb-24 md:pb-20">
-          <Outlet />
-        </main>
+            {isTestActive && (
+              <AlertDialog>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive" size="sm" disabled={isStopping}>
+                    Stop Test
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Stop Active Test?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This will immediately stop the test and prevent any new participants from joining. Participants currently taking the test will be able to finish their attempt.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <div className="py-4">
+                    <Label htmlFor="stop-reason" className="text-sm font-medium">
+                      Reason (Optional)
+                    </Label>
+                    <Textarea
+                      id="stop-reason"
+                      placeholder="Why are you stopping this test?"
+                      value={stopReason}
+                      onChange={(e) => setStopReason(e.target.value)}
+                      className="mt-2"
+                      rows={3}
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">
+                      This helps track why tests are stopped
+                    </p>
+                  </div>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel onClick={() => setStopReason("")}>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={handleStopTest}
+                      className={cn(buttonVariants({ variant: "destructive" }))}
+                    >
+                      {isStopping ? "Stopping..." : "Yes, Stop Test"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+            )}
+
+            {canShare && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate({
+                  to: "/app/tests/$testId/share",
+                  params: { testId }
+                })}
+              >
+                <ShareNetworkIcon className="size-3.5" />
+                Share
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* Navigation */}
+        <nav className="flex items-center gap-1 border-b">
+          {filteredNavItems.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(item.path);
+            return (
+              <button
+                key={item.path}
+                onClick={() => navigate({ to: item.to, params: { testId } })}
+                className={cn(
+                  "relative flex items-center gap-2 px-3 py-2 text-sm font-medium transition-colors",
+                  active
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <Icon className="size-4" weight={active ? "duotone" : "regular"} />
+                <span className="hidden sm:inline">{item.label}</span>
+                {active && (
+                  <motion.div
+                    layoutId="test-details-tab-indicator"
+                    className="absolute bottom-0 left-0 right-0 h-0.5 bg-foreground"
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.4 }}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </nav>
       </div>
+
+      {/* Main Content */}
+      <main className="pb-24 md:pb-10">
+        <Outlet />
+      </main>
 
       {/* Mobile Bottom Action Bar */}
       {(isDraft || isScheduledFuture || isTestActive || canShare) && (

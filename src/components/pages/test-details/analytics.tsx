@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useParams } from "@tanstack/react-router";
+import { useParams, Link } from "@tanstack/react-router";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
@@ -33,6 +33,7 @@ import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { XCircleIcon } from "@phosphor-icons/react/dist/csr/XCircle";
 import { MinusCircleIcon } from "@phosphor-icons/react/dist/csr/MinusCircle";
 import { HourglassIcon } from "@phosphor-icons/react/dist/csr/Hourglass";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { cn } from "@/lib/utils";
 
 export default function AnalyticsPage() {
@@ -403,7 +404,15 @@ export default function AnalyticsPage() {
             </TableHeader>
             <TableBody>
               {filteredAndSortedParticipants.map((participant, idx) => (
-                <TableRow key={participant.participantId} className="group">
+                <Link
+                  key={participant.participantId}
+                  to="/app/tests/$testId/results/$participantId"
+                  params={{
+                    testId,
+                    participantId: participant.participantId,
+                  }}
+                  className="table-row group cursor-pointer hover:bg-muted/50 transition-colors"
+                >
                   <TableCell className="pl-4">
                     <span
                       className={cn(
@@ -452,11 +461,14 @@ export default function AnalyticsPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="pr-4 text-right">
-                    <span className="text-sm text-muted-foreground tabular-nums">
-                      {formatTime(calculateTotalTime(participant.attempts))}
-                    </span>
+                    <div className="flex items-center justify-end gap-2">
+                      <span className="text-sm text-muted-foreground tabular-nums">
+                        {formatTime(calculateTotalTime(participant.attempts))}
+                      </span>
+                      <CaretRightIcon className="size-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </div>
                   </TableCell>
-                </TableRow>
+                </Link>
               ))}
             </TableBody>
           </Table>

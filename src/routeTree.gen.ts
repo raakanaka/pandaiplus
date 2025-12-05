@@ -58,11 +58,12 @@ import { Route as organizerAppQuestionsCreateIndexRouteImport } from './routes/(
 import { Route as organizerAppTestsTestIdShareRouteImport } from './routes/(organizer)/app/tests/$testId/share'
 import { Route as organizerAppTestsTestIdSettingsRouteImport } from './routes/(organizer)/app/tests/$testId/settings'
 import { Route as organizerAppTestsTestIdReviewRouteImport } from './routes/(organizer)/app/tests/$testId/review'
-import { Route as organizerAppTestsTestIdResultsRouteImport } from './routes/(organizer)/app/tests/$testId/results'
 import { Route as organizerAppTestsTestIdQuestionsRouteImport } from './routes/(organizer)/app/tests/$testId/questions'
 import { Route as organizerAppTestsTestIdMonitorRouteImport } from './routes/(organizer)/app/tests/$testId/monitor'
+import { Route as organizerAppTestsTestIdResultsIndexRouteImport } from './routes/(organizer)/app/tests/$testId/results/index'
 import { Route as organizerAppQuestionsCreateImportIndexRouteImport } from './routes/(organizer)/app/questions/create/import.index'
 import { Route as organizerAppTestspublishTestIdPublishRouteImport } from './routes/(organizer)/app/tests/(publish)/$testId.publish'
+import { Route as organizerAppTestsTestIdResultsParticipantIdRouteImport } from './routes/(organizer)/app/tests/$testId/results/$participantId'
 import { Route as organizerAppQuestionsCreateImportThreadIdRouteImport } from './routes/(organizer)/app/questions/create/import.$threadId'
 
 const TermsRoute = TermsRouteImport.update({
@@ -323,12 +324,6 @@ const organizerAppTestsTestIdReviewRoute =
     path: '/review',
     getParentRoute: () => organizerAppTestsTestIdRouteRoute,
   } as any)
-const organizerAppTestsTestIdResultsRoute =
-  organizerAppTestsTestIdResultsRouteImport.update({
-    id: '/results',
-    path: '/results',
-    getParentRoute: () => organizerAppTestsTestIdRouteRoute,
-  } as any)
 const organizerAppTestsTestIdQuestionsRoute =
   organizerAppTestsTestIdQuestionsRouteImport.update({
     id: '/questions',
@@ -339,6 +334,12 @@ const organizerAppTestsTestIdMonitorRoute =
   organizerAppTestsTestIdMonitorRouteImport.update({
     id: '/monitor',
     path: '/monitor',
+    getParentRoute: () => organizerAppTestsTestIdRouteRoute,
+  } as any)
+const organizerAppTestsTestIdResultsIndexRoute =
+  organizerAppTestsTestIdResultsIndexRouteImport.update({
+    id: '/results/',
+    path: '/results/',
     getParentRoute: () => organizerAppTestsTestIdRouteRoute,
   } as any)
 const organizerAppQuestionsCreateImportIndexRoute =
@@ -352,6 +353,12 @@ const organizerAppTestspublishTestIdPublishRoute =
     id: '/tests/(publish)/$testId/publish',
     path: '/tests/$testId/publish',
     getParentRoute: () => organizerAppRouteRoute,
+  } as any)
+const organizerAppTestsTestIdResultsParticipantIdRoute =
+  organizerAppTestsTestIdResultsParticipantIdRouteImport.update({
+    id: '/results/$participantId',
+    path: '/results/$participantId',
+    getParentRoute: () => organizerAppTestsTestIdRouteRoute,
   } as any)
 const organizerAppQuestionsCreateImportThreadIdRoute =
   organizerAppQuestionsCreateImportThreadIdRouteImport.update({
@@ -407,15 +414,16 @@ export interface FileRoutesByFullPath {
   '/s/$testId/': typeof participantSTestIdIndexRoute
   '/app/tests/$testId/monitor': typeof organizerAppTestsTestIdMonitorRoute
   '/app/tests/$testId/questions': typeof organizerAppTestsTestIdQuestionsRoute
-  '/app/tests/$testId/results': typeof organizerAppTestsTestIdResultsRoute
   '/app/tests/$testId/review': typeof organizerAppTestsTestIdReviewRoute
   '/app/tests/$testId/settings': typeof organizerAppTestsTestIdSettingsRoute
   '/app/tests/$testId/share': typeof organizerAppTestsTestIdShareRoute
   '/app/questions/create': typeof organizerAppQuestionsCreateIndexRoute
   '/app/tests/$testId/': typeof organizerAppTestsTestIdIndexRoute
   '/app/questions/create/import/$threadId': typeof organizerAppQuestionsCreateImportThreadIdRoute
+  '/app/tests/$testId/results/$participantId': typeof organizerAppTestsTestIdResultsParticipantIdRoute
   '/app/tests/$testId/publish': typeof organizerAppTestspublishTestIdPublishRoute
   '/app/questions/create/import': typeof organizerAppQuestionsCreateImportIndexRoute
+  '/app/tests/$testId/results': typeof organizerAppTestsTestIdResultsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -460,15 +468,16 @@ export interface FileRoutesByTo {
   '/s/$testId': typeof participantSTestIdIndexRoute
   '/app/tests/$testId/monitor': typeof organizerAppTestsTestIdMonitorRoute
   '/app/tests/$testId/questions': typeof organizerAppTestsTestIdQuestionsRoute
-  '/app/tests/$testId/results': typeof organizerAppTestsTestIdResultsRoute
   '/app/tests/$testId/review': typeof organizerAppTestsTestIdReviewRoute
   '/app/tests/$testId/settings': typeof organizerAppTestsTestIdSettingsRoute
   '/app/tests/$testId/share': typeof organizerAppTestsTestIdShareRoute
   '/app/questions/create': typeof organizerAppQuestionsCreateIndexRoute
   '/app/tests/$testId': typeof organizerAppTestsTestIdIndexRoute
   '/app/questions/create/import/$threadId': typeof organizerAppQuestionsCreateImportThreadIdRoute
+  '/app/tests/$testId/results/$participantId': typeof organizerAppTestsTestIdResultsParticipantIdRoute
   '/app/tests/$testId/publish': typeof organizerAppTestspublishTestIdPublishRoute
   '/app/questions/create/import': typeof organizerAppQuestionsCreateImportIndexRoute
+  '/app/tests/$testId/results': typeof organizerAppTestsTestIdResultsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -518,15 +527,16 @@ export interface FileRoutesById {
   '/(participant)/s/$testId/': typeof participantSTestIdIndexRoute
   '/(organizer)/app/tests/$testId/monitor': typeof organizerAppTestsTestIdMonitorRoute
   '/(organizer)/app/tests/$testId/questions': typeof organizerAppTestsTestIdQuestionsRoute
-  '/(organizer)/app/tests/$testId/results': typeof organizerAppTestsTestIdResultsRoute
   '/(organizer)/app/tests/$testId/review': typeof organizerAppTestsTestIdReviewRoute
   '/(organizer)/app/tests/$testId/settings': typeof organizerAppTestsTestIdSettingsRoute
   '/(organizer)/app/tests/$testId/share': typeof organizerAppTestsTestIdShareRoute
   '/(organizer)/app/questions/create/': typeof organizerAppQuestionsCreateIndexRoute
   '/(organizer)/app/tests/$testId/': typeof organizerAppTestsTestIdIndexRoute
   '/(organizer)/app/questions/create/import/$threadId': typeof organizerAppQuestionsCreateImportThreadIdRoute
+  '/(organizer)/app/tests/$testId/results/$participantId': typeof organizerAppTestsTestIdResultsParticipantIdRoute
   '/(organizer)/app/tests/(publish)/$testId/publish': typeof organizerAppTestspublishTestIdPublishRoute
   '/(organizer)/app/questions/create/import/': typeof organizerAppQuestionsCreateImportIndexRoute
+  '/(organizer)/app/tests/$testId/results/': typeof organizerAppTestsTestIdResultsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -577,15 +587,16 @@ export interface FileRouteTypes {
     | '/s/$testId/'
     | '/app/tests/$testId/monitor'
     | '/app/tests/$testId/questions'
-    | '/app/tests/$testId/results'
     | '/app/tests/$testId/review'
     | '/app/tests/$testId/settings'
     | '/app/tests/$testId/share'
     | '/app/questions/create'
     | '/app/tests/$testId/'
     | '/app/questions/create/import/$threadId'
+    | '/app/tests/$testId/results/$participantId'
     | '/app/tests/$testId/publish'
     | '/app/questions/create/import'
+    | '/app/tests/$testId/results'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -630,15 +641,16 @@ export interface FileRouteTypes {
     | '/s/$testId'
     | '/app/tests/$testId/monitor'
     | '/app/tests/$testId/questions'
-    | '/app/tests/$testId/results'
     | '/app/tests/$testId/review'
     | '/app/tests/$testId/settings'
     | '/app/tests/$testId/share'
     | '/app/questions/create'
     | '/app/tests/$testId'
     | '/app/questions/create/import/$threadId'
+    | '/app/tests/$testId/results/$participantId'
     | '/app/tests/$testId/publish'
     | '/app/questions/create/import'
+    | '/app/tests/$testId/results'
   id:
     | '__root__'
     | '/'
@@ -687,15 +699,16 @@ export interface FileRouteTypes {
     | '/(participant)/s/$testId/'
     | '/(organizer)/app/tests/$testId/monitor'
     | '/(organizer)/app/tests/$testId/questions'
-    | '/(organizer)/app/tests/$testId/results'
     | '/(organizer)/app/tests/$testId/review'
     | '/(organizer)/app/tests/$testId/settings'
     | '/(organizer)/app/tests/$testId/share'
     | '/(organizer)/app/questions/create/'
     | '/(organizer)/app/tests/$testId/'
     | '/(organizer)/app/questions/create/import/$threadId'
+    | '/(organizer)/app/tests/$testId/results/$participantId'
     | '/(organizer)/app/tests/(publish)/$testId/publish'
     | '/(organizer)/app/questions/create/import/'
+    | '/(organizer)/app/tests/$testId/results/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1071,13 +1084,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof organizerAppTestsTestIdReviewRouteImport
       parentRoute: typeof organizerAppTestsTestIdRouteRoute
     }
-    '/(organizer)/app/tests/$testId/results': {
-      id: '/(organizer)/app/tests/$testId/results'
-      path: '/results'
-      fullPath: '/app/tests/$testId/results'
-      preLoaderRoute: typeof organizerAppTestsTestIdResultsRouteImport
-      parentRoute: typeof organizerAppTestsTestIdRouteRoute
-    }
     '/(organizer)/app/tests/$testId/questions': {
       id: '/(organizer)/app/tests/$testId/questions'
       path: '/questions'
@@ -1090,6 +1096,13 @@ declare module '@tanstack/react-router' {
       path: '/monitor'
       fullPath: '/app/tests/$testId/monitor'
       preLoaderRoute: typeof organizerAppTestsTestIdMonitorRouteImport
+      parentRoute: typeof organizerAppTestsTestIdRouteRoute
+    }
+    '/(organizer)/app/tests/$testId/results/': {
+      id: '/(organizer)/app/tests/$testId/results/'
+      path: '/results'
+      fullPath: '/app/tests/$testId/results'
+      preLoaderRoute: typeof organizerAppTestsTestIdResultsIndexRouteImport
       parentRoute: typeof organizerAppTestsTestIdRouteRoute
     }
     '/(organizer)/app/questions/create/import/': {
@@ -1105,6 +1118,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/app/tests/$testId/publish'
       preLoaderRoute: typeof organizerAppTestspublishTestIdPublishRouteImport
       parentRoute: typeof organizerAppRouteRoute
+    }
+    '/(organizer)/app/tests/$testId/results/$participantId': {
+      id: '/(organizer)/app/tests/$testId/results/$participantId'
+      path: '/results/$participantId'
+      fullPath: '/app/tests/$testId/results/$participantId'
+      preLoaderRoute: typeof organizerAppTestsTestIdResultsParticipantIdRouteImport
+      parentRoute: typeof organizerAppTestsTestIdRouteRoute
     }
     '/(organizer)/app/questions/create/import/$threadId': {
       id: '/(organizer)/app/questions/create/import/$threadId'
@@ -1141,11 +1161,12 @@ const OfficeRouteRouteWithChildren = OfficeRouteRoute._addFileChildren(
 interface organizerAppTestsTestIdRouteRouteChildren {
   organizerAppTestsTestIdMonitorRoute: typeof organizerAppTestsTestIdMonitorRoute
   organizerAppTestsTestIdQuestionsRoute: typeof organizerAppTestsTestIdQuestionsRoute
-  organizerAppTestsTestIdResultsRoute: typeof organizerAppTestsTestIdResultsRoute
   organizerAppTestsTestIdReviewRoute: typeof organizerAppTestsTestIdReviewRoute
   organizerAppTestsTestIdSettingsRoute: typeof organizerAppTestsTestIdSettingsRoute
   organizerAppTestsTestIdShareRoute: typeof organizerAppTestsTestIdShareRoute
   organizerAppTestsTestIdIndexRoute: typeof organizerAppTestsTestIdIndexRoute
+  organizerAppTestsTestIdResultsParticipantIdRoute: typeof organizerAppTestsTestIdResultsParticipantIdRoute
+  organizerAppTestsTestIdResultsIndexRoute: typeof organizerAppTestsTestIdResultsIndexRoute
 }
 
 const organizerAppTestsTestIdRouteRouteChildren: organizerAppTestsTestIdRouteRouteChildren =
@@ -1153,11 +1174,14 @@ const organizerAppTestsTestIdRouteRouteChildren: organizerAppTestsTestIdRouteRou
     organizerAppTestsTestIdMonitorRoute: organizerAppTestsTestIdMonitorRoute,
     organizerAppTestsTestIdQuestionsRoute:
       organizerAppTestsTestIdQuestionsRoute,
-    organizerAppTestsTestIdResultsRoute: organizerAppTestsTestIdResultsRoute,
     organizerAppTestsTestIdReviewRoute: organizerAppTestsTestIdReviewRoute,
     organizerAppTestsTestIdSettingsRoute: organizerAppTestsTestIdSettingsRoute,
     organizerAppTestsTestIdShareRoute: organizerAppTestsTestIdShareRoute,
     organizerAppTestsTestIdIndexRoute: organizerAppTestsTestIdIndexRoute,
+    organizerAppTestsTestIdResultsParticipantIdRoute:
+      organizerAppTestsTestIdResultsParticipantIdRoute,
+    organizerAppTestsTestIdResultsIndexRoute:
+      organizerAppTestsTestIdResultsIndexRoute,
   }
 
 const organizerAppTestsTestIdRouteRouteWithChildren =

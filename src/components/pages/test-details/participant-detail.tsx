@@ -1,0 +1,525 @@
+import { useState } from "react";
+import { useParams, Link } from "@tanstack/react-router";
+import { useQuery } from "convex-helpers/react/cache";
+import { useMutation } from "convex/react";
+import { api } from "@convex/_generated/api";
+import type { Id } from "@convex/_generated/dataModel";
+
+// Use Convex generated types
+type Submission = NonNullable<typeof api.organizer.grading.getParticipantSubmission._returnType>;
+type QuestionItem = Submission["sections"][number]["questions"][number];
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { X as XIcon } from "@phosphor-icons/react/dist/csr/X";
+import { HourglassIcon } from "@phosphor-icons/react/dist/csr/Hourglass";
+import { PencilSimpleIcon } from "@phosphor-icons/react/dist/csr/PencilSimple";
+import { AudioPlayer } from "@/components/ui/audio-player";
+import { TextShimmer } from "@/components/ui/text-shimmer";
+import {
+  FillInTheBlankPreview,
+  FillInTheBlankReviewDisplay,
+} from "@/components/shared/fill-in-the-blank-display";
+import { RichContentRenderer } from "@/components/shared/rich-content-renderer";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+
+export default function ParticipantDetailPage() {
+  const { testId, participantId } = useParams({
+    from: "/(organizer)/app/tests/$testId/results/$participantId",
+  });
+
+  const submission = useQuery(api.organizer.grading.getParticipantSubmission, {
+    testId: testId as Id<"test">,
+    participantId: participantId as Id<"users">,
+  });
+
+  // Get all questions across all sections
+  const allQuestions = submission
+    ? submission.sections.flatMap((section, sectionIdx) =>
+        section.questions.map((q, qIdx) => ({
+          ...q,
+          sectionTitle: section.section.title,
+          sectionIndex: sectionIdx,
+          questionIndex: qIdx,
+        }))
+      )
+    : [];
+
+  // Calculate stats
+  const stats = allQuestions.reduce(
+    (acc, q) => {
+      acc.total += 1;
+      acc.maxScore += q.question.pointValue || 1;
+
+      if (q.grade) {
+        acc.earnedScore += q.grade.finalScore || 0;
+        if (q.grade.needsReview) {
+          acc.needsReview += 1;
+        } else if (q.grade.finalScore === q.grade.maxScore) {
+          acc.correct += 1;
+        } else if (q.grade.finalScore === 0) {
+          acc.wrong += 1;
+        } else {
+          acc.partial += 1;
+        }
+      } else if (!q.answer) {
+        acc.unanswered += 1;
+      }
+
+      return acc;
+    },
+    {
+      total: 0,
+      correct: 0,
+      wrong: 0,
+      partial: 0,
+      needsReview: 0,
+      unanswered: 0,
+      earnedScore: 0,
+      maxScore: 0,
+    }
+  );
+
+  if (!submission) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-center gap-4">
+          <Link
+            to="/app/tests/$testId/results"
+            params={{ testId }}
+            className="size-9 rounded-lg border flex items-center justify-center hover:bg-muted transition-colors shrink-0"
+          >
+            <ArrowLeftIcon className="size-4" />
+          </Link>
+          <TextShimmer>Loading participant result...</TextShimmer>
+        </div>
+      </div>
+    );
+  }
+
+  const percentage =
+    stats.maxScore > 0
+      ? Math.round((stats.earnedScore / stats.maxScore) * 100)
+      : 0;
+
+  return (
+    <div className="space-y-6">
+      {/* Header with Back Button */}
+      <div className="flex items-center gap-4">
+        <Link
+          to="/app/tests/$testId/results"
+          params={{ testId }}
+          className="size-9 rounded-lg border flex items-center justify-center hover:bg-muted transition-colors shrink-0"
+        >
+          <ArrowLeftIcon className="size-4" />
+        </Link>
+        <div className="flex items-center gap-3 min-w-0">
+          <Avatar className="size-10 shrink-0">
+            <AvatarImage src={submission.participant.image} />
+            <AvatarFallback>
+              {submission.participant.name?.charAt(0).toUpperCase() || "?"}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            <h1 className="text-lg font-semibold truncate">
+              {submission.participant.name || "Unknown"}
+            </h1>
+            <p className="text-sm text-muted-foreground truncate">
+              {submission.participant.email}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats Overview */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="p-4 rounded-2xl border bg-card">
+          <div className="text-2xl font-semibold tracking-tight tabular-nums">
+            {percentage}%
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">
+            {stats.earnedScore}/{stats.maxScore} points
+          </p>
+        </div>
+
+        <div className="p-4 rounded-2xl border bg-card">
+          <div className="text-2xl font-semibold tracking-tight text-emerald-600 tabular-nums">
+            {stats.correct}
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">Correct</p>
+        </div>
+
+        <div className="p-4 rounded-2xl border bg-card">
+          <div className="text-2xl font-semibold tracking-tight text-red-600 tabular-nums">
+            {stats.wrong}
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">Incorrect</p>
+        </div>
+
+        <div className="p-4 rounded-2xl border bg-card">
+          <div className="text-2xl font-semibold tracking-tight text-amber-600 tabular-nums">
+            {stats.needsReview}
+          </div>
+          <p className="text-xs text-muted-foreground mt-1">Needs Review</p>
+        </div>
+      </div>
+
+      {/* Questions List */}
+      <div className="space-y-4">
+        {submission.sections.map((section, sectionIdx) => (
+          <div
+            key={section.section._id}
+            className="rounded-2xl border bg-card overflow-hidden"
+          >
+            {/* Section Header */}
+            <div className="px-4 py-3 border-b bg-muted/30">
+              <h2 className="text-sm font-medium">{section.section.title}</h2>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                {section.questions.length} question
+                {section.questions.length !== 1 ? "s" : ""}
+              </p>
+            </div>
+
+            {/* Questions */}
+            <div className="divide-y">
+              {section.questions.map((item, qIdx) => (
+                <QuestionItem
+                  key={item.question._id}
+                  item={item}
+                  questionNumber={
+                    submission.sections
+                      .slice(0, sectionIdx)
+                      .reduce((acc, s) => acc + s.questions.length, 0) +
+                    qIdx +
+                    1
+                  }
+                />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function QuestionItem({
+  item,
+  questionNumber,
+}: {
+  item: QuestionItem;
+  questionNumber: number;
+}) {
+  const { question, answer, grade } = item;
+  const [isGrading, setIsGrading] = useState(false);
+  const [score, setScore] = useState(
+    grade?.manualScore?.toString() || grade?.finalScore?.toString() || ""
+  );
+  const [feedback, setFeedback] = useState(grade?.feedback || "");
+  const [isSaving, setIsSaving] = useState(false);
+
+  const gradeAnswer = useMutation(api.organizer.grading.gradeAnswer);
+
+  const maxScore = question.pointValue || 1;
+  const needsManualGrading =
+    question.type === "text-field" ||
+    question.type === "audio-response" ||
+    grade?.needsReview;
+
+  const handleSave = async () => {
+    if (!answer?._id) {
+      toast.error("No answer to grade");
+      return;
+    }
+
+    const scoreNum = parseFloat(score);
+    if (isNaN(scoreNum) || scoreNum < 0 || scoreNum > maxScore) {
+      toast.error(`Score must be between 0 and ${maxScore}`);
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      await gradeAnswer({
+        testAttemptAnswerId: answer._id as Id<"testAttemptAnswer">,
+        manualScore: scoreNum,
+        feedback: feedback || undefined,
+      });
+      toast.success("Grade saved");
+      setIsGrading(false);
+    } catch {
+      toast.error("Failed to save grade");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const getStatusBadge = () => {
+    if (!answer) {
+      return (
+        <Badge variant="secondary" className="text-xs">
+          Unanswered
+        </Badge>
+      );
+    }
+    if (grade?.needsReview) {
+      return (
+        <Badge
+          variant="secondary"
+          className="text-xs gap-1 bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20"
+        >
+          <HourglassIcon className="size-3" weight="fill" />
+          Needs Review
+        </Badge>
+      );
+    }
+    if (grade?.finalScore === grade?.maxScore) {
+      return (
+        <Badge variant="success" className="text-xs gap-1">
+          <CheckIcon className="size-3" />
+          Correct
+        </Badge>
+      );
+    }
+    if (grade?.finalScore === 0) {
+      return (
+        <Badge variant="destructive" className="text-xs gap-1">
+          <XIcon className="size-3" />
+          Incorrect
+        </Badge>
+      );
+    }
+    if ((grade?.finalScore || 0) > 0) {
+      return (
+        <Badge variant="secondary" className="text-xs">
+          Partial ({grade?.finalScore}/{grade?.maxScore})
+        </Badge>
+      );
+    }
+    return null;
+  };
+
+  return (
+    <div className="p-4 space-y-4">
+      {/* Question Header */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex items-start gap-3 w-full">
+          <span className="text-xs font-medium text-muted-foreground bg-muted px-2 py-1 rounded-md shrink-0">
+            Q{questionNumber}
+          </span>
+          <div className="space-y-2 flex-1">
+            {/* Question Text */}
+            {question.type === "fill-the-blank" ? (
+              <FillInTheBlankPreview
+                questionText={question.question}
+                options={(question.options || []).map((o) => ({
+                  ...o,
+                  isCorrect: o.isCorrect ?? false,
+                }))}
+                showAnswers={true}
+              />
+            ) : (
+              <RichContentRenderer content={question.question} />
+            )}
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {getStatusBadge()}
+          <Badge variant="outline" className="text-xs tabular-nums">
+            {grade?.finalScore ?? "-"}/{question.pointValue || 1}
+          </Badge>
+        </div>
+      </div>
+
+      {/* Answer Display */}
+      <div className="ml-9 space-y-3">
+        <span className="text-xs font-medium text-muted-foreground">
+          Answer:
+        </span>
+
+        {!answer ? (
+          <div className="text-sm text-muted-foreground italic p-3 rounded-xl border bg-muted/30">
+            No answer provided
+          </div>
+        ) : (
+          <>
+            {/* Multiple Choice */}
+            {question.type === "multiple-choice" &&
+              answer.answerOptions &&
+              question.options && (
+                <div className="space-y-2">
+                  {answer.answerOptions.map((optionId) => {
+                    const option = question.options?.find(
+                      (o) => o.id === optionId
+                    );
+                    if (!option) return null;
+
+                    const isCorrect = option.isCorrect;
+
+                    return (
+                      <div
+                        key={optionId}
+                        className={cn(
+                          "flex items-center gap-3 p-3 rounded-xl border",
+                          isCorrect
+                            ? "bg-emerald-500/10 border-emerald-500/20"
+                            : "bg-red-500/10 border-red-500/20"
+                        )}
+                      >
+                        {isCorrect ? (
+                          <CheckIcon className="size-4 text-emerald-600 shrink-0" />
+                        ) : (
+                          <XIcon className="size-4 text-red-600 shrink-0" />
+                        )}
+                        <RichContentRenderer
+                          content={option.text}
+                          simple
+                          className="text-sm"
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+            {/* Text Answer */}
+            {question.type === "text-field" && answer.answerText && (
+              <div className="p-3 rounded-xl border bg-muted/30 text-sm whitespace-pre-wrap">
+                {answer.answerText}
+              </div>
+            )}
+
+            {/* Fill in the Blank */}
+            {question.type === "fill-the-blank" && question.options && (
+              <div className="p-3 rounded-xl border bg-muted/30">
+                <FillInTheBlankReviewDisplay
+                  questionText={question.question}
+                  options={question.options.map((o) => ({
+                    ...o,
+                    isCorrect: o.isCorrect ?? false,
+                  }))}
+                  answers={(() => {
+                    try {
+                      return answer.answerText
+                        ? JSON.parse(answer.answerText)
+                        : {};
+                    } catch {
+                      return {};
+                    }
+                  })()}
+                />
+              </div>
+            )}
+
+            {/* Audio Response */}
+            {question.type === "audio-response" && answer.answerMediaUrl && (
+              <div className="p-3 rounded-xl border bg-muted/30">
+                <AudioPlayer
+                  src={answer.answerMediaUrl}
+                  durationMs={answer.answerMediaMetadata?.durationMs}
+                />
+              </div>
+            )}
+          </>
+        )}
+
+        {/* Feedback if exists and not grading */}
+        {grade?.feedback && !isGrading && (
+          <div className="p-3 rounded-xl border bg-amber-500/10 border-amber-500/20">
+            <span className="text-xs font-medium text-amber-700 dark:text-amber-400">
+              Feedback:
+            </span>
+            <p className="text-sm mt-1">{grade.feedback}</p>
+          </div>
+        )}
+
+        {/* Grading Section */}
+        {answer && needsManualGrading && (
+          <div className="pt-2">
+            {!isGrading ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setIsGrading(true)}
+                className="text-xs h-8"
+              >
+                <PencilSimpleIcon className="size-3.5 mr-1.5" />
+                {grade?.manualScore !== undefined ? "Edit Grade" : "Grade"}
+              </Button>
+            ) : (
+              <div className="p-3 rounded-xl border bg-muted/20 space-y-3">
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Score:
+                  </span>
+                  <Input
+                    type="number"
+                    value={score}
+                    onChange={(e) => setScore(e.target.value)}
+                    min={0}
+                    max={maxScore}
+                    step={0.5}
+                    className="w-20 h-8 text-sm"
+                  />
+                  <span className="text-xs text-muted-foreground">
+                    / {maxScore}
+                  </span>
+                  <div className="flex gap-1">
+                    {[0, 0.5, 1].map((mult) => (
+                      <Button
+                        key={mult}
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setScore((maxScore * mult).toString())}
+                        className="h-7 px-2 text-xs"
+                      >
+                        {mult * 100}%
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+                <Textarea
+                  value={feedback}
+                  onChange={(e) => setFeedback(e.target.value)}
+                  placeholder="Feedback (optional)"
+                  className="min-h-[60px] text-sm"
+                />
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    onClick={handleSave}
+                    disabled={isSaving}
+                    className="h-8 text-xs"
+                  >
+                    {isSaving ? "Saving..." : "Save"}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setIsGrading(false);
+                      setScore(
+                        grade?.manualScore?.toString() ||
+                          grade?.finalScore?.toString() ||
+                          ""
+                      );
+                      setFeedback(grade?.feedback || "");
+                    }}
+                    className="h-8 text-xs"
+                  >
+                    Cancel
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

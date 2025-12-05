@@ -5,18 +5,19 @@ import { PauseIcon } from "@phosphor-icons/react/dist/csr/Pause";
 
 interface AudioPlayerProps {
   src: string;
+  durationMs?: number;
   className?: string;
 }
 
 /**
  * Custom audio player - no download option exposed
  */
-export const AudioPlayer = ({ src, className }: AudioPlayerProps) => {
+export const AudioPlayer = ({ src, durationMs, className }: AudioPlayerProps) => {
   const audioRef = useRef<HTMLAudioElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(0);
+  const [duration, setDuration] = useState(durationMs ? durationMs / 1000 : 0);
   const [isDragging, setIsDragging] = useState(false);
 
   useEffect(() => {
@@ -28,8 +29,15 @@ export const AudioPlayer = ({ src, className }: AudioPlayerProps) => {
         setCurrentTime(audio.currentTime);
       }
     };
-    const handleLoadedMetadata = () => setDuration(audio.duration);
-    const handleEnded = () => setIsPlaying(false);
+    const handleLoadedMetadata = () => {
+      if (isFinite(audio.duration) && audio.duration > 0) {
+        setDuration(audio.duration);
+      }
+    };
+    const handleEnded = () => {
+      setIsPlaying(false);
+      setCurrentTime(duration); // Show 100% when ended
+    };
 
     audio.addEventListener("timeupdate", handleTimeUpdate);
     audio.addEventListener("loadedmetadata", handleLoadedMetadata);
@@ -40,7 +48,7 @@ export const AudioPlayer = ({ src, className }: AudioPlayerProps) => {
       audio.removeEventListener("loadedmetadata", handleLoadedMetadata);
       audio.removeEventListener("ended", handleEnded);
     };
-  }, [isDragging]);
+  }, [isDragging, duration]);
 
   const togglePlay = () => {
     const audio = audioRef.current;
@@ -54,37 +62,52 @@ export const AudioPlayer = ({ src, className }: AudioPlayerProps) => {
     setIsPlaying(!isPlaying);
   };
 
-  const seekToPosition = useCallback((clientX: number) => {
-    const progressBar = progressRef.current;
-    if (!progressBar || !duration) return;
+  const seekToPosition = useCallback(
+    (clientX: number, shouldSeekAudio = false) => {
+      const progressBar = progressRef.current;
+      const audio = audioRef.current;
+      if (!progressBar || !duration) return;
 
-    const rect = progressBar.getBoundingClientRect();
-    const percent = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    const newTime = percent * duration;
-    setCurrentTime(newTime);
-    return newTime;
-  }, [duration]);
+      const rect = progressBar.getBoundingClientRect();
+      const percent = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const newTime = percent * duration;
+      setCurrentTime(newTime);
 
-  const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    setIsDragging(true);
-    seekToPosition(e.clientX);
-  }, [seekToPosition]);
+      if (shouldSeekAudio && audio) {
+        audio.currentTime = newTime;
+      }
+
+      return newTime;
+    },
+    [duration]
+  );
+
+  const handleClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      // Direct click (not drag) - seek immediately
+      seekToPosition(e.clientX, true);
+    },
+    [seekToPosition]
+  );
+
+  const handleMouseDown = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      e.preventDefault();
+      setIsDragging(true);
+      seekToPosition(e.clientX, false);
+    },
+    [seekToPosition]
+  );
 
   useEffect(() => {
     if (!isDragging) return;
 
     const handleMouseMove = (e: MouseEvent) => {
-      seekToPosition(e.clientX);
+      seekToPosition(e.clientX, false);
     };
 
     const handleMouseUp = (e: MouseEvent) => {
-      const audio = audioRef.current;
-      if (audio) {
-        const newTime = seekToPosition(e.clientX);
-        if (newTime !== undefined) {
-          audio.currentTime = newTime;
-        }
-      }
+      seekToPosition(e.clientX, true);
       setIsDragging(false);
     };
 
@@ -131,15 +154,20 @@ export const AudioPlayer = ({ src, className }: AudioPlayerProps) => {
       {/* Progress Bar */}
       <div
         ref={progressRef}
+        onClick={handleClick}
         onMouseDown={handleMouseDown}
-        className="flex-1 h-2 rounded-full bg-foreground/20 cursor-pointer group ml-2"
+        className="relative flex-1 h-2 rounded-full bg-foreground/20 cursor-pointer group"
       >
+        {/* Fill */}
         <div
-          className="h-full rounded-full bg-primary relative"
+          className="h-full rounded-full bg-primary"
           style={{ width: `${progress}%` }}
-        >
-          <div className="absolute right-0 top-1/2 -translate-y-1/2 size-3.5 rounded-full bg-primary border-2 border-background opacity-0 group-hover:opacity-100 transition-opacity" />
-        </div>
+        />
+        {/* Handle - positioned on the track */}
+        <div
+          className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 size-3 rounded-full bg-primary border-2 border-background opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"
+          style={{ left: `${progress}%` }}
+        />
       </div>
 
       {/* Time */}

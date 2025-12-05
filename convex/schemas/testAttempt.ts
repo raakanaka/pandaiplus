@@ -26,6 +26,7 @@ export const testAttemptAnswer = defineTable({
       extension: v.string(),
       size: v.number(),
       name: v.string(),
+      durationMs: v.optional(v.number()),
     })
   ),
   isFlagged: v.optional(v.boolean()),

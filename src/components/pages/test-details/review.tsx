@@ -38,6 +38,7 @@ import {
   FillInTheBlankPreview,
   FillInTheBlankReviewDisplay,
 } from "@/components/shared/fill-in-the-blank-display";
+import { AudioPlayer } from "@/components/ui/audio-player";
 
 export default function ReviewPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
@@ -491,6 +492,17 @@ export default function ReviewPage() {
                                     return {};
                                   }
                                 })()}
+                              />
+                            </div>
+                          )}
+
+                        {/* Audio Response Answer */}
+                        {currentQuestion.question.type === "audio-response" &&
+                          currentQuestion.answer.answerMediaUrl && (
+                            <div className="p-3 rounded-xl border bg-muted/30">
+                              <AudioPlayer
+                                src={currentQuestion.answer.answerMediaUrl}
+                                durationMs={currentQuestion.answer.answerMediaMetadata?.durationMs}
                               />
                             </div>
                           )}

@@ -52,6 +52,7 @@ import type * as organizer_testMonitoring from "../organizer/testMonitoring.js";
 import type * as organizer_testResult from "../organizer/testResult.js";
 import type * as organizer_testSection from "../organizer/testSection.js";
 import type * as organizer_userGroup from "../organizer/userGroup.js";
+import type * as participant_answerMedia from "../participant/answerMedia.js";
 import type * as participant_profile from "../participant/profile.js";
 import type * as participant_test from "../participant/test.js";
 import type * as participant_testAttempt from "../participant/testAttempt.js";
@@ -143,6 +144,7 @@ declare const fullApi: ApiFromModules<{
   "organizer/testResult": typeof organizer_testResult;
   "organizer/testSection": typeof organizer_testSection;
   "organizer/userGroup": typeof organizer_userGroup;
+  "participant/answerMedia": typeof participant_answerMedia;
   "participant/profile": typeof participant_profile;
   "participant/test": typeof participant_test;
   "participant/testAttempt": typeof participant_testAttempt;

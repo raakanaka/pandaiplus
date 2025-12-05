@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { parseQuestionParts } from "@/lib/fill-in-the-blank";
 import { RichContentRenderer } from "@/components/shared/rich-content-renderer";
+import { AudioRecorder } from "@/components/ui/audio-recorder";
+import { useParticipantAudioUpload } from "@/hooks/use-participant-audio-upload";
 
 const SectionQuestionItem = ({
   question,
@@ -187,6 +189,21 @@ const SectionQuestionItem = ({
             Type your answer below
           </Label>
           <TextFieldAnswer
+            answer={answer}
+            questionId={question._id}
+            testAttemptId={testAttemptId}
+            onSaveStateChange={setShowSavedIndicator}
+          />
+        </div>
+      ) : null}
+
+      {/* Type: Audio Response */}
+      {question.type === "audio-response" ? (
+        <div className="mt-2">
+          <Label className="text-muted-foreground text-xs font-normal">
+            Record your audio response (max 10 minutes)
+          </Label>
+          <AudioResponseAnswer
             answer={answer}
             questionId={question._id}
             testAttemptId={testAttemptId}
@@ -581,6 +598,64 @@ const FillInTheBlankQuestion = ({
           </Button>
         </div>
       )}
+    </div>
+  );
+};
+
+/**
+ * Audio Response Question Component
+ * Records audio via MediaRecorder API, uploads to R2, saves URL as answer
+ */
+const AudioResponseAnswer = ({
+  answer,
+  questionId,
+  testAttemptId,
+  onSaveStateChange,
+}: {
+  answer?: DataModel["testAttemptAnswer"]["document"];
+  questionId: Id<"question">;
+  testAttemptId: Id<"testAttempt">;
+  onSaveStateChange?: (showSaved: boolean) => void;
+}) => {
+  const savedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const { uploadAudio, isUploading } = useParticipantAudioUpload({
+    testAttemptId,
+    questionId,
+  });
+
+  const handleRecordingComplete = async (blob: Blob, durationMs: number) => {
+    try {
+      await uploadAudio(blob, durationMs);
+
+      // Show saved indicator
+      onSaveStateChange?.(true);
+      if (savedTimeoutRef.current) {
+        clearTimeout(savedTimeoutRef.current);
+      }
+      savedTimeoutRef.current = setTimeout(() => onSaveStateChange?.(false), 1500);
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Failed to save audio recording"));
+    }
+  };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (savedTimeoutRef.current) {
+        clearTimeout(savedTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  return (
+    <div className="mt-2">
+      <AudioRecorder
+        onRecordingComplete={handleRecordingComplete}
+        existingAudioUrl={answer?.answerMediaUrl}
+        existingDurationMs={answer?.answerMediaMetadata?.durationMs}
+        isUploading={isUploading}
+      />
     </div>
   );
 };

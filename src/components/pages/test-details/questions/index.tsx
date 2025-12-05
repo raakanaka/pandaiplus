@@ -365,7 +365,7 @@ export default function QuestionsPage() {
 
       {/* Empty state for no questions */}
       {questions.length === 0 && selectedSectionId && (
-        <Empty className="mt-8 border bg-foreground/2">
+        <Empty className="mt-8 border">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <BooksIcon />

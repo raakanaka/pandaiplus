@@ -10,6 +10,15 @@ export const setAnswer = mutation({
     questionId: v.id("question"),
     answerOptions: v.optional(v.array(v.string())),
     answerText: v.optional(v.string()),
+    answerMediaUrl: v.optional(v.string()),
+    answerMediaMetadata: v.optional(
+      v.object({
+        extension: v.string(),
+        size: v.number(),
+        name: v.string(),
+        durationMs: v.optional(v.number()),
+      })
+    ),
   },
   handler: async (ctx, args) => {
     const userId = await getAuthUserId(ctx);
@@ -95,6 +104,8 @@ export const setAnswer = mutation({
       await ctx.db.patch(existingAnswer._id, {
         answerOptions: args.answerOptions,
         answerText: args.answerText,
+        answerMediaUrl: args.answerMediaUrl,
+        answerMediaMetadata: args.answerMediaMetadata,
       });
       answerId = existingAnswer._id;
     } else {
@@ -106,6 +117,8 @@ export const setAnswer = mutation({
         testSectionId: testAttempt.testSectionId,
         answerOptions: args.answerOptions,
         answerText: args.answerText,
+        answerMediaUrl: args.answerMediaUrl,
+        answerMediaMetadata: args.answerMediaMetadata,
       });
     }
 

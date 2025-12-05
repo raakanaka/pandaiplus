@@ -62,7 +62,7 @@ export const questionTypes = {
     label: "Audio Response",
     icon: MicrophoneIcon,
     group: "input",
-    isHidden: true
+    isHidden: false
   },
   "video-response": {
     value: "video-response",

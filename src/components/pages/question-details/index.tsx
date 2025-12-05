@@ -363,11 +363,13 @@ const EditQuestion = () => {
         // @ts-ignore
         search: { selectedSectionId: selectedSectionId },
         params: { testId },
+        replace: true,
       });
     } else if (bankId) {
       navigate({
         to: "/app/questions/$id",
         params: { id: bankId },
+        replace: true,
       });
     } else {
       // Check if there's browser history to go back to
@@ -376,6 +378,7 @@ const EditQuestion = () => {
       } else {
         navigate({
           to: "/app/questions",
+          replace: true,
         });
       }
     }

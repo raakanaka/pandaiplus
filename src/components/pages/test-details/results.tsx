@@ -4,7 +4,6 @@ import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -35,8 +34,9 @@ import { HourglassIcon } from "@phosphor-icons/react/dist/csr/Hourglass";
 import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { cn } from "@/lib/utils";
 
-export default function AnalyticsPage() {
+export default function ResultsPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
+  const [activeView, setActiveView] = useState<"leaderboard" | "breakdown">("leaderboard");
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("score-desc");
 
@@ -298,53 +298,99 @@ export default function AnalyticsPage() {
         </div>
       </div>
 
-      {/* Participant Results Table */}
-      <div className="rounded-2xl border bg-card overflow-hidden">
-        <div className="p-4 border-b">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h3 className="text-sm font-medium">Participant Results</h3>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {filteredAndSortedParticipants?.length || 0} participants
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="relative">
-                <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 h-8 w-[160px] text-sm"
-                />
-              </div>
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="w-[140px] h-8 text-sm">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="score-desc">Highest Score</SelectItem>
-                  <SelectItem value="score-asc">Lowest Score</SelectItem>
-                  <SelectItem value="name-asc">Name (A-Z)</SelectItem>
-                  <SelectItem value="name-desc">Name (Z-A)</SelectItem>
-                  <SelectItem value="time-asc">Fastest</SelectItem>
-                  <SelectItem value="time-desc">Slowest</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
+      {/* Toolbar */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-1 p-1 bg-muted/50 rounded-lg">
+          <button
+            onClick={() => setActiveView("leaderboard")}
+            className={cn(
+              "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
+              activeView === "leaderboard"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            Leaderboard {resultsWithScores && resultsWithScores.length > 0 && `(${resultsWithScores.length})`}
+          </button>
+          <button
+            onClick={() => setActiveView("breakdown")}
+            className={cn(
+              "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
+              activeView === "breakdown"
+                ? "bg-background text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground"
+            )}
+          >
+            Breakdown
+          </button>
         </div>
 
-        {!filteredAndSortedParticipants ||
+        {activeView === "leaderboard" && (
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+              <Input
+                placeholder="Search..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 h-9 w-[160px] text-sm"
+              />
+            </div>
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="w-[140px] h-9 text-sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="score-desc">Highest Score</SelectItem>
+                <SelectItem value="score-asc">Lowest Score</SelectItem>
+                <SelectItem value="name-asc">Name (A-Z)</SelectItem>
+                <SelectItem value="name-desc">Name (Z-A)</SelectItem>
+                <SelectItem value="time-asc">Fastest</SelectItem>
+                <SelectItem value="time-desc">Slowest</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+
+        {activeView === "breakdown" && (
+          <div className="flex items-center gap-2">
+            <div className="relative">
+              <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+              <Input
+                placeholder="Search..."
+                value={progressSearch}
+                onChange={(e) => setProgressSearch(e.target.value)}
+                className="pl-9 h-9 w-[160px] text-sm"
+              />
+            </div>
+            <Select value={progressSort} onValueChange={setProgressSort}>
+              <SelectTrigger className="w-[140px] h-9 text-sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="score-desc">Highest Score</SelectItem>
+                <SelectItem value="score-asc">Lowest Score</SelectItem>
+                <SelectItem value="correct-desc">Most Correct</SelectItem>
+                <SelectItem value="name-asc">Name (A-Z)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+      </div>
+
+      {/* Participant Results Table */}
+      {activeView === "leaderboard" && (
+        !filteredAndSortedParticipants ||
         filteredAndSortedParticipants.length === 0 ? (
-          <div className="p-12 text-center text-muted-foreground text-sm">
+          <div className="rounded-2xl border bg-card p-12 text-center text-muted-foreground text-sm">
             {resultsWithScores?.length === 0
               ? "No results yet"
               : "No participants match your search"}
           </div>
         ) : (
+          <div className="rounded-2xl border bg-card overflow-hidden">
           <Table>
-            <TableHeader>
+            <TableHeader className="bg-muted">
               <TableRow className="hover:bg-transparent">
                 <TableHead className="pl-4 w-16">#</TableHead>
                 <TableHead>Participant</TableHead>
@@ -424,89 +470,31 @@ export default function AnalyticsPage() {
               ))}
             </TableBody>
           </Table>
-        )}
-      </div>
+          </div>
+        )
+      )}
 
       {/* Question Progress Grid */}
-      {filteredAndSortedProgressGrid && (
-        <div className="rounded-2xl border bg-card overflow-hidden">
-          {/* Header */}
-          <div className="p-4 border-b">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <h3 className="text-sm font-medium">
-                  Question-by-Question Progress
-                </h3>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Detailed breakdown of each participant's answers
-                </p>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="relative">
-                  <MagnifyingGlassIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-                  <Input
-                    placeholder="Search..."
-                    value={progressSearch}
-                    onChange={(e) => setProgressSearch(e.target.value)}
-                    className="pl-9 h-8 w-[160px] text-sm rounded-lg"
-                  />
-                </div>
-                <Select value={progressSort} onValueChange={setProgressSort}>
-                  <SelectTrigger className="w-[140px] h-8 text-sm rounded-lg">
-                    <SelectValue placeholder="Sort by..." />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="score-desc">Highest Score</SelectItem>
-                    <SelectItem value="score-asc">Lowest Score</SelectItem>
-                    <SelectItem value="correct-desc">Most Correct</SelectItem>
-                    <SelectItem value="name-asc">Name (A-Z)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </div>
-
-          {filteredAndSortedProgressGrid.grid.length === 0 ? (
-            <div className="p-12 text-center text-muted-foreground text-sm">
+      {activeView === "breakdown" && !filteredAndSortedProgressGrid && (
+        <div className="rounded-2xl border bg-card p-12 text-center text-muted-foreground text-sm">
+          No data available yet
+        </div>
+      )}
+      {activeView === "breakdown" && filteredAndSortedProgressGrid && (
+          filteredAndSortedProgressGrid.grid.length === 0 ? (
+            <div className="rounded-2xl border bg-card p-12 text-center text-muted-foreground text-sm">
               No participants match your search
             </div>
           ) : (
-            <div className="p-4 space-y-4">
-              {/* Legend */}
-              <div className="flex items-center gap-5 text-xs">
-                <div className="flex items-center gap-1.5">
-                  <CheckCircleIcon
-                    className="size-4 text-emerald-500"
-                    weight="fill"
-                  />
-                  <span className="text-muted-foreground">Correct</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <XCircleIcon className="size-4 text-red-500" weight="fill" />
-                  <span className="text-muted-foreground">Wrong</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <HourglassIcon
-                    className="size-4 text-amber-500"
-                    weight="fill"
-                  />
-                  <span className="text-muted-foreground">Needs Review</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <MinusCircleIcon
-                    className="size-4 text-muted-foreground/50"
-                    weight="fill"
-                  />
-                  <span className="text-muted-foreground">Unanswered</span>
-                </div>
-              </div>
-
+            <div className="space-y-4">
               {/* Grid */}
               {filteredAndSortedProgressGrid.sections.length === 1 ? (
-                <QuestionProgressTable
-                  section={filteredAndSortedProgressGrid.sections[0]}
-                  grid={filteredAndSortedProgressGrid.grid}
-                />
+                <div className="rounded-2xl border bg-card overflow-hidden">
+                  <QuestionProgressTable
+                    section={filteredAndSortedProgressGrid.sections[0]}
+                    grid={filteredAndSortedProgressGrid.grid}
+                  />
+                </div>
               ) : (
                 <Tabs
                   defaultValue={
@@ -535,17 +523,47 @@ export default function AnalyticsPage() {
                       key={section.sectionId}
                       value={section.sectionId}
                     >
-                      <QuestionProgressTable
-                        section={section}
-                        grid={filteredAndSortedProgressGrid.grid}
-                      />
+                      <div className="rounded-2xl border bg-card overflow-hidden">
+                        <QuestionProgressTable
+                          section={section}
+                          grid={filteredAndSortedProgressGrid.grid}
+                        />
+                      </div>
                     </TabsContent>
                   ))}
                 </Tabs>
               )}
+
+              {/* Legend */}
+              <div className="flex items-center justify-end gap-5 text-xs">
+                <div className="flex items-center gap-1.5">
+                  <CheckCircleIcon
+                    className="size-4 text-emerald-500"
+                    weight="fill"
+                  />
+                  <span className="text-muted-foreground">Correct</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <XCircleIcon className="size-4 text-red-500" weight="fill" />
+                  <span className="text-muted-foreground">Wrong</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <HourglassIcon
+                    className="size-4 text-amber-500"
+                    weight="fill"
+                  />
+                  <span className="text-muted-foreground">Needs Review</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <MinusCircleIcon
+                    className="size-4 text-muted-foreground/50"
+                    weight="fill"
+                  />
+                  <span className="text-muted-foreground">Unanswered</span>
+                </div>
+              </div>
             </div>
-          )}
-        </div>
+          )
       )}
     </div>
   );
@@ -600,14 +618,13 @@ function QuestionProgressTable({
   });
 
   return (
-    <div className="rounded-xl border overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead>
-            <tr className="bg-muted/30">
-              <th className="w-[220px] min-w-[220px] sticky left-0 bg-muted/30 z-10 text-left text-xs font-medium text-muted-foreground py-3 px-4">
-                Participant
-              </th>
+    <div className="overflow-x-auto">
+      <table className="w-full">
+        <thead>
+          <tr className="bg-muted">
+            <th className="w-[220px] min-w-[220px] sticky left-0 bg-muted z-10 text-left text-xs font-medium text-muted-foreground py-3 px-4">
+              Participant
+            </th>
               <th className="text-center text-xs font-medium text-muted-foreground py-3 px-2 min-w-[60px]">
                 Score
               </th>
@@ -682,9 +699,8 @@ function QuestionProgressTable({
                 ))}
               </tr>
             ))}
-          </tbody>
-        </table>
-      </div>
+        </tbody>
+      </table>
     </div>
   );
 }

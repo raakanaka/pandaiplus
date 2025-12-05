@@ -4,7 +4,8 @@ import { ImageIcon } from "@phosphor-icons/react/dist/csr/Image";
 import { MicrophoneIcon } from "@phosphor-icons/react/dist/csr/Microphone";
 import { VideoIcon } from "@phosphor-icons/react/dist/csr/Video";
 import { type Editor } from "@tiptap/core";
-import { type MediaType, uploadMediaFn } from "../editor.media-upload";
+import { type MediaType, uploadMediaFn, isImageFile, isAudioFile, isVideoFile } from "../editor.media-upload";
+import { toast } from "sonner";
 
 interface InsertMediaProps {
   editor: Editor;
@@ -22,6 +23,25 @@ const InsertMedia = ({ editor, onMediaUpload }: InsertMediaProps) => {
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
+
+    // Validate that file type matches expected type
+    const isCorrectType =
+      (expectedType === "image" && isImageFile(file)) ||
+      (expectedType === "audio" && isAudioFile(file)) ||
+      (expectedType === "video" && isVideoFile(file));
+
+    if (!isCorrectType) {
+      toast.error(`Please select a valid ${expectedType} file.`);
+      // Reset file input
+      if (expectedType === "image" && imageInputRef.current) {
+        imageInputRef.current.value = "";
+      } else if (expectedType === "audio" && audioInputRef.current) {
+        audioInputRef.current.value = "";
+      } else if (expectedType === "video" && videoInputRef.current) {
+        videoInputRef.current.value = "";
+      }
+      return;
+    }
 
     // Get current cursor position
     const pos = editor.state.selection.from;
@@ -52,7 +72,7 @@ const InsertMedia = ({ editor, onMediaUpload }: InsertMediaProps) => {
       <input
         ref={audioInputRef}
         type="file"
-        accept="audio/*"
+        accept=".mp3,.wav,.ogg,.webm,.m4a,audio/mpeg,audio/wav,audio/ogg,audio/webm,audio/x-m4a"
         onChange={(e) => handleFileSelect(e, "audio")}
         className="hidden"
       />

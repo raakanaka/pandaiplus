@@ -199,10 +199,9 @@ export default function TestDetailsLayout() {
       }, 0);
     };
 
-    const headers = ["Name", "Email", "Score", "Percentage", "Status", "Time Taken"];
+    const headers = ["Name", "Score", "Percentage", "Status", "Time Taken"];
     const rows = results.map((p) => [
       p.participantName || "Unknown",
-      p.participantEmail || "",
       `${p.totalScore}/${p.maxPossibleScore}`,
       `${p.percentage}%`,
       p.isCompleted ? "Completed" : "In Progress",

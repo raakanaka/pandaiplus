@@ -28,6 +28,7 @@ import { api } from "@convex/_generated/api";
 import type { MenuAction } from "./question-card.types";
 import { FillInTheBlankPreview } from "./fill-in-the-blank-display";
 import { RichContentRenderer } from "./rich-content-renderer";
+import { questionTypes } from "@/lib/question-type";
 
 type Question = FunctionReturnType<
   typeof api.organizer.testSection.getByTestId
@@ -152,9 +153,16 @@ export default function QuestionCard({
     >
       {/* Question Header */}
       <div className="flex flex-row gap-2 items-center justify-between">
-        <Button variant="secondary" size="xs" rounded={false}>
-          Question {question.order}
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button variant="secondary" size="xs" rounded={false}>
+            Question {question.order}
+          </Button>
+          {question.type && questionTypes[question.type as keyof typeof questionTypes] && (
+            <span className="text-xs text-muted-foreground">
+              {questionTypes[question.type as keyof typeof questionTypes].label}
+            </span>
+          )}
+        </div>
 
         <div className="flex flex-row gap-1 md:gap-2 items-center">
           <Badge

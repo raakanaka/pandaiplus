@@ -6,6 +6,7 @@ import { VideoPlayer } from "@/components/ui/video-player";
 import {
   Dialog,
   DialogContent,
+  DialogOverlay,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
@@ -33,7 +34,7 @@ function ClickableImage({
           alt={alt}
           width={width}
           className={cn(
-            "cursor-pointer transition-all duration-200 hover:opacity-90 hover:scale-[1.01]",
+            "cursor-pointer transition-all duration-200 hover:opacity-90 hover:scale-[1.01] w-fit",
             className
           )}
           onClick={() => setIsOpen(true)}
@@ -41,13 +42,13 @@ function ClickableImage({
       </span>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent
-          className="max-w-4xl p-2 bg-transparent border-none shadow-none"
+          className="p-0 sm:p-0 bg-transparent border-none shadow-none max-w-[95vw]"
           onClick={(e) => e.stopPropagation()}
         >
-          <img
+          <Image
             src={src}
             alt={alt}
-            className="w-full h-auto rounded-lg cursor-pointer"
+            className="overflow-clip max-h-[95vh] w-full h-full max-w-[95vw] object-contain"
             onClick={() => setIsOpen(false)}
           />
         </DialogContent>
@@ -116,7 +117,7 @@ export function RichContentRenderer({
             src={src}
             alt={alt || "Image"}
             width={imageMaxWidth}
-            className={cn("my-2 rounded-lg max-w-full h-auto", imgClass)}
+            className={cn("my-2 rounded-lg max-w-[400px] max-h-[400px] h-auto", imgClass)}
           />
         );
       }
@@ -140,9 +141,9 @@ export function RichContentRenderer({
         if (!videoSrc) return null;
 
         return (
-          <div onClick={(e) => e.stopPropagation()}>
-            <VideoPlayer src={videoSrc} poster={poster} className="my-3" />
-          </div>
+          <span onClick={(e) => e.stopPropagation()} className="block w-fit">
+            <VideoPlayer src={videoSrc} poster={poster} />
+          </span>
         );
       }
 

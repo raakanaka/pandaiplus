@@ -146,8 +146,8 @@ export default function QuestionCard({
         y: { duration: 0.2 },
       }}
       className={cn(
-        "p-4 rounded-lg group border cursor-default transition-opacity text-start hover:border-primary",
-        isReadonly ? "" : "active:opacity-70",
+        "p-4 rounded-lg group border cursor-default text-start",
+        isReadonly ? "" : "hover:border-primary/35",
         className
       )}
     >

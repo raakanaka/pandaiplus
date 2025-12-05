@@ -178,9 +178,9 @@ export function HomePage() {
                   Generate questions automatically with AI. Multiple choice, essays, and more.
                   Save time on test creation.
                 </p>
-                <div className="flex items-center gap-2 text-primary font-medium cursor-pointer group-hover:gap-3 transition-all">
+                <Link to="/app/questions/create/import" className="flex items-center gap-2 text-primary font-medium cursor-pointer group-hover:gap-3 transition-all">
                   Try AI Generation <ArrowRightIcon />
-                </div>
+                </Link>
               </div>
               <div className="absolute right-0 bottom-0 w-1/2 h-full bg-gradient-to-l from-primary/5 to-transparent" />
               <div className="absolute right-6 bottom-6 w-48 h-36 bg-background rounded-lg border border-border p-4 rotate-3 group-hover:rotate-0 transition-transform duration-500">

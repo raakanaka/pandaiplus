@@ -11,14 +11,14 @@ export default function ImageNodeView({
 
   return (
     <NodeViewWrapper
-      className={`image-node relative group my-2 inline-block ${selected ? "ring-2 ring-primary ring-offset-2 rounded-lg" : ""}`}
+      className={`image-node relative group p-0 max-w-[500px] max-h-[500px] inline-block ${selected ? "ring-2 ring-primary ring-offset-2 rounded-lg" : ""}`}
     >
       <img
         src={src}
         alt={alt || "Image"}
         width={width || undefined}
         height={height || undefined}
-        className="rounded-lg max-w-full h-auto"
+        className="rounded-lg max-w-full h-auto m-0 max-h-[500px]"
         draggable={false}
       />
       <Button

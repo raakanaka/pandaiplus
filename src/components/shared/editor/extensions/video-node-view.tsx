@@ -9,7 +9,7 @@ export default function VideoNodeView({
 }: NodeViewProps) {
   return (
     <NodeViewWrapper
-      className={`video-node relative group my-3 ${selected ? "ring-2 ring-primary ring-offset-2 rounded-lg" : ""}`}
+      className={`video-node relative group max-w-[500px] ${selected ? "ring-2 ring-primary ring-offset-2 rounded-lg" : ""}`}
     >
       <video
         src={node.attrs.src}

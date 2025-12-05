@@ -211,36 +211,25 @@ function RouteComponent() {
   return (
     <div className="w-full max-w-xl mx-auto">
       {/* Back Button */}
-      <div className="mb-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={handleBack}
-          className="-ml-2"
-        >
-          <ArrowLeftIcon />
-          Back
-        </Button>
-      </div>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={handleBack}
+        className="-ml-2 mb-6 text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeftIcon className="size-4" />
+        Back
+      </Button>
 
-      {/* Title */}
-      <div className="mb-6">
-        <h1 className="text-2xl font-semibold">Import Questions</h1>
-        <p className="text-muted-foreground mt-1">Let AI generate questions from your content</p>
-      </div>
-
-      {/* Content */}
-      <div className="space-y-4">
-
-        {/* Main Content */}
-        <AnimatePresence mode="wait" initial={false}>
+      {/* Main Content */}
+      <AnimatePresence mode="wait" initial={false}>
         {currentStep === "content" ? (
           <motion.div
             key="content"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
           >
             <ContentStep
               textInput={textInput}
@@ -256,10 +245,10 @@ function RouteComponent() {
         ) : (
           <motion.div
             key="configure"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 20 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
           >
             <ConfigureStep
               questionType={questionType}
@@ -271,8 +260,7 @@ function RouteComponent() {
             />
           </motion.div>
         )}
-        </AnimatePresence>
-      </div>
+      </AnimatePresence>
     </div>
   );
 }
@@ -299,12 +287,20 @@ function ContentStep({
 }) {
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border bg-card overflow-hidden">
-        <div className="p-4 space-y-4">
+      {/* Header */}
+      <div>
+        <h1 className="text-lg font-semibold">Generate with AI</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">Describe what you want or upload a PDF</p>
+      </div>
+
+      {/* Main Input Card */}
+      <div className="rounded-xl border overflow-hidden">
+        <div className="p-4">
+          {/* PDF Attachment */}
           {selectedPdfFile && (
-            <div className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
-              <div className="size-10 rounded-lg bg-red-500/10 flex items-center justify-center">
-                <FilePdfIcon className="size-5 text-red-500" />
+            <div className="flex items-center gap-3 p-2.5 mb-3 rounded-lg bg-muted/50">
+              <div className="size-8 rounded-md bg-red-500/10 flex items-center justify-center shrink-0">
+                <FilePdfIcon className="size-4 text-red-500" weight="fill" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{selectedPdfFile.file.name}</p>
@@ -312,18 +308,24 @@ function ContentStep({
                   {formatPageRange(selectedPdfFile.pages)}
                 </p>
               </div>
-              <Button variant="ghost" size="icon-sm" onClick={onRemovePdf}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                onClick={onRemovePdf}
+                className="text-muted-foreground hover:text-destructive shrink-0"
+              >
                 <TrashIcon className="size-4" />
               </Button>
             </div>
           )}
 
+          {/* Text Input */}
           <textarea
             autoFocus
-            className="w-full bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none resize-none overflow-y-auto min-h-[60px] max-h-[30vh] text-sm placeholder:text-muted-foreground"
+            className="w-full bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none resize-none overflow-y-auto min-h-[60px] max-h-[30vh] text-sm placeholder:text-muted-foreground/60 leading-relaxed"
             placeholder={selectedPdfFile
-              ? "Add instructions or context for the AI (optional)..."
-              : "Describe what questions you want to generate, or paste content to extract questions from..."}
+              ? "Add instructions for the AI (optional)..."
+              : "e.g. \"10 multiple choice questions about photosynthesis for high school students\""}
             rows={2}
             value={textInput}
             onChange={(e) => setTextInput(e.target.value)}
@@ -335,7 +337,8 @@ function ContentStep({
           />
         </div>
 
-        <div className="px-4 py-3 border-t bg-muted/30 flex items-center justify-between">
+        {/* Actions Bar */}
+        <div className="px-4 py-3 border-t bg-muted/30 flex items-center justify-between gap-3">
           <DialogImportFile onImport={onPdfImport} existingPdf={selectedPdfFile} />
           <Button onClick={onContinue} disabled={!hasContent}>
             Continue
@@ -344,17 +347,10 @@ function ContentStep({
         </div>
       </div>
 
-      <details className="rounded-xl border bg-muted/30 group">
-        <summary className="p-4 text-sm font-medium cursor-pointer list-none flex items-center justify-between select-none">
-          Tips for better results
-          <CaretDownIcon className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
-        </summary>
-        <ul className="px-4 pb-4 space-y-1 text-sm text-muted-foreground">
-          <li>• Be specific about the topic and difficulty level</li>
-          <li>• Upload a PDF to extract questions from existing content</li>
-          <li>• Include context about the subject matter</li>
-        </ul>
-      </details>
+      {/* Tip */}
+      <p className="text-xs text-muted-foreground px-1">
+        Tip: Be specific about topic, difficulty, and question type.
+      </p>
     </div>
   );
 }
@@ -376,85 +372,84 @@ function ConfigureStep({
   isProcessing: boolean;
 }) {
   return (
-    <div className="space-y-5">
-      {/* Question Type */}
-      <div className="space-y-2">
-        <label className="text-sm text-muted-foreground">Question Type</label>
-        <div className="grid grid-cols-2 gap-2">
-          {questionTypes.map((type) => {
-            const Icon = type.icon;
-            const isSelected = questionType === type.value;
-            return (
-              <button
-                key={type.value}
-                type="button"
-                onClick={() => setQuestionType(type.value)}
-                className={cn(
-                  "relative flex items-center gap-3 p-3 rounded-lg border text-left transition-all duration-150",
-                  isSelected
-                    ? "border-primary bg-primary/5"
-                    : "border-border hover:border-border/80 hover:bg-muted/50"
-                )}
-              >
-                <div className={cn(
-                  "flex-shrink-0",
-                  isSelected ? "text-primary" : "text-muted-foreground"
-                )}>
-                  <Icon size={20} weight="duotone" />
-                </div>
-                <span className={cn(
-                  "text-sm font-medium",
-                  isSelected ? "text-foreground" : "text-muted-foreground"
-                )}>
-                  {type.label}
-                </span>
-                {isSelected && (
-                  <div className="absolute top-2 right-2 size-4 bg-primary rounded-full flex items-center justify-center">
-                    <CheckIcon size={10} className="text-primary-foreground" weight="bold" />
-                  </div>
-                )}
-              </button>
-            );
-          })}
-        </div>
+    <div className="space-y-4">
+      {/* Header */}
+      <div>
+        <h1 className="text-lg font-semibold">Configure</h1>
+        <p className="text-sm text-muted-foreground mt-0.5">Choose type and number of questions</p>
       </div>
 
-      {/* Question Count */}
-      <div className="space-y-2">
-        <label className="text-sm text-muted-foreground">Number of Questions</label>
-        <div className="flex gap-2">
-          {questionCounts.map((count) => {
-            const isSelected = questionCount === count;
-            return (
-              <button
-                key={count}
-                type="button"
-                onClick={() => setQuestionCount(count)}
-                className={cn(
-                  "flex-1 py-2.5 rounded-lg border text-sm font-medium transition-all duration-150",
-                  isSelected
-                    ? "border-primary bg-primary/5 text-foreground"
-                    : "border-border hover:border-border/80 hover:bg-muted/50 text-muted-foreground"
-                )}
-              >
-                {count}
-              </button>
-            );
-          })}
+      {/* Options Card */}
+      <div className="rounded-xl border overflow-hidden">
+        <div className="p-4 space-y-4">
+          {/* Question Type */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Question Type</label>
+            <div className="grid grid-cols-2 gap-2">
+              {questionTypes.map((type) => {
+                const isSelected = questionType === type.value;
+                return (
+                  <button
+                    key={type.value}
+                    type="button"
+                    onClick={() => setQuestionType(type.value)}
+                    className={cn(
+                      "relative p-3 rounded-lg border text-left transition-colors",
+                      isSelected
+                        ? "border-primary bg-primary/5"
+                        : "border-border hover:bg-muted/50"
+                    )}
+                  >
+                    <span className={cn(
+                      "text-sm font-medium",
+                      isSelected ? "text-foreground" : "text-muted-foreground"
+                    )}>
+                      {type.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Question Count */}
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Number of Questions</label>
+            <div className="flex gap-2">
+              {questionCounts.map((count) => {
+                const isSelected = questionCount === count;
+                return (
+                  <button
+                    key={count}
+                    type="button"
+                    onClick={() => setQuestionCount(count)}
+                    className={cn(
+                      "flex-1 py-2.5 rounded-lg border text-sm font-medium transition-colors",
+                      isSelected
+                        ? "border-primary bg-primary/5 text-foreground"
+                        : "border-border hover:bg-muted/50 text-muted-foreground"
+                    )}
+                  >
+                    {count}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Generate Button */}
+        <div className="px-4 py-3 border-t bg-muted/30">
+          <Button
+            onClick={onGenerate}
+            loading={isProcessing}
+            loadingText="Generating..."
+            className="w-full"
+          >
+            Generate {questionCount} Questions
+          </Button>
         </div>
       </div>
-
-      {/* Generate Button */}
-      <Button
-        onClick={onGenerate}
-        loading={isProcessing}
-        loadingText="Generating..."
-        size="lg"
-        className="w-full"
-      >
-        <SparkleIcon weight="fill" />
-        Generate {questionCount} Questions
-      </Button>
     </div>
   );
 }

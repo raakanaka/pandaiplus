@@ -4,7 +4,9 @@ import { PlayIcon } from "@phosphor-icons/react/dist/csr/Play";
 import { PauseIcon } from "@phosphor-icons/react/dist/csr/Pause";
 import { SpeakerHighIcon } from "@phosphor-icons/react/dist/csr/SpeakerHigh";
 import { SpeakerXIcon } from "@phosphor-icons/react/dist/csr/SpeakerX";
-import { CornersOutIcon } from "@phosphor-icons/react/dist/csr/CornersOut";
+import { ArrowsOutIcon } from "@phosphor-icons/react/dist/csr/ArrowsOut";
+import { ArrowsInIcon } from "@phosphor-icons/react/dist/csr/ArrowsIn";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 interface VideoPlayerProps {
   src: string;
@@ -16,6 +18,69 @@ interface VideoPlayerProps {
  * Custom video player component with minimal, clean design
  */
 export const VideoPlayer = ({ src, className, poster }: VideoPlayerProps) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [sharedTime, setSharedTime] = useState(0);
+  const [wasPlaying, setWasPlaying] = useState(false);
+
+  const handleExpand = (currentTime: number, isPlaying: boolean) => {
+    setSharedTime(currentTime);
+    setWasPlaying(isPlaying);
+    setIsExpanded(true);
+  };
+
+  const handleCollapse = (currentTime: number) => {
+    setSharedTime(currentTime);
+    setIsExpanded(false);
+  };
+
+  return (
+    <>
+      <VideoPlayerInner
+        src={src}
+        poster={poster}
+        className={className}
+        onExpand={handleExpand}
+        initialTime={!isExpanded ? sharedTime : undefined}
+      />
+
+      {/* Expanded Dialog */}
+      <Dialog open={isExpanded} onOpenChange={(open) => !open && setIsExpanded(false)}>
+        <DialogContent className="max-w-6xl p-0 bg-transparent border-none shadow-none min-h-[100px]">
+          <VideoPlayerInner
+            src={src}
+            poster={poster}
+            isExpandedMode
+            onCollapse={handleCollapse}
+            initialTime={sharedTime}
+            autoPlay={wasPlaying}
+          />
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
+interface VideoPlayerInnerProps {
+  src: string;
+  poster?: string;
+  className?: string;
+  isExpandedMode?: boolean;
+  onExpand?: (currentTime: number, isPlaying: boolean) => void;
+  onCollapse?: (currentTime: number) => void;
+  initialTime?: number;
+  autoPlay?: boolean;
+}
+
+const VideoPlayerInner = ({
+  src,
+  poster,
+  className,
+  isExpandedMode = false,
+  onExpand,
+  onCollapse,
+  initialTime,
+  autoPlay,
+}: VideoPlayerInnerProps) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -33,10 +98,22 @@ export const VideoPlayer = ({ src, className, poster }: VideoPlayerProps) => {
     const handleLoadedMetadata = () => {
       setDuration(video.duration);
       setIsLoaded(true);
+      // Set initial time and autoplay after metadata is loaded
+      if (initialTime !== undefined && initialTime > 0) {
+        video.currentTime = initialTime;
+        setCurrentTime(initialTime);
+      }
+      if (autoPlay) {
+        video.play();
+      }
     };
     const handleEnded = () => {
       setIsPlaying(false);
       setShowControls(true);
+      // Sync both values to ensure progress shows 100%
+      const finalDuration = video.duration;
+      setDuration(finalDuration);
+      setCurrentTime(finalDuration);
     };
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
@@ -54,21 +131,14 @@ export const VideoPlayer = ({ src, className, poster }: VideoPlayerProps) => {
       video.removeEventListener("play", handlePlay);
       video.removeEventListener("pause", handlePause);
     };
-  }, []);
+  }, [initialTime, autoPlay]);
 
-  // Auto-hide controls when playing
+  // Show controls when not playing
   useEffect(() => {
     if (!isPlaying) {
       setShowControls(true);
-      return;
     }
-
-    const timer = setTimeout(() => {
-      setShowControls(false);
-    }, 2500);
-
-    return () => clearTimeout(timer);
-  }, [isPlaying, showControls]);
+  }, [isPlaying]);
 
   const togglePlay = () => {
     const video = videoRef.current;
@@ -98,17 +168,6 @@ export const VideoPlayer = ({ src, className, poster }: VideoPlayerProps) => {
     setCurrentTime(time);
   };
 
-  const toggleFullscreen = () => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    if (document.fullscreenElement) {
-      document.exitFullscreen();
-    } else {
-      container.requestFullscreen();
-    }
-  };
-
   const formatTime = (time: number) => {
     if (!isFinite(time)) return "0:00";
     const minutes = Math.floor(time / 60);
@@ -116,24 +175,27 @@ export const VideoPlayer = ({ src, className, poster }: VideoPlayerProps) => {
     return `${minutes}:${seconds.toString().padStart(2, "0")}`;
   };
 
-  const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
+  const progress = duration > 0 ? Math.round(Math.min((currentTime / duration) * 100, 100)) : 0;
 
   return (
     <div
       ref={containerRef}
       className={cn(
-        "relative rounded-lg overflow-hidden bg-black max-w-[600px] group",
+        "relative rounded-lg group overflow-clip border",
         className
       )}
       onMouseEnter={() => setShowControls(true)}
-      onMouseMove={() => setShowControls(true)}
+      onMouseLeave={() => isPlaying && setShowControls(false)}
     >
       <video
         ref={videoRef}
         src={src}
         poster={poster}
         preload="metadata"
-        className="w-full h-auto"
+        className={cn(
+          "block h-auto m-0",
+          !isExpandedMode && "max-w-[500px]"
+        )}
         onClick={togglePlay}
       />
 
@@ -141,11 +203,11 @@ export const VideoPlayer = ({ src, className, poster }: VideoPlayerProps) => {
       {!isPlaying && (
         <button
           onClick={togglePlay}
-          className="absolute inset-0 flex items-center justify-center bg-black/30 transition-opacity"
+          className="absolute inset-0 flex items-center justify-center transition-opacity"
           aria-label="Play"
         >
-          <div className="flex items-center justify-center size-16 rounded-full bg-white/90 text-black">
-            <PlayIcon weight="fill" className="size-7 ml-1" />
+          <div className="flex items-center justify-center size-14 rounded-full bg-white/90 text-black">
+            <PlayIcon weight="fill" className="size-6 ml-0.5" />
           </div>
         </button>
       )}
@@ -153,7 +215,7 @@ export const VideoPlayer = ({ src, className, poster }: VideoPlayerProps) => {
       {/* Controls */}
       <div
         className={cn(
-          "absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/80 to-transparent transition-opacity duration-200",
+          "absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/70 to-transparent transition-opacity duration-200",
           showControls || !isPlaying ? "opacity-100" : "opacity-0"
         )}
       >
@@ -172,7 +234,7 @@ export const VideoPlayer = ({ src, className, poster }: VideoPlayerProps) => {
 
         {/* Controls Row */}
         <div className="flex items-center justify-between mt-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             {/* Play/Pause */}
             <button
               onClick={togglePlay}
@@ -205,14 +267,30 @@ export const VideoPlayer = ({ src, className, poster }: VideoPlayerProps) => {
             </span>
           </div>
 
-          {/* Fullscreen */}
-          <button
-            onClick={toggleFullscreen}
-            className="flex items-center justify-center size-8 rounded-md hover:bg-white/20 transition-colors"
-            aria-label="Fullscreen"
-          >
-            <CornersOutIcon className="size-5 text-white" />
-          </button>
+          {/* Expand/Collapse */}
+          {isExpandedMode ? (
+            <button
+              onClick={() => {
+                videoRef.current?.pause();
+                onCollapse?.(currentTime);
+              }}
+              className="flex items-center justify-center size-8 rounded-md hover:bg-white/20 transition-colors"
+              aria-label="Collapse"
+            >
+              <ArrowsInIcon className="size-5 text-white" />
+            </button>
+          ) : (
+            <button
+              onClick={() => {
+                videoRef.current?.pause();
+                onExpand?.(currentTime, isPlaying);
+              }}
+              className="flex items-center justify-center size-8 rounded-md hover:bg-white/20 transition-colors"
+              aria-label="Expand"
+            >
+              <ArrowsOutIcon className="size-5 text-white" />
+            </button>
+          )}
         </div>
       </div>
     </div>

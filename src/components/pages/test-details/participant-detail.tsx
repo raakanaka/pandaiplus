@@ -19,6 +19,13 @@ import { HourglassIcon } from "@phosphor-icons/react/dist/csr/Hourglass";
 import { PencilSimpleIcon } from "@phosphor-icons/react/dist/csr/PencilSimple";
 import { FileIcon } from "@phosphor-icons/react/dist/csr/File";
 import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
+import { DotsThreeIcon } from "@phosphor-icons/react/dist/csr/DotsThree";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { AudioPlayer } from "@/components/ui/audio-player";
 import { TextShimmer } from "@/components/ui/text-shimmer";
 import {
@@ -256,10 +263,16 @@ function QuestionItem({
   const gradeAnswer = useMutation(api.organizer.grading.gradeAnswer);
 
   const maxScore = question.pointValue || 1;
-  const needsManualGrading =
+  // Questions that require manual grading (no auto-score possible)
+  const requiresManualGrading =
     question.type === "text-field" ||
     question.type === "audio-response" ||
+    question.type === "file-upload" ||
+    question.type === "video-response" ||
     grade?.needsReview;
+
+  // Auto-graded questions can be overridden via dropdown menu
+  const canOverrideGrade = answer && !requiresManualGrading;
 
   const handleSave = async () => {
     if (!answer?._id) {
@@ -363,6 +376,23 @@ function QuestionItem({
           <Badge variant="outline" className="text-xs tabular-nums">
             {grade?.finalScore ?? "-"}/{question.pointValue || 1}
           </Badge>
+
+          {/* Actions dropdown for auto-graded questions */}
+          {canOverrideGrade && !isGrading && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon-xs" className="size-7">
+                  <DotsThreeIcon className="size-4" weight="bold" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={() => setIsGrading(true)}>
+                  <PencilSimpleIcon className="size-4" />
+                  {grade?.isOverridden ? "Edit Grade" : "Override Grade"}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
       </div>
 
@@ -497,7 +527,7 @@ function QuestionItem({
         )}
 
         {/* Grading Section */}
-        {answer && needsManualGrading && (
+        {answer && (requiresManualGrading || isGrading) && (
           <div className="pt-2">
             {!isGrading ? (
               <Button
@@ -507,7 +537,7 @@ function QuestionItem({
                 className="text-xs h-8"
               >
                 <PencilSimpleIcon className="size-3.5 mr-1.5" />
-                {grade?.manualScore !== undefined ? "Edit Grade" : "Grade"}
+                {grade?.isOverridden ? "Edit Grade" : "Grade"}
               </Button>
             ) : (
               <div className="p-3 rounded-xl border bg-muted/20 space-y-3">

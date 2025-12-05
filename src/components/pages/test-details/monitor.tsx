@@ -45,7 +45,7 @@ import { SignOutIcon } from "@phosphor-icons/react/dist/csr/SignOut";
 import { EyeSlashIcon } from "@phosphor-icons/react/dist/csr/EyeSlash";
 import { EyeIcon } from "@phosphor-icons/react/dist/csr/Eye";
 import { ListBulletsIcon } from "@phosphor-icons/react/dist/csr/ListBullets";
-import { formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow, format } from "date-fns";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { motion, AnimatePresence } from "motion/react";
 import { toast } from "sonner";
@@ -1258,7 +1258,10 @@ function ActivityView({
                 <th className="text-left text-xs font-medium text-muted-foreground py-2 px-3">
                   Activity
                 </th>
-                <th className="text-right text-xs font-medium text-muted-foreground py-2 px-3 w-28">
+                <th className="text-right text-xs font-medium text-muted-foreground py-2 px-3 w-36">
+                  Timestamp
+                </th>
+                <th className="text-right text-xs font-medium text-muted-foreground py-2 px-3 w-32">
                   Time
                 </th>
               </tr>
@@ -1307,6 +1310,11 @@ function ActivityView({
                           </span>
                         </span>
                       </div>
+                    </td>
+                    <td className="py-2 px-3 text-right">
+                      <span className="text-xs text-muted-foreground whitespace-nowrap">
+                        {format(activity.timestamp, "MMM dd, HH:mm:ss")}
+                      </span>
                     </td>
                     <td className="py-2 px-3 text-right">
                       <span className="text-xs text-muted-foreground whitespace-nowrap">

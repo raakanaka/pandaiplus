@@ -13,6 +13,7 @@ import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { useMutation } from "@tanstack/react-query";
 import { useConvexMutation } from "@convex-dev/react-query";
+import { useQuery } from "convex/react";
 import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import type { NonUndefined } from "react-hook-form";
 import { toast } from "sonner";
@@ -25,7 +26,9 @@ import {
 import { parseQuestionParts } from "@/lib/fill-in-the-blank";
 import { RichContentRenderer } from "@/components/shared/rich-content-renderer";
 import { AudioRecorder } from "@/components/ui/audio-recorder";
+import { FileUploader } from "@/components/ui/file-uploader";
 import { useParticipantAudioUpload } from "@/hooks/use-participant-audio-upload";
+import { useParticipantFileUpload } from "@/hooks/use-participant-file-upload";
 
 const SectionQuestionItem = ({
   question,
@@ -193,6 +196,7 @@ const SectionQuestionItem = ({
             questionId={question._id}
             testAttemptId={testAttemptId}
             onSaveStateChange={setShowSavedIndicator}
+            settings={question.settings}
           />
         </div>
       ) : null}
@@ -211,6 +215,21 @@ const SectionQuestionItem = ({
           />
         </div>
       ) : null}
+
+      {/* Type: File Upload */}
+      {question.type === "file-upload" ? (
+        <div className="mt-2">
+          <Label className="text-muted-foreground text-xs font-normal">
+            Upload your file
+          </Label>
+          <FileUploadAnswer
+            answer={answer}
+            questionId={question._id}
+            testAttemptId={testAttemptId}
+            onSaveStateChange={setShowSavedIndicator}
+          />
+        </div>
+      ) : null}
     </div>
   );
 };
@@ -220,14 +239,27 @@ const TextFieldAnswer = ({
   questionId,
   testAttemptId,
   onSaveStateChange,
+  settings,
 }: {
   answer?: DataModel["testAttemptAnswer"]["document"];
   questionId: Id<"question">;
   testAttemptId: Id<"testAttempt">;
   onSaveStateChange?: (showSaved: boolean) => void;
+  settings?: DataModel["question"]["document"]["settings"];
 }) => {
   const [localText, setLocalText] = useState(answer?.answerText || "");
   const savedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Extract settings
+  const placeholder = settings?.placeholderText || "Type your answer here...";
+  const minChars = settings?.minCharacterLimit;
+  const maxChars = settings?.maxCharacterLimit;
+  const charCount = localText.length;
+
+  // Validation
+  const isTooShort = minChars !== undefined && charCount < minChars;
+  const isTooLong = maxChars !== undefined && charCount > maxChars;
+  const hasValidationError = isTooShort || isTooLong;
 
   // Use TanStack Query mutation for better state management
   const { mutate: saveAnswer, isPending: isSaving } = useMutation({
@@ -273,16 +305,39 @@ const TextFieldAnswer = ({
     <div className="mt-2 relative">
       <Textarea
         value={localText}
-        onChange={(e) => setLocalText(e.target.value)}
+        onChange={(e) => {
+          // If max limit is set, prevent typing beyond it
+          if (maxChars !== undefined && e.target.value.length > maxChars) {
+            return;
+          }
+          setLocalText(e.target.value);
+        }}
         onBlur={() => {
           if (hasChanges) {
             handleSave();
           }
         }}
-        placeholder="Type your answer here..."
-        className="min-h-[120px] pb-10"
+        placeholder={placeholder}
+        className={cn(
+          "min-h-[120px] pb-10",
+          hasValidationError && "border-destructive focus-visible:ring-destructive"
+        )}
         disabled={isSaving}
       />
+      {/* Character count and limits */}
+      <div className="absolute bottom-3 left-3 text-xs text-muted-foreground">
+        {(minChars !== undefined || maxChars !== undefined) && (
+          <span className={cn(hasValidationError && "text-destructive")}>
+            {charCount}
+            {minChars !== undefined && maxChars !== undefined
+              ? ` / ${minChars}-${maxChars}`
+              : maxChars !== undefined
+                ? ` / ${maxChars}`
+                : ` (min ${minChars})`}
+            {" characters"}
+          </span>
+        )}
+      </div>
       {hasChanges && (
         <div className="absolute bottom-3 right-3">
           <Button
@@ -655,6 +710,75 @@ const AudioResponseAnswer = ({
         existingAudioUrl={answer?.answerMediaUrl}
         existingDurationMs={answer?.answerMediaMetadata?.durationMs}
         isUploading={isUploading}
+      />
+    </div>
+  );
+};
+
+/**
+ * File Upload Question Component
+ * Allows file upload, stores URL as answer
+ */
+const FileUploadAnswer = ({
+  answer,
+  questionId,
+  testAttemptId,
+  onSaveStateChange,
+}: {
+  answer?: DataModel["testAttemptAnswer"]["document"];
+  questionId: Id<"question">;
+  testAttemptId: Id<"testAttempt">;
+  onSaveStateChange?: (showSaved: boolean) => void;
+}) => {
+  const savedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const { uploadFile, isUploading } = useParticipantFileUpload({
+    testAttemptId,
+    questionId,
+  });
+
+  // Get the file upload max size based on organization plan
+  const maxSizeData = useQuery(api.participant.answerMedia.getFileUploadMaxSize, {
+    testAttemptId,
+  });
+  const maxSize = maxSizeData?.maxFileSize;
+
+  const handleFileUpload = async (file: File) => {
+    try {
+      await uploadFile(file);
+
+      // Show saved indicator
+      onSaveStateChange?.(true);
+      if (savedTimeoutRef.current) {
+        clearTimeout(savedTimeoutRef.current);
+      }
+      savedTimeoutRef.current = setTimeout(() => onSaveStateChange?.(false), 1500);
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Failed to upload file"));
+    }
+  };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (savedTimeoutRef.current) {
+        clearTimeout(savedTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  return (
+    <div className="mt-2">
+      <FileUploader
+        onFileUpload={handleFileUpload}
+        existingFileUrl={answer?.answerMediaUrl}
+        existingFileMetadata={answer?.answerMediaMetadata ? {
+          name: answer.answerMediaMetadata.name,
+          size: answer.answerMediaMetadata.size,
+          extension: answer.answerMediaMetadata.extension,
+        } : undefined}
+        isUploading={isUploading}
+        maxSize={maxSize}
       />
     </div>
   );

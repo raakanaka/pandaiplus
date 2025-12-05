@@ -52,6 +52,7 @@ import {
   QuestionEditors,
 } from "@/components/shared/question-editors";
 import { useEditorMediaUpload } from "@/hooks/use-editor-media-upload";
+import { ParticipantPreview } from "./participant-preview";
 
 dayjs.extend(relativeTime);
 
@@ -609,6 +610,11 @@ const EditQuestion = () => {
           error={errors.question?.message}
           onMediaUpload={uploadMedia}
         />
+
+        {/* Participant Preview - shows what participants will see */}
+        {watchedType && (
+          <ParticipantPreview questionType={watchedType} />
+        )}
 
         {isOptionsType && !isLoading ? (
           <div className="mt-8 mb-6 flex flex-row items-center gap-2">

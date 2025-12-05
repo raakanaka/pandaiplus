@@ -48,7 +48,7 @@ export const questionTypes = {
     label: "File Upload",
     icon: UploadIcon,
     group: "input",
-    isHidden: true
+    isHidden: false
   },
   "fill-the-blank": {
     value: "fill-the-blank",

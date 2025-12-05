@@ -1,6 +1,16 @@
 import { defineTable } from "convex/server";
 import { v } from "convex/values";
 
+// Type-specific settings for questions
+export const questionSettingsValidator = v.optional(
+  v.object({
+    // Text Field settings
+    placeholderText: v.optional(v.string()),
+    minCharacterLimit: v.optional(v.number()),
+    maxCharacterLimit: v.optional(v.number()),
+  })
+);
+
 export const question = defineTable({
   question: v.string(),
   referenceId: v.string(), // points to testSectionId or questionLibraryId
@@ -32,5 +42,6 @@ export const question = defineTable({
     )
   ),
   allowMultipleAnswers: v.boolean(),
+  settings: questionSettingsValidator, // Type-specific settings
   deletedAt: v.optional(v.number()),
 }).index("by_reference_id", ["referenceId"]);

@@ -17,6 +17,9 @@ export const PLAN_LIMITS = {
     members: 1, // team members/seats
     activeTests: 3, // simultaneous active tests
     concurrentParticipants: 10, // participants taking tests at the same time (org-wide)
+
+    // File upload limits
+    fileUploadMaxSize: 10 * 1024 * 1024, // 10MB
   },
   pro: {
     // AI features (monthly)
@@ -32,6 +35,9 @@ export const PLAN_LIMITS = {
     members: 5,
     activeTests: 20,
     concurrentParticipants: 200,
+
+    // File upload limits
+    fileUploadMaxSize: 50 * 1024 * 1024, // 50MB
   },
   max: {
     // AI features (monthly)
@@ -47,6 +53,9 @@ export const PLAN_LIMITS = {
     members: 25,
     activeTests: 100,
     concurrentParticipants: 1000,
+
+    // File upload limits
+    fileUploadMaxSize: 100 * 1024 * 1024, // 100MB
   },
 } as const;
 

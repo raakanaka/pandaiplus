@@ -29,6 +29,10 @@ import type { MenuAction } from "./question-card.types";
 import { FillInTheBlankPreview } from "./fill-in-the-blank-display";
 import { RichContentRenderer } from "./rich-content-renderer";
 import { questionTypes } from "@/lib/question-type";
+import { UploadIcon } from "@phosphor-icons/react/dist/csr/Upload";
+import { MicrophoneIcon } from "@phosphor-icons/react/dist/csr/Microphone";
+import { VideoIcon } from "@phosphor-icons/react/dist/csr/Video";
+import { TextAaIcon } from "@phosphor-icons/react/dist/csr/TextAa";
 
 type Question = FunctionReturnType<
   typeof api.organizer.testSection.getByTestId
@@ -320,6 +324,32 @@ export default function QuestionCard({
             ))}
           </div>
         )}
+
+      {/* Participant Preview (for non-option types) */}
+      {question.type === "file-upload" && (
+        <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+          <UploadIcon className="size-4" />
+          <span>Participant will upload a file</span>
+        </div>
+      )}
+      {question.type === "audio-response" && (
+        <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+          <MicrophoneIcon className="size-4" />
+          <span>Participant will record audio (max 10 min)</span>
+        </div>
+      )}
+      {question.type === "video-response" && (
+        <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+          <VideoIcon className="size-4" />
+          <span>Participant will record video (max 10 min)</span>
+        </div>
+      )}
+      {question.type === "text-field" && (
+        <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+          <TextAaIcon className="size-4" />
+          <span>Participant will type their answer</span>
+        </div>
+      )}
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>

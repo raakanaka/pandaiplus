@@ -46,6 +46,8 @@ type PlanLimitsType = {
   members: number;
   activeTests: number;
   concurrentParticipants: number;
+  // File upload limits
+  fileUploadMaxSize: number;
 };
 
 /**
@@ -74,6 +76,8 @@ export function getEffectiveLimits(
     activeTests: planRecord.customLimits.activeTests ?? baseLimits.activeTests,
     concurrentParticipants:
       planRecord.customLimits.concurrentParticipants ?? baseLimits.concurrentParticipants,
+    // File upload limits (no custom override, always from plan)
+    fileUploadMaxSize: baseLimits.fileUploadMaxSize,
   };
 }
 

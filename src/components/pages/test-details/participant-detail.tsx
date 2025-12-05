@@ -17,6 +17,8 @@ import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { X as XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { HourglassIcon } from "@phosphor-icons/react/dist/csr/Hourglass";
 import { PencilSimpleIcon } from "@phosphor-icons/react/dist/csr/PencilSimple";
+import { FileIcon } from "@phosphor-icons/react/dist/csr/File";
+import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
 import { AudioPlayer } from "@/components/ui/audio-player";
 import { TextShimmer } from "@/components/ui/text-shimmer";
 import {
@@ -34,6 +36,12 @@ import {
 } from "@/components/ui/breadcrumb";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+
+const formatFileSize = (bytes: number) => {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
 
 export default function ParticipantDetailPage() {
   const { testId, participantId } = useParams({
@@ -445,6 +453,34 @@ function QuestionItem({
                   src={answer.answerMediaUrl}
                   durationMs={answer.answerMediaMetadata?.durationMs}
                 />
+              </div>
+            )}
+
+            {/* File Upload */}
+            {question.type === "file-upload" && answer.answerMediaUrl && (
+              <div className="flex items-center gap-3 p-3 rounded-xl border bg-muted/30">
+                <div className="flex items-center justify-center w-10 h-10 rounded-lg bg-muted shrink-0">
+                  <FileIcon className="size-5 text-muted-foreground" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-medium truncate">
+                    {answer.answerMediaMetadata?.name || "Uploaded file"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {answer.answerMediaMetadata?.size
+                      ? formatFileSize(answer.answerMediaMetadata.size)
+                      : "Unknown size"}
+                  </p>
+                </div>
+                <a
+                  href={answer.answerMediaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  download={answer.answerMediaMetadata?.name}
+                  className="inline-flex items-center justify-center size-9 rounded-lg hover:bg-muted text-muted-foreground hover:text-primary transition-colors"
+                >
+                  <DownloadIcon className="size-4" />
+                </a>
               </div>
             )}
           </>

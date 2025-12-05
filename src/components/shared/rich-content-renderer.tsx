@@ -28,7 +28,6 @@ function ClickableImage({
 
   return (
     <>
-      <span onClick={(e) => e.stopPropagation()} className="block">
         <Image
           src={src}
           alt={alt}
@@ -37,9 +36,11 @@ function ClickableImage({
             "cursor-pointer transition-all duration-200 hover:opacity-90 hover:scale-[1.01] w-fit",
             className
           )}
-          onClick={() => setIsOpen(true)}
+          onClick={(e) =>{
+            e.stopPropagation()
+            setIsOpen(true)
+          }}
         />
-      </span>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent
           className="p-0 sm:p-0 bg-transparent border-none shadow-none max-w-[95vw]"

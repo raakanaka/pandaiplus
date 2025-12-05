@@ -117,7 +117,7 @@ export function AudioRecorder({
         URL.revokeObjectURL(audioUrl);
       }
     };
-  }, []);
+  }, [audioUrl, existingAudioUrl]);
 
   const startRecording = useCallback(async () => {
     setPermissionError(null);

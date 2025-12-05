@@ -15,7 +15,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       className="toaster group"
-      position="top-center"
+      position="bottom-right"
       theme={theme === "dark" ? "light" : "light"}
       icons={{
         success: <CheckCircleIcon className="size-4" />,

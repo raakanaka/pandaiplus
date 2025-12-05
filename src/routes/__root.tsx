@@ -24,7 +24,8 @@ const websiteJsonLd = JSON.stringify({
   name: "Evaly - Online Assessment Platform",
   alternateName: "Evaly - Online Assessment Platform",
   url: "https://evaly.io",
-  description: "Create, deliver, and analyze online tests with real-time monitoring and AI-powered question generation.",
+  description:
+    "Create, deliver, and analyze online tests with real-time monitoring and AI-powered question generation.",
   publisher: {
     "@type": "Organization",
     name: "Evaly",
@@ -145,10 +146,7 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
               )}
             </AnimatePresence>
             {children}
-            <Toaster
-              position="top-center"
-              invert
-            />
+            <Toaster />
           </ConvexErrorProvider>
           {/* <TanStackRouterDevtools /> */}
         </ThemeProvider>

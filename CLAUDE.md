@@ -81,16 +81,40 @@ This is a **test/exam management platform** with two primary user roles:
 **Error Handling Pattern**:
 - **IMPORTANT**: Always use `ConvexError` from `convex/values` for throwing errors in Convex functions
 - Never use standard JavaScript `throw new Error()` in Convex code
-- Pattern: `throw new ConvexError({ message: "Error message" })`
-- This ensures proper error serialization across client-server boundary
-- Example:
-  ```typescript
-  import { ConvexError } from "convex/values";
+- Frontend error handling via `ConvexErrorProvider` (`src/components/providers/convex-error-provider.tsx`)
+- Use `useConvexErrorHandler()` hook to handle errors with automatic display routing
 
-  if (!userId) {
-    throw new ConvexError({ message: "Not authenticated" });
-  }
-  ```
+**Simple Error (defaults to toast)**:
+```typescript
+import { ConvexError } from "convex/values";
+
+throw new ConvexError({ message: "Not authenticated" });
+```
+
+**Rich Error Format** (for dialogs, redirects, actions):
+```typescript
+throw new ConvexError({
+  message: "Monthly AI question generation limit reached (5/5). Upgrade your plan for more.",
+  code: "USAGE_LIMIT_EXCEEDED",        // Optional: error code for categorization
+  display: "dialog",                    // Optional: "toast" (default) | "dialog" | "banner" | "none"
+  title: "AI Generation Limit Reached", // Optional: title for dialog/banner
+  action: "Upgrade Plan",               // Optional: action button label
+  redirect: "/app/settings?tab=billing",// Optional: redirect path after action
+  // Additional context data (optional):
+  usageType: "aiQuestionGeneration",
+  current: 5,
+  limit: 5,
+  plan: "free",
+});
+```
+
+**Display Types**:
+- `toast` (default): Shows a toast notification with optional action button
+- `dialog`: Shows an alert dialog with title, message, and optional action button
+- `banner`: Falls back to toast (for now)
+- `none`: Silent error, only logs to console
+
+**Auto-detection**: Errors with codes containing `LIMIT_EXCEEDED` or `LIMIT_REACHED` automatically use dialog display
 
 **Real-time Features**:
 - Test presence tracking with heartbeat system for live monitoring

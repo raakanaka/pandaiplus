@@ -27,7 +27,6 @@ import { UsersIcon } from "@phosphor-icons/react/dist/csr/Users";
 import { TrophyIcon } from "@phosphor-icons/react/dist/csr/Trophy";
 import { TargetIcon } from "@phosphor-icons/react/dist/csr/Target";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
-import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { XCircleIcon } from "@phosphor-icons/react/dist/csr/XCircle";
@@ -143,40 +142,6 @@ export default function AnalyticsPage() {
     return `${minutes}m`;
   };
 
-  // Export to CSV
-  const handleExport = () => {
-    if (
-      !filteredAndSortedParticipants ||
-      filteredAndSortedParticipants.length === 0
-    ) {
-      return;
-    }
-
-    const headers = ["Name", "Score", "Percentage", "Status", "Time Taken"];
-    const rows = filteredAndSortedParticipants.map((p) => [
-      p.participantName || "Unknown",
-      `${p.totalScore}/${p.maxPossibleScore}`,
-      `${Math.round(p.percentage || 0)}%`,
-      p.isCompleted ? "Completed" : "In Progress",
-      formatTime(calculateTotalTime(p.attempts)),
-    ]);
-
-    const csvContent = [
-      headers.join(","),
-      ...rows.map((row) => row.map((cell) => `"${cell}"`).join(",")),
-    ].join("\n");
-
-    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    const url = URL.createObjectURL(blob);
-    link.setAttribute("href", url);
-    link.setAttribute("download", `test-results-${Date.now()}.csv`);
-    link.style.visibility = "hidden";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
-
   // Filter and sort question progress grid
   const filteredAndSortedProgressGrid = useMemo(() => {
     if (!questionProgress || questionProgress.grid.length === 0) return null;
@@ -256,19 +221,6 @@ export default function AnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex justify-end">
-        <Button
-          onClick={handleExport}
-          variant="outline"
-          size="sm"
-          className="rounded-full"
-        >
-          <DownloadIcon className="size-4" />
-          Export CSV
-        </Button>
-      </div>
-
       {/* Overview Stats Cards */}
       <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
         <div className="p-4 rounded-2xl border bg-card">

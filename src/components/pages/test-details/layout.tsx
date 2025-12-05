@@ -14,6 +14,7 @@ import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { DownloadIcon } from "@phosphor-icons/react/dist/csr/Download";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
 import { cn, getErrorMessage } from "@/lib/utils";
@@ -132,6 +133,11 @@ export default function TestDetailsLayout() {
     testId: testId as Id<"test">,
   });
 
+  // Fetch results for export
+  const results = useQuery(api.organizer.testResult.getResultsWithScores, {
+    testId: testId as Id<"test">,
+  });
+
   // Check test status
   const now = Date.now();
   const isPublished = test?.isPublished ?? false;
@@ -168,6 +174,60 @@ export default function TestDetailsLayout() {
     } finally {
       setIsStopping(false);
     }
+  };
+
+  // Export results to CSV
+  const handleExportCSV = () => {
+    if (!results || results.length === 0) {
+      toast.error("No results to export");
+      return;
+    }
+
+    const formatTime = (ms: number) => {
+      const minutes = Math.floor(ms / 60000);
+      const hours = Math.floor(minutes / 60);
+      if (hours > 0) return `${hours}h ${minutes % 60}m`;
+      return `${minutes}m`;
+    };
+
+    const calculateTotalTime = (attempts: { startedAt?: number; finishedAt?: number }[]) => {
+      return attempts.reduce((total, attempt) => {
+        if (attempt.startedAt && attempt.finishedAt) {
+          return total + (attempt.finishedAt - attempt.startedAt);
+        }
+        return total;
+      }, 0);
+    };
+
+    const headers = ["Name", "Email", "Score", "Percentage", "Status", "Time Taken"];
+    const rows = results.map((p) => [
+      p.participantName || "Unknown",
+      p.participantEmail || "",
+      `${p.totalScore}/${p.maxPossibleScore}`,
+      `${p.percentage}%`,
+      p.isCompleted ? "Completed" : "In Progress",
+      formatTime(calculateTotalTime(p.attempts)),
+    ]);
+
+    const csvContent = [
+      headers.join(","),
+      ...rows.map((row) => row.map((cell) => `"${cell}"`).join(",")),
+    ].join("\n");
+
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    link.setAttribute("href", url);
+    link.setAttribute(
+      "download",
+      `${test?.title || "test"}-results-${new Date().toISOString().split("T")[0]}.csv`
+    );
+    link.style.visibility = "hidden";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success("Results exported successfully");
   };
 
   const navItems: NavItem[] = useMemo(() => [
@@ -480,6 +540,16 @@ export default function TestDetailsLayout() {
                   )}
                   {isDuplicating ? "Duplicating..." : "Duplicate"}
                 </DropdownMenuItem>
+
+                {!isDraft && (
+                  <DropdownMenuItem
+                    onClick={handleExportCSV}
+                    disabled={!results || results.length === 0}
+                  >
+                    <DownloadIcon className="size-4 mr-2" />
+                    Export Results
+                  </DropdownMenuItem>
+                )}
 
                 <DropdownMenuSeparator />
 

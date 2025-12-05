@@ -1,6 +1,7 @@
 import { type NodeViewProps, NodeViewWrapper } from "@tiptap/react";
 import { Button } from "@/components/ui/button";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
+import { AudioPlayer } from "@/components/ui/audio-player";
 
 export default function AudioNodeView({
   node,
@@ -9,21 +10,14 @@ export default function AudioNodeView({
 }: NodeViewProps) {
   return (
     <NodeViewWrapper
-      className={`audio-node relative group my-3 ${selected ? "ring-2 ring-primary ring-offset-2 rounded-lg" : ""}`}
+      className={`audio-node relative group my-3 ${selected ? "ring-2 ring-primary ring-offset-2 rounded-full" : ""}`}
     >
-      <audio
-        src={node.attrs.src}
-        controls
-        className="w-full rounded-lg border border-muted"
-        controlsList="nodownload"
-      >
-        Your browser does not support the audio element.
-      </audio>
+      <AudioPlayer src={node.attrs.src} />
       <Button
         type="button"
         size="icon-sm"
         variant="destructive"
-        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
+        className="absolute top-1/2 -translate-y-1/2 right-2 opacity-0 group-hover:opacity-100 transition-opacity"
         onClick={deleteNode}
         contentEditable={false}
       >

@@ -13,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { X as XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { HourglassIcon } from "@phosphor-icons/react/dist/csr/Hourglass";
@@ -25,6 +24,14 @@ import {
   FillInTheBlankReviewDisplay,
 } from "@/components/shared/fill-in-the-blank-display";
 import { RichContentRenderer } from "@/components/shared/rich-content-renderer";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -88,16 +95,21 @@ export default function ParticipantDetailPage() {
   if (!submission) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center gap-4">
-          <Link
-            to="/app/tests/$testId/results"
-            params={{ testId }}
-            className="size-9 rounded-lg border flex items-center justify-center hover:bg-muted transition-colors shrink-0"
-          >
-            <ArrowLeftIcon className="size-4" />
-          </Link>
-          <TextShimmer>Loading participant result...</TextShimmer>
-        </div>
+        <Breadcrumb>
+          <BreadcrumbList>
+            <BreadcrumbItem>
+              <BreadcrumbLink asChild>
+                <Link to="/app/tests/$testId/results" params={{ testId }}>
+                  Results
+                </Link>
+              </BreadcrumbLink>
+            </BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <TextShimmer>Loading...</TextShimmer>
+            </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
       </div>
     );
   }
@@ -109,30 +121,40 @@ export default function ParticipantDetailPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header with Back Button */}
-      <div className="flex items-center gap-4">
-        <Link
-          to="/app/tests/$testId/results"
-          params={{ testId }}
-          className="size-9 rounded-lg border flex items-center justify-center hover:bg-muted transition-colors shrink-0"
-        >
-          <ArrowLeftIcon className="size-4" />
-        </Link>
-        <div className="flex items-center gap-3 min-w-0">
-          <Avatar className="size-10 shrink-0">
-            <AvatarImage src={submission.participant.image} />
-            <AvatarFallback>
-              {submission.participant.name?.charAt(0).toUpperCase() || "?"}
-            </AvatarFallback>
-          </Avatar>
-          <div className="min-w-0">
-            <h1 className="text-lg font-semibold truncate">
+      {/* Breadcrumb */}
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink asChild>
+              <Link to="/app/tests/$testId/results" params={{ testId }}>
+                Results
+              </Link>
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>
               {submission.participant.name || "Unknown"}
-            </h1>
-            <p className="text-sm text-muted-foreground truncate">
-              {submission.participant.email}
-            </p>
-          </div>
+            </BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+
+      {/* Header */}
+      <div className="flex items-center gap-3">
+        <Avatar className="size-10 shrink-0">
+          <AvatarImage src={submission.participant.image} />
+          <AvatarFallback>
+            {submission.participant.name?.charAt(0).toUpperCase() || "?"}
+          </AvatarFallback>
+        </Avatar>
+        <div className="min-w-0">
+          <h1 className="text-lg font-semibold truncate">
+            {submission.participant.name || "Unknown"}
+          </h1>
+          <p className="text-sm text-muted-foreground truncate">
+            {submission.participant.email}
+          </p>
         </div>
       </div>
 

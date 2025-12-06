@@ -890,13 +890,18 @@ function TimerWidget({
     return Math.max(0, timer.scheduledEndAt - now);
   }, [now, timer]);
 
-  const formatTime = (ms: number) => {
+  // Split time into individual digits for dramatic display
+  const formatTimeDigits = (ms: number) => {
     const totalSeconds = Math.floor(Math.abs(ms) / 1000);
     const hours = Math.floor(totalSeconds / 3600);
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
-    if (hours > 0) return `${hours}:${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}`;
-    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
+    return {
+      hours: hours.toString().padStart(2, "0"),
+      minutes: minutes.toString().padStart(2, "0"),
+      seconds: seconds.toString().padStart(2, "0"),
+      hasHours: hours > 0,
+    };
   };
 
   const handlePause = async () => {
@@ -947,38 +952,100 @@ function TimerWidget({
   };
 
   const isLowTime = remaining !== null && remaining < 5 * 60 * 1000;
+  const isCriticalTime = remaining !== null && remaining < 60 * 1000;
   const isPaused = timer.status === "paused";
   const isAnyLoading = isPauseLoading || isResumeLoading || isExtendLoading || isStopLoading;
 
+  const elapsedDigits = formatTimeDigits(elapsed);
+  const remainingDigits = remaining !== null ? formatTimeDigits(remaining) : null;
+
+  // Digit component for the dramatic timer display
+  const TimeDigit = ({ value, highlight = false }: { value: string; highlight?: boolean }) => (
+    <span
+      className={cn(
+        "inline-block w-[1ch] text-center transition-colors duration-300",
+        highlight && "text-red-500"
+      )}
+    >
+      {value}
+    </span>
+  );
+
   return (
     <>
-      <div className={cn(
-        "rounded-2xl border bg-card overflow-hidden",
-        isPaused && "border-amber-500/30 bg-amber-500/5"
-      )}>
-        <div className="px-6 py-4">
+      <div
+        className={cn(
+          "relative overflow-hidden rounded-2xl border bg-card transition-all duration-300",
+          isPaused && "border-amber-500/40 bg-amber-50/50 dark:bg-amber-950/20",
+          isLowTime && !isPaused && "border-red-500/40 bg-red-50/50 dark:bg-red-950/20"
+        )}
+      >
+        <div className="relative px-6 py-4">
           <div className="flex items-center justify-between">
-            {/* Left: Timer + Stats */}
+            {/* Left: Timer Display */}
             <div className="flex items-center gap-6">
-              {/* Elapsed */}
+              {/* Elapsed Time */}
               <div className="flex items-center gap-3">
-                <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Elapsed</div>
-                <div className="font-mono text-base font-medium tabular-nums">
-                  {formatTime(elapsed)}
+                <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  Elapsed
+                </span>
+                <div
+                  className="font-mono text-2xl font-medium tracking-tight text-foreground tabular-nums"
+                  style={{ fontFamily: "'Geist Mono', monospace" }}
+                >
+                  {elapsedDigits.hasHours && (
+                    <>
+                      <TimeDigit value={elapsedDigits.hours[0]} />
+                      <TimeDigit value={elapsedDigits.hours[1]} />
+                      <span className="text-muted-foreground/50 mx-px">:</span>
+                    </>
+                  )}
+                  <TimeDigit value={elapsedDigits.minutes[0]} />
+                  <TimeDigit value={elapsedDigits.minutes[1]} />
+                  <span className="text-muted-foreground/50 mx-px">:</span>
+                  <TimeDigit value={elapsedDigits.seconds[0]} />
+                  <TimeDigit value={elapsedDigits.seconds[1]} />
                 </div>
               </div>
 
-              {/* Remaining */}
-              {remaining !== null && (
+              {/* Remaining Time */}
+              {remainingDigits && (
                 <>
-                  <div className="h-4 w-px bg-border" />
+                  <div className="h-8 w-px bg-border" />
                   <div className="flex items-center gap-3">
-                    <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Remaining</div>
-                    <div className={cn(
-                      "font-mono text-base font-medium tabular-nums",
-                      isLowTime && "text-red-500"
-                    )}>
-                      {formatTime(remaining)}
+                    <span
+                      className={cn(
+                        "text-xs font-medium uppercase tracking-wide transition-colors",
+                        isLowTime ? "text-red-600 dark:text-red-400" : "text-muted-foreground"
+                      )}
+                    >
+                      Remaining
+                    </span>
+                    <div
+                      className={cn(
+                        "font-mono text-2xl font-medium tracking-tight tabular-nums transition-colors",
+                        isLowTime ? "text-red-600 dark:text-red-400" : "text-foreground"
+                      )}
+                      style={{ fontFamily: "'Geist Mono', monospace" }}
+                    >
+                      {remainingDigits.hasHours && (
+                        <>
+                          <TimeDigit value={remainingDigits.hours[0]} highlight={isLowTime} />
+                          <TimeDigit value={remainingDigits.hours[1]} highlight={isLowTime} />
+                          <span className={cn("mx-px", isLowTime ? "text-red-400/50" : "text-muted-foreground/50")}>:</span>
+                        </>
+                      )}
+                      <TimeDigit value={remainingDigits.minutes[0]} highlight={isLowTime} />
+                      <TimeDigit value={remainingDigits.minutes[1]} highlight={isLowTime} />
+                      <span className={cn("mx-px", isLowTime ? "text-red-400/50" : "text-muted-foreground/50")}>:</span>
+                      <motion.span
+                        className="inline-flex"
+                        animate={isCriticalTime ? { opacity: [1, 0.4, 1] } : {}}
+                        transition={{ duration: 0.5, repeat: Infinity }}
+                      >
+                        <TimeDigit value={remainingDigits.seconds[0]} highlight={isLowTime} />
+                        <TimeDigit value={remainingDigits.seconds[1]} highlight={isLowTime} />
+                      </motion.span>
                     </div>
                   </div>
                 </>
@@ -987,13 +1054,15 @@ function TimerWidget({
 
             {/* Right: Actions */}
             <div className="flex items-center gap-2">
-              {/* Extend */}
+              {/* Extend Time */}
               {timer.scheduledEndAt && (
                 <Popover open={showExtendMenu} onOpenChange={setShowExtendMenu}>
                   <PopoverTrigger asChild>
                     <button
                       className={cn(
-                        "h-8 px-3 text-sm rounded-lg border bg-background hover:bg-muted transition-colors flex items-center gap-2",
+                        "h-9 px-3 text-sm font-medium rounded-lg transition-all duration-200",
+                        "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+                        "flex items-center gap-2",
                         isExtendLoading && "opacity-70 cursor-not-allowed"
                       )}
                       disabled={isAnyLoading}
@@ -1003,7 +1072,7 @@ function TimerWidget({
                       ) : (
                         <ClockIcon className="size-4" />
                       )}
-                      Add time
+                      <span className="hidden sm:inline">Add Time</span>
                     </button>
                   </PopoverTrigger>
                   <PopoverContent className="w-36 p-1" align="end">
@@ -1013,11 +1082,12 @@ function TimerWidget({
                         onClick={() => handleExtend(mins)}
                         disabled={isExtendLoading}
                         className={cn(
-                          "w-full px-3 py-2 text-sm text-left rounded hover:bg-muted transition-colors",
+                          "w-full px-3 py-2 text-sm text-left rounded-md transition-colors",
+                          "hover:bg-muted",
                           isExtendLoading && "opacity-50 cursor-not-allowed"
                         )}
                       >
-                        +{mins} min
+                        +{mins} minutes
                       </button>
                     ))}
                   </PopoverContent>
@@ -1030,14 +1100,16 @@ function TimerWidget({
                   onClick={handlePause}
                   disabled={isAnyLoading}
                   className={cn(
-                    "h-8 px-3 text-sm rounded-lg border bg-background hover:bg-muted transition-colors flex items-center gap-2",
+                    "h-9 px-3 text-sm font-medium rounded-lg transition-all duration-200",
+                    "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+                    "flex items-center gap-2",
                     isPauseLoading && "opacity-70 cursor-not-allowed"
                   )}
                 >
                   {isPauseLoading ? (
                     <CircleNotchIcon className="size-4 animate-spin" />
                   ) : (
-                    <PauseIcon className="size-4" />
+                    <PauseIcon className="size-4" weight="bold" />
                   )}
                   Pause
                 </button>
@@ -1046,7 +1118,9 @@ function TimerWidget({
                   onClick={handleResume}
                   disabled={isAnyLoading}
                   className={cn(
-                    "h-8 px-3 text-sm rounded-lg bg-amber-500 text-white hover:bg-amber-600 transition-colors flex items-center gap-2",
+                    "h-9 px-3 text-sm font-medium rounded-lg transition-all duration-200",
+                    "bg-amber-500 text-white hover:bg-amber-600",
+                    "flex items-center gap-2",
                     isResumeLoading && "opacity-70 cursor-not-allowed"
                   )}
                 >
@@ -1059,12 +1133,15 @@ function TimerWidget({
                 </button>
               )}
 
-              {/* End */}
+              {/* End Test */}
               <button
                 onClick={() => setShowStopDialog(true)}
                 disabled={isAnyLoading}
                 className={cn(
-                  "h-8 px-3 text-sm rounded-lg border border-red-200 text-red-600 hover:bg-red-50 dark:border-red-900 dark:hover:bg-red-950/50 transition-colors flex items-center gap-2",
+                  "h-9 px-3 text-sm font-medium rounded-lg transition-all duration-200",
+                  "border border-red-200 dark:border-red-900 text-red-600 dark:text-red-400",
+                  "hover:bg-red-50 dark:hover:bg-red-950/50",
+                  "flex items-center gap-2",
                   isStopLoading && "opacity-70 cursor-not-allowed"
                 )}
               >

@@ -23,12 +23,13 @@ const badgeVariants = cva(
         "success-solid": "bg-success-foreground text-background"
         },
       size: {
-        default: "px-2 py-0.5",
-        lg: "px-3 py-1 text-sm",
+        default: "px-3 py-1 text-sm [&>svg]:size-4",
+        lg: "px-4 py-2 text-sm",
       }
     },
     defaultVariants: {
       variant: "default",
+      size: "default",
     },
   }
 )

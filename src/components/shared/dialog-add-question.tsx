@@ -266,7 +266,7 @@ const DialogAddQuestion = ({
                     </div>
 
                     {/* Question Banks List */}
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                       {questionBanks === undefined ? (
                         <div className="text-center py-12 text-muted-foreground">
                           <CircleNotchIcon className="animate-spin size-6 mx-auto mb-2" />
@@ -286,19 +286,24 @@ const DialogAddQuestion = ({
                           <button
                             key={bank._id}
                             onClick={() => handleSelectBank(bank._id)}
-                            className="w-full text-left p-4 border rounded-lg hover:border-primary hover:bg-primary/5 transition-colors"
+                            className="group w-full text-left px-3 py-3 rounded-lg hover:bg-muted transition-colors"
                           >
-                            <div className="flex items-start justify-between gap-3">
+                            <div className="flex items-center gap-3">
+                              <div className="size-10 rounded-lg bg-muted group-hover:bg-background flex items-center justify-center flex-shrink-0 transition-colors">
+                                <BooksIcon className="size-5 text-muted-foreground" />
+                              </div>
                               <div className="flex-1 min-w-0">
-                                <h4 className="font-medium truncate">{bank.title}</h4>
+                                <div className="flex items-center gap-2">
+                                  <h4 className="font-medium truncate text-sm">{bank.title}</h4>
+                                  <span className="text-xs text-muted-foreground flex-shrink-0">
+                                    {bank.questionCount} {bank.questionCount === 1 ? "question" : "questions"}
+                                  </span>
+                                </div>
                                 {bank.description && (
-                                  <p className="text-sm text-muted-foreground mt-1 line-clamp-2">
+                                  <p className="text-xs text-muted-foreground mt-0.5 truncate">
                                     {bank.description}
                                   </p>
                                 )}
-                              </div>
-                              <div className="flex-shrink-0 px-2.5 py-1 bg-muted rounded text-xs font-medium">
-                                {bank.questionCount} {bank.questionCount === 1 ? "question" : "questions"}
                               </div>
                             </div>
                           </button>
@@ -338,7 +343,7 @@ const DialogAddQuestion = ({
                     </div>
 
                     {/* Questions List */}
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                       {selectedBankQuestions === undefined ? (
                         <div className="text-center py-12 text-muted-foreground">
                           <CircleNotchIcon className="animate-spin size-6 mx-auto mb-2" />
@@ -355,33 +360,31 @@ const DialogAddQuestion = ({
                           <div
                             key={question._id}
                             className={cn(
-                              "border rounded-lg p-4 cursor-pointer transition-colors",
+                              "flex items-start gap-3 px-3 py-3 rounded-lg cursor-pointer transition-colors",
                               selectedQuestionIds.has(question._id)
-                                ? "border-primary bg-primary/5"
-                                : "border-border hover:border-primary/50"
+                                ? "bg-muted"
+                                : "hover:bg-muted/50"
                             )}
                             onClick={() => handleToggleQuestion(question._id)}
                           >
-                            <div className="flex items-start gap-3">
-                              <Checkbox
-                                checked={selectedQuestionIds.has(question._id)}
-                                onCheckedChange={() => handleToggleQuestion(question._id)}
-                                className="mt-1"
-                              />
-                              <div className="flex-1 space-y-2">
-                                <div className="flex items-center gap-2">
-                                  <span className="text-sm font-medium text-muted-foreground">
-                                    Q{idx + 1}
-                                  </span>
-                                  <span className="text-xs px-2 py-0.5 rounded bg-muted capitalize">
-                                    {question.type.replace(/-/g, " ")}
-                                  </span>
-                                </div>
-                                <div
-                                  className="custom-prose text-sm line-clamp-2"
-                                  dangerouslySetInnerHTML={{ __html: question.question }}
-                                />
+                            <Checkbox
+                              checked={selectedQuestionIds.has(question._id)}
+                              onCheckedChange={() => handleToggleQuestion(question._id)}
+                              className="mt-0.5"
+                            />
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs text-muted-foreground">
+                                  {idx + 1}.
+                                </span>
+                                <span className="text-xs text-muted-foreground capitalize">
+                                  {question.type.replace(/-/g, " ")}
+                                </span>
                               </div>
+                              <div
+                                className="custom-prose text-sm line-clamp-2 mt-0.5"
+                                dangerouslySetInnerHTML={{ __html: question.question }}
+                              />
                             </div>
                           </div>
                         ))

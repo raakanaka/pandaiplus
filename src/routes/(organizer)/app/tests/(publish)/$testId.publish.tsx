@@ -26,6 +26,7 @@ import { DialogStartNow } from "@/components/shared/dialog-start-now";
 import { DialogScheduleLater } from "@/components/shared/dialog-schedule-later";
 import { EditTitleDialog } from "@/components/pages/test-details/edit-title-dialog";
 import LayoutTransition from "@/components/layout/layout-transition";
+import { useSidebar } from "@/components/ui/sidebar";
 
 export const Route = createFileRoute(
   "/(organizer)/app/tests/(publish)/$testId/publish"
@@ -52,6 +53,7 @@ function PublishTestPage() {
   const { testId } = Route.useParams();
   const navigate = useNavigate();
   const [isPublishing, setIsPublishing] = useState(false);
+  const { state: sidebarState, isMobile } = useSidebar();
 
   // Fetch test data
   const test = useQuery(api.organizer.test.getTestById, {
@@ -716,8 +718,13 @@ function PublishTestPage() {
       )}
 
       {/* Actions - Sticky at bottom */}
-      <div className="fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-sm border-t md:ml-(--sidebar-width)">
-        <div className="w-full max-w-xl mx-auto p-3">
+      <div
+        className="fixed bottom-0 right-0 bg-background/80 backdrop-blur-sm border-t transition-[left] duration-200"
+        style={{
+          left: isMobile ? 0 : sidebarState === "expanded" ? "var(--sidebar-width)" : "var(--sidebar-width-icon)",
+        }}
+      >
+        <div className="w-full max-w-xl mx-auto px-4 py-3">
           {/* Conditional button rendering based on schedule validity */}
           {scheduleIsValid ? (
             <Button

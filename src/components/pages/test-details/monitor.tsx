@@ -4,6 +4,7 @@ import { useQuery, usePaginatedQuery } from "convex-helpers/react/cache";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
+import NumberFlow, { NumberFlowGroup } from "@number-flow/react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -890,18 +891,13 @@ function TimerWidget({
     return Math.max(0, timer.scheduledEndAt - now);
   }, [now, timer]);
 
-  // Split time into individual digits for dramatic display
-  const formatTimeDigits = (ms: number) => {
+  // Calculate time components for NumberFlow
+  const getTimeComponents = (ms: number) => {
     const totalSeconds = Math.floor(Math.abs(ms) / 1000);
     const hours = Math.floor(totalSeconds / 3600);
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
-    return {
-      hours: hours.toString().padStart(2, "0"),
-      minutes: minutes.toString().padStart(2, "0"),
-      seconds: seconds.toString().padStart(2, "0"),
-      hasHours: hours > 0,
-    };
+    return { hours, minutes, seconds, hasHours: hours > 0 };
   };
 
   const handlePause = async () => {
@@ -956,20 +952,8 @@ function TimerWidget({
   const isPaused = timer.status === "paused";
   const isAnyLoading = isPauseLoading || isResumeLoading || isExtendLoading || isStopLoading;
 
-  const elapsedDigits = formatTimeDigits(elapsed);
-  const remainingDigits = remaining !== null ? formatTimeDigits(remaining) : null;
-
-  // Digit component for the dramatic timer display
-  const TimeDigit = ({ value, highlight = false }: { value: string; highlight?: boolean }) => (
-    <span
-      className={cn(
-        "inline-block w-[1ch] text-center transition-colors duration-300",
-        highlight && "text-red-500"
-      )}
-    >
-      {value}
-    </span>
-  );
+  const elapsedTime = getTimeComponents(elapsed);
+  const remainingTime = remaining !== null ? getTimeComponents(remaining) : null;
 
   return (
     <>
@@ -989,27 +973,36 @@ function TimerWidget({
                 <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   Elapsed
                 </span>
-                <div
-                  className="font-mono text-2xl font-medium tracking-tight text-foreground tabular-nums"
-                  style={{ fontFamily: "'Geist Mono', monospace" }}
-                >
-                  {elapsedDigits.hasHours && (
-                    <>
-                      <TimeDigit value={elapsedDigits.hours[0]} />
-                      <TimeDigit value={elapsedDigits.hours[1]} />
-                      <span className="text-muted-foreground/50 mx-px">:</span>
-                    </>
-                  )}
-                  <TimeDigit value={elapsedDigits.minutes[0]} />
-                  <TimeDigit value={elapsedDigits.minutes[1]} />
-                  <span className="text-muted-foreground/50 mx-px">:</span>
-                  <TimeDigit value={elapsedDigits.seconds[0]} />
-                  <TimeDigit value={elapsedDigits.seconds[1]} />
-                </div>
+                <NumberFlowGroup>
+                  <div
+                    style={{ fontVariantNumeric: "tabular-nums", "--number-flow-char-height": "0.85em" } as React.CSSProperties}
+                    className="flex items-baseline text-2xl font-semibold text-foreground"
+                  >
+                    {elapsedTime.hasHours && (
+                      <>
+                        <NumberFlow trend={1} value={elapsedTime.hours} format={{ minimumIntegerDigits: 2 }} />
+                        <span className="text-muted-foreground/50 mx-px">:</span>
+                      </>
+                    )}
+                    <NumberFlow
+                      trend={1}
+                      value={elapsedTime.minutes}
+                      digits={{ 1: { max: 5 } }}
+                      format={{ minimumIntegerDigits: 2 }}
+                    />
+                    <span className="text-muted-foreground/50 mx-px">:</span>
+                    <NumberFlow
+                      trend={1}
+                      value={elapsedTime.seconds}
+                      digits={{ 1: { max: 5 } }}
+                      format={{ minimumIntegerDigits: 2 }}
+                    />
+                  </div>
+                </NumberFlowGroup>
               </div>
 
               {/* Remaining Time */}
-              {remainingDigits && (
+              {remainingTime && (
                 <>
                   <div className="h-8 w-px bg-border" />
                   <div className="flex items-center gap-3">
@@ -1021,32 +1014,37 @@ function TimerWidget({
                     >
                       Remaining
                     </span>
-                    <div
-                      className={cn(
-                        "font-mono text-2xl font-medium tracking-tight tabular-nums transition-colors",
-                        isLowTime ? "text-red-600 dark:text-red-400" : "text-foreground"
-                      )}
-                      style={{ fontFamily: "'Geist Mono', monospace" }}
-                    >
-                      {remainingDigits.hasHours && (
-                        <>
-                          <TimeDigit value={remainingDigits.hours[0]} highlight={isLowTime} />
-                          <TimeDigit value={remainingDigits.hours[1]} highlight={isLowTime} />
-                          <span className={cn("mx-px", isLowTime ? "text-red-400/50" : "text-muted-foreground/50")}>:</span>
-                        </>
-                      )}
-                      <TimeDigit value={remainingDigits.minutes[0]} highlight={isLowTime} />
-                      <TimeDigit value={remainingDigits.minutes[1]} highlight={isLowTime} />
-                      <span className={cn("mx-px", isLowTime ? "text-red-400/50" : "text-muted-foreground/50")}>:</span>
-                      <motion.span
-                        className="inline-flex"
-                        animate={isCriticalTime ? { opacity: [1, 0.4, 1] } : {}}
+                    <NumberFlowGroup>
+                      <motion.div
+                        style={{ fontVariantNumeric: "tabular-nums", "--number-flow-char-height": "0.85em" } as React.CSSProperties}
+                        className={cn(
+                          "flex items-baseline text-2xl font-semibold transition-colors",
+                          isLowTime ? "text-red-600 dark:text-red-400" : "text-foreground"
+                        )}
+                        animate={isCriticalTime ? { opacity: [1, 0.5, 1] } : {}}
                         transition={{ duration: 0.5, repeat: Infinity }}
                       >
-                        <TimeDigit value={remainingDigits.seconds[0]} highlight={isLowTime} />
-                        <TimeDigit value={remainingDigits.seconds[1]} highlight={isLowTime} />
-                      </motion.span>
-                    </div>
+                        {remainingTime.hasHours && (
+                          <>
+                            <NumberFlow trend={-1} value={remainingTime.hours} format={{ minimumIntegerDigits: 2 }} />
+                            <span className={cn("mx-px", isLowTime ? "text-red-400/50" : "text-muted-foreground/50")}>:</span>
+                          </>
+                        )}
+                        <NumberFlow
+                          trend={-1}
+                          value={remainingTime.minutes}
+                          digits={{ 1: { max: 5 } }}
+                          format={{ minimumIntegerDigits: 2 }}
+                        />
+                        <span className={cn("mx-px", isLowTime ? "text-red-400/50" : "text-muted-foreground/50")}>:</span>
+                        <NumberFlow
+                          trend={-1}
+                          value={remainingTime.seconds}
+                          digits={{ 1: { max: 5 } }}
+                          format={{ minimumIntegerDigits: 2 }}
+                        />
+                      </motion.div>
+                    </NumberFlowGroup>
                   </div>
                 </>
               )}

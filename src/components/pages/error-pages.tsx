@@ -1,11 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { Link } from "@tanstack/react-router";
 import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { LockIcon } from "@phosphor-icons/react/dist/csr/Lock";
 import { CloudSlashIcon } from "@phosphor-icons/react/dist/csr/CloudSlash";
 import { WifiSlashIcon } from "@phosphor-icons/react/dist/csr/WifiSlash";
 import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
-import { HouseIcon } from "@phosphor-icons/react/dist/csr/House";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 
@@ -64,7 +62,7 @@ function ErrorPage({
               Try Again
             </Button>
           )}
-          {showBackButton && (
+          {showBackButton && window.history.length > 1 && (
             <Button
               variant="secondary"
               onClick={() => window.history.back()}
@@ -74,12 +72,14 @@ function ErrorPage({
               Go Back
             </Button>
           )}
-          <Link to="/">
-            <Button variant="secondary" className="flex items-center gap-2">
-              <HouseIcon className="w-4 h-4" />
-              Homepage
-            </Button>
-          </Link>
+          <Button
+            variant="secondary"
+            onClick={() => window.location.reload()}
+            className="flex items-center gap-2"
+          >
+            <ArrowClockwiseIcon className="w-4 h-4" />
+            Refresh
+          </Button>
         </div>
       </div>
     </div>

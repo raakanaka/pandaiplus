@@ -13,7 +13,6 @@ import {
   type Solution,
 } from "@/data/solutions";
 import { getSeoMeta } from "@/lib/seo";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/solutions/")({
   component: SolutionsPage,

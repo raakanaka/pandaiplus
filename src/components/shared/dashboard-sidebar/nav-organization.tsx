@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -19,8 +20,10 @@ import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 import { toast } from "sonner";
 import type { Id } from "@convex/_generated/dataModel";
 import { Image } from "@/components/ui/image";
+import { DialogCreateOrganization } from "@/components/shared/dialog-create-organization";
 
 export const NavOrganization = () => {
+  const [createDialogOpen, setCreateDialogOpen] = useState(false);
   const user = useQuery(api.organizer.profile.getProfile);
   const organizations = useQuery(
     api.organizer.organization.getUserOrganizations
@@ -132,12 +135,19 @@ export const NavOrganization = () => {
           ))}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem disabled className="gap-2">
+        <DropdownMenuItem
+          className="gap-2"
+          onSelect={() => setCreateDialogOpen(true)}
+        >
           <PlusIcon className="size-4" />
           <span>Create Organization</span>
-          <span className="ml-auto text-xs text-muted-foreground">Soon</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
+
+      <DialogCreateOrganization
+        open={createDialogOpen}
+        onOpenChange={setCreateDialogOpen}
+      />
     </DropdownMenu>
   );
 };

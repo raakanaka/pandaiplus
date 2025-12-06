@@ -21,6 +21,7 @@ import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
 import { IdentificationCardIcon } from "@phosphor-icons/react/dist/csr/IdentificationCard";
 import { Skeleton } from "@/components/ui/skeleton";
 import { LeaveOrganization } from "./leave-organization";
+import { DeleteOrganization } from "./delete-organization";
 import { OrganizationLogoUpload } from "./organization-logo-upload";
 import { Image } from "@/components/ui/image";
 import { useConvexErrorHandler } from "@/components/providers/convex-error-provider";
@@ -268,10 +269,10 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
                   Permanently delete this organization and all data
                 </p>
               </div>
-              <Button variant="destructive" size="sm" disabled>
-                Delete
-                <span className="ml-2 text-xs opacity-60">Soon</span>
-              </Button>
+              <DeleteOrganization
+                organizationId={organizationId}
+                organizationName={currentOrg.name}
+              />
             </div>
           )}
         </div>

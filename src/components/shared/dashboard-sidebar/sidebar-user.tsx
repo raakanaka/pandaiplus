@@ -25,7 +25,6 @@ import { Image } from "@/components/ui/image";
 import { CaretUpDownIcon } from "@phosphor-icons/react/dist/csr/CaretUpDown";
 import { SignOutIcon } from "@phosphor-icons/react/dist/csr/SignOut";
 import { GearSixIcon } from "@phosphor-icons/react/dist/csr/GearSix";
-import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
 import { MoonIcon } from "@phosphor-icons/react/dist/csr/Moon";
 import { SunIcon } from "@phosphor-icons/react/dist/csr/Sun";
 import { MonitorIcon } from "@phosphor-icons/react/dist/csr/Monitor";
@@ -156,14 +155,6 @@ export const SidebarUser = () => {
                 </DropdownMenuItem>
               </DropdownMenuSubContent>
             </DropdownMenuSub>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem disabled className="opacity-100">
-              <SparkleIcon className="size-4" />
-              <div className="flex items-center justify-between w-full">
-                <span>Upgrade to Pro</span>
-                <span className="text-xs text-muted-foreground">Soon</span>
-              </div>
-            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
               onClick={() => {

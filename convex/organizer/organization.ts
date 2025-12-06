@@ -155,6 +155,44 @@ export const switchOrganization = mutation({
 });
 
 /**
+ * Create a new organization (Pro/Max plan only)
+ * User becomes owner and is auto-switched to the new organization
+ */
+export const createOrganization = mutation({
+  args: {
+    name: v.string(),
+    type: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) {
+      throw new ConvexError({ message: "Not authenticated" });
+    }
+
+    // Create organization
+    const organizationId = await ctx.db.insert("organization", {
+      name: args.name,
+      type: args.type,
+    });
+
+    // Create organizer record (user becomes owner)
+    const organizerId = await ctx.db.insert("organizer", {
+      userId,
+      organizationId,
+      level: "owner",
+    });
+
+    // Switch to new organization
+    await ctx.db.patch(userId, {
+      selectedOrganizationId: organizationId,
+      selectedOrganizerId: organizerId,
+    });
+
+    return { organizationId, organizerId };
+  },
+});
+
+/**
  * Update organization details (owner only)
  */
 export const updateOrganization = mutation({
@@ -532,6 +570,82 @@ export const leaveOrganization = mutation({
         selectedOrganizationId: otherOrganizer?.organizationId,
         selectedOrganizerId: otherOrganizer?._id,
       });
+    }
+
+    return {
+      success: true,
+    };
+  },
+});
+
+/**
+ * Delete an organization (soft delete - owner only)
+ * This will soft delete the organization and all associated organizer records
+ */
+export const deleteOrganization = mutation({
+  args: {
+    organizationId: v.id("organization"),
+  },
+  handler: async (ctx, args) => {
+    const userId = await getAuthUserId(ctx);
+    if (!userId) {
+      throw new ConvexError({ message: "Not authenticated" });
+    }
+
+    // Get the user's organizer record for this organization
+    const organizer = await ctx.db
+      .query("organizer")
+      .withIndex("by_user_id", (q) => q.eq("userId", userId))
+      .filter((q) =>
+        q.and(
+          q.eq(q.field("organizationId"), args.organizationId),
+          q.eq(q.field("deletedAt"), undefined)
+        )
+      )
+      .first();
+
+    if (!organizer) {
+      throw new ConvexError({ message: "Not a member of this organization" });
+    }
+
+    // Only owners can delete the organization
+    if (organizer.level !== "owner") {
+      throw new ConvexError({ message: "Only organization owners can delete the organization" });
+    }
+
+    const now = Date.now();
+
+    // Soft delete the organization
+    await ctx.db.patch(args.organizationId, {
+      deletedAt: now,
+    });
+
+    // Soft delete all organizer records for this organization
+    const allOrganizers = await ctx.db
+      .query("organizer")
+      .withIndex("by_organization_id", (q) => q.eq("organizationId", args.organizationId))
+      .filter((q) => q.eq(q.field("deletedAt"), undefined))
+      .collect();
+
+    for (const org of allOrganizers) {
+      await ctx.db.patch(org._id, {
+        deletedAt: now,
+      });
+
+      // If this user had this org selected, switch to another
+      const memberUser = await ctx.db.get(org.userId);
+      if (memberUser?.selectedOrganizationId === args.organizationId) {
+        const otherOrganizer = await ctx.db
+          .query("organizer")
+          .withIndex("by_user_id", (q) => q.eq("userId", org.userId))
+          .filter((q) => q.eq(q.field("deletedAt"), undefined))
+          .first();
+
+        await ctx.db.patch(org.userId, {
+          selectedOrganizationId: otherOrganizer?.organizationId,
+          selectedOrganizerId: otherOrganizer?._id,
+        });
+      }
     }
 
     return {

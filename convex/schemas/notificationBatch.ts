@@ -48,4 +48,5 @@ export const notificationBatch = defineTable({
 })
   .index("by_organization", ["organizationId"])
   .index("by_batch_key", ["batchKey"])
-  .index("by_organization_last_event", ["organizationId", "lastEventAt"]);
+  .index("by_organization_last_event", ["organizationId", "lastEventAt"])
+  .index("by_organization_type_test", ["organizationId", "type", "testId"]);

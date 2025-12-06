@@ -2,7 +2,6 @@ import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { GearIcon } from "@phosphor-icons/react/dist/csr/Gear";
 import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNotifications } from "@/hooks/use-notifications";
 import { NotificationItem } from "./notification-item";
@@ -12,11 +11,11 @@ interface NotificationPopoverProps {
   onClose?: () => void;
 }
 
+const MAX_PREVIEW_ITEMS = 5;
+
 export function NotificationPopover({ onClose }: NotificationPopoverProps) {
   const {
     notifications,
-    status,
-    loadMore,
     isLoading,
     unreadCount,
     markAsRead,
@@ -26,6 +25,10 @@ export function NotificationPopover({ onClose }: NotificationPopoverProps) {
   const handleMarkAllAsRead = async () => {
     await markAllAsRead();
   };
+
+  // Only show first few in popover
+  const previewNotifications = notifications.slice(0, MAX_PREVIEW_ITEMS);
+  const hasMore = notifications.length > MAX_PREVIEW_ITEMS;
 
   return (
     <div className="flex flex-col w-full">
@@ -56,7 +59,7 @@ export function NotificationPopover({ onClose }: NotificationPopoverProps) {
       </div>
 
       {/* Content */}
-      <ScrollArea className="max-h-[400px]">
+      <div className="max-h-[350px] overflow-y-auto overscroll-contain">
         {isLoading ? (
           <div className="p-4 space-y-3">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -74,7 +77,7 @@ export function NotificationPopover({ onClose }: NotificationPopoverProps) {
           <NotificationEmpty />
         ) : (
           <div className="divide-y">
-            {notifications.map((notification) => (
+            {previewNotifications.map((notification) => (
               <NotificationItem
                 key={notification._id}
                 notification={notification}
@@ -82,21 +85,22 @@ export function NotificationPopover({ onClose }: NotificationPopoverProps) {
                 onClose={onClose}
               />
             ))}
-            {status === "CanLoadMore" && (
-              <div className="p-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="w-full text-xs"
-                  onClick={() => loadMore(10)}
-                >
-                  Load more
-                </Button>
-              </div>
-            )}
           </div>
         )}
-      </ScrollArea>
+      </div>
+
+      {/* Footer - See all link */}
+      {(hasMore || notifications.length > 0) && !isLoading && (
+        <div className="border-t p-2">
+          <Link
+            to="/app/notifications"
+            onClick={onClose}
+            className="block w-full text-center text-xs text-primary hover:underline py-1.5"
+          >
+            See all notifications
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

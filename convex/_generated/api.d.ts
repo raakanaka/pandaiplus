@@ -28,6 +28,7 @@ import type * as http from "../http.js";
 import type * as internal_backup from "../internal/backup.js";
 import type * as internal_notifications from "../internal/notifications.js";
 import type * as internal_test from "../internal/test.js";
+import type * as internal_testNotifications from "../internal/testNotifications.js";
 import type * as migrations_convertKeysToPublicUrls from "../migrations/convertKeysToPublicUrls.js";
 import type * as office_analytics from "../office/analytics.js";
 import type * as office_auth from "../office/auth.js";
@@ -128,6 +129,7 @@ declare const fullApi: ApiFromModules<{
   "internal/backup": typeof internal_backup;
   "internal/notifications": typeof internal_notifications;
   "internal/test": typeof internal_test;
+  "internal/testNotifications": typeof internal_testNotifications;
   "migrations/convertKeysToPublicUrls": typeof migrations_convertKeysToPublicUrls;
   "office/analytics": typeof office_analytics;
   "office/auth": typeof office_auth;

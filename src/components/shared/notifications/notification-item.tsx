@@ -61,7 +61,7 @@ export function NotificationItem({
   const content = (
     <div
       className={cn(
-        "flex items-start gap-3 px-4 py-3 hover:bg-muted/50 transition-colors cursor-pointer",
+        "flex items-start gap-3 py-3 hover:bg-muted/50 transition-colors cursor-pointer",
         !notification.isRead && "bg-primary/5"
       )}
       onClick={handleClick}

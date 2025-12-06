@@ -1,22 +1,21 @@
-import { useMutation, usePaginatedQuery, useQuery } from "convex/react";
+import { usePaginatedQuery, useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
+import { useMutation } from "convex/react";
 
 /**
  * Hook for managing notifications in the organizer dashboard.
  * Provides real-time notifications, unread count, and actions.
  */
 export function useNotifications() {
-  const {
-    results: notifications,
-    status,
-    loadMore,
-    isLoading,
-  } = usePaginatedQuery(
+  const { results, status, loadMore } = usePaginatedQuery(
     api.organizer.notifications.getNotifications,
     {},
     { initialNumItems: 20 }
   );
+
+  const notifications = results ?? [];
+  const isLoading = status === "LoadingFirstPage";
 
   const unreadCount = useQuery(api.organizer.notifications.getUnreadCount);
   const markAsRead = useMutation(api.organizer.notifications.markAsRead);
@@ -31,7 +30,7 @@ export function useNotifications() {
   };
 
   return {
-    notifications: notifications ?? [],
+    notifications,
     status,
     loadMore,
     isLoading,

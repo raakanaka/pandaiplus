@@ -60,6 +60,12 @@ export function generateBatchKey(
 /**
  * Creates a notification and updates/creates the corresponding batch.
  * This is the main function for adding notifications to the system.
+ *
+ * Batching logic:
+ * - Find the most recent UNREAD batch for this type+test combination within time window
+ * - If found, update that batch (increment count)
+ * - If not found (or all are read), create a NEW batch
+ * - This ensures users don't miss new events after reading a notification
  */
 export async function createNotificationInternal(
   ctx: MutationCtx,
@@ -67,7 +73,40 @@ export async function createNotificationInternal(
 ): Promise<{ notificationId: Id<"notification">; batchId: Id<"notificationBatch"> }> {
   const now = Date.now();
   const config = BATCH_CONFIG[params.type];
-  const batchKey = generateBatchKey(params.type, params.testId, now);
+  const windowMs = config.windowMinutes * 60 * 1000;
+
+  // Find the most recent batch for this type+test+organization that's still within the time window
+  let candidateBatch = null;
+
+  if (windowMs > 0) {
+    // For batched types, find recent batches using the specific index
+    const recentBatches = await ctx.db
+      .query("notificationBatch")
+      .withIndex("by_organization_type_test", (q) => {
+        let query = q.eq("organizationId", params.organizationId).eq("type", params.type);
+        // Add testId to query (handles both defined and undefined)
+        return query.eq("testId", params.testId);
+      })
+      .order("desc")
+      .filter((q) => q.gte(q.field("lastEventAt"), now - windowMs))
+      .take(5);
+
+    // Find an unread batch (most recent first)
+    for (const batch of recentBatches) {
+      const hasBeenRead = await ctx.db
+        .query("notificationRead")
+        .withIndex("by_batch", (q) => q.eq("notificationBatchId", batch._id))
+        .first();
+
+      if (!hasBeenRead) {
+        candidateBatch = batch;
+        break;
+      }
+    }
+  }
+
+  // Generate a unique batch key for new batches
+  const batchKey = candidateBatch?.batchKey ?? `${params.type}:${params.testId ?? "global"}:${now}`;
 
   // Create the individual notification record
   const notificationId = await ctx.db.insert("notification", {
@@ -83,35 +122,28 @@ export async function createNotificationInternal(
     createdAt: now,
   });
 
-  // Find or create the batch
-  const existingBatch = await ctx.db
-    .query("notificationBatch")
-    .withIndex("by_batch_key", (q) => q.eq("batchKey", batchKey))
-    .first();
-
   let batchId: Id<"notificationBatch">;
 
-  if (existingBatch) {
-    // Update existing batch
+  if (candidateBatch) {
+    // Update existing unread batch
     const updatedPreviews = updateParticipantPreviews(
-      existingBatch.participantPreviews,
+      candidateBatch.participantPreviews,
       params.participantName,
       params.participantEmail,
       config.maxPreviewCount
     );
 
-    await ctx.db.patch(existingBatch._id, {
-      count: existingBatch.count + 1,
+    await ctx.db.patch(candidateBatch._id, {
+      count: candidateBatch.count + 1,
       lastEventAt: now,
       participantPreviews: updatedPreviews,
       // Update metadata if provided (latest wins)
       ...(params.metadata && { metadata: params.metadata }),
     });
 
-    batchId = existingBatch._id;
+    batchId = candidateBatch._id;
   } else {
     // Create new batch
-    const windowMs = config.windowMinutes * 60 * 1000;
     const expiresAt = windowMs === 0 ? now : now + windowMs;
 
     const initialPreviews = updateParticipantPreviews(

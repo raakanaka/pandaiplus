@@ -206,8 +206,8 @@ const VideoPlayerInner = ({
           className="absolute inset-0 flex items-center justify-center transition-opacity"
           aria-label="Play"
         >
-          <div className="flex items-center justify-center size-14 rounded-full bg-white/90 text-black">
-            <PlayIcon weight="fill" className="size-6 ml-0.5" />
+          <div className="flex items-center justify-center size-14 rounded-full bg-white/90 border border-black text-black">
+            <PlayIcon weight="fill" className="size-7" />
           </div>
         </button>
       )}
@@ -215,7 +215,7 @@ const VideoPlayerInner = ({
       {/* Controls */}
       <div
         className={cn(
-          "absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/70 to-transparent transition-opacity duration-200",
+          "absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/50 to-transparent transition-opacity duration-200",
           showControls || !isPlaying ? "opacity-100" : "opacity-0"
         )}
       >

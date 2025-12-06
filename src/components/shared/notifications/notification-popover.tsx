@@ -79,6 +79,7 @@ export function NotificationPopover({ onClose }: NotificationPopoverProps) {
                 key={notification._id}
                 notification={notification}
                 onRead={markAsRead}
+                onClose={onClose}
               />
             ))}
             {status === "CanLoadMore" && (

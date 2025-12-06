@@ -130,8 +130,10 @@ export function getNotificationUrl(batch: NotificationBatch): string | null {
       return testId ? `/app/tests/${testId}/monitor` : null;
 
     case "test_auto_activated":
-    case "test_auto_finished":
       return testId ? `/app/tests/${testId}` : null;
+
+    case "test_auto_finished":
+      return testId ? `/app/tests/${testId}/results` : null;
 
     case "submissions_ready":
       return testId ? `/app/tests/${testId}/results` : null;

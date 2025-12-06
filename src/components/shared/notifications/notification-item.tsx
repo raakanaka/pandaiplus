@@ -25,6 +25,7 @@ type NotificationBatch = Doc<"notificationBatch"> & {
 interface NotificationItemProps {
   notification: NotificationBatch;
   onRead: (batchId: Id<"notificationBatch">) => void;
+  onClose?: () => void;
 }
 
 const iconMap = {
@@ -42,6 +43,7 @@ const iconMap = {
 export function NotificationItem({
   notification,
   onRead,
+  onClose,
 }: NotificationItemProps) {
   const iconType = getNotificationIcon(notification.type);
   const Icon = iconMap[iconType];
@@ -53,6 +55,7 @@ export function NotificationItem({
     if (!notification.isRead) {
       onRead(notification._id);
     }
+    onClose?.();
   };
 
   const content = (

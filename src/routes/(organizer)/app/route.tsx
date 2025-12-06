@@ -14,6 +14,8 @@ import DashboardSidebar from "@/components/shared/dashboard-sidebar";
 import { DashboardMobileHeader } from "@/components/shared/dashboard-mobile-header";
 import LayoutTransition from "@/components/layout/layout-transition";
 import { useEffect } from "react";
+import { useNotificationTitle } from "@/hooks/use-notification-title";
+import { useNotificationSound } from "@/hooks/use-notification-sound";
 
 export const Route = createFileRoute("/(organizer)/app")({
   component: App,
@@ -64,9 +66,27 @@ function RedirectToLogin() {
   return <LoadingScreen />;
 }
 
+function DashboardLayout() {
+  useNotificationTitle();
+  useNotificationSound();
+
+  return (
+    <SidebarProvider>
+      <DashboardSidebar />
+      <SidebarInset>
+        <DashboardMobileHeader />
+        <main className="container pt-14 md:pt-6 px-4 md:px-8 pb-20">
+          <Outlet />
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
+
 function App() {
   const user = useQuery(api.organizer.profile.getProfile);
   const userOrganizations = useQuery(api.organizer.organization.getUserOrganizations);
+
   return (
     <>
       <AuthLoading>
@@ -84,15 +104,7 @@ function App() {
             existingOrganizations={userOrganizations ?? []}
           />
         ) : (
-          <SidebarProvider>
-            <DashboardSidebar />
-            <SidebarInset>
-              <DashboardMobileHeader />
-              <main className="container pt-14 md:pt-6 px-4 md:px-8 pb-20">
-                <Outlet />
-              </main>
-            </SidebarInset>
-          </SidebarProvider>
+          <DashboardLayout />
         )}
       </Authenticated>
     </>

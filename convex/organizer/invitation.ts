@@ -1,9 +1,10 @@
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query, action } from "../_generated/server";
 import { ConvexError, v } from "convex/values";
-import { api } from "../_generated/api";
+import { api, internal } from "../_generated/api";
 import { requireAuth, requireCanManageOrganization } from "../common/permissions";
 import { checkMembersLimit } from "../common/usage";
+import { NOTIFICATION_TYPES } from "../common/notificationTypes";
 
 /**
  * Generate a random invite token
@@ -247,6 +248,20 @@ export const acceptInvitation = mutation({
         selectedOrganizerId: organizerId,
       });
     }
+
+    // Send notification to existing organizers
+    await ctx.scheduler.runAfter(
+      0,
+      internal.internal.notifications.createNotification,
+      {
+        organizationId: invitation.organizationId,
+        type: NOTIFICATION_TYPES.MEMBER_JOINED,
+        metadata: {
+          memberName: user.name,
+          memberEmail: user.email,
+        },
+      }
+    );
 
     return {
       success: true,

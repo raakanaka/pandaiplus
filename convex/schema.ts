@@ -20,6 +20,10 @@ import { testSession } from "./schemas/testSession";
 import { aiThreads, aiThreadMessages } from "./schemas/aiThreads";
 import { passwordResetTokens } from "./schemas/passwordResetToken";
 import { testActivityLog } from "./schemas/testActivityLog";
+import { notification } from "./schemas/notification";
+import { notificationBatch } from "./schemas/notificationBatch";
+import { notificationRead } from "./schemas/notificationRead";
+import { organizerNotificationPreferences } from "./schemas/organizerNotificationPreferences";
 
 export default defineSchema({
   ...authTables,
@@ -46,4 +50,8 @@ export default defineSchema({
   aiThreadMessages,
   passwordResetTokens,
   testActivityLog,
+  notification,
+  notificationBatch,
+  notificationRead,
+  organizerNotificationPreferences,
 });

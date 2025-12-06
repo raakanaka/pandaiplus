@@ -20,6 +20,7 @@ import { SidebarUser } from "./sidebar-user";
 import { useMemo } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
 import { HeadsetIcon } from "@phosphor-icons/react/dist/csr/Headset";
+import { NotificationBell } from "../notifications";
 
 const DashboardSidebar = () => {
   const navItems = [
@@ -70,8 +71,9 @@ const DashboardSidebar = () => {
 
   return (
     <Sidebar variant="inset" collapsible="icon">
-      <SidebarHeader className="mb-4">
+      <SidebarHeader className="mb-4 flex flex-row items-center justify-between">
         <NavOrganization />
+        <NotificationBell />
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>

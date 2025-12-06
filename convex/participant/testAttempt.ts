@@ -9,6 +9,7 @@ import {
   createAnswerSeed,
 } from "../common/shuffle";
 import { logActivity } from "../common/activityLog";
+import { NOTIFICATION_TYPES } from "../common/notificationTypes";
 
 export const start = mutation({
   args: {
@@ -223,6 +224,21 @@ export const start = mutation({
         participantName: user?.name,
         participantEmail: user?.email,
       });
+
+      // Send notification to organizers
+      await ctx.scheduler.runAfter(
+        0,
+        internal.internal.notifications.createNotification,
+        {
+          organizationId: test.organizationId,
+          type: NOTIFICATION_TYPES.PARTICIPANT_JOINED,
+          testId: test._id,
+          testName: test.title,
+          participantId: userId,
+          participantName: user?.name,
+          participantEmail: user?.email,
+        }
+      );
     }
 
     return newTestAttempt;
@@ -444,6 +460,21 @@ export const finish = mutation({
         participantName: user?.name,
         participantEmail: user?.email,
       });
+
+      // Send notification to organizers
+      await ctx.scheduler.runAfter(
+        0,
+        internal.internal.notifications.createNotification,
+        {
+          organizationId: test!.organizationId,
+          type: NOTIFICATION_TYPES.PARTICIPANT_SUBMITTED,
+          testId: testAttempt.testId,
+          testName: test!.title,
+          participantId: userId,
+          participantName: user?.name,
+          participantEmail: user?.email,
+        }
+      );
     }
 
     return args.id;

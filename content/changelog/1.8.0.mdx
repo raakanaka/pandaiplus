@@ -1,0 +1,34 @@
+---
+version: "1.8.0"
+date: "2025-12-07T01:00:00"
+features:
+  - "In-app notification system for organizers"
+  - "Real-time notifications with Instagram-style batching (e.g., '5 participants joined Math Quiz')"
+  - "Per-organizer notification preferences - customize which notifications you receive"
+  - "Notification bell with unread count badge in sidebar"
+improvements:
+  - "Notification settings tab added to organization settings"
+  - "Click notifications to navigate directly to relevant pages (test monitor, results, etc.)"
+fixes:
+  - "N/A"
+---
+
+## Notification Types
+
+### Participant Activity
+- **Participant Joined** - When someone starts taking a test
+- **Test Submitted** - When a participant completes all sections
+- **Suspicious Activity** - Tab switching detected during tests
+
+### Test Lifecycle
+- **Test Started (Scheduled)** - When a scheduled test goes live
+- **Test Ended (Scheduled)** - When a scheduled test finishes
+- **Submissions Ready** - When submissions need manual grading
+
+### Organization
+- **New Team Member** - When someone accepts an invitation
+
+### Usage & Limits
+- **Concurrent Participants Limit** - When participant limit is reached
+- **Active Tests Limit** - When you can't publish more tests
+- **AI Generation Limit** - When AI quota is reached

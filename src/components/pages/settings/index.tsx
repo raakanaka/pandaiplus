@@ -1,6 +1,7 @@
 import { GeneralSettings } from "./general-settings";
 import { BillingSettings } from "./billing-settings";
 import { MembersSettings } from "./members-settings";
+import { NotificationSettings } from "./notification-settings";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,7 +16,7 @@ const SettingsPage = () => {
   const handleTabChange = (value: string) => {
     navigate({
       to: "/app/settings",
-      search: { tab: value as "general" | "billing" | "members" },
+      search: { tab: value as "general" | "billing" | "members" | "notifications" },
       replace: true,
     });
   };
@@ -42,6 +43,7 @@ const SettingsPage = () => {
           <TabsTrigger value="general">General</TabsTrigger>
           <TabsTrigger value="billing">Billing</TabsTrigger>
           <TabsTrigger value="members">Members</TabsTrigger>
+          <TabsTrigger value="notifications">Notifications</TabsTrigger>
         </TabsList>
         <TabsContent value="general" className="mt-0">
           <GeneralSettings organizationId={user.selectedOrganizationId} />
@@ -51,6 +53,9 @@ const SettingsPage = () => {
         </TabsContent>
         <TabsContent value="members" className="mt-0">
           <MembersSettings organizationId={user.selectedOrganizationId} />
+        </TabsContent>
+        <TabsContent value="notifications" className="mt-0">
+          <NotificationSettings />
         </TabsContent>
       </Tabs>
     </div>

@@ -3,6 +3,8 @@ import { v } from "convex/values";
 import type { MutationCtx } from "../_generated/server";
 import type { Id } from "../_generated/dataModel";
 import { checkActiveTestsLimit } from "../common/usage";
+import { internal } from "../_generated/api";
+import { NOTIFICATION_TYPES } from "../common/notificationTypes";
 
 /**
  * Shared helper function to finish all active test attempts for a test
@@ -100,6 +102,18 @@ export const activateTest = internalMutation({
       isPublished: true,
       activationJobId: undefined // Clear job ID since it's executed
     });
+
+    // Send notification to organizers
+    await ctx.scheduler.runAfter(
+      0,
+      internal.internal.notifications.createNotification,
+      {
+        organizationId: test.organizationId,
+        type: NOTIFICATION_TYPES.TEST_AUTO_ACTIVATED,
+        testId: test._id,
+        testName: test.title,
+      }
+    );
   }
 });
 
@@ -121,6 +135,18 @@ export const finishTest = internalMutation({
     // Only finish if the test is currently published and not already finished
     if (test.isPublished && !test.finishedAt) {
       await finishTestWithReason(ctx, testId, "Stopped on schedule");
+
+      // Send notification to organizers
+      await ctx.scheduler.runAfter(
+        0,
+        internal.internal.notifications.createNotification,
+        {
+          organizationId: test.organizationId,
+          type: NOTIFICATION_TYPES.TEST_AUTO_FINISHED,
+          testId: test._id,
+          testName: test.title,
+        }
+      );
     }
   }
 });

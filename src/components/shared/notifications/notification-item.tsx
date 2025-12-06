@@ -61,30 +61,31 @@ export function NotificationItem({
   const content = (
     <div
       className={cn(
-        "flex items-start gap-3 py-3 hover:bg-muted/50 transition-colors cursor-pointer",
+        "flex items-start gap-3 py-3 px-3 hover:bg-muted/50 transition-colors cursor-pointer",
         !notification.isRead && "bg-primary/5"
       )}
       onClick={handleClick}
     >
-      {/* Unread indicator */}
-      <div className="mt-1.5 flex-shrink-0">
+     
+
+      {/* Icon */}
+      <div
+        className={cn(
+          "flex-shrink-0 size-8 rounded-full flex items-center justify-center relative",
+          notification.type.includes("limit") || notification.type === "suspicious_activity"
+            ? "bg-destructive/10 text-destructive"
+            : "bg-muted text-muted-foreground border border-primary/10"
+        )}
+      >
+        <Icon className="size-4" weight="duotone" />
+         {/* Unread indicator */}
+      <div className="mt-1.5 flex-shrink-0 absolute -top-0.5 -right-0.5">
         {!notification.isRead ? (
           <div className="size-2 rounded-full bg-primary" />
         ) : (
           <div className="size-2" />
         )}
       </div>
-
-      {/* Icon */}
-      <div
-        className={cn(
-          "flex-shrink-0 size-8 rounded-full flex items-center justify-center",
-          notification.type.includes("limit") || notification.type === "suspicious_activity"
-            ? "bg-destructive/10 text-destructive"
-            : "bg-muted text-muted-foreground"
-        )}
-      >
-        <Icon className="size-4" weight="duotone" />
       </div>
 
       {/* Content */}

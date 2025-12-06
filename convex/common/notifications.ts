@@ -137,6 +137,8 @@ export async function createNotificationInternal(
       count: candidateBatch.count + 1,
       lastEventAt: now,
       participantPreviews: updatedPreviews,
+      // Update testName if not set but provided now
+      ...(!candidateBatch.testName && params.testName && { testName: params.testName }),
       // Update metadata if provided (latest wins)
       ...(params.metadata && { metadata: params.metadata }),
     });

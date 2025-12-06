@@ -155,8 +155,9 @@ export const switchOrganization = mutation({
 });
 
 /**
- * Create a new organization (Pro/Max plan only)
- * User becomes owner and is auto-switched to the new organization
+ * Create a new organization
+ * Free users can have up to 2 organizations. Pro/Max users can create unlimited.
+ * User becomes owner and is auto-switched to the new organization.
  */
 export const createOrganization = mutation({
   args: {
@@ -167,6 +168,40 @@ export const createOrganization = mutation({
     const userId = await getAuthUserId(ctx);
     if (!userId) {
       throw new ConvexError({ message: "Not authenticated" });
+    }
+
+    // Count user's existing organizations
+    const userOrgs = await ctx.db
+      .query("organizer")
+      .withIndex("by_user_id", (q) => q.eq("userId", userId))
+      .filter((q) => q.eq(q.field("deletedAt"), undefined))
+      .collect();
+
+    // Check if user has any Pro/Max org
+    let hasPaidOrg = false;
+    for (const org of userOrgs) {
+      const plan = await ctx.db
+        .query("organizationPlan")
+        .withIndex("by_organization", (q) =>
+          q.eq("organizationId", org.organizationId)
+        )
+        .first();
+      if (plan && (plan.plan === "pro" || plan.plan === "max")) {
+        hasPaidOrg = true;
+        break;
+      }
+    }
+
+    // Limit: max 2 orgs for free users
+    if (userOrgs.length >= 2 && !hasPaidOrg) {
+      throw new ConvexError({
+        message:
+          "Free users can have up to 2 organizations. Upgrade any organization to Pro to create more.",
+        display: "dialog",
+        title: "Organization Limit",
+        action: "Upgrade",
+        redirect: "/app/settings?tab=billing",
+      });
     }
 
     // Create organization

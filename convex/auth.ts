@@ -25,9 +25,13 @@ export const { auth, signIn, signOut, store, isAuthenticated } = convexAuth({
         return existingUser._id;
       }
 
+      // Set emailVerificationTime for OAuth users (Google, etc.) since their email is already verified
+      const emailVerificationTime = args.profile.emailVerified ? Date.now() : undefined;
+
       return ctx.db.insert("users", {
         ...args.profile,
         image: "https://www.evaly.io/images/avatar-placeholder.png", // default avatar
+        emailVerificationTime,
       });
     },
   },

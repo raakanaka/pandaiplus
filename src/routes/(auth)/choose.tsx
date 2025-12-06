@@ -1,11 +1,12 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useConvexAuth } from "convex/react";
+import { useConvexAuth, useQuery } from "convex/react";
 import { useEffect } from "react";
 import { getSeoMeta } from "@/lib/seo";
 import { motion } from "motion/react";
 import { PencilLineIcon } from "@phosphor-icons/react/dist/csr/PencilLine";
 import { StudentIcon } from "@phosphor-icons/react/dist/csr/Student";
 import LoadingScreen from "@/components/shared/loading-screen";
+import { api } from "@convex/_generated/api";
 
 export const Route = createFileRoute("/(auth)/choose")({
   component: ChoosePage,
@@ -17,16 +18,30 @@ export const Route = createFileRoute("/(auth)/choose")({
 });
 
 function ChoosePage() {
-  const { isAuthenticated, isLoading } = useConvexAuth();
+  const { isAuthenticated, isLoading: authLoading } = useConvexAuth();
   const navigate = useNavigate();
+  const verificationStatus = useQuery(api.emailVerification.getVerificationStatus);
 
+  // Redirect to login if not authenticated
   useEffect(() => {
-    if (!isLoading && !isAuthenticated) {
+    if (!authLoading && !isAuthenticated) {
       navigate({ to: "/login", replace: true });
     }
-  }, [isAuthenticated, isLoading, navigate]);
+  }, [isAuthenticated, authLoading, navigate]);
 
-  if (isLoading || !isAuthenticated) {
+  // Redirect to verify-email if email not verified
+  useEffect(() => {
+    if (verificationStatus && !verificationStatus.isVerified) {
+      navigate({ to: "/verify-email", replace: true });
+    }
+  }, [verificationStatus, navigate]);
+
+  if (authLoading || !isAuthenticated || verificationStatus === undefined) {
+    return <LoadingScreen />
+  }
+
+  // Still loading or not verified - show loading
+  if (verificationStatus === null || !verificationStatus.isVerified) {
     return <LoadingScreen />
   }
 

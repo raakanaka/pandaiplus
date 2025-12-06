@@ -98,7 +98,7 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
       <div className="rounded-2xl border bg-card overflow-hidden">
         <div className="p-4 border-b">
           <div className="flex items-center gap-3">
-            <div className="size-9 rounded-xl bg-primary/10 flex items-center justify-center">
+            <div className="size-9  bg-primary/10 flex items-center justify-center rounded-xl">
               <GearIcon className="size-4 text-primary" weight="fill" />
             </div>
             <div>
@@ -120,11 +120,11 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
                 alt={currentOrg.name}
                 width={160}
                 height={160}
-                className="rounded-xl size-20 aspect-square object-cover"
+                className=" size-20 aspect-square object-cover"
               />
             ) : (
-              <Avatar className="size-20 rounded-xl">
-                <AvatarFallback className="rounded-xl bg-primary/10">
+              <Avatar className="size-20 ">
+                <AvatarFallback className=" bg-primary/10">
                   <BuildingsIcon className="size-8 text-primary" />
                 </AvatarFallback>
               </Avatar>
@@ -153,7 +153,6 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
               disabled={!isOwner || isUpdating}
               placeholder="Enter organization name"
               required
-              className="rounded-xl"
             />
           </div>
 
@@ -167,7 +166,7 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
               }
               disabled={!isOwner || isUpdating}
             >
-              <SelectTrigger id="type" className="rounded-xl">
+              <SelectTrigger id="type">
                 <SelectValue placeholder="Select organization type" />
               </SelectTrigger>
               <SelectContent>
@@ -191,7 +190,7 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
               id="orgId"
               value={currentOrg._id}
               readOnly
-              className="font-mono text-sm bg-muted rounded-xl"
+              className="font-mono text-sm bg-muted "
             />
             <p className="text-xs text-muted-foreground">
               Your unique organization identifier
@@ -233,7 +232,7 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
       <div className="rounded-2xl border border-red-500/30 bg-card overflow-hidden">
         <div className="p-4 border-b border-red-500/20">
           <div className="flex items-center gap-3">
-            <div className="size-9 rounded-xl bg-red-500/10 flex items-center justify-center">
+            <div className="size-9  bg-red-500/10 flex items-center justify-center">
               <WarningIcon className="size-4 text-red-500" weight="fill" />
             </div>
             <div>
@@ -247,7 +246,7 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
 
         <div className="p-4 space-y-3">
           {/* Leave Organization */}
-          <div className="flex items-center justify-between p-4 rounded-xl border border-red-500/20 bg-red-500/5">
+          <div className="flex items-center justify-between p-4  border border-red-500/20 bg-red-500/5 rounded-xl">
             <div>
               <p className="font-medium text-sm">Leave Organization</p>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -262,7 +261,7 @@ export const GeneralSettings = ({ organizationId }: GeneralSettingsProps) => {
 
           {/* Delete Organization (Owner only) */}
           {isOwner && (
-            <div className="flex items-center justify-between p-4 rounded-xl border border-red-500/20 bg-red-500/5">
+            <div className="flex items-center justify-between p-4  border border-red-500/20 bg-red-500/5 rounded-xl">
               <div>
                 <p className="font-medium text-sm">Delete Organization</p>
                 <p className="text-xs text-muted-foreground mt-0.5">

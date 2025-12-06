@@ -208,7 +208,7 @@ export function FillInTheBlankEditor({
               className="w-full min-h-[80px] bg-transparent border-none outline-none resize-none text-base leading-[2.4] placeholder:text-muted-foreground/60"
               disabled={disabled}
             />
-            <div className="flex items-center justify-between mt-3 pt-3 border-t border-border/50">
+            <div className="flex items-center justify-between mt-3 pt-3 border-t">
               <p className="text-xs text-muted-foreground">
                 Type <code className="px-1.5 py-0.5 rounded bg-muted font-mono">___</code> to create a blank
               </p>

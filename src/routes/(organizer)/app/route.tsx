@@ -66,6 +66,29 @@ function RedirectToLogin() {
   return <LoadingScreen />;
 }
 
+function EmailVerificationGate({ children }: { children: React.ReactNode }) {
+  const navigate = useNavigate();
+  const verificationStatus = useQuery(api.emailVerification.getVerificationStatus);
+
+  useEffect(() => {
+    if (verificationStatus && !verificationStatus.isVerified) {
+      navigate({ to: "/verify-email", replace: true });
+    }
+  }, [verificationStatus, navigate]);
+
+  // Still loading verification status
+  if (verificationStatus === undefined) {
+    return <LoadingScreen />;
+  }
+
+  // Not verified - show loading while redirecting
+  if (verificationStatus === null || !verificationStatus.isVerified) {
+    return <LoadingScreen />;
+  }
+
+  return <>{children}</>;
+}
+
 function DashboardLayout() {
   useNotificationTitle();
   useNotificationSound();
@@ -96,16 +119,18 @@ function App() {
         <RedirectToLogin />
       </Unauthenticated>
       <Authenticated>
-        {user === undefined || (user && !user.selectedOrganizationId && userOrganizations === undefined) ? (
-          <LoadingScreen />
-        ) : user && !user.selectedOrganizationId ? (
-          <OrganizerOnboarding
-            defaultFullname={user.name}
-            existingOrganizations={userOrganizations ?? []}
-          />
-        ) : (
-          <DashboardLayout />
-        )}
+        <EmailVerificationGate>
+          {user === undefined || (user && !user.selectedOrganizationId && userOrganizations === undefined) ? (
+            <LoadingScreen />
+          ) : user && !user.selectedOrganizationId ? (
+            <OrganizerOnboarding
+              defaultFullname={user.name}
+              existingOrganizations={userOrganizations ?? []}
+            />
+          ) : (
+            <DashboardLayout />
+          )}
+        </EmailVerificationGate>
       </Authenticated>
     </>
   );

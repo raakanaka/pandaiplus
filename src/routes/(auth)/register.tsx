@@ -74,7 +74,7 @@ function RegisterPage() {
               </div>
             </div>
 
-            <EmailPasswordForm callbackUrl={callbackUrl} defaultEmail={email} />
+            <EmailPasswordForm defaultEmail={email} />
           </motion.div>
 
           <motion.div
@@ -180,7 +180,7 @@ function GoogleLogin({ callbackUrl }: { callbackUrl?: string }) {
   );
 }
 
-function EmailPasswordForm({ callbackUrl, defaultEmail }: { callbackUrl?: string; defaultEmail?: string }) {
+function EmailPasswordForm({ defaultEmail }: { defaultEmail?: string }) {
   const { signIn } = useAuthActions();
   const navigate = useNavigate();
   const [name, setName] = useState("");
@@ -203,9 +203,11 @@ function EmailPasswordForm({ callbackUrl, defaultEmail }: { callbackUrl?: string
 
       await signIn("password", formData);
 
-      // Redirect after successful sign up
-      const destination = callbackUrl || "/choose";
-      navigate({ to: destination, replace: true });
+      // Redirect to email verification after successful sign up
+      navigate({
+        to: "/verify-email",
+        replace: true,
+      });
     } catch (err) {
       const parsed = parseError(err, "Failed to create account");
       setError(parsed.message);

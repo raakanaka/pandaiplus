@@ -19,6 +19,7 @@ import { questionGrade } from "./schemas/questionGrade";
 import { testSession } from "./schemas/testSession";
 import { aiThreads, aiThreadMessages } from "./schemas/aiThreads";
 import { passwordResetTokens } from "./schemas/passwordResetToken";
+import { emailVerificationTokens } from "./schemas/emailVerificationToken";
 import { testActivityLog } from "./schemas/testActivityLog";
 import { notification } from "./schemas/notification";
 import { notificationBatch } from "./schemas/notificationBatch";
@@ -49,6 +50,7 @@ export default defineSchema({
   aiThreads,
   aiThreadMessages,
   passwordResetTokens,
+  emailVerificationTokens,
   testActivityLog,
   notification,
   notificationBatch,

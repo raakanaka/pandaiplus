@@ -136,6 +136,45 @@ throw new ConvexError({
 - Helper functions: `keyToPublicUrl()`, `publicUrlToKey()`
 - Upload flow: Generate upload URL → Client uploads → Sync metadata → Delete old files
 
+**Notification System**:
+In-app notifications for organizers with real-time updates and Instagram-style batching.
+
+- **Organization-level**: Notifications are created per organization (not per user). All organizers in the same organization see the same notifications.
+- **Organizer-level preferences**: Each organizer can customize which notification types they want to receive via `organizerNotificationPreferences` table.
+- **Organizer-level read status**: Read status is tracked per organizer via `notificationRead` table, so each organizer has their own unread count.
+
+**Key Tables**:
+- `notification` - Individual notification events
+- `notificationBatch` - Grouped notifications for display (e.g., "5 participants joined")
+- `notificationRead` - Per-organizer read status (join table)
+- `organizerNotificationPreferences` - Per-organizer notification settings
+
+**Batching Logic** (`convex/common/notifications.ts`):
+- Events within the same time window are grouped into a single batch
+- Once a batch is read by ANY organizer, subsequent events create a NEW batch
+- This ensures no one misses new events after reading
+
+**Adding a New Notification Type**:
+1. Add the type to `NOTIFICATION_TYPES` in `convex/common/notificationTypes.ts`
+2. Add batch config in `BATCH_CONFIG` (windowMinutes, maxPreviewCount)
+3. Add preference mapping in `TYPE_TO_PREFERENCE`
+4. Add to appropriate category in `NOTIFICATION_CATEGORIES`
+5. Add label in `NOTIFICATION_LABELS` and description in `NOTIFICATION_DESCRIPTIONS`
+6. Add preference field to `organizerNotificationPreferences` schema
+7. Update `getPreferences` and `updatePreferences` in `convex/organizer/notifications.ts`
+8. Add message formatting in `src/lib/notification-utils.ts` (formatNotificationMessage, getNotificationIcon, getNotificationUrl)
+9. Trigger the notification using:
+```typescript
+await ctx.scheduler.runAfter(0, internal.internal.notifications.createNotification, {
+  organizationId,
+  type: NOTIFICATION_TYPES.YOUR_NEW_TYPE,
+  testId,        // optional
+  testName,      // optional
+  participantName, // optional
+  metadata: {},  // optional extra data
+});
+```
+
 ### Database Schema
 
 Key entities:

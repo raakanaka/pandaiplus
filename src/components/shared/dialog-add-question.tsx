@@ -35,6 +35,7 @@ const DialogAddQuestion = ({
   showTabsOption = true,
   onSuccessCreateQuestion,
   testId,
+  initialTab = "manual",
 }: {
   testId?: string;
   order?: number;
@@ -42,11 +43,12 @@ const DialogAddQuestion = ({
   triggerButton?: React.ReactNode;
   showTabsOption?: boolean;
   onSuccessCreateQuestion?: (questionId: Id<"question">) => void;
+  initialTab?: "manual" | "question-bank";
 }) => {
   const { handleError } = useConvexErrorHandler();
   const [selectedType, setSelectedType] = useState<QuestionType>();
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"manual" | "question-bank">("manual");
+  const [activeTab, setActiveTab] = useState<"manual" | "question-bank">(initialTab);
 
   // Only show Question Bank tab when adding to test sections (testId is present)
   const isTestSection = !!testId;
@@ -151,7 +153,7 @@ const DialogAddQuestion = ({
     setSelectedBankId(null);
     setSelectedQuestionIds(new Set());
     setQbStep("select-bank");
-    setActiveTab("manual");
+    setActiveTab(initialTab);
   };
 
   // Auto-select all questions when bank is selected

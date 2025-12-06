@@ -23,7 +23,6 @@ import {
   EmptyMedia,
   EmptyTitle,
   EmptyDescription,
-  EmptyContent,
 } from "@/components/ui/empty";
 import { BooksIcon } from "@phosphor-icons/react/dist/csr/Books";
 import type { MenuAction } from "@/components/shared/question-card.types";
@@ -31,8 +30,8 @@ import { PencilIcon } from "@phosphor-icons/react/dist/csr/Pencil";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { ArrowsClockwiseIcon } from "@phosphor-icons/react/dist/csr/ArrowsClockwise";
 import { TranslateIcon } from "@phosphor-icons/react/dist/csr/Translate";
-import { PlusCircleIcon } from "@phosphor-icons/react/dist/csr/PlusCircle";
 import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
+import { PlusCircleIcon } from "@phosphor-icons/react/dist/csr/PlusCircle";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -365,29 +364,70 @@ export default function QuestionsPage() {
 
       {/* Empty state for no questions */}
       {questions.length === 0 && selectedSectionId && (
-        <Empty className="mt-8 border">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <BooksIcon />
-            </EmptyMedia>
-            <EmptyTitle>
-              {isTestFinished ? "No questions" : "No questions yet"}
-            </EmptyTitle>
-            <EmptyDescription>
-              {isTestFinished
-                ? "This section doesn't have any questions."
-                : "Get started by adding your first question to this section."}
-            </EmptyDescription>
-          </EmptyHeader>
-          {!isTestFinished && (
-            <EmptyContent>
+        <div className="mt-8 border rounded-xl p-8 md:p-12">
+          {isTestFinished ? (
+            <Empty className="border-0 p-0">
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <BooksIcon />
+                </EmptyMedia>
+                <EmptyTitle>No questions</EmptyTitle>
+                <EmptyDescription>
+                  This section doesn't have any questions.
+                </EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          ) : (
+            <div className="flex flex-col items-center text-center">
+              <div className="size-12 rounded-xl bg-muted flex items-center justify-center mb-4">
+                <QuestionIcon className="size-6 text-muted-foreground" />
+              </div>
+              <h3 className="text-lg font-medium">This section is empty</h3>
+              <p className="text-muted-foreground mt-1">
+                Add questions to build your assessment
+              </p>
+
+              <div className="flex items-center gap-2 mt-6">
+                <DialogAddQuestion
+                  testId={testId}
+                  referenceId={selectedSectionId}
+                  order={1}
+                  triggerButton={
+                    <Button variant="secondary-outline">
+                      <PencilIcon /> Create from Scratch
+                    </Button>
+                  }
+                  onSuccessCreateQuestion={(questionId) => {
+                    toast.success("Question added successfully");
+                    navigate({
+                      to: "/app/questions/details",
+                      search: {
+                        questionId,
+                        selectedSectionId: selectedSectionId as string,
+                        testId: testId as Id<"test">,
+                      },
+                    });
+                  }}
+                />
+
+                <Button
+                  variant="secondary-outline"
+                  onClick={() =>
+                    navigate({ to: "/app/questions/create/import" })
+                  }
+                >
+                  <SparkleIcon /> Generate with AI
+                </Button>
+              </div>
+
               <DialogAddQuestion
                 testId={testId}
                 referenceId={selectedSectionId}
                 order={1}
+                initialTab="question-bank"
                 triggerButton={
-                  <Button rounded={false} >
-                    Start adding questions
+                  <Button variant="link" className="mt-2 text-muted-foreground">
+                    Or Import from Question Bank
                   </Button>
                 }
                 onSuccessCreateQuestion={(questionId) => {
@@ -402,9 +442,9 @@ export default function QuestionsPage() {
                   });
                 }}
               />
-            </EmptyContent>
+            </div>
           )}
-        </Empty>
+        </div>
       )}
 
       {/* Questions list */}

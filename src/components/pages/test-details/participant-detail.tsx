@@ -271,6 +271,7 @@ function QuestionItem({
     question.type === "audio-response" ||
     question.type === "file-upload" ||
     question.type === "video-response" ||
+    question.type === "likert-scale" ||
     grade?.needsReview;
 
   // Auto-graded questions can be overridden via dropdown menu
@@ -656,6 +657,14 @@ function QuestionItem({
                 </a>
               </div>
             )}
+
+            {/* Likert Scale */}
+            {question.type === "likert-scale" && answer.answerOptions && (
+              <LikertScaleDisplay
+                settings={question.settings}
+                selectedValue={answer.answerOptions[0]}
+              />
+            )}
           </>
         )}
 
@@ -751,6 +760,52 @@ function QuestionItem({
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+// Default Likert scale labels
+const DEFAULT_LIKERT_LABELS: Record<number, string[]> = {
+  3: ["Disagree", "Neutral", "Agree"],
+  4: ["Strongly Disagree", "Disagree", "Agree", "Strongly Agree"],
+  5: ["Strongly Disagree", "Disagree", "Neutral", "Agree", "Strongly Agree"],
+  7: ["Strongly Disagree", "Disagree", "Somewhat Disagree", "Neutral", "Somewhat Agree", "Agree", "Strongly Agree"],
+};
+
+/**
+ * Likert Scale Display for participant results
+ */
+function LikertScaleDisplay({
+  settings,
+  selectedValue,
+}: {
+  settings?: QuestionItem["question"]["settings"];
+  selectedValue?: string;
+}) {
+  const scalePoints = settings?.likertScalePoints ?? 5;
+  const labels = settings?.likertLabels || DEFAULT_LIKERT_LABELS[scalePoints] || [];
+  const selectedIndex = selectedValue ? parseInt(selectedValue) : -1;
+
+  return (
+    <div className="flex flex-wrap gap-2">
+      {labels.map((label, index) => {
+        const isSelected = index === selectedIndex;
+        return (
+          <Button
+            key={index}
+            type="button"
+            variant={isSelected ? "default" : "secondary"}
+            size="sm"
+            rounded
+            className={cn(
+              "pointer-events-none",
+              !isSelected && "opacity-50"
+            )}
+          >
+            {label}
+          </Button>
+        );
+      })}
     </div>
   );
 }

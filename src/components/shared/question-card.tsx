@@ -502,7 +502,6 @@ const DEFAULT_LIKERT_LABELS: Record<number, string[]> = {
 
 /**
  * Likert Scale Preview for Question Card
- * Minimal horizontal scale with dots on a track
  */
 function LikertScalePreview({ settings }: { settings?: Question["settings"] }) {
   const scalePoints = settings?.likertScalePoints ?? 5;
@@ -510,20 +509,20 @@ function LikertScalePreview({ settings }: { settings?: Question["settings"] }) {
 
   return (
     <div className="mt-4">
-      {/* Scale track with dots */}
-      <div className="relative flex items-center justify-between">
-        <div className="absolute left-1.5 right-1.5 h-px bg-muted-foreground/20 top-1/2 -translate-y-1/2" />
-        {Array.from({ length: scalePoints }).map((_, index) => (
-          <div
+      <div className="flex flex-wrap gap-1.5">
+        {labels.map((label, index) => (
+          <Button
             key={index}
-            className="relative z-10 w-3 h-3 rounded-full border border-muted-foreground/30 bg-background"
-          />
+            type="button"
+            variant="secondary"
+            size="xs"
+            rounded
+            disabled
+            className="cursor-default opacity-70 pointer-events-none"
+          >
+            {label}
+          </Button>
         ))}
-      </div>
-      {/* End labels only */}
-      <div className="flex justify-between mt-1.5">
-        <span className="text-[10px] text-muted-foreground">{labels[0]}</span>
-        <span className="text-[10px] text-muted-foreground">{labels[labels.length - 1]}</span>
       </div>
     </div>
   );

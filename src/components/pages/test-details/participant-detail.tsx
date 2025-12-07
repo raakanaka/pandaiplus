@@ -28,6 +28,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { AudioPlayer } from "@/components/ui/audio-player";
+import { VideoPlayer } from "@/components/ui/video-player";
 import { TextShimmer } from "@/components/ui/text-shimmer";
 import {
   FillInTheBlankPreview,
@@ -618,6 +619,13 @@ function QuestionItem({
                   src={answer.answerMediaUrl}
                   durationMs={answer.answerMediaMetadata?.durationMs}
                 />
+              </div>
+            )}
+
+            {/* Video Response */}
+            {question.type === "video-response" && answer.answerMediaUrl && (
+              <div className="rounded-xl border bg-muted/30 overflow-hidden max-w-md">
+                <VideoPlayer src={answer.answerMediaUrl} />
               </div>
             )}
 

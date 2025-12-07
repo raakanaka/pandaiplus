@@ -68,7 +68,7 @@ export const questionTypes = {
     label: "Video Response",
     icon: VideoIcon,
     group: "input",
-    isHidden: true
+    isHidden: false
   },
   "ranking": {
     value: "ranking",

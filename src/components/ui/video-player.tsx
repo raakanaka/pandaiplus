@@ -87,17 +87,49 @@ const VideoPlayerInner = ({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
+  const [isVideoReady, setIsVideoReady] = useState(false);
   const [showControls, setShowControls] = useState(true);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    const handleTimeUpdate = () => setCurrentTime(video.currentTime);
+    const handleTimeUpdate = () => {
+      setCurrentTime(video.currentTime);
+      // Fallback: if duration is still unknown but we're playing, use current time as minimum duration
+      if ((!duration || !isFinite(duration) || duration === 0) && video.currentTime > 0) {
+        // This helps with WebM files where duration is unknown
+        if (video.duration && isFinite(video.duration) && video.duration > 0) {
+          setDuration(video.duration);
+        }
+      }
+    };
+
+    const updateDuration = () => {
+      // Only update if we have a valid, finite duration
+      if (video.duration && isFinite(video.duration) && video.duration > 0) {
+        setDuration(video.duration);
+      }
+    };
+
+    // For WebM files, try seeking to end briefly to force duration calculation
+    const handleLoadedData = () => {
+      if (!isFinite(video.duration) || video.duration === 0) {
+        // Try to get duration by seeking - this works for some WebM files
+        const currentPos = video.currentTime;
+        video.currentTime = Number.MAX_SAFE_INTEGER;
+        // Wait a tick then seek back
+        setTimeout(() => {
+          if (video.duration && isFinite(video.duration)) {
+            setDuration(video.duration);
+          }
+          video.currentTime = currentPos;
+        }, 100);
+      }
+    };
+
     const handleLoadedMetadata = () => {
-      setDuration(video.duration);
-      setIsLoaded(true);
+      updateDuration();
       // Set initial time and autoplay after metadata is loaded
       if (initialTime !== undefined && initialTime > 0) {
         video.currentTime = initialTime;
@@ -107,31 +139,67 @@ const VideoPlayerInner = ({
         video.play();
       }
     };
+
+    // WebM files from MediaRecorder often don't have duration until more data loads
+    const handleDurationChange = () => {
+      updateDuration();
+    };
+
+    // Try to get duration when video can play through
+    const handleCanPlayThrough = () => {
+      updateDuration();
+    };
+
     const handleEnded = () => {
       setIsPlaying(false);
       setShowControls(true);
       // Sync both values to ensure progress shows 100%
-      const finalDuration = video.duration;
-      setDuration(finalDuration);
-      setCurrentTime(finalDuration);
+      if (video.duration && isFinite(video.duration)) {
+        setDuration(video.duration);
+        setCurrentTime(video.duration);
+      }
     };
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
+    const handleCanPlay = () => {
+      setIsVideoReady(true);
+      // Try to get duration when video is ready
+      updateDuration();
+      // For WebM files, try the seek trick if duration is still invalid
+      if (!isFinite(video.duration) || video.duration === 0) {
+        const currentPos = video.currentTime;
+        video.currentTime = Number.MAX_SAFE_INTEGER;
+        setTimeout(() => {
+          if (video.duration && isFinite(video.duration)) {
+            setDuration(video.duration);
+          }
+          video.currentTime = currentPos;
+        }, 50);
+      }
+    };
 
     video.addEventListener("timeupdate", handleTimeUpdate);
+    video.addEventListener("canplay", handleCanPlay);
     video.addEventListener("loadedmetadata", handleLoadedMetadata);
+    video.addEventListener("loadeddata", handleLoadedData);
+    video.addEventListener("durationchange", handleDurationChange);
+    video.addEventListener("canplaythrough", handleCanPlayThrough);
     video.addEventListener("ended", handleEnded);
     video.addEventListener("play", handlePlay);
     video.addEventListener("pause", handlePause);
 
     return () => {
       video.removeEventListener("timeupdate", handleTimeUpdate);
+      video.removeEventListener("canplay", handleCanPlay);
       video.removeEventListener("loadedmetadata", handleLoadedMetadata);
+      video.removeEventListener("loadeddata", handleLoadedData);
+      video.removeEventListener("durationchange", handleDurationChange);
+      video.removeEventListener("canplaythrough", handleCanPlayThrough);
       video.removeEventListener("ended", handleEnded);
       video.removeEventListener("play", handlePlay);
       video.removeEventListener("pause", handlePause);
     };
-  }, [initialTime, autoPlay]);
+  }, [initialTime, autoPlay, duration]);
 
   // Show controls when not playing
   useEffect(() => {
@@ -181,12 +249,24 @@ const VideoPlayerInner = ({
     <div
       ref={containerRef}
       className={cn(
-        "relative rounded-lg group overflow-clip border",
+        "relative rounded-lg group overflow-clip border bg-muted",
         className
       )}
       onMouseEnter={() => setShowControls(true)}
       onMouseLeave={() => isPlaying && setShowControls(false)}
     >
+      {/* Loading skeleton - maintains aspect ratio */}
+      {!isVideoReady && (
+        <div className={cn(
+          "aspect-video flex items-center justify-center",
+          !isExpandedMode && "max-w-[500px]"
+        )}>
+          <div className="flex flex-col items-center gap-2 text-muted-foreground">
+            <div className="size-8 border-2 border-muted-foreground/30 border-t-muted-foreground rounded-full animate-spin" />
+          </div>
+        </div>
+      )}
+
       <video
         ref={videoRef}
         src={src}
@@ -194,13 +274,14 @@ const VideoPlayerInner = ({
         preload="metadata"
         className={cn(
           "block h-auto m-0",
-          !isExpandedMode && "max-w-[500px]"
+          !isExpandedMode && "max-w-[500px]",
+          !isVideoReady && "hidden"
         )}
         onClick={togglePlay}
       />
 
       {/* Play overlay when paused */}
-      {!isPlaying && (
+      {!isPlaying && isVideoReady && (
         <button
           onClick={togglePlay}
           className="absolute inset-0 flex items-center justify-center transition-opacity"
@@ -212,7 +293,8 @@ const VideoPlayerInner = ({
         </button>
       )}
 
-      {/* Controls */}
+      {/* Controls - only show when video is ready */}
+      {isVideoReady && (
       <div
         className={cn(
           "absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/50 to-transparent transition-opacity duration-200",
@@ -263,7 +345,7 @@ const VideoPlayerInner = ({
 
             {/* Time */}
             <span className="text-xs text-white/80 ml-1">
-              {formatTime(currentTime)} / {isLoaded ? formatTime(duration) : "--:--"}
+              {formatTime(currentTime)} / {duration > 0 && isFinite(duration) ? formatTime(duration) : "--:--"}
             </span>
           </div>
 
@@ -293,6 +375,7 @@ const VideoPlayerInner = ({
           )}
         </div>
       </div>
+      )}
     </div>
   );
 };

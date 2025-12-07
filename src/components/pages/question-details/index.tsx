@@ -25,6 +25,7 @@ import { Reorder, useDragControls } from "motion/react";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { nanoid } from "nanoid";
 import {
@@ -130,7 +131,7 @@ const EditQuestion = () => {
     reValidateMode: "onChange",
   });
 
-  const { allowMultipleAnswers, options, question: watchedQuestionText, type: watchedType } = watch();
+  const { allowMultipleAnswers, options, question: watchedQuestionText, type: watchedType, settings: watchedSettings } = watch();
   const isOptionsType =
     watchedType === "multiple-choice" || watchedType === "yes-or-no";
   const isImageChoice = watchedType === "image-choice";
@@ -462,6 +463,7 @@ const EditQuestion = () => {
           type: data.type,
           options: data.options,
           allowMultipleAnswers: data.allowMultipleAnswers,
+          settings: data.settings,
         },
         forceRegrade,
       });
@@ -745,7 +747,62 @@ const EditQuestion = () => {
 
         {/* Participant Preview - shows what participants will see */}
         {watchedType && (
-          <ParticipantPreview questionType={watchedType} />
+          <ParticipantPreview
+            questionType={watchedType}
+            maxDurationSeconds={watchedSettings?.maxDurationSeconds}
+          />
+        )}
+
+        {/* Duration Settings for Audio/Video Response */}
+        {(watchedType === "audio-response" || watchedType === "video-response") && !isLoading && (
+          <div className="mt-6 p-4 rounded-lg border bg-muted/30">
+            <div className="flex flex-col gap-3">
+              <Label className="text-sm font-medium">
+                Max Recording Duration
+              </Label>
+              <Controller
+                control={control}
+                name="settings"
+                render={({ field }) => {
+                  const currentDuration = field.value?.maxDurationSeconds ?? 600; // Default 10 min
+
+                  const formatDuration = (seconds: number) => {
+                    const minutes = Math.floor(seconds / 60);
+                    const secs = seconds % 60;
+                    if (minutes === 0) return `${secs} sec`;
+                    if (secs === 0) return `${minutes} min`;
+                    return `${minutes} min ${secs} sec`;
+                  };
+
+                  return (
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center gap-4">
+                        <Slider
+                          value={[currentDuration]}
+                          min={30}
+                          max={600}
+                          step={30}
+                          className="flex-1"
+                          onValueChange={(values) => {
+                            setValue("settings", {
+                              ...field.value,
+                              maxDurationSeconds: values[0],
+                            }, { shouldDirty: true });
+                          }}
+                        />
+                        <span className="text-sm font-mono tabular-nums min-w-[80px] text-right">
+                          {formatDuration(currentDuration)}
+                        </span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Participants can record up to {formatDuration(currentDuration)} for this question.
+                      </p>
+                    </div>
+                  );
+                }}
+              />
+            </div>
+          </div>
         )}
 
         {isOptionsType && !isLoading ? (

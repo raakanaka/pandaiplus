@@ -6,6 +6,7 @@ import { formatDistanceToNow, format } from "date-fns";
 import { RocketLaunchIcon } from "@phosphor-icons/react/dist/csr/RocketLaunch";
 import { WrenchIcon } from "@phosphor-icons/react/dist/csr/Wrench";
 import { SparkleIcon } from "@phosphor-icons/react/dist/csr/Sparkle";
+import { MDXContent } from "@content-collections/mdx/react";
 
 export const Route = createFileRoute("/changelog")({
   component: ChangelogPage,
@@ -151,6 +152,15 @@ function ChangelogEntry({
       </div>
 
       {/* Divider */}
+      {showDivider && <div className="my-6 border-t" />}
+
+      {/* Description */}
+      {entry.mdx && (
+        <div className="mt-6 custom-prose">
+          <MDXContent code={entry.mdx} />
+        </div>
+      )}
+
       {showDivider && <div className="mt-12 border-t" />}
     </article>
   );

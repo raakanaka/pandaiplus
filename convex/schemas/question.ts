@@ -8,6 +8,8 @@ export const questionSettingsValidator = v.optional(
     placeholderText: v.optional(v.string()),
     minCharacterLimit: v.optional(v.number()),
     maxCharacterLimit: v.optional(v.number()),
+    // Audio/Video Response settings
+    maxDurationSeconds: v.optional(v.number()), // max recording duration in seconds (default: 600 = 10 min)
   })
 );
 

@@ -4,6 +4,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { nanoid } from "nanoid";
 import { type Id } from "../_generated/dataModel";
 import { internal } from "../_generated/api";
+import { questionSettingsValidator } from "../schemas/question";
 
 export const create = mutation({
   args: {
@@ -427,6 +428,7 @@ export const update = mutation({
         )
       ),
       allowMultipleAnswers: v.boolean(),
+      settings: questionSettingsValidator,
     }),
     forceRegrade: v.optional(v.boolean()),
   },

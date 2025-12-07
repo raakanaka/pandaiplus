@@ -7,14 +7,25 @@ import type { QuestionType } from "@/lib/question-type";
 
 interface ParticipantPreviewProps {
   questionType: QuestionType;
+  maxDurationSeconds?: number;
   className?: string;
 }
+
+// Helper to format duration in seconds to a human-readable string
+const formatDuration = (seconds: number): string => {
+  const minutes = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  if (minutes === 0) return `${secs} sec`;
+  if (secs === 0) return `${minutes} min`;
+  return `${minutes} min ${secs} sec`;
+};
 
 /**
  * Shows a preview of what participants will see for this question type
  */
 export function ParticipantPreview({
   questionType,
+  maxDurationSeconds,
   className,
 }: ParticipantPreviewProps) {
   if (!shouldShowPreview(questionType)) {
@@ -30,7 +41,7 @@ export function ParticipantPreview({
         <Separator className="flex-1" />
       </div>
 
-        <PreviewUI questionType={questionType} />
+        <PreviewUI questionType={questionType} maxDurationSeconds={maxDurationSeconds} />
     </div>
   );
 }
@@ -39,14 +50,14 @@ function shouldShowPreview(questionType: QuestionType): boolean {
   return ["file-upload", "audio-response", "video-response", "text-field"].includes(questionType);
 }
 
-function PreviewUI({ questionType }: { questionType: QuestionType }) {
+function PreviewUI({ questionType, maxDurationSeconds }: { questionType: QuestionType; maxDurationSeconds?: number }) {
   switch (questionType) {
     case "file-upload":
       return <FileUploadPreview />;
     case "audio-response":
-      return <AudioRecorderPreview />;
+      return <AudioRecorderPreview maxDurationSeconds={maxDurationSeconds} />;
     case "video-response":
-      return <VideoRecorderPreview />;
+      return <VideoRecorderPreview maxDurationSeconds={maxDurationSeconds} />;
     case "text-field":
       return <TextFieldPreview />;
     default:
@@ -70,7 +81,9 @@ function FileUploadPreview() {
   );
 }
 
-function AudioRecorderPreview() {
+function AudioRecorderPreview({ maxDurationSeconds }: { maxDurationSeconds?: number }) {
+  const duration = maxDurationSeconds ?? 600; // Default 10 min
+
   return (
     <div className="flex items-center gap-3 p-4 rounded-xl border bg-muted/50">
       <button
@@ -82,13 +95,15 @@ function AudioRecorderPreview() {
         Start Recording
       </button>
       <span className="text-xs text-muted-foreground">
-        Max: 10 minutes
+        Max: {formatDuration(duration)}
       </span>
     </div>
   );
 }
 
-function VideoRecorderPreview() {
+function VideoRecorderPreview({ maxDurationSeconds }: { maxDurationSeconds?: number }) {
+  const duration = maxDurationSeconds ?? 600; // Default 10 min
+
   return (
     <div className="flex items-center gap-3 p-4 rounded-xl border bg-muted/50">
       <div className="flex items-center justify-center w-16 h-12 rounded-lg bg-muted/50 border border-dashed border-muted-foreground/20">
@@ -104,7 +119,7 @@ function VideoRecorderPreview() {
           Start Recording
         </button>
         <span className="text-xs text-muted-foreground">
-          Max: 10 minutes
+          Max: {formatDuration(duration)}
         </span>
       </div>
     </div>

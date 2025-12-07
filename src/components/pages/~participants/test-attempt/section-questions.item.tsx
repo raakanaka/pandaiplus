@@ -34,9 +34,20 @@ import { AudioPlayer } from "@/components/ui/audio-player";
 import { parseQuestionParts } from "@/lib/fill-in-the-blank";
 import { RichContentRenderer } from "@/components/shared/rich-content-renderer";
 import { AudioRecorder } from "@/components/ui/audio-recorder";
+import { VideoRecorder } from "@/components/ui/video-recorder";
 import { FileUploader } from "@/components/ui/file-uploader";
 import { useParticipantAudioUpload } from "@/hooks/use-participant-audio-upload";
+import { useParticipantVideoUpload } from "@/hooks/use-participant-video-upload";
 import { useParticipantFileUpload } from "@/hooks/use-participant-file-upload";
+
+// Helper to format duration in seconds to a human-readable string
+const formatDuration = (seconds: number): string => {
+  const minutes = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  if (minutes === 0) return `${secs} sec`;
+  if (secs === 0) return `${minutes} min`;
+  return `${minutes} min ${secs} sec`;
+};
 
 const SectionQuestionItem = ({
   question,
@@ -291,13 +302,30 @@ const SectionQuestionItem = ({
       {question.type === "audio-response" ? (
         <div className="mt-2">
           <Label className="text-muted-foreground text-xs font-normal">
-            Record your audio response (max 10 minutes)
+            Record your audio response (max {formatDuration(question.settings?.maxDurationSeconds ?? 600)})
           </Label>
           <AudioResponseAnswer
             answer={answer}
             questionId={question._id}
             testAttemptId={testAttemptId}
             onSaveStateChange={setShowSavedIndicator}
+            maxDurationMs={(question.settings?.maxDurationSeconds ?? 600) * 1000}
+          />
+        </div>
+      ) : null}
+
+      {/* Type: Video Response */}
+      {question.type === "video-response" ? (
+        <div className="mt-2">
+          <Label className="text-muted-foreground text-xs font-normal">
+            Record your video response (max {formatDuration(question.settings?.maxDurationSeconds ?? 600)})
+          </Label>
+          <VideoResponseAnswer
+            answer={answer}
+            questionId={question._id}
+            testAttemptId={testAttemptId}
+            onSaveStateChange={setShowSavedIndicator}
+            maxDurationMs={(question.settings?.maxDurationSeconds ?? 600) * 1000}
           />
         </div>
       ) : null}
@@ -1156,11 +1184,13 @@ const AudioResponseAnswer = ({
   questionId,
   testAttemptId,
   onSaveStateChange,
+  maxDurationMs,
 }: {
   answer?: DataModel["testAttemptAnswer"]["document"];
   questionId: Id<"question">;
   testAttemptId: Id<"testAttempt">;
   onSaveStateChange?: (showSaved: boolean) => void;
+  maxDurationMs?: number;
 }) => {
   const savedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -1199,6 +1229,68 @@ const AudioResponseAnswer = ({
         onRecordingComplete={handleRecordingComplete}
         existingAudioUrl={answer?.answerMediaUrl}
         existingDurationMs={answer?.answerMediaMetadata?.durationMs}
+        maxDurationMs={maxDurationMs}
+        isUploading={isUploading}
+      />
+    </div>
+  );
+};
+
+/**
+ * Video Response Question Component
+ * Records video via MediaRecorder API, uploads to R2, saves URL as answer
+ */
+const VideoResponseAnswer = ({
+  answer,
+  questionId,
+  testAttemptId,
+  onSaveStateChange,
+  maxDurationMs,
+}: {
+  answer?: DataModel["testAttemptAnswer"]["document"];
+  questionId: Id<"question">;
+  testAttemptId: Id<"testAttempt">;
+  onSaveStateChange?: (showSaved: boolean) => void;
+  maxDurationMs?: number;
+}) => {
+  const savedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const { uploadVideo, isUploading } = useParticipantVideoUpload({
+    testAttemptId,
+    questionId,
+  });
+
+  const handleRecordingComplete = async (blob: Blob, durationMs: number) => {
+    try {
+      await uploadVideo(blob, durationMs);
+
+      // Show saved indicator
+      onSaveStateChange?.(true);
+      if (savedTimeoutRef.current) {
+        clearTimeout(savedTimeoutRef.current);
+      }
+      savedTimeoutRef.current = setTimeout(() => onSaveStateChange?.(false), 1500);
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Failed to save video recording"));
+    }
+  };
+
+  // Cleanup timeout on unmount
+  useEffect(() => {
+    return () => {
+      if (savedTimeoutRef.current) {
+        clearTimeout(savedTimeoutRef.current);
+      }
+    };
+  }, []);
+
+  return (
+    <div className="mt-2">
+      <VideoRecorder
+        onRecordingComplete={handleRecordingComplete}
+        existingVideoUrl={answer?.answerMediaUrl}
+        existingDurationMs={answer?.answerMediaMetadata?.durationMs}
+        maxDurationMs={maxDurationMs}
         isUploading={isUploading}
       />
     </div>

@@ -10,12 +10,13 @@ import { CircleNotchIcon } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
 
-const MAX_DURATION_MS = 10 * 60 * 1000; // 10 minutes
+const DEFAULT_MAX_DURATION_MS = 10 * 60 * 1000; // 10 minutes
 
 interface AudioRecorderProps {
   onRecordingComplete: (blob: Blob, durationMs: number) => Promise<void>;
   existingAudioUrl?: string;
   existingDurationMs?: number;
+  maxDurationMs?: number;
   isUploading?: boolean;
   disabled?: boolean;
   className?: string;
@@ -27,6 +28,7 @@ export function AudioRecorder({
   onRecordingComplete,
   existingAudioUrl,
   existingDurationMs,
+  maxDurationMs = DEFAULT_MAX_DURATION_MS,
   isUploading,
   disabled,
   className,
@@ -67,13 +69,13 @@ export function AudioRecorder({
         setElapsedMs(elapsed);
 
         // Auto-stop at max duration
-        if (elapsed >= MAX_DURATION_MS) {
+        if (elapsed >= maxDurationMs) {
           stopRecording();
         }
       }, 100);
     }
     return () => clearInterval(interval);
-  }, [state]);
+  }, [state, maxDurationMs]);
 
   // Playback time tracking
   useEffect(() => {
@@ -249,8 +251,17 @@ export function AudioRecorder({
     return `${minutes}:${seconds.toString().padStart(2, "0")}`;
   };
 
-  const remainingMs = MAX_DURATION_MS - elapsedMs;
+  const remainingMs = maxDurationMs - elapsedMs;
   const isNearLimit = remainingMs < 60000; // Last minute warning
+
+  const formatDuration = (ms: number) => {
+    const totalSeconds = Math.floor(ms / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    if (minutes === 0) return `${seconds} sec`;
+    if (seconds === 0) return `${minutes} min`;
+    return `${minutes} min ${seconds} sec`;
+  };
   const hasNewRecording = audioUrl && audioUrl !== existingAudioUrl;
 
   return (
@@ -280,7 +291,7 @@ export function AudioRecorder({
                 Start Recording
               </Button>
               <span className="text-xs text-muted-foreground">
-                Max duration: 10 minutes
+                Max: {formatDuration(maxDurationMs)}
               </span>
             </div>
             {existingAudioUrl && (
@@ -319,7 +330,7 @@ export function AudioRecorder({
                   isNearLimit && "text-orange-500 font-medium"
                 )}
               >
-                {formatTime(elapsedMs)} / {formatTime(MAX_DURATION_MS)}
+                {formatTime(elapsedMs)} / {formatTime(maxDurationMs)}
               </span>
             </div>
           </>

@@ -102,14 +102,14 @@ export const questionTypes = {
     label: "Slider Scale",
     icon: SlidersIcon,
     group: "scaleStructure",
-    isHidden: true
+    isHidden: false
   },
   "ranking": {
     value: "ranking",
     label: "Ranking",
     icon: ListNumbersIcon,
     group: "scaleStructure",
-    isHidden: true
+    isHidden: false
   },
   "matching-pairs": {
     value: "matching-pairs",
@@ -206,7 +206,7 @@ export const QUESTION_TYPES = [
   "matching-pairs",
   "slider-scale",
   "likert-scale",
-  // "ranking",
+  "ranking",
   // "hotspot",
   // "drag-and-drop",
   // "matrix",

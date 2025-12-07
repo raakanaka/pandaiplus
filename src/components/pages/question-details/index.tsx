@@ -759,6 +759,13 @@ const EditQuestion = () => {
             maxDurationSeconds={watchedSettings?.maxDurationSeconds}
             likertScalePoints={watchedSettings?.likertScalePoints}
             likertLabels={watchedSettings?.likertLabels}
+            sliderMin={watchedSettings?.sliderMin}
+            sliderMax={watchedSettings?.sliderMax}
+            sliderStep={watchedSettings?.sliderStep}
+            sliderMinLabel={watchedSettings?.sliderMinLabel}
+            sliderMaxLabel={watchedSettings?.sliderMaxLabel}
+            sliderShowValue={watchedSettings?.sliderShowValue}
+            rankingOptions={options}
           />
         )}
 
@@ -840,6 +847,104 @@ const EditQuestion = () => {
               />
             )}
           />
+        )}
+
+        {/* Slider Scale Settings */}
+        {watchedType === "slider-scale" && !isLoading && (
+          <Controller
+            control={control}
+            name="settings"
+            render={({ field }) => (
+              <SliderScaleSettings
+                min={field.value?.sliderMin ?? 0}
+                max={field.value?.sliderMax ?? 10}
+                step={field.value?.sliderStep ?? 1}
+                minLabel={field.value?.sliderMinLabel}
+                maxLabel={field.value?.sliderMaxLabel}
+                showValue={field.value?.sliderShowValue ?? true}
+                onMinChange={(value) => {
+                  setValue("settings", {
+                    ...field.value,
+                    sliderMin: value,
+                  }, { shouldDirty: true });
+                }}
+                onMaxChange={(value) => {
+                  setValue("settings", {
+                    ...field.value,
+                    sliderMax: value,
+                  }, { shouldDirty: true });
+                }}
+                onStepChange={(value) => {
+                  setValue("settings", {
+                    ...field.value,
+                    sliderStep: value,
+                  }, { shouldDirty: true });
+                }}
+                onMinLabelChange={(value) => {
+                  setValue("settings", {
+                    ...field.value,
+                    sliderMinLabel: value || undefined,
+                  }, { shouldDirty: true });
+                }}
+                onMaxLabelChange={(value) => {
+                  setValue("settings", {
+                    ...field.value,
+                    sliderMaxLabel: value || undefined,
+                  }, { shouldDirty: true });
+                }}
+                onShowValueChange={(value) => {
+                  setValue("settings", {
+                    ...field.value,
+                    sliderShowValue: value,
+                  }, { shouldDirty: true });
+                }}
+              />
+            )}
+          />
+        )}
+
+        {/* Ranking Settings */}
+        {watchedType === "ranking" && !isLoading && (
+          <Controller
+            control={control}
+            name="settings"
+            render={({ field }) => (
+              <RankingSettings
+                scoringType={field.value?.rankingScoringType ?? "exact"}
+                onScoringTypeChange={(type) => {
+                  setValue("settings", {
+                    ...field.value,
+                    rankingScoringType: type,
+                  }, { shouldDirty: true });
+                }}
+              />
+            )}
+          />
+        )}
+
+        {/* Ranking Options */}
+        {watchedType === "ranking" && !isLoading && (
+          <>
+            <div className="mt-8 mb-6 flex flex-row items-center gap-2">
+              <Label className="text-sm text-muted-foreground">
+                Define Correct Order
+              </Label>
+              <Separator className="flex-1" />
+            </div>
+            <Controller
+              control={control}
+              name="options"
+              render={({ field }) => (
+                <RankingOptions
+                  value={field.value || []}
+                  onChange={(newOptions) => {
+                    field.onChange(newOptions);
+                  }}
+                  isDisabled={false}
+                />
+              )}
+            />
+          </>
         )}
 
         {isOptionsType && !isLoading ? (
@@ -2300,6 +2405,307 @@ const LikertScaleSettings = ({
         </div>
       </div>
     </div>
+  );
+};
+
+// Preset slider ranges
+const SLIDER_PRESETS = [
+  { value: "0-10", label: "0 to 10", min: 0, max: 10 },
+  { value: "1-5", label: "1 to 5", min: 1, max: 5 },
+  { value: "1-10", label: "1 to 10", min: 1, max: 10 },
+  { value: "0-100", label: "0 to 100", min: 0, max: 100 },
+];
+
+/**
+ * Slider Scale Settings Component
+ * Simple configuration with preset ranges and optional labels.
+ */
+const SliderScaleSettings = ({
+  min,
+  max,
+  minLabel,
+  maxLabel,
+  onMinChange,
+  onMaxChange,
+  onMinLabelChange,
+  onMaxLabelChange,
+}: {
+  min: number;
+  max: number;
+  step: number;
+  minLabel?: string;
+  maxLabel?: string;
+  showValue: boolean;
+  onMinChange: (value: number) => void;
+  onMaxChange: (value: number) => void;
+  onStepChange: (value: number) => void;
+  onMinLabelChange: (value: string) => void;
+  onMaxLabelChange: (value: string) => void;
+  onShowValueChange: (value: boolean) => void;
+}) => {
+  // Find matching preset or "custom"
+  const currentPreset = SLIDER_PRESETS.find(p => p.min === min && p.max === max)?.value || "custom";
+
+  return (
+    <div className="mt-6">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <Label className="text-sm font-medium">Slider Range</Label>
+          <Select
+            value={currentPreset}
+            onValueChange={(value) => {
+              const preset = SLIDER_PRESETS.find(p => p.value === value);
+              if (preset) {
+                onMinChange(preset.min);
+                onMaxChange(preset.max);
+              }
+            }}
+          >
+            <SelectTrigger className="h-8 w-[120px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SLIDER_PRESETS.map((preset) => (
+                <SelectItem key={preset.value} value={preset.value}>
+                  {preset.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        {/* Labels */}
+        <div className="grid grid-cols-2 gap-3">
+          <Input
+            value={minLabel || ""}
+            onChange={(e) => onMinLabelChange(e.target.value)}
+            placeholder={`Min label (${min})`}
+            className="h-8 text-sm"
+          />
+          <Input
+            value={maxLabel || ""}
+            onChange={(e) => onMaxLabelChange(e.target.value)}
+            placeholder={`Max label (${max})`}
+            className="h-8 text-sm"
+          />
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Ranking Settings Component
+ * Allows organizers to configure scoring method for ranking questions.
+ */
+const RankingSettings = ({
+  scoringType,
+  onScoringTypeChange,
+}: {
+  scoringType: "exact" | "per-position";
+  onScoringTypeChange: (type: "exact" | "per-position") => void;
+}) => {
+  return (
+    <div className="mt-6">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <Label className="text-sm font-medium">Scoring Method</Label>
+          <Select
+            value={scoringType}
+            onValueChange={(value) => onScoringTypeChange(value as "exact" | "per-position")}
+          >
+            <SelectTrigger className="h-8 w-[180px]">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="exact">Exact Match</SelectItem>
+              <SelectItem value="per-position">Per Position</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <p className="text-xs text-muted-foreground">
+          {scoringType === "exact"
+            ? "Participant must rank all items in the exact correct order to earn points."
+            : "Participant earns partial credit for each item in the correct position."}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Ranking Options Component
+ * Allows organizers to create and reorder ranking items.
+ * The order of items in the list represents the correct ranking order.
+ */
+const RankingOptions = ({
+  value,
+  onChange,
+  isDisabled = false,
+}: {
+  value: NonNullable<DataModel["question"]["document"]["options"]>;
+  onChange: (options: NonNullable<DataModel["question"]["document"]["options"]>) => void;
+  isDisabled?: boolean;
+}) => {
+  const maxOptions = 10;
+  const minOptions = 2;
+
+  // Auto-initialize with default items if empty
+  useEffect(() => {
+    if (!value || value.length === 0) {
+      const defaultItems = Array.from({ length: 3 }, () => ({
+        id: nanoid(5),
+        text: "",
+        isCorrect: true,
+      }));
+      onChange(defaultItems);
+    }
+  }, [value, onChange]);
+
+  // Validation
+  const hasTooFewOptions = value.length < minOptions;
+  const hasEmptyOptions = value.some((option) => !option.text || option.text.trim() === "");
+
+  return (
+    <LayoutTransition className="flex flex-col gap-2">
+      <Reorder.Group
+        className="flex flex-col gap-2 mt-2 text-sm"
+        onReorder={(newOrder) => {
+          if (!isDisabled) {
+            onChange(newOrder);
+          }
+        }}
+        values={value}
+      >
+        {value.map((option, index) => (
+          <RankingOptionItem
+            key={option.id}
+            option={option}
+            index={index}
+            onChange={(updates) => {
+              if (isDisabled) return;
+              onChange(value.map((item) => (item.id === option.id ? { ...item, ...updates } : item)));
+            }}
+            onDelete={() => {
+              if (isDisabled || value.length <= minOptions) return;
+              onChange(value.filter((item) => item.id !== option.id));
+            }}
+            isDisabled={isDisabled}
+            canDelete={value.length > minOptions}
+          />
+        ))}
+      </Reorder.Group>
+
+      {/* Add Item Button */}
+      {!isDisabled && value.length < maxOptions && (
+        <div className="mt-4 mx-auto">
+          <Button
+            variant="outline"
+            className="w-max border-dashed"
+            onClick={() => {
+              const newOption = {
+                id: nanoid(5),
+                text: "",
+                isCorrect: true,
+              };
+              onChange([...value, newOption]);
+            }}
+          >
+            <PlusIcon className="mr-2" />
+            Add Item
+          </Button>
+        </div>
+      )}
+
+      {/* Validation warnings */}
+      {hasTooFewOptions && (
+        <div className="text-sm text-warning-foreground bg-warning p-2 rounded-md">
+          At least {minOptions} items are required
+        </div>
+      )}
+      {hasEmptyOptions && (
+        <div className="text-sm text-warning-foreground bg-warning p-2 rounded-md">
+          All items must have text content
+        </div>
+      )}
+    </LayoutTransition>
+  );
+};
+
+/**
+ * Ranking Option Item Component
+ */
+const RankingOptionItem = ({
+  option,
+  index,
+  onChange,
+  onDelete,
+  isDisabled = false,
+  canDelete = true,
+}: {
+  option: NonNullable<DataModel["question"]["document"]["options"]>[number];
+  index: number;
+  onChange: (updates: Partial<NonNullable<DataModel["question"]["document"]["options"]>[number]>) => void;
+  onDelete: () => void;
+  isDisabled?: boolean;
+  canDelete?: boolean;
+}) => {
+  const control = useDragControls();
+  const isEmptyOption = !option.text || option.text.trim() === "";
+
+  return (
+    <Reorder.Item
+      value={option}
+      className="flex flex-row items-center gap-2"
+      dragListener={false}
+      dragControls={control}
+    >
+      {/* Rank number badge */}
+      <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/10 text-primary text-sm font-semibold shrink-0">
+        #{index + 1}
+      </div>
+
+      {/* Text input */}
+      <Input
+        placeholder={`Item ${index + 1}`}
+        className={cn("h-9 flex-1", isEmptyOption && "border-destructive")}
+        value={option.text}
+        onChange={(e) => {
+          if (isDisabled) return;
+          onChange({ text: e.target.value });
+        }}
+        disabled={isDisabled}
+      />
+
+      {/* Drag handle and delete */}
+      {!isDisabled && (
+        <div className="flex items-center">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                onPointerDown={(e) => control.start(e)}
+                variant="ghost"
+                size="icon"
+                className="cursor-grab active:cursor-grabbing"
+              >
+                <DotsSixVerticalIcon className="text-muted-foreground" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Drag to set correct order</TooltipContent>
+          </Tooltip>
+          {canDelete && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button variant="ghost" size="icon" onClick={onDelete}>
+                  <TrashIcon className="text-muted-foreground" />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent>Delete item</TooltipContent>
+            </Tooltip>
+          )}
+        </div>
+      )}
+    </Reorder.Item>
   );
 };
 

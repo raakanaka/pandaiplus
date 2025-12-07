@@ -6,7 +6,6 @@ import { VideoPlayer } from "@/components/ui/video-player";
 import {
   Dialog,
   DialogContent,
-  DialogOverlay,
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 

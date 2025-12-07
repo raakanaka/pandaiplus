@@ -36,6 +36,14 @@ export const getDefaultOptions = (type: QuestionType) => {
       return [
         { id: nanoid(5), text: "", isCorrect: true },
       ];
+    case "ranking":
+      // Ranking uses options to store items in correct order
+      // The array order represents the correct ranking (index 0 = rank #1)
+      return Array.from({ length: 3 }, () => ({
+        id: nanoid(5),
+        text: "",
+        isCorrect: true, // All items are part of the correct answer
+      }));
     default:
       return [];
   }

@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Image } from "@/components/ui/image";
 import { Input } from "@/components/ui/input";
+import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
@@ -50,6 +51,13 @@ const formatFileSize = (bytes: number) => {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+};
+
+// Format score for display - remove unnecessary decimals
+const formatScore = (score: number | undefined | null): string => {
+  if (score === undefined || score === null) return "-";
+  if (Number.isInteger(score)) return score.toString();
+  return score.toFixed(2).replace(/\.?0+$/, ""); // Remove trailing zeros
 };
 
 export default function ParticipantDetailPage() {
@@ -182,7 +190,7 @@ export default function ParticipantDetailPage() {
             {percentage}%
           </div>
           <p className="text-xs text-muted-foreground mt-1">
-            {stats.earnedScore}/{stats.maxScore} points
+            {formatScore(stats.earnedScore)}/{formatScore(stats.maxScore)} points
           </p>
         </div>
 
@@ -272,6 +280,7 @@ function QuestionItem({
     question.type === "file-upload" ||
     question.type === "video-response" ||
     question.type === "likert-scale" ||
+    question.type === "slider-scale" ||
     grade?.needsReview;
 
   // Auto-graded questions can be overridden via dropdown menu
@@ -343,7 +352,7 @@ function QuestionItem({
     if ((grade?.finalScore || 0) > 0) {
       return (
         <Badge variant="secondary" className="text-xs">
-          Partial ({grade?.finalScore}/{grade?.maxScore})
+          Partial ({formatScore(grade?.finalScore)}/{formatScore(grade?.maxScore)})
         </Badge>
       );
     }
@@ -377,7 +386,7 @@ function QuestionItem({
         <div className="flex items-center gap-2 shrink-0">
           {getStatusBadge()}
           <Badge variant="outline" className="text-xs tabular-nums">
-            {grade?.finalScore ?? "-"}/{question.pointValue || 1}
+            {formatScore(grade?.finalScore)}/{formatScore(question.pointValue || 1)}
           </Badge>
 
           {/* Actions dropdown for auto-graded questions */}
@@ -665,6 +674,22 @@ function QuestionItem({
                 selectedValue={answer.answerOptions[0]}
               />
             )}
+
+            {/* Slider Scale */}
+            {question.type === "slider-scale" && answer.answerOptions && (
+              <SliderScaleDisplay
+                settings={question.settings}
+                selectedValue={answer.answerOptions[0]}
+              />
+            )}
+
+            {/* Ranking */}
+            {question.type === "ranking" && answer.answerOptions && (
+              <RankingResultDisplay
+                options={question.options}
+                answerOrder={answer.answerOptions}
+              />
+            )}
           </>
         )}
 
@@ -804,6 +829,116 @@ function LikertScaleDisplay({
           >
             {label}
           </Button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Slider Scale Display for participant results
+ */
+function SliderScaleDisplay({
+  settings,
+  selectedValue,
+}: {
+  settings?: QuestionItem["question"]["settings"];
+  selectedValue?: string;
+}) {
+  const min = settings?.sliderMin ?? 0;
+  const max = settings?.sliderMax ?? 10;
+  const step = settings?.sliderStep ?? 1;
+  const minLabel = settings?.sliderMinLabel;
+  const maxLabel = settings?.sliderMaxLabel;
+  const value = selectedValue ? parseFloat(selectedValue) : undefined;
+
+  return (
+    <div className="space-y-2">
+      <Slider
+        value={value !== undefined ? [value] : [min]}
+        min={min}
+        max={max}
+        step={step}
+        disabled
+        className="pointer-events-none"
+      />
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <span>{minLabel || min}</span>
+        <span className="text-sm font-semibold text-foreground">
+          {value !== undefined ? (step < 1 ? value.toFixed(1) : value) : "No answer"}
+        </span>
+        <span>{maxLabel || max}</span>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Ranking Result Display for participant results
+ * Shows the participant's ranking order with correct/incorrect indicators
+ */
+function RankingResultDisplay({
+  options,
+  answerOrder,
+}: {
+  options?: QuestionItem["question"]["options"];
+  answerOrder: string[];
+}) {
+  if (!options || options.length === 0) {
+    return <p className="text-sm text-muted-foreground italic">No options defined</p>;
+  }
+
+  // Create a map of option id to option data
+  const optionMap = new Map(options.map(o => [o.id, o]));
+  // The correct order is the order items appear in options array
+  const correctOrder = options.map(o => o.id);
+
+  return (
+    <div className="space-y-2">
+      {answerOrder.map((optionId, participantIndex) => {
+        const option = optionMap.get(optionId);
+        if (!option) return null;
+
+        const correctIndex = correctOrder.indexOf(optionId);
+        const isCorrectPosition = participantIndex === correctIndex;
+
+        return (
+          <div
+            key={optionId}
+            className={cn(
+              "flex items-center gap-3 p-3 rounded-xl border",
+              isCorrectPosition
+                ? "bg-emerald-500/10 border-emerald-500/20"
+                : "bg-red-500/10 border-red-500/20"
+            )}
+          >
+            {/* Rank number badge */}
+            <div className={cn(
+              "flex items-center justify-center w-7 h-7 rounded-md text-sm font-semibold shrink-0",
+              isCorrectPosition
+                ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-400"
+                : "bg-red-500/20 text-red-700 dark:text-red-400"
+            )}>
+              {participantIndex + 1}
+            </div>
+
+            {/* Correct/Incorrect indicator */}
+            {isCorrectPosition ? (
+              <CheckIcon className="size-4 text-emerald-600 shrink-0" />
+            ) : (
+              <XIcon className="size-4 text-red-600 shrink-0" />
+            )}
+
+            {/* Item text */}
+            <span className="text-sm flex-1">{option.text}</span>
+
+            {/* Expected position if wrong */}
+            {!isCorrectPosition && (
+              <span className="text-xs text-muted-foreground">
+                Expected: #{correctIndex + 1}
+              </span>
+            )}
+          </div>
         );
       })}
     </div>

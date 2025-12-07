@@ -32,7 +32,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { TextLoop } from "@/components/ui/text-loop";
 import { HomePagePreview } from "./home-page-preview";
 import { Testimonials } from "@/components/shared/testimonials";
 

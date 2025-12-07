@@ -86,6 +86,21 @@ export function calculateIsCorrect(
       }
       return false;
 
+    case "ranking":
+      // Ranking: check if participant order matches correct order
+      if (question.options && answer.answerOptions) {
+        const correctOrder = question.options.map((opt) => opt.id);
+        const participantOrder = answer.answerOptions;
+
+        // For exact match mode or when checking binary correct/incorrect
+        if (correctOrder.length !== participantOrder.length) {
+          return false;
+        }
+
+        return correctOrder.every((id, idx) => id === participantOrder[idx]);
+      }
+      return false;
+
     case "text-field":
     case "file-upload":
     case "audio-response":
@@ -126,6 +141,37 @@ export function calculateAutoScore(
       maxScore,
       needsReview: true,
     };
+  }
+
+  // Special handling for ranking with per-position scoring
+  if (question.type === "ranking" && question.options && answer.answerOptions) {
+    const scoringType = question.settings?.rankingScoringType || "exact";
+    const maxScore = question.pointValue || 1; // Default pointValue is always 1
+
+    if (scoringType === "per-position") {
+      // Per-position: calculate partial credit
+      const correctOrder = question.options.map((opt) => opt.id);
+      const participantOrder = answer.answerOptions;
+
+      let correctPositions = 0;
+      const totalItems = correctOrder.length;
+
+      correctOrder.forEach((id, idx) => {
+        if (participantOrder[idx] === id) {
+          correctPositions++;
+        }
+      });
+
+      // Calculate proportional score (keep decimal precision)
+      const earnedScore = (correctPositions / totalItems) * maxScore;
+
+      return {
+        autoScore: earnedScore,
+        maxScore,
+        needsReview: false,
+      };
+    }
+    // For exact match, fall through to normal scoring logic
   }
 
   // Calculate if answer is correct

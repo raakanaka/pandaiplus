@@ -246,6 +246,8 @@ export const addQuestion = mutation({
     type: v.union(
       v.literal("multiple-choice"),
       v.literal("yes-or-no"),
+      v.literal("image-choice"),
+      v.literal("audio-choice"),
       v.literal("text-field"),
       v.literal("file-upload"),
       v.literal("fill-the-blank"),
@@ -253,7 +255,8 @@ export const addQuestion = mutation({
       v.literal("video-response"),
       v.literal("matching-pairs"),
       v.literal("slider-scale"),
-      v.literal("likert-scale")
+      v.literal("likert-scale"),
+      v.literal("ranking")
     ),
     question: v.optional(v.string()),
   },

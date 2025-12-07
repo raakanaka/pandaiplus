@@ -108,6 +108,19 @@ export const setAnswer = mutation({
         answerMediaMetadata: args.answerMediaMetadata,
       });
       answerId = existingAnswer._id;
+
+      // Clear manual override if answer changed - so it gets re-graded
+      const existingGrade = await ctx.db
+        .query("questionGrade")
+        .withIndex("by_answer", (q) => q.eq("testAttemptAnswerId", existingAnswer._id))
+        .filter((q) => q.lte(q.field("deletedAt"), 0))
+        .first();
+
+      if (existingGrade?.isOverridden) {
+        await ctx.db.patch(existingGrade._id, {
+          isOverridden: false,
+        });
+      }
     } else {
       // Create new answer
       answerId = await ctx.db.insert("testAttemptAnswer", {

@@ -37,6 +37,8 @@ import { Image } from "@/components/ui/image";
 import { ImageIcon } from "@phosphor-icons/react/dist/csr/Image";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { SpeakerSimpleHighIcon } from "@phosphor-icons/react/dist/csr/SpeakerSimpleHigh";
+import { SlidersIcon } from "@phosphor-icons/react/dist/csr/Sliders";
+import { ListNumbersIcon } from "@phosphor-icons/react/dist/csr/ListNumbers";
 import { AudioPlayer } from "@/components/ui/audio-player";
 
 type Question = FunctionReturnType<
@@ -390,6 +392,7 @@ export default function QuestionCard({
       {question.type !== "fill-the-blank" &&
         question.type !== "image-choice" &&
         question.type !== "audio-choice" &&
+        question.type !== "ranking" &&
         question.options &&
         question.options.length > 0 && (
           <div className="flex flex-col gap-1 mt-4">
@@ -444,6 +447,12 @@ export default function QuestionCard({
       )}
       {question.type === "likert-scale" && (
         <LikertScalePreview settings={question.settings} />
+      )}
+      {question.type === "slider-scale" && (
+        <SliderScaleCardPreview settings={question.settings} />
+      )}
+      {question.type === "ranking" && (
+        <RankingCardPreview options={question.options} />
       )}
 
       {/* Delete Confirmation Dialog */}
@@ -524,6 +533,58 @@ function LikertScalePreview({ settings }: { settings?: Question["settings"] }) {
           </Button>
         ))}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Slider Scale Preview for Question Card
+ */
+function SliderScaleCardPreview({ settings }: { settings?: Question["settings"] }) {
+  const min = settings?.sliderMin ?? 0;
+  const max = settings?.sliderMax ?? 10;
+  const minLabel = settings?.sliderMinLabel;
+  const maxLabel = settings?.sliderMaxLabel;
+
+  return (
+    <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+      <SlidersIcon className="size-4" />
+      <span>
+        {minLabel || min} - {maxLabel || max}
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Ranking Preview for Question Card
+ */
+function RankingCardPreview({ options }: { options?: Question["options"] }) {
+  if (!options || options.length === 0) {
+    return (
+      <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+        <ListNumbersIcon className="size-4" />
+        <span>No items defined</span>
+      </div>
+    );
+  }
+
+  return (
+    <div className="mt-4 flex flex-col gap-1">
+      {options.slice(0, 5).map((option, index) => (
+        <div
+          key={option.id}
+          className="flex items-center gap-2 text-sm text-muted-foreground"
+        >
+          <span className="text-xs font-medium text-primary">#{index + 1}</span>
+          <span className="line-clamp-1">{option.text || `Item ${index + 1}`}</span>
+        </div>
+      ))}
+      {options.length > 5 && (
+        <span className="text-xs text-muted-foreground">
+          +{options.length - 5} more items
+        </span>
+      )}
     </div>
   );
 }

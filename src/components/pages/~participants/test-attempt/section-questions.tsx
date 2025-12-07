@@ -18,11 +18,7 @@ const SectionQuestions = ({
     id: testAttemptId,
   });
 
-  const answers = useQuery(api.participant.testAttemptAnswer.getByAttemptId, {
-    testAttemptId: testAttemptId,
-  });
-
-  if (testAttempt === undefined || answers === undefined) {
+  if (testAttempt === undefined) {
     return <LoadingScreen message="Loading test attempt..." />;
   }
 
@@ -36,10 +32,6 @@ const SectionQuestions = ({
     return <SectionDurationExpired testId={testId} />;
   }
 
-  const answersByQuestionId = new Map(
-    answers.map((answer) => [answer.questionId, answer])
-  );
-
   return (
     <div
       className={cn(
@@ -47,18 +39,14 @@ const SectionQuestions = ({
         className
       )}
     >
-      {questions.map((question, index) => {
-        const answer = answersByQuestionId.get(question._id);
-        return (
-          <SectionQuestionItem
-            key={question._id}
-            question={question}
-            answer={answer}
-            testAttemptId={testAttemptId}
-            questionNumber={index + 1}
-          />
-        );
-      })}
+      {questions.map((question, index) => (
+        <SectionQuestionItem
+          key={question._id}
+          question={question}
+          testAttemptId={testAttemptId}
+          questionNumber={index + 1}
+        />
+      ))}
     </div>
   );
 };

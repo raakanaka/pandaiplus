@@ -2,8 +2,10 @@ import { cn } from "@/lib/utils";
 import { UploadIcon } from "@phosphor-icons/react/dist/csr/Upload";
 import { MicrophoneIcon } from "@phosphor-icons/react/dist/csr/Microphone";
 import { VideoIcon } from "@phosphor-icons/react/dist/csr/Video";
+import { DotsSixVerticalIcon } from "@phosphor-icons/react/dist/csr/DotsSixVertical";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
+import { Slider } from "@/components/ui/slider";
 import type { QuestionType } from "@/lib/question-type";
 
 interface ParticipantPreviewProps {
@@ -11,6 +13,15 @@ interface ParticipantPreviewProps {
   maxDurationSeconds?: number;
   likertScalePoints?: number;
   likertLabels?: string[];
+  // Slider scale settings
+  sliderMin?: number;
+  sliderMax?: number;
+  sliderStep?: number;
+  sliderMinLabel?: string;
+  sliderMaxLabel?: string;
+  sliderShowValue?: boolean;
+  // Ranking settings
+  rankingOptions?: Array<{ id: string; text: string }>;
   className?: string;
 }
 
@@ -31,6 +42,13 @@ export function ParticipantPreview({
   maxDurationSeconds,
   likertScalePoints,
   likertLabels,
+  sliderMin,
+  sliderMax,
+  sliderStep,
+  sliderMinLabel,
+  sliderMaxLabel,
+  sliderShowValue,
+  rankingOptions,
   className,
 }: ParticipantPreviewProps) {
   if (!shouldShowPreview(questionType)) {
@@ -51,13 +69,20 @@ export function ParticipantPreview({
           maxDurationSeconds={maxDurationSeconds}
           likertScalePoints={likertScalePoints}
           likertLabels={likertLabels}
+          sliderMin={sliderMin}
+          sliderMax={sliderMax}
+          sliderStep={sliderStep}
+          sliderMinLabel={sliderMinLabel}
+          sliderMaxLabel={sliderMaxLabel}
+          sliderShowValue={sliderShowValue}
+          rankingOptions={rankingOptions}
         />
     </div>
   );
 }
 
 function shouldShowPreview(questionType: QuestionType): boolean {
-  return ["file-upload", "audio-response", "video-response", "text-field", "likert-scale"].includes(questionType);
+  return ["file-upload", "audio-response", "video-response", "text-field", "likert-scale", "slider-scale"].includes(questionType);
 }
 
 function PreviewUI({
@@ -65,11 +90,25 @@ function PreviewUI({
   maxDurationSeconds,
   likertScalePoints,
   likertLabels,
+  sliderMin,
+  sliderMax,
+  sliderStep,
+  sliderMinLabel,
+  sliderMaxLabel,
+  sliderShowValue,
+  rankingOptions,
 }: {
   questionType: QuestionType;
   maxDurationSeconds?: number;
   likertScalePoints?: number;
   likertLabels?: string[];
+  sliderMin?: number;
+  sliderMax?: number;
+  sliderStep?: number;
+  sliderMinLabel?: string;
+  sliderMaxLabel?: string;
+  sliderShowValue?: boolean;
+  rankingOptions?: Array<{ id: string; text: string }>;
 }) {
   switch (questionType) {
     case "file-upload":
@@ -82,6 +121,19 @@ function PreviewUI({
       return <TextFieldPreview />;
     case "likert-scale":
       return <LikertScalePreview scalePoints={likertScalePoints} labels={likertLabels} />;
+    case "slider-scale":
+      return (
+        <SliderScalePreview
+          min={sliderMin}
+          max={sliderMax}
+          step={sliderStep}
+          minLabel={sliderMinLabel}
+          maxLabel={sliderMaxLabel}
+          showValue={sliderShowValue}
+        />
+      );
+    case "ranking":
+      return <RankingPreview options={rankingOptions} />;
     default:
       return null;
   }
@@ -188,6 +240,67 @@ function LikertScalePreview({ scalePoints = 5, labels }: { scalePoints?: number;
           </Button>
         ))}
       </div>
+    </div>
+  );
+}
+
+function SliderScalePreview({
+  min = 0,
+  max = 10,
+  step = 1,
+  minLabel,
+  maxLabel,
+}: {
+  min?: number;
+  max?: number;
+  step?: number;
+  minLabel?: string;
+  maxLabel?: string;
+  showValue?: boolean;
+}) {
+  return (
+    <div className="space-y-2">
+      <Slider
+        value={[Math.round((min + max) / 2 / step) * step]}
+        min={min}
+        max={max}
+        step={step}
+        disabled
+      />
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <span>{minLabel || min}</span>
+        <span className="text-muted-foreground">Slide to select</span>
+        <span>{maxLabel || max}</span>
+      </div>
+    </div>
+  );
+}
+
+function RankingPreview({ options }: { options?: Array<{ id: string; text: string }> }) {
+  // Default preview items if no options provided
+  const items = options && options.length > 0 && options.some(o => o.text)
+    ? options.filter(o => o.text)
+    : [
+        { id: "1", text: "Item 1" },
+        { id: "2", text: "Item 2" },
+        { id: "3", text: "Item 3" },
+      ];
+
+  return (
+    <div className="space-y-2">
+      {items.map((item, index) => (
+        <div
+          key={item.id}
+          className="flex items-center gap-3 p-3 rounded-lg border bg-background"
+        >
+          <DotsSixVerticalIcon className="size-4 text-muted-foreground" />
+          <span className="text-sm font-medium text-muted-foreground">#{index + 1}</span>
+          <span className="text-sm">{item.text}</span>
+        </div>
+      ))}
+      <p className="text-xs text-muted-foreground text-center mt-2">
+        Drag items to reorder
+      </p>
     </div>
   );
 }

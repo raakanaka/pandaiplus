@@ -127,7 +127,7 @@ export default function NotificationsPage() {
           </div>
         ) : (
           <div className="divide-y">
-            {filteredNotifications.map((notification, index) => (
+            {filteredNotifications.map((notification) => (
               <motion.div
                 key={notification._id}
                 initial={{ opacity: 0 }}

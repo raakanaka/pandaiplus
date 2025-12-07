@@ -13,6 +13,15 @@ export const questionSettingsValidator = v.optional(
     // Likert Scale settings
     likertScalePoints: v.optional(v.number()), // number of scale points (default: 5)
     likertLabels: v.optional(v.array(v.string())), // custom labels for each point
+    // Slider Scale settings
+    sliderMin: v.optional(v.number()), // minimum value (default: 0)
+    sliderMax: v.optional(v.number()), // maximum value (default: 10)
+    sliderStep: v.optional(v.number()), // step increment (default: 1, use 0.1 for continuous)
+    sliderMinLabel: v.optional(v.string()), // custom label for min endpoint (e.g., "Poor")
+    sliderMaxLabel: v.optional(v.string()), // custom label for max endpoint (e.g., "Excellent")
+    sliderShowValue: v.optional(v.boolean()), // show numeric value while sliding (default: true)
+    // Ranking settings
+    rankingScoringType: v.optional(v.union(v.literal("exact"), v.literal("per-position"))), // scoring method (default: "exact")
   })
 );
 
@@ -34,7 +43,8 @@ export const question = defineTable({
     v.literal("video-response"),
     v.literal("matching-pairs"),
     v.literal("slider-scale"),
-    v.literal("likert-scale")
+    v.literal("likert-scale"),
+    v.literal("ranking")
   ),
   pointValue: v.optional(v.number()),
   options: v.optional(

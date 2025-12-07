@@ -10,6 +10,8 @@ export const create = mutation({
     type: v.union(
       v.literal("multiple-choice"),
       v.literal("yes-or-no"),
+      v.literal("image-choice"),
+      v.literal("audio-choice"),
       v.literal("text-field"),
       v.literal("file-upload"),
       v.literal("fill-the-blank"),
@@ -74,8 +76,70 @@ export const create = mutation({
           isCorrect: false,
         },
       ];
+    } else if (args.type === "image-choice") {
+      options = [
+        {
+          id: nanoid(5),
+          text: "",
+          isCorrect: true,
+          mediaUrl: undefined,
+          mediaType: undefined,
+        },
+        {
+          id: nanoid(5),
+          text: "",
+          isCorrect: false,
+          mediaUrl: undefined,
+          mediaType: undefined,
+        },
+        {
+          id: nanoid(5),
+          text: "",
+          isCorrect: false,
+          mediaUrl: undefined,
+          mediaType: undefined,
+        },
+        {
+          id: nanoid(5),
+          text: "",
+          isCorrect: false,
+          mediaUrl: undefined,
+          mediaType: undefined,
+        },
+      ];
+    } else if (args.type === "audio-choice") {
+      options = [
+        {
+          id: nanoid(5),
+          text: "",
+          isCorrect: true,
+          mediaUrl: undefined,
+          mediaType: undefined,
+        },
+        {
+          id: nanoid(5),
+          text: "",
+          isCorrect: false,
+          mediaUrl: undefined,
+          mediaType: undefined,
+        },
+        {
+          id: nanoid(5),
+          text: "",
+          isCorrect: false,
+          mediaUrl: undefined,
+          mediaType: undefined,
+        },
+        {
+          id: nanoid(5),
+          text: "",
+          isCorrect: false,
+          mediaUrl: undefined,
+          mediaType: undefined,
+        },
+      ];
     }
-    
+
     const questionId = await ctx.db.insert("question", {
       type: args.type,
       allowMultipleAnswers: false,
@@ -96,6 +160,8 @@ export const createInitialQuestions = mutation({
     type: v.union(
       v.literal("multiple-choice"),
       v.literal("yes-or-no"),
+      v.literal("image-choice"),
+      v.literal("audio-choice"),
       v.literal("text-field"),
       v.literal("file-upload"),
       v.literal("fill-the-blank"),
@@ -155,6 +221,68 @@ export const createInitialQuestions = mutation({
           id: nanoid(5),
           text: "",
           isCorrect: false,
+        },
+      ];
+    } else if (args.type === "image-choice") {
+      options = [
+        {
+          id: nanoid(5),
+          text: "",
+          isCorrect: true,
+          mediaUrl: undefined,
+          mediaType: undefined,
+        },
+        {
+          id: nanoid(5),
+          text: "",
+          isCorrect: false,
+          mediaUrl: undefined,
+          mediaType: undefined,
+        },
+        {
+          id: nanoid(5),
+          text: "",
+          isCorrect: false,
+          mediaUrl: undefined,
+          mediaType: undefined,
+        },
+        {
+          id: nanoid(5),
+          text: "",
+          isCorrect: false,
+          mediaUrl: undefined,
+          mediaType: undefined,
+        },
+      ];
+    } else if (args.type === "audio-choice") {
+      options = [
+        {
+          id: nanoid(5),
+          text: "",
+          isCorrect: true,
+          mediaUrl: undefined,
+          mediaType: undefined,
+        },
+        {
+          id: nanoid(5),
+          text: "",
+          isCorrect: false,
+          mediaUrl: undefined,
+          mediaType: undefined,
+        },
+        {
+          id: nanoid(5),
+          text: "",
+          isCorrect: false,
+          mediaUrl: undefined,
+          mediaType: undefined,
+        },
+        {
+          id: nanoid(5),
+          text: "",
+          isCorrect: false,
+          mediaUrl: undefined,
+          mediaType: undefined,
         },
       ];
     }
@@ -275,6 +403,8 @@ export const update = mutation({
         v.union(
           v.literal("multiple-choice"),
           v.literal("yes-or-no"),
+          v.literal("image-choice"),
+          v.literal("audio-choice"),
           v.literal("text-field"),
           v.literal("file-upload"),
           v.literal("fill-the-blank"),
@@ -290,6 +420,9 @@ export const update = mutation({
             id: v.string(),
             text: v.string(),
             isCorrect: v.boolean(),
+            mediaUrl: v.optional(v.string()),
+            mediaType: v.optional(v.string()),
+            pointValue: v.optional(v.number()),
           })
         )
       ),

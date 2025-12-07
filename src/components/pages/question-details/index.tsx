@@ -1,5 +1,6 @@
 import type { MediaType } from "@/components/shared/editor/editor.media-upload";
 import { Button } from "@/components/ui/button";
+import { Image } from "@/components/ui/image";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
 import { CaretLeftIcon } from "@phosphor-icons/react/dist/csr/CaretLeft";
@@ -10,7 +11,12 @@ import { PlusIcon } from "@phosphor-icons/react/dist/csr/Plus";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { X as XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { ImageIcon } from "@phosphor-icons/react/dist/csr/Image";
+import { SpeakerSimpleHighIcon } from "@phosphor-icons/react/dist/csr/SpeakerSimpleHigh";
+import { AudioPlayer } from "@/components/ui/audio-player";
+import { useRef } from "react";
+import { toast } from "sonner";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Separator } from "@/components/ui/separator";
 import dayjs from "dayjs";
@@ -19,7 +25,7 @@ import { Reorder, useDragControls } from "motion/react";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { cn } from "@/lib/utils";
+import { cn, getErrorMessage } from "@/lib/utils";
 import { nanoid } from "nanoid";
 import {
   Tooltip,
@@ -127,6 +133,8 @@ const EditQuestion = () => {
   const { allowMultipleAnswers, options, question: watchedQuestionText, type: watchedType } = watch();
   const isOptionsType =
     watchedType === "multiple-choice" || watchedType === "yes-or-no";
+  const isImageChoice = watchedType === "image-choice";
+  const isAudioChoice = watchedType === "audio-choice";
   const isFillInTheBlank = watchedType === "fill-the-blank";
 
   // Validate options for multiple choice
@@ -164,6 +172,68 @@ const EditQuestion = () => {
     const uniqueOptionTexts = new Set(optionTexts.filter((text) => text)); // Filter out empty strings
     if (uniqueOptionTexts.size < optionTexts.filter((text) => text).length) {
       return "All options must have unique values";
+    }
+
+    return true;
+  };
+
+  // Validate options for image choice
+  const validateImageOptions = () => {
+    if (!isImageChoice || !options) return true;
+
+    // Check if there are at least 2 options
+    if (options.length < 2) {
+      return "At least 2 options are required";
+    }
+
+    // Check if at least one option is marked as correct
+    const correctOptions = options.filter((option) => option.isCorrect);
+    if (correctOptions.length === 0) {
+      return "At least one option must be marked as correct";
+    }
+
+    // For image-choice with allowMultipleAnswers, not all options should be correct
+    if (allowMultipleAnswers && correctOptions.length === options.length) {
+      return "Not all options can be marked as correct";
+    }
+
+    // Check if all options have images
+    const optionsWithoutImages = options.filter(
+      (option) => !option.mediaUrl
+    );
+    if (optionsWithoutImages.length > 0) {
+      return "All options must have an image";
+    }
+
+    return true;
+  };
+
+  // Validate options for audio choice
+  const validateAudioOptions = () => {
+    if (!isAudioChoice || !options) return true;
+
+    // Check if there are at least 2 options
+    if (options.length < 2) {
+      return "At least 2 options are required";
+    }
+
+    // Check if at least one option is marked as correct
+    const correctOptions = options.filter((option) => option.isCorrect);
+    if (correctOptions.length === 0) {
+      return "At least one option must be marked as correct";
+    }
+
+    // For audio-choice with allowMultipleAnswers, not all options should be correct
+    if (allowMultipleAnswers && correctOptions.length === options.length) {
+      return "Not all options can be marked as correct";
+    }
+
+    // Check if all options have audio
+    const optionsWithoutAudio = options.filter(
+      (option) => !option.mediaUrl
+    );
+    if (optionsWithoutAudio.length > 0) {
+      return "All options must have an audio file";
     }
 
     return true;
@@ -276,7 +346,7 @@ const EditQuestion = () => {
   ): Promise<boolean> => {
     if (!question?._id) return false;
 
-    // Validate options
+    // Validate options for multiple-choice and yes-or-no
     if (isOptionsType && data.options) {
       // Check if there are at least 2 options for multiple-choice questions
       if (data.options.length < 2) {
@@ -318,6 +388,68 @@ const EditQuestion = () => {
       const uniqueOptionTexts = new Set(optionTexts.filter((text) => text)); // Filter out empty strings
       if (uniqueOptionTexts.size < optionTexts.filter((text) => text).length) {
         alert("All options must have unique values");
+        return false;
+      }
+    }
+
+    // Validate options for image-choice
+    if (isImageChoice && data.options) {
+      if (data.options.length < 2) {
+        alert("At least 2 options are required");
+        return false;
+      }
+
+      const correctOptions = data.options.filter((option) => option.isCorrect);
+      if (correctOptions.length === 0) {
+        alert("At least one option must be marked as correct");
+        return false;
+      }
+
+      if (
+        data.allowMultipleAnswers &&
+        correctOptions.length === data.options.length
+      ) {
+        alert("Not all options can be marked as correct");
+        return false;
+      }
+
+      // Check if all options have images
+      const optionsWithoutImages = data.options.filter(
+        (option) => !option.mediaUrl
+      );
+      if (optionsWithoutImages.length > 0) {
+        alert("All options must have an image");
+        return false;
+      }
+    }
+
+    // Validate options for audio-choice
+    if (isAudioChoice && data.options) {
+      if (data.options.length < 2) {
+        alert("At least 2 options are required");
+        return false;
+      }
+
+      const correctOptions = data.options.filter((option) => option.isCorrect);
+      if (correctOptions.length === 0) {
+        alert("At least one option must be marked as correct");
+        return false;
+      }
+
+      if (
+        data.allowMultipleAnswers &&
+        correctOptions.length === data.options.length
+      ) {
+        alert("Not all options can be marked as correct");
+        return false;
+      }
+
+      // Check if all options have audio
+      const optionsWithoutAudio = data.options.filter(
+        (option) => !option.mediaUrl
+      );
+      if (optionsWithoutAudio.length > 0) {
+        alert("All options must have an audio file");
         return false;
       }
     }
@@ -671,6 +803,216 @@ const EditQuestion = () => {
                   type={watchedType}
                   allowMultipleAnswers={allowMultipleAnswers === true}
                   isDisabled={false}
+                />
+                {errors.options && (
+                  <span className="text-xs text-destructive mt-2">
+                    {errors.options.message}
+                  </span>
+                )}
+              </>
+            )}
+          />
+        ) : null}
+
+        {/* Image Choice Options */}
+        {isImageChoice && !isLoading ? (
+          <div className="mt-8 mb-6 flex flex-row items-center gap-2">
+            <Label className="text-sm text-muted-foreground">
+              Select Correct Answer
+            </Label>
+            <Separator className="flex-1" />
+            {options && options?.length > 2 ? (
+              <div className="flex flex-row items-center gap-2">
+                <Label className="text-sm text-muted-foreground">
+                  Multiple Correct Answers
+                </Label>
+                <Switch
+                  checked={allowMultipleAnswers === true}
+                  onCheckedChange={(value) => {
+                    if (
+                      value === false &&
+                      (options?.filter((option) => option.isCorrect).length ||
+                        0) > 1
+                    ) {
+                      setValue(
+                        "options",
+                        options?.map((option) => ({
+                          ...option,
+                          isCorrect: false,
+                        })),
+                        { shouldDirty: true }
+                      );
+                    }
+                    setValue("allowMultipleAnswers", value, {
+                      shouldDirty: true,
+                    });
+                  }}
+                />
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {isImageChoice && options ? (
+          <Controller
+            control={control}
+            name="options"
+            rules={{
+              validate: validateImageOptions,
+            }}
+            render={({ field }) => (
+              <>
+                <ImageOptions
+                  value={field.value || []}
+                  onChange={(newOptions) => {
+                    field.onChange(newOptions);
+                  }}
+                  allowMultipleAnswers={allowMultipleAnswers === true}
+                  isDisabled={false}
+                  onImageUpload={uploadMedia}
+                  onAutoSave={async (newOptions) => {
+                    // Auto-save after image upload
+                    if (!question?._id) return;
+                    try {
+                      await updateQuestion({
+                        id: question._id,
+                        data: {
+                          question: watchedQuestionText || "",
+                          type: watchedType,
+                          options: newOptions,
+                          allowMultipleAnswers: allowMultipleAnswers || false,
+                        },
+                      });
+                      // Reset form to mark as not dirty
+                      reset({
+                        ...question,
+                        options: newOptions,
+                      });
+                    } catch (error: unknown) {
+                      // Check if this is a REGRADE_REQUIRED error
+                      const errorData = (error as { data?: { code?: string; affectedGradesCount?: number } })?.data;
+                      if (errorData?.code === "REGRADE_REQUIRED") {
+                        // Store pending data and show confirmation dialog
+                        setPendingQuestionData({
+                          ...question,
+                          question: watchedQuestionText || "",
+                          type: watchedType,
+                          options: newOptions,
+                          allowMultipleAnswers: allowMultipleAnswers || false,
+                        } as DataModel["question"]["document"]);
+                        setAffectedGradesCount(errorData?.affectedGradesCount || 0);
+                        setShowRegradeConfirmation(true);
+                      } else {
+                        // Other errors - show toast
+                        toast.error(getErrorMessage(error, "Failed to save image"));
+                      }
+                    }
+                  }}
+                />
+                {errors.options && (
+                  <span className="text-xs text-destructive mt-2">
+                    {errors.options.message}
+                  </span>
+                )}
+              </>
+            )}
+          />
+        ) : null}
+
+        {/* Audio Choice Options */}
+        {isAudioChoice && !isLoading ? (
+          <div className="mt-8 mb-6 flex flex-row items-center gap-2">
+            <Label className="text-sm text-muted-foreground">
+              Select Correct Answer
+            </Label>
+            <Separator className="flex-1" />
+            {options && options?.length > 2 ? (
+              <div className="flex flex-row items-center gap-2">
+                <Label className="text-sm text-muted-foreground">
+                  Multiple Correct Answers
+                </Label>
+                <Switch
+                  checked={allowMultipleAnswers === true}
+                  onCheckedChange={(value) => {
+                    if (
+                      value === false &&
+                      (options?.filter((option) => option.isCorrect).length ||
+                        0) > 1
+                    ) {
+                      setValue(
+                        "options",
+                        options?.map((option) => ({
+                          ...option,
+                          isCorrect: false,
+                        })),
+                        { shouldDirty: true }
+                      );
+                    }
+                    setValue("allowMultipleAnswers", value, {
+                      shouldDirty: true,
+                    });
+                  }}
+                />
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+
+        {isAudioChoice && options ? (
+          <Controller
+            control={control}
+            name="options"
+            rules={{
+              validate: validateAudioOptions,
+            }}
+            render={({ field }) => (
+              <>
+                <AudioOptions
+                  value={field.value || []}
+                  onChange={(newOptions) => {
+                    field.onChange(newOptions);
+                  }}
+                  allowMultipleAnswers={allowMultipleAnswers === true}
+                  isDisabled={false}
+                  onAudioUpload={uploadMedia}
+                  onAutoSave={async (newOptions) => {
+                    // Auto-save after audio upload
+                    if (!question?._id) return;
+                    try {
+                      await updateQuestion({
+                        id: question._id,
+                        data: {
+                          question: watchedQuestionText || "",
+                          type: watchedType,
+                          options: newOptions,
+                          allowMultipleAnswers: allowMultipleAnswers || false,
+                        },
+                      });
+                      // Reset form to mark as not dirty
+                      reset({
+                        ...question,
+                        options: newOptions,
+                      });
+                    } catch (error: unknown) {
+                      // Check if this is a REGRADE_REQUIRED error
+                      const errorData = (error as { data?: { code?: string; affectedGradesCount?: number } })?.data;
+                      if (errorData?.code === "REGRADE_REQUIRED") {
+                        // Store pending data and show confirmation dialog
+                        setPendingQuestionData({
+                          ...question,
+                          question: watchedQuestionText || "",
+                          type: watchedType,
+                          options: newOptions,
+                          allowMultipleAnswers: allowMultipleAnswers || false,
+                        } as DataModel["question"]["document"]);
+                        setAffectedGradesCount(errorData?.affectedGradesCount || 0);
+                        setShowRegradeConfirmation(true);
+                      } else {
+                        // Other errors - show toast
+                        toast.error(getErrorMessage(error, "Failed to save audio"));
+                      }
+                    }
+                  }}
                 />
                 {errors.options && (
                   <span className="text-xs text-destructive mt-2">
@@ -1118,6 +1460,668 @@ const OptionItem = ({
         </div>
       )}
     </Reorder.Item>
+  );
+};
+
+/**
+ * Image Options Component
+ * Renders a grid of image options for image-choice questions.
+ */
+const ImageOptions = ({
+  value,
+  onChange,
+  allowMultipleAnswers,
+  isDisabled = false,
+  onImageUpload,
+  onAutoSave,
+}: {
+  value: DataModel["question"]["document"]["options"];
+  onChange: (options: DataModel["question"]["document"]["options"]) => void;
+  allowMultipleAnswers: boolean;
+  isDisabled?: boolean;
+  onImageUpload: (file: File, mediaType: MediaType) => Promise<string>;
+  onAutoSave?: (options: NonNullable<DataModel["question"]["document"]["options"]>) => Promise<void>;
+}) => {
+  // Track if any upload is in progress
+  const [isUploading, setIsUploading] = useState(false);
+
+  // Use refs to always have access to the latest values in async callbacks
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  const valueRef = useRef(value);
+  valueRef.current = value;
+
+  const onAutoSaveRef = useRef(onAutoSave);
+  onAutoSaveRef.current = onAutoSave;
+
+  const onChangeOption = useCallback((
+    optionId: string,
+    updates: Partial<NonNullable<DataModel["question"]["document"]["options"]>[number]>
+  ) => {
+    const currentValue = valueRef.current;
+    if (!currentValue) return;
+    onChangeRef.current(currentValue.map((item) => (item.id === optionId ? { ...item, ...updates } : item)));
+  }, []);
+
+  // Calculate validation states
+  const correctOptionsCount =
+    value?.filter((option) => option.isCorrect)?.length || 0;
+  const hasNoCorrectOption = correctOptionsCount === 0;
+  const allOptionsCorrect =
+    value && value.length > 0 && correctOptionsCount === value.length;
+  const optionsWithoutImages = value?.filter((option) => !option.mediaUrl);
+  const hasTooFewOptions = value && value.length < 2;
+
+  const maxOptions = 5;
+
+  if (!value) return null;
+
+  return (
+    <LayoutTransition className="flex flex-col gap-4">
+      <div className="grid grid-cols-2 gap-4">
+        {value.map((option, i) => (
+          <ImageOptionItem
+            key={option.id}
+            option={option}
+            index={i}
+            onChange={(updates) => {
+              if (isDisabled) return;
+              onChangeOption(option.id, updates);
+            }}
+            onClickCorrect={() => {
+              if (isDisabled) return;
+              if (!allowMultipleAnswers) {
+                // For single answer, clear all and set this one
+                onChange(
+                  value.map((item) => ({
+                    ...item,
+                    isCorrect: item.id === option.id ? !option.isCorrect : false,
+                  }))
+                );
+              } else {
+                onChangeOption(option.id, { isCorrect: !option.isCorrect });
+              }
+            }}
+            onDelete={() => {
+              if (isDisabled) return;
+              onChange(value.filter((item) => item.id !== option.id));
+            }}
+            isDisabled={isDisabled || isUploading}
+            isUploading={isUploading}
+            onImageUpload={async (file) => {
+              setIsUploading(true);
+              try {
+                const url = await onImageUpload(file, "image");
+
+                // Get latest value and create updated options
+                const currentValue = valueRef.current;
+                if (!currentValue) return;
+
+                const newOptions = currentValue.map((item) =>
+                  item.id === option.id
+                    ? { ...item, mediaUrl: url, mediaType: "image" }
+                    : item
+                );
+
+                // Update form state
+                onChangeRef.current(newOptions);
+
+                // Auto-save to database
+                if (onAutoSaveRef.current) {
+                  await onAutoSaveRef.current(newOptions);
+                }
+              } catch (error) {
+                toast.error(getErrorMessage(error, "Failed to upload image"));
+              } finally {
+                setIsUploading(false);
+              }
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Add Option Button */}
+      {!isDisabled && value && value.length < maxOptions && (
+        <div className="mx-auto">
+          <Button
+            variant="outline"
+            className="w-max border-dashed"
+            onClick={() => {
+              if (value.length < maxOptions) {
+                const newOption = {
+                  id: nanoid(5),
+                  text: "",
+                  isCorrect: false,
+                  mediaUrl: undefined,
+                  mediaType: undefined,
+                };
+                onChange([...value, newOption]);
+              }
+            }}
+          >
+            <PlusIcon className="mr-2" />
+            Add Option
+          </Button>
+        </div>
+      )}
+
+      {/* Validation warnings */}
+      {hasNoCorrectOption && (
+        <div className="text-sm text-warning-foreground bg-warning p-2 rounded-md">
+          At least one option must be marked as correct
+        </div>
+      )}
+      {allowMultipleAnswers && allOptionsCorrect && (
+        <div className="text-sm text-warning-foreground bg-warning p-2 rounded-md">
+          Not all options should be marked as correct
+        </div>
+      )}
+      {optionsWithoutImages && optionsWithoutImages.length > 0 && (
+        <div className="text-sm text-warning-foreground bg-warning p-2 rounded-md">
+          All options must have an image
+        </div>
+      )}
+      {hasTooFewOptions && (
+        <div className="text-sm text-warning-foreground bg-warning p-2 rounded-md">
+          At least two options are required
+        </div>
+      )}
+    </LayoutTransition>
+  );
+};
+
+/**
+ * Image Option Item Component
+ * Renders a single image option with upload capability.
+ */
+const ImageOptionItem = ({
+  option,
+  index,
+  onChange,
+  onClickCorrect,
+  onDelete,
+  isDisabled = false,
+  isUploading = false,
+  onImageUpload,
+}: {
+  option: NonNullable<DataModel["question"]["document"]["options"]>[number];
+  index: number;
+  onChange: (
+    updates: Partial<NonNullable<DataModel["question"]["document"]["options"]>[number]>
+  ) => void;
+  onClickCorrect?: () => void;
+  onDelete: () => void;
+  isDisabled?: boolean;
+  isUploading?: boolean;
+  onImageUpload: (file: File) => Promise<void>;
+}) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+
+    // Validate file size (10MB)
+    if (file.size > 10 * 1024 * 1024) {
+      toast.error("Image must be less than 10MB");
+      return;
+    }
+
+    await onImageUpload(file);
+    e.target.value = "";
+  };
+
+  const hasImage = !!option.mediaUrl;
+
+  return (
+    <div
+      className={cn(
+        "flex flex-col rounded-lg border-2 p-3 transition-colors",
+        option.isCorrect
+          ? "border-success bg-success/5"
+          : "border-border hover:border-muted-foreground/50",
+        !hasImage && "border-dashed border-destructive/50"
+      )}
+    >
+      {/* Image upload area */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={handleFileSelect}
+        disabled={isDisabled || isUploading}
+      />
+
+      <div
+        className={cn(
+          "relative aspect-[4/3] w-full rounded-md overflow-hidden bg-muted/30",
+          !isDisabled && "cursor-pointer hover:bg-muted/50",
+          isUploading && "opacity-50"
+        )}
+        onClick={() => {
+          if (!isDisabled && !isUploading) {
+            fileInputRef.current?.click();
+          }
+        }}
+      >
+        {hasImage ? (
+          <Image
+            src={option.mediaUrl!}
+            alt={option.text || `Option ${index + 1}`}
+            width={300}
+            height={225}
+            fit="contain"
+            className="w-full h-full object-contain"
+          />
+        ) : (
+          <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
+            {isUploading ? (
+              <CircleNotchIcon className="h-8 w-8 animate-spin" />
+            ) : (
+              <>
+                <ImageIcon className="h-8 w-8 mb-2" />
+                <span className="text-sm">Click to upload</span>
+              </>
+            )}
+          </div>
+        )}
+
+        {/* Replace image overlay */}
+        {hasImage && !isDisabled && !isUploading && (
+          <div className="absolute inset-0 bg-black/60 opacity-0 hover:opacity-100 transition-opacity flex items-center justify-center">
+            <span className="text-white text-sm font-medium">Replace image</span>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom row: Correct button, Caption input, Delete button */}
+      <div className="flex items-center gap-2 mt-2">
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              size="icon"
+              className="h-8 w-8 shrink-0"
+              variant={option.isCorrect ? "success" : "secondary"}
+              onClick={onClickCorrect}
+              disabled={isDisabled}
+            >
+              {option.isCorrect ? (
+                <CheckIcon weight="bold" className="h-4 w-4" />
+              ) : (
+                <span className="text-xs font-medium">
+                  {String.fromCharCode(65 + index)}
+                </span>
+              )}
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>
+            {option.isCorrect
+              ? "This is the correct answer"
+              : "Click to mark as correct answer"}
+          </TooltipContent>
+        </Tooltip>
+
+        <Input
+          placeholder="Caption (optional)"
+          className="h-8 text-sm flex-1"
+          value={option.text}
+          onChange={(e) => {
+            if (isDisabled) return;
+            onChange({ text: e.target.value });
+          }}
+          disabled={isDisabled}
+        />
+
+        {!isDisabled && (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                size="icon"
+                className="h-8 w-8 shrink-0"
+                variant="ghost"
+                onClick={onDelete}
+              >
+                <TrashIcon className="h-4 w-4 text-muted-foreground" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Delete option</TooltipContent>
+          </Tooltip>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Audio Options Component
+ * Renders a list of audio options for audio-choice questions.
+ */
+const AudioOptions = ({
+  value,
+  onChange,
+  allowMultipleAnswers,
+  isDisabled = false,
+  onAudioUpload,
+  onAutoSave,
+}: {
+  value: DataModel["question"]["document"]["options"];
+  onChange: (options: DataModel["question"]["document"]["options"]) => void;
+  allowMultipleAnswers: boolean;
+  isDisabled?: boolean;
+  onAudioUpload: (file: File, mediaType: MediaType) => Promise<string>;
+  onAutoSave?: (options: NonNullable<DataModel["question"]["document"]["options"]>) => Promise<void>;
+}) => {
+  // Track if any upload is in progress
+  const [isUploading, setIsUploading] = useState(false);
+
+  // Use refs to always have access to the latest values in async callbacks
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  const valueRef = useRef(value);
+  valueRef.current = value;
+
+  const onAutoSaveRef = useRef(onAutoSave);
+  onAutoSaveRef.current = onAutoSave;
+
+  const onChangeOption = useCallback((
+    optionId: string,
+    updates: Partial<NonNullable<DataModel["question"]["document"]["options"]>[number]>
+  ) => {
+    const currentValue = valueRef.current;
+    if (!currentValue) return;
+    onChangeRef.current(currentValue.map((item) => (item.id === optionId ? { ...item, ...updates } : item)));
+  }, []);
+
+  // Calculate validation states
+  const correctOptionsCount =
+    value?.filter((option) => option.isCorrect)?.length || 0;
+  const hasNoCorrectOption = correctOptionsCount === 0;
+  const allOptionsCorrect =
+    value && value.length > 0 && correctOptionsCount === value.length;
+  const optionsWithoutAudio = value?.filter((option) => !option.mediaUrl);
+  const hasTooFewOptions = value && value.length < 2;
+
+  const maxOptions = 5;
+
+  if (!value) return null;
+
+  return (
+    <LayoutTransition className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
+        {value.map((option, i) => (
+          <AudioOptionItem
+            key={option.id}
+            option={option}
+            index={i}
+            onChange={(updates) => {
+              if (isDisabled) return;
+              onChangeOption(option.id, updates);
+            }}
+            onClickCorrect={() => {
+              if (isDisabled) return;
+              if (!allowMultipleAnswers) {
+                // For single answer, clear all and set this one
+                onChange(
+                  value.map((item) => ({
+                    ...item,
+                    isCorrect: item.id === option.id ? !option.isCorrect : false,
+                  }))
+                );
+              } else {
+                onChangeOption(option.id, { isCorrect: !option.isCorrect });
+              }
+            }}
+            onDelete={() => {
+              if (isDisabled) return;
+              onChange(value.filter((item) => item.id !== option.id));
+            }}
+            isDisabled={isDisabled || isUploading}
+            isUploading={isUploading}
+            onAudioUpload={async (file) => {
+              setIsUploading(true);
+              try {
+                const url = await onAudioUpload(file, "audio");
+
+                // Get latest value and create updated options
+                const currentValue = valueRef.current;
+                if (!currentValue) return;
+
+                const newOptions = currentValue.map((item) =>
+                  item.id === option.id
+                    ? { ...item, mediaUrl: url, mediaType: "audio" }
+                    : item
+                );
+
+                // Update form state
+                onChangeRef.current(newOptions);
+
+                // Auto-save to database
+                if (onAutoSaveRef.current) {
+                  await onAutoSaveRef.current(newOptions);
+                }
+              } catch (error) {
+                toast.error(getErrorMessage(error, "Failed to upload audio"));
+              } finally {
+                setIsUploading(false);
+              }
+            }}
+          />
+        ))}
+      </div>
+
+      {/* Add Option Button */}
+      {!isDisabled && value && value.length < maxOptions && (
+        <div className="mx-auto">
+          <Button
+            variant="outline"
+            className="w-max border-dashed"
+            onClick={() => {
+              if (value.length < maxOptions) {
+                const newOption = {
+                  id: nanoid(5),
+                  text: "",
+                  isCorrect: false,
+                  mediaUrl: undefined,
+                  mediaType: undefined,
+                };
+                onChange([...value, newOption]);
+              }
+            }}
+          >
+            <PlusIcon className="mr-2" />
+            Add Option
+          </Button>
+        </div>
+      )}
+
+      {/* Validation warnings */}
+      {hasNoCorrectOption && (
+        <div className="text-sm text-warning-foreground bg-warning p-2 rounded-md">
+          At least one option must be marked as correct
+        </div>
+      )}
+      {allowMultipleAnswers && allOptionsCorrect && (
+        <div className="text-sm text-warning-foreground bg-warning p-2 rounded-md">
+          Not all options should be marked as correct
+        </div>
+      )}
+      {optionsWithoutAudio && optionsWithoutAudio.length > 0 && (
+        <div className="text-sm text-warning-foreground bg-warning p-2 rounded-md">
+          All options must have an audio file
+        </div>
+      )}
+      {hasTooFewOptions && (
+        <div className="text-sm text-warning-foreground bg-warning p-2 rounded-md">
+          At least two options are required
+        </div>
+      )}
+    </LayoutTransition>
+  );
+};
+
+/**
+ * Audio Option Item Component
+ * Renders a single audio option with upload capability.
+ */
+const AudioOptionItem = ({
+  option,
+  index,
+  onChange,
+  onClickCorrect,
+  onDelete,
+  isDisabled = false,
+  isUploading = false,
+  onAudioUpload,
+}: {
+  option: NonNullable<DataModel["question"]["document"]["options"]>[number];
+  index: number;
+  onChange: (
+    updates: Partial<NonNullable<DataModel["question"]["document"]["options"]>[number]>
+  ) => void;
+  onClickCorrect?: () => void;
+  onDelete: () => void;
+  isDisabled?: boolean;
+  isUploading?: boolean;
+  onAudioUpload: (file: File) => Promise<void>;
+}) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Validate file type
+    if (!file.type.startsWith("audio/")) {
+      toast.error("Please select an audio file");
+      return;
+    }
+
+    // Validate file size (50MB)
+    if (file.size > 50 * 1024 * 1024) {
+      toast.error("Audio file must be less than 50MB");
+      return;
+    }
+
+    await onAudioUpload(file);
+    e.target.value = "";
+  };
+
+  const hasAudio = !!option.mediaUrl;
+
+  return (
+    <div
+      className={cn(
+        "flex items-center gap-3 rounded-lg border-2 p-3 transition-colors",
+        option.isCorrect
+          ? "border-success bg-success/5"
+          : "border-border hover:border-muted-foreground/50",
+        !hasAudio && "border-dashed border-destructive/50"
+      )}
+    >
+      {/* Correct answer button */}
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            size="icon"
+            className="h-10 w-10 shrink-0"
+            variant={option.isCorrect ? "success" : "secondary"}
+            onClick={onClickCorrect}
+            disabled={isDisabled}
+          >
+            {option.isCorrect ? (
+              <CheckIcon weight="bold" className="h-5 w-5" />
+            ) : (
+              <span className="text-sm font-medium">
+                {String.fromCharCode(65 + index)}
+              </span>
+            )}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>
+          {option.isCorrect
+            ? "This is the correct answer"
+            : "Click to mark as correct answer"}
+        </TooltipContent>
+      </Tooltip>
+
+      {/* Audio player / upload area */}
+      <div className="flex-1 flex items-center gap-3">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="audio/*"
+          className="hidden"
+          onChange={handleFileSelect}
+          disabled={isDisabled || isUploading}
+        />
+
+        {hasAudio ? (
+          <div className="flex-1 flex items-center gap-3">
+            <AudioPlayer src={option.mediaUrl!} className="flex-1" />
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isDisabled || isUploading}
+            >
+              Replace
+            </Button>
+          </div>
+        ) : (
+          <Button
+            variant="outline"
+            className="flex-1 h-12 border-dashed"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isDisabled || isUploading}
+          >
+            {isUploading ? (
+              <CircleNotchIcon className="h-5 w-5 animate-spin mr-2" />
+            ) : (
+              <SpeakerSimpleHighIcon className="h-5 w-5 mr-2" />
+            )}
+            {isUploading ? "Uploading..." : "Upload audio"}
+          </Button>
+        )}
+      </div>
+
+      {/* Caption input */}
+      <Input
+        placeholder="Label (optional)"
+        className="h-10 w-40 text-sm"
+        value={option.text}
+        onChange={(e) => {
+          if (isDisabled) return;
+          onChange({ text: e.target.value });
+        }}
+        disabled={isDisabled}
+      />
+
+      {/* Delete button */}
+      {!isDisabled && (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              size="icon"
+              className="h-10 w-10 shrink-0"
+              variant="ghost"
+              onClick={onDelete}
+            >
+              <TrashIcon className="h-4 w-4 text-muted-foreground" />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent>Delete option</TooltipContent>
+        </Tooltip>
+      )}
+    </div>
   );
 };
 

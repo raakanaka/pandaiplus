@@ -33,6 +33,11 @@ import { UploadIcon } from "@phosphor-icons/react/dist/csr/Upload";
 import { MicrophoneIcon } from "@phosphor-icons/react/dist/csr/Microphone";
 import { VideoIcon } from "@phosphor-icons/react/dist/csr/Video";
 import { TextAaIcon } from "@phosphor-icons/react/dist/csr/TextAa";
+import { Image } from "@/components/ui/image";
+import { ImageIcon } from "@phosphor-icons/react/dist/csr/Image";
+import { CheckIcon } from "@phosphor-icons/react/dist/csr/Check";
+import { SpeakerSimpleHighIcon } from "@phosphor-icons/react/dist/csr/SpeakerSimpleHigh";
+import { AudioPlayer } from "@/components/ui/audio-player";
 
 type Question = FunctionReturnType<
   typeof api.organizer.testSection.getByTestId
@@ -296,8 +301,95 @@ export default function QuestionCard({
         )
       )}
 
-      {/* Question Options (only for multiple-choice types) */}
+      {/* Question Options - Image Choice */}
+      {question.type === "image-choice" &&
+        question.options &&
+        question.options.length > 0 && (
+          <div className="flex flex-wrap gap-2 mt-4">
+            {question.options.map((option, optionIndex) => (
+              <div
+                key={option.id}
+                className={cn(
+                  "relative size-[100px] rounded-md overflow-hidden border border-border",
+                  option.isCorrect && "outline-2 outline-primary outline-offset-2"
+                )}
+              >
+                {option.mediaUrl ? (
+                  <Image
+                    src={option.mediaUrl}
+                    alt={option.text || `Option ${optionIndex + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-muted/50 flex items-center justify-center">
+                    <ImageIcon className="size-6 text-muted-foreground" />
+                  </div>
+                )}
+                {option.isCorrect && (
+                  <>
+                    <div className="absolute top-1 right-1 size-5 rounded-full bg-primary shadow-[0_0_0_2px_white,0_2px_4px_rgba(0,0,0,0.3)] flex items-center justify-center">
+                      <CheckIcon className="size-3 text-primary-foreground" weight="bold" />
+                    </div>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+      {/* Question Options - Audio Choice */}
+      {question.type === "audio-choice" &&
+        question.options &&
+        question.options.length > 0 && (
+          <div className="flex flex-col gap-3 mt-4">
+            {question.options.map((option, optionIndex) => (
+              <div
+                key={option.id}
+                className={cn(
+                  "flex items-center gap-3 p-3 rounded-lg border",
+                  option.isCorrect
+                    ? "border-primary bg-primary/5"
+                    : "border-border"
+                )}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className={cn(
+                  "flex items-center justify-center size-8 rounded-full shrink-0",
+                  option.isCorrect ? "bg-primary" : "bg-muted"
+                )}>
+                  {option.isCorrect ? (
+                    <CheckIcon className="size-4 text-primary-foreground" weight="bold" />
+                  ) : (
+                    <span className="text-xs font-medium text-muted-foreground">
+                      {String.fromCharCode(65 + optionIndex)}
+                    </span>
+                  )}
+                </div>
+                {option.mediaUrl ? (
+                  <div className="flex-1 flex flex-col gap-1">
+                    {option.text && (
+                      <span className="text-sm font-medium">{option.text}</span>
+                    )}
+                    <AudioPlayer
+                      src={option.mediaUrl}
+                      className="max-w-full"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground italic">
+                    <SpeakerSimpleHighIcon className="size-4" />
+                    <span>No audio uploaded</span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+      {/* Question Options (for text-based choice types) */}
       {question.type !== "fill-the-blank" &&
+        question.type !== "image-choice" &&
+        question.type !== "audio-choice" &&
         question.options &&
         question.options.length > 0 && (
           <div className="flex flex-col gap-1 mt-4">

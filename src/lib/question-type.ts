@@ -104,7 +104,14 @@ export const questionTypes = {
     label: "Image Choice",
     icon: ImageIcon,
     group: "choice",
-    isHidden: true
+    isHidden: false
+  },
+  "audio-choice": {
+    value: "audio-choice",
+    label: "Audio Choice",
+    icon: MicrophoneIcon,
+    group: "choice",
+    isHidden: false
   },
   "matching-pairs": {
     value: "matching-pairs",
@@ -189,6 +196,8 @@ export const questionTypes = {
 export const QUESTION_TYPES = [
   "multiple-choice",
   "yes-or-no",
+  "image-choice",
+  "audio-choice",
   "text-field",
   "file-upload",
   "fill-the-blank",

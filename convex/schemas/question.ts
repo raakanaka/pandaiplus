@@ -20,6 +20,8 @@ export const question = defineTable({
   type: v.union(
     v.literal("multiple-choice"),
     v.literal("yes-or-no"),
+    v.literal("image-choice"),
+    v.literal("audio-choice"),
     v.literal("text-field"),
     v.literal("file-upload"),
     v.literal("fill-the-blank"),

@@ -14,6 +14,22 @@ export const getDefaultOptions = (type: QuestionType) => {
         { id: nanoid(5), text: "Yes", isCorrect: true },
         { id: nanoid(5), text: "No", isCorrect: false },
       ];
+    case "image-choice":
+      return Array.from({ length: 4 }, (_, index) => ({
+        id: nanoid(5),
+        text: "",
+        isCorrect: index === 0,
+        mediaUrl: undefined,
+        mediaType: undefined,
+      }));
+    case "audio-choice":
+      return Array.from({ length: 4 }, (_, index) => ({
+        id: nanoid(5),
+        text: "",
+        isCorrect: index === 0,
+        mediaUrl: undefined,
+        mediaType: undefined,
+      }));
     case "fill-the-blank":
       // Fill in the blank uses options to store correct answers for each blank
       // Each option represents a blank: id is the blank identifier, text is the correct answer

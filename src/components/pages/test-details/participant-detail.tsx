@@ -10,6 +10,7 @@ type Submission = NonNullable<typeof api.organizer.grading.getParticipantSubmiss
 type QuestionItem = Submission["sections"][number]["questions"][number];
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Image } from "@/components/ui/image";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -441,6 +442,140 @@ function QuestionItem({
                           simple
                           className="text-sm"
                         />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+            {/* Image Choice */}
+            {question.type === "image-choice" &&
+              answer.answerOptions &&
+              question.options && (
+                <div className="grid grid-cols-2 gap-3">
+                  {answer.answerOptions.map((optionId, index) => {
+                    const option = question.options?.find(
+                      (o) => o.id === optionId
+                    );
+                    if (!option) return null;
+
+                    const isCorrect = option.isCorrect;
+                    const optionIndex = question.options?.findIndex(
+                      (o) => o.id === optionId
+                    ) ?? index;
+
+                    return (
+                      <div
+                        key={optionId}
+                        className={cn(
+                          "relative flex flex-col rounded-xl border-2 p-2",
+                          isCorrect
+                            ? "bg-emerald-500/10 border-emerald-500/30"
+                            : "bg-red-500/10 border-red-500/30"
+                        )}
+                      >
+                        {/* Correct/Incorrect indicator */}
+                        <div className={cn(
+                          "absolute -top-2 -left-2 z-10 h-6 w-6 rounded-full flex items-center justify-center",
+                          isCorrect ? "bg-emerald-500" : "bg-red-500"
+                        )}>
+                          {isCorrect ? (
+                            <CheckIcon className="h-3.5 w-3.5 text-white" weight="bold" />
+                          ) : (
+                            <XIcon className="h-3.5 w-3.5 text-white" weight="bold" />
+                          )}
+                        </div>
+
+                        {/* Option letter */}
+                        <div className="absolute -top-2 -right-2 z-10 h-6 w-6 rounded-full bg-muted flex items-center justify-center">
+                          <span className="text-xs font-medium text-muted-foreground">
+                            {String.fromCharCode(65 + optionIndex)}
+                          </span>
+                        </div>
+
+                        {/* Image */}
+                        {option.mediaUrl && (
+                          <div className="aspect-[4/3] w-full rounded-md overflow-hidden bg-muted/30">
+                            <Image
+                              src={option.mediaUrl}
+                              alt={option.text || `Option ${String.fromCharCode(65 + optionIndex)}`}
+                              width={200}
+                              height={150}
+                              fit="contain"
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                        )}
+
+                        {/* Caption */}
+                        {option.text && (
+                          <p className="mt-2 text-sm text-center text-muted-foreground line-clamp-2">
+                            {option.text}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+            {/* Audio Choice */}
+            {question.type === "audio-choice" &&
+              answer.answerOptions &&
+              question.options && (
+                <div className="space-y-3">
+                  {answer.answerOptions.map((optionId, index) => {
+                    const option = question.options?.find(
+                      (o) => o.id === optionId
+                    );
+                    if (!option) return null;
+
+                    const isCorrect = option.isCorrect;
+                    const optionIndex = question.options?.findIndex(
+                      (o) => o.id === optionId
+                    ) ?? index;
+
+                    return (
+                      <div
+                        key={optionId}
+                        className={cn(
+                          "relative flex items-center gap-3 p-3 rounded-xl border-2",
+                          isCorrect
+                            ? "bg-emerald-500/10 border-emerald-500/30"
+                            : "bg-red-500/10 border-red-500/30"
+                        )}
+                      >
+                        {/* Correct/Incorrect indicator */}
+                        <div className={cn(
+                          "h-8 w-8 rounded-full flex items-center justify-center shrink-0",
+                          isCorrect ? "bg-emerald-500" : "bg-red-500"
+                        )}>
+                          {isCorrect ? (
+                            <CheckIcon className="h-4 w-4 text-white" weight="bold" />
+                          ) : (
+                            <XIcon className="h-4 w-4 text-white" weight="bold" />
+                          )}
+                        </div>
+
+                        {/* Option letter badge */}
+                        <div className="h-6 w-6 rounded-full bg-muted flex items-center justify-center shrink-0">
+                          <span className="text-xs font-medium text-muted-foreground">
+                            {String.fromCharCode(65 + optionIndex)}
+                          </span>
+                        </div>
+
+                        {/* Audio player and label */}
+                        <div className="flex-1 flex flex-col gap-1 min-w-0">
+                          {option.text && (
+                            <span className="text-sm font-medium">{option.text}</span>
+                          )}
+                          {option.mediaUrl && (
+                            <AudioPlayer
+                              src={option.mediaUrl}
+                              className="max-w-full"
+                            />
+                          )}
+                        </div>
                       </div>
                     );
                   })}

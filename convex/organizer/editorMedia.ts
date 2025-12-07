@@ -4,6 +4,7 @@ import { ConvexError, v } from "convex/values";
 import { r2, keyToPublicUrl } from "../common/storage";
 
 // Allowed extensions for each media type
+// Limited to formats supported by Cloudflare Image Optimization
 const ALLOWED_IMAGE_EXTENSIONS = ["jpg", "jpeg", "png", "gif", "webp"];
 const ALLOWED_AUDIO_EXTENSIONS = ["mp3", "wav", "ogg", "m4a", "webm"];
 const ALLOWED_VIDEO_EXTENSIONS = ["mp4", "webm", "mov"];

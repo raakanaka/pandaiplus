@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Image } from "@/components/ui/image";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
@@ -23,6 +24,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { MagnifyingGlassPlusIcon } from "@phosphor-icons/react/dist/csr/MagnifyingGlassPlus";
+import { AudioPlayer } from "@/components/ui/audio-player";
 import { parseQuestionParts } from "@/lib/fill-in-the-blank";
 import { RichContentRenderer } from "@/components/shared/rich-content-renderer";
 import { AudioRecorder } from "@/components/ui/audio-recorder";
@@ -173,6 +181,84 @@ const SectionQuestionItem = ({
               answer={answer}
               isDisabled={isAnswerPending}
               htmlIdPrefix={htmlIdPrefix}
+              onAnswerChange={(option) => {
+                setAnswerMutation({
+                  questionId: question._id,
+                  testAttemptId: testAttemptId,
+                  answerOptions: [option.id],
+                });
+              }}
+            />
+          )}
+        </div>
+      ) : null}
+
+      {/* Type: Image Choice */}
+      {question.type === "image-choice" ? (
+        <div className="mt-2">
+          <Label className="text-muted-foreground text-xs font-normal">
+            {question.allowMultipleAnswers
+              ? "Select all correct images"
+              : "Select the correct image"}
+          </Label>
+
+          {question.allowMultipleAnswers ? (
+            <ImageChoiceMultiOptions
+              options={question.options ?? []}
+              answer={answer}
+              isDisabled={isAnswerPending}
+              onAnswerChange={(options) => {
+                setAnswerMutation({
+                  questionId: question._id,
+                  testAttemptId: testAttemptId,
+                  answerOptions: options.map((option) => option.id),
+                });
+              }}
+            />
+          ) : (
+            <ImageChoiceSingleOption
+              options={question.options}
+              answer={answer}
+              isDisabled={isAnswerPending}
+              onAnswerChange={(option) => {
+                setAnswerMutation({
+                  questionId: question._id,
+                  testAttemptId: testAttemptId,
+                  answerOptions: [option.id],
+                });
+              }}
+            />
+          )}
+        </div>
+      ) : null}
+
+      {/* Type: Audio Choice */}
+      {question.type === "audio-choice" ? (
+        <div className="mt-2">
+          <Label className="text-muted-foreground text-xs font-normal">
+            {question.allowMultipleAnswers
+              ? "Select all correct audio options"
+              : "Select the correct audio option"}
+          </Label>
+
+          {question.allowMultipleAnswers ? (
+            <AudioChoiceMultiOptions
+              options={question.options ?? []}
+              answer={answer}
+              isDisabled={isAnswerPending}
+              onAnswerChange={(options) => {
+                setAnswerMutation({
+                  questionId: question._id,
+                  testAttemptId: testAttemptId,
+                  answerOptions: options.map((option) => option.id),
+                });
+              }}
+            />
+          ) : (
+            <AudioChoiceSingleOption
+              options={question.options}
+              answer={answer}
+              isDisabled={isAnswerPending}
               onAnswerChange={(option) => {
                 setAnswerMutation({
                   questionId: question._id,
@@ -420,7 +506,7 @@ const MultipleChoiceMultiOptions = ({
               htmlFor={uniqueId}
               className={cn(
                 "text-primary/70 leading-7 group-hover/checkboxes:text-primary -mt-0.5 transition-colors text-[15px] w-full",
-                isDisabled && "opacity-50"
+                isDisabled && "opacity-80 cursor-wait"
               )}
             >
               {option.text}
@@ -481,7 +567,7 @@ const MultipleChoiceSingleOption = ({
                 answer?.answerOptions?.[0] === option.id
                   ? "text-primary"
                   : "text-primary/80",
-                isDisabled && "text-primary/80 cursor-not-allowed"
+                isDisabled && "opacity-80 cursor-wait"
               )}
             >
               {option.text}
@@ -490,6 +576,410 @@ const MultipleChoiceSingleOption = ({
         );
       })}
     </RadioGroup>
+  );
+};
+
+/**
+ * Image Choice Multi Options Component
+ * Renders a flex grid of image options with checkboxes for multiple selection
+ */
+const ImageChoiceMultiOptions = ({
+  options,
+  answer,
+  onAnswerChange,
+  isDisabled,
+}: {
+  options: NonUndefined<DataModel["question"]["document"]["options"]>;
+  answer?: DataModel["testAttemptAnswer"]["document"];
+  onAnswerChange: (
+    options: NonUndefined<DataModel["question"]["document"]["options"]>
+  ) => void;
+  isDisabled?: boolean;
+}) => {
+  const [zoomImage, setZoomImage] = useState<{ url: string; alt: string } | null>(null);
+
+  const handleImageClick = (
+    option: NonUndefined<DataModel["question"]["document"]["options"]>[number]
+  ) => {
+    const currentOptions = answer?.answerOptions || [];
+    const currentSelectedOptions = options.filter((opt) =>
+      currentOptions.includes(opt.id)
+    );
+
+    let updatedOptions;
+    if (currentOptions.includes(option.id)) {
+      updatedOptions = currentSelectedOptions.filter(
+        (opt) => opt.id !== option.id
+      );
+    } else {
+      updatedOptions = [...currentSelectedOptions, option];
+    }
+    onAnswerChange(updatedOptions);
+  };
+
+  return (
+    <>
+      <div className="flex flex-wrap gap-2 mt-3">
+        {options?.map((option, index) => {
+          const isSelected = answer?.answerOptions?.includes(option.id);
+          return (
+            <div
+              key={option.id}
+              className={cn(
+                "relative size-[100px] rounded-md overflow-hidden transition-all border border-border",
+                isSelected && "outline-2 outline-primary outline-offset-2",
+                isDisabled && "opacity-80 cursor-wait"
+              )}
+            >
+              {/* Image - clickable to select */}
+              {option.mediaUrl && (
+                <button
+                  type="button"
+                  onClick={() => handleImageClick(option)}
+                  disabled={isDisabled}
+                  className={cn("w-full h-full", isDisabled && "cursor-wait")}
+                >
+                  <Image
+                    src={option.mediaUrl}
+                    alt={option.text || `Option ${String.fromCharCode(65 + index)}`}
+                    width={100}
+                    height={100}
+                    fit="cover"
+                    className="w-full h-full object-cover"
+                  />
+                </button>
+              )}
+
+              {/* Selection indicator */}
+              <button
+                type="button"
+                onClick={() => handleImageClick(option)}
+                disabled={isDisabled}
+                className={cn(
+                  "absolute top-1 left-1 z-10 h-5 w-5 rounded-sm border-2 flex items-center justify-center transition-colors shadow-sm",
+                  isSelected
+                    ? "bg-primary border-primary"
+                    : "bg-background/80 border-muted-foreground/50",
+                  isDisabled && "cursor-wait"
+                )}
+              >
+                {isSelected && <CheckIcon className="h-3 w-3 text-primary-foreground" weight="bold" />}
+              </button>
+
+              {/* Zoom button */}
+              {option.mediaUrl && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setZoomImage({
+                      url: option.mediaUrl!,
+                      alt: option.text || `Option ${String.fromCharCode(65 + index)}`,
+                    });
+                  }}
+                  className="absolute top-1 right-1 z-10 h-5 w-5 rounded-full bg-background/80 hover:bg-background flex items-center justify-center shadow-sm"
+                >
+                  <MagnifyingGlassPlusIcon className="h-3 w-3 text-muted-foreground" />
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Zoom Dialog */}
+      <Dialog open={!!zoomImage} onOpenChange={() => setZoomImage(null)}>
+        <DialogContent
+          className="p-0 sm:p-0 bg-transparent border-none shadow-none max-w-[95vw]"
+          onClick={() => setZoomImage(null)}
+        >
+          <DialogTitle className="sr-only">{zoomImage?.alt}</DialogTitle>
+          {zoomImage && (
+            <Image
+              src={zoomImage.url}
+              alt={zoomImage.alt}
+              className="overflow-clip max-h-[95vh] w-full h-full max-w-[95vw] object-contain"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
+/**
+ * Image Choice Single Option Component
+ * Renders a flex grid of image options with radio selection
+ */
+const ImageChoiceSingleOption = ({
+  options,
+  answer,
+  onAnswerChange,
+  isDisabled,
+}: {
+  options: DataModel["question"]["document"]["options"];
+  answer?: DataModel["testAttemptAnswer"]["document"];
+  onAnswerChange: (
+    option: NonUndefined<DataModel["question"]["document"]["options"]>[number]
+  ) => void;
+  isDisabled?: boolean;
+}) => {
+  const [zoomImage, setZoomImage] = useState<{ url: string; alt: string } | null>(null);
+
+  return (
+    <>
+      <div className="flex flex-wrap gap-2 mt-3">
+        {options?.map((option, index) => {
+          const isSelected = answer?.answerOptions?.[0] === option.id;
+          return (
+            <div
+              key={option.id}
+              className={cn(
+                "relative size-[100px] rounded-md overflow-hidden transition-all border border-border",
+                isSelected && "outline-2 outline-primary outline-offset-2",
+                isDisabled && "opacity-80 cursor-wait"
+              )}
+            >
+              {/* Image - clickable to select */}
+              {option.mediaUrl && (
+                <button
+                  type="button"
+                  onClick={() => onAnswerChange(option)}
+                  disabled={isDisabled}
+                  className={cn("w-full h-full", isDisabled && "cursor-wait")}
+                >
+                  <Image
+                    src={option.mediaUrl}
+                    alt={option.text || `Option ${String.fromCharCode(65 + index)}`}
+                    width={100}
+                    height={100}
+                    fit="cover"
+                    className="w-full h-full object-cover"
+                  />
+                </button>
+              )}
+
+              {/* Selection indicator (radio style) */}
+              <button
+                type="button"
+                onClick={() => onAnswerChange(option)}
+                disabled={isDisabled}
+                className={cn(
+                  "absolute top-1 left-1 z-10 h-5 w-5 rounded-full border-2 flex items-center justify-center transition-colors shadow-sm",
+                  isSelected
+                    ? "border-primary bg-background"
+                    : "bg-background/80 border-muted-foreground/50",
+                  isDisabled && "cursor-wait"
+                )}
+              >
+                {isSelected && <div className="h-2.5 w-2.5 rounded-full bg-primary" />}
+              </button>
+
+              {/* Zoom button */}
+              {option.mediaUrl && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setZoomImage({
+                      url: option.mediaUrl!,
+                      alt: option.text || `Option ${String.fromCharCode(65 + index)}`,
+                    });
+                  }}
+                  className="absolute top-1 right-1 z-10 h-5 w-5 rounded-full bg-background/80 hover:bg-background flex items-center justify-center shadow-sm"
+                >
+                  <MagnifyingGlassPlusIcon className="h-3 w-3 text-muted-foreground" />
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Zoom Dialog */}
+      <Dialog open={!!zoomImage} onOpenChange={() => setZoomImage(null)}>
+        <DialogContent
+          className="p-0 sm:p-0 bg-transparent border-none shadow-none max-w-[95vw]"
+          onClick={() => setZoomImage(null)}
+        >
+          <DialogTitle className="sr-only">{zoomImage?.alt}</DialogTitle>
+          {zoomImage && (
+            <Image
+              src={zoomImage.url}
+              alt={zoomImage.alt}
+              className="overflow-clip max-h-[95vh] w-full h-full max-w-[95vw] object-contain"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+};
+
+/**
+ * Audio Choice Multi Options Component
+ * Renders audio options with checkboxes for multiple selection
+ */
+const AudioChoiceMultiOptions = ({
+  options,
+  answer,
+  onAnswerChange,
+  isDisabled,
+}: {
+  options: NonUndefined<DataModel["question"]["document"]["options"]>;
+  answer?: DataModel["testAttemptAnswer"]["document"];
+  onAnswerChange: (
+    options: NonUndefined<DataModel["question"]["document"]["options"]>
+  ) => void;
+  isDisabled?: boolean;
+}) => {
+  const handleOptionClick = (
+    option: NonUndefined<DataModel["question"]["document"]["options"]>[number]
+  ) => {
+    const currentOptions = answer?.answerOptions || [];
+    const currentSelectedOptions = options.filter((opt) =>
+      currentOptions.includes(opt.id)
+    );
+
+    let updatedOptions;
+    if (currentOptions.includes(option.id)) {
+      updatedOptions = currentSelectedOptions.filter(
+        (opt) => opt.id !== option.id
+      );
+    } else {
+      updatedOptions = [...currentSelectedOptions, option];
+    }
+    onAnswerChange(updatedOptions);
+  };
+
+  return (
+    <div className="flex flex-col gap-3 mt-3">
+      {options?.map((option, index) => {
+        const isSelected = answer?.answerOptions?.includes(option.id);
+        return (
+          <div
+            key={option.id}
+            className={cn(
+              "flex items-center gap-3 p-3 rounded-lg border transition-all",
+              isSelected
+                ? "border-primary bg-primary/5"
+                : "border-border hover:border-muted-foreground/50",
+              isDisabled && "opacity-80 cursor-wait"
+            )}
+          >
+            {/* Selection checkbox */}
+            <button
+              type="button"
+              onClick={() => handleOptionClick(option)}
+              disabled={isDisabled}
+              className={cn(
+                "h-5 w-5 shrink-0 rounded-sm border-2 flex items-center justify-center transition-colors",
+                isSelected
+                  ? "bg-primary border-primary"
+                  : "bg-background border-muted-foreground/50",
+                isDisabled && "cursor-wait"
+              )}
+            >
+              {isSelected && <CheckIcon className="h-3 w-3 text-primary-foreground" weight="bold" />}
+            </button>
+
+            {/* Audio player and label */}
+            <div className="flex-1 flex flex-col gap-1 min-w-0">
+              {option.text && (
+                <span className="text-sm font-medium">
+                  {option.text}
+                </span>
+              )}
+              {!option.text && (
+                <span className="text-sm text-muted-foreground">
+                  Audio {String.fromCharCode(65 + index)}
+                </span>
+              )}
+              {option.mediaUrl && (
+                <AudioPlayer
+                  src={option.mediaUrl}
+                  className="max-w-full"
+                />
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+/**
+ * Audio Choice Single Option Component
+ * Renders audio options with radio selection
+ */
+const AudioChoiceSingleOption = ({
+  options,
+  answer,
+  onAnswerChange,
+  isDisabled,
+}: {
+  options: DataModel["question"]["document"]["options"];
+  answer?: DataModel["testAttemptAnswer"]["document"];
+  onAnswerChange: (
+    option: NonUndefined<DataModel["question"]["document"]["options"]>[number]
+  ) => void;
+  isDisabled?: boolean;
+}) => {
+  return (
+    <div className="flex flex-col gap-3 mt-3">
+      {options?.map((option, index) => {
+        const isSelected = answer?.answerOptions?.[0] === option.id;
+        return (
+          <div
+            key={option.id}
+            className={cn(
+              "flex items-center gap-3 p-3 rounded-lg border transition-all",
+              isSelected
+                ? "border-primary bg-primary/5"
+                : "border-border hover:border-muted-foreground/50",
+              isDisabled && "opacity-80 cursor-wait"
+            )}
+          >
+            {/* Selection radio */}
+            <button
+              type="button"
+              onClick={() => onAnswerChange(option)}
+              disabled={isDisabled}
+              className={cn(
+                "h-5 w-5 shrink-0 rounded-full border-2 flex items-center justify-center transition-colors",
+                isSelected
+                  ? "border-primary bg-background"
+                  : "bg-background border-muted-foreground/50",
+                isDisabled && "cursor-wait"
+              )}
+            >
+              {isSelected && <div className="h-2.5 w-2.5 rounded-full bg-primary" />}
+            </button>
+
+            {/* Audio player and label */}
+            <div className="flex-1 flex flex-col gap-1 min-w-0">
+              {option.text && (
+                <span className="text-sm font-medium">
+                  {option.text}
+                </span>
+              )}
+              {!option.text && (
+                <span className="text-sm text-muted-foreground">
+                  Audio {String.fromCharCode(65 + index)}
+                </span>
+              )}
+              {option.mediaUrl && (
+                <AudioPlayer
+                  src={option.mediaUrl}
+                  className="max-w-full"
+                />
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
   );
 };
 

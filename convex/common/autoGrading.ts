@@ -37,6 +37,8 @@ export function calculateIsCorrect(
   switch (question.type) {
     case "multiple-choice":
     case "yes-or-no":
+    case "image-choice":
+    case "audio-choice":
       if (question.options && answer.answerOptions) {
         // Get correct option IDs
         const correctOptionIds = question.options

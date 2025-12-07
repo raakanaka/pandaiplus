@@ -584,8 +584,8 @@ const EditQuestion = () => {
             render={({ field }) => (
               <QuestionTypeSelection
                 value={field.value || undefined}
+                readonly={isTestFinished}
                 onValueChange={(value) => {
-                  if (isTestFinished) return;
                   const previousType = field.value;
                   field.onChange(value);
 

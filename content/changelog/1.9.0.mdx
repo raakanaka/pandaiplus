@@ -1,0 +1,51 @@
+---
+version: "1.9.0"
+date: "2025-12-07T13:22:00"
+features:
+  - "Image Choice question type - create questions with image-based answer options"
+  - "Audio Choice question type - create questions with audio-based answer options"
+  - "Question type change confirmation dialog - prevents accidental data loss when switching types"
+improvements:
+  - "Consistent audio player across all views (question editor, test-taking, grading)"
+  - "Inline audio playback on question cards without opening details"
+  - "Better UX warnings when changing question types that will reset options"
+fixes:
+  - "N/A"
+---
+
+## New Question Types
+
+### Image Choice
+Create questions where participants select from image options instead of text. Perfect for:
+- Visual identification questions
+- Design preference surveys
+- Product comparisons
+- Art and photography assessments
+
+Each option includes:
+- Required image upload (up to 10MB)
+- Optional caption text
+- Correct answer marking
+- Support for single or multiple correct answers
+
+### Audio Choice
+Create questions where participants listen to audio clips and select their answer. Great for:
+- Language listening comprehension
+- Music recognition tests
+- Audio quality comparisons
+- Pronunciation assessments
+
+Each option includes:
+- Required audio upload (up to 50MB, supports MP3, WAV, OGG, M4A, WebM)
+- Optional label text
+- Inline audio player with progress bar
+- Support for single or multiple correct answers
+
+## UX Improvements
+
+### Question Type Change Confirmation
+When changing a question's type in the editor, you'll now see a confirmation dialog warning that:
+- Answer options will be reset
+- Uploaded media (images, audio) may be cleared
+- Question text will be preserved
+- You can undo with the "Reset" button

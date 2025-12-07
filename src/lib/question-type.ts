@@ -15,7 +15,6 @@ import { GridFourIcon } from "@phosphor-icons/react/dist/csr/GridFour";
 import {Function as FormulaIcon} from "@phosphor-icons/react/dist/csr/Function";
 import { CodeIcon } from "@phosphor-icons/react/dist/csr/Code";
 import { ThumbsUpIcon } from "@phosphor-icons/react/dist/csr/ThumbsUp";
-import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
 import { BracketsCurlyIcon } from "@phosphor-icons/react/dist/csr/BracketsCurly";
 import { PenIcon } from "@phosphor-icons/react/dist/csr/Pen";
 import { HandIcon } from "@phosphor-icons/react/dist/csr/Hand";
@@ -155,13 +154,6 @@ export const questionTypes = {
     group: "scaleStructure",
     isHidden: true
   },
-  "open-ended": {
-    value: "open-ended",
-    label: "Open Ended",
-    icon: FileTextIcon,
-    group: "input",
-    isHidden: true
-  },
   "code-snippet": {
     value: "code-snippet",
     label: "Code Snippet",
@@ -210,7 +202,6 @@ export const QUESTION_TYPES = [
   // "drag-and-drop",
   // "matrix",
   // "likert-scale",
-  // "open-ended",
   // "code-snippet",
   // "math-formula",
   // "drawing"

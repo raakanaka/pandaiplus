@@ -10,6 +10,9 @@ export const questionSettingsValidator = v.optional(
     maxCharacterLimit: v.optional(v.number()),
     // Audio/Video Response settings
     maxDurationSeconds: v.optional(v.number()), // max recording duration in seconds (default: 600 = 10 min)
+    // Likert Scale settings
+    likertScalePoints: v.optional(v.number()), // number of scale points (default: 5)
+    likertLabels: v.optional(v.array(v.string())), // custom labels for each point
   })
 );
 
@@ -30,7 +33,8 @@ export const question = defineTable({
     v.literal("audio-response"),
     v.literal("video-response"),
     v.literal("matching-pairs"),
-    v.literal("slider-scale")
+    v.literal("slider-scale"),
+    v.literal("likert-scale")
   ),
   pointValue: v.optional(v.number()),
   options: v.optional(

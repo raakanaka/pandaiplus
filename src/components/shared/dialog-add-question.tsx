@@ -172,10 +172,18 @@ const DialogAddQuestion = ({
     }
   }, [isOpen]);
 
+  // Define group order and display names
+  const groupConfig = {
+    choice: { order: 1, label: "Choice" },
+    input: { order: 2, label: "Input" },
+    scaleStructure: { order: 3, label: "Scale & Structure" },
+    advanced: { order: 4, label: "Advanced" },
+  } as const;
+
   const groupedQuestionTypes = useMemo(() => {
-    return Object.values(questionTypes).reduce(
+    const grouped = Object.values(questionTypes).reduce(
       (acc, type) => {
-        const group = type.group || "Other"; // Default group if missing
+        const group = type.group || "Other";
         if (!acc[group]) {
           acc[group] = [];
         }
@@ -184,6 +192,15 @@ const DialogAddQuestion = ({
       },
       {} as Record<string, (typeof questionTypes)[keyof typeof questionTypes][]>
     );
+
+    // Sort groups by defined order
+    const sortedEntries = Object.entries(grouped).sort(([a], [b]) => {
+      const orderA = groupConfig[a as keyof typeof groupConfig]?.order ?? 99;
+      const orderB = groupConfig[b as keyof typeof groupConfig]?.order ?? 99;
+      return orderA - orderB;
+    });
+
+    return Object.fromEntries(sortedEntries);
   }, []);
 
   return (
@@ -220,7 +237,7 @@ const DialogAddQuestion = ({
               <div className="space-y-6">
                 {Object.entries(groupedQuestionTypes).map(([group, types]) => (
                   <div key={group} className="">
-                    <Label className="capitalize">{group}</Label>
+                    <Label>{groupConfig[group as keyof typeof groupConfig]?.label ?? group}</Label>
                     <div className="flex flex-wrap gap-3 w-full mt-2">
                       {types.map((type) => (
                         <Button

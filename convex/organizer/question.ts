@@ -19,7 +19,8 @@ export const create = mutation({
       v.literal("audio-response"),
       v.literal("video-response"),
       v.literal("matching-pairs"),
-      v.literal("slider-scale")
+      v.literal("slider-scale"),
+      v.literal("likert-scale")
     ),
     question: v.optional(v.string()),
   },
@@ -169,7 +170,8 @@ export const createInitialQuestions = mutation({
       v.literal("audio-response"),
       v.literal("video-response"),
       v.literal("matching-pairs"),
-      v.literal("slider-scale")
+      v.literal("slider-scale"),
+      v.literal("likert-scale")
     ),
     order: v.number(),
     referenceId: v.string(),
@@ -412,7 +414,8 @@ export const update = mutation({
           v.literal("audio-response"),
           v.literal("video-response"),
           v.literal("matching-pairs"),
-          v.literal("slider-scale")
+          v.literal("slider-scale"),
+          v.literal("likert-scale")
         )
       ),
       options: v.optional(

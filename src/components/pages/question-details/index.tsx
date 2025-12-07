@@ -43,6 +43,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Alert, AlertTitle } from "@/components/ui/alert";
 import type { DataModel, Id } from "@convex/_generated/dataModel";
 import { useMutation } from "convex/react";
@@ -750,6 +757,8 @@ const EditQuestion = () => {
           <ParticipantPreview
             questionType={watchedType}
             maxDurationSeconds={watchedSettings?.maxDurationSeconds}
+            likertScalePoints={watchedSettings?.likertScalePoints}
+            likertLabels={watchedSettings?.likertLabels}
           />
         )}
 
@@ -803,6 +812,34 @@ const EditQuestion = () => {
               />
             </div>
           </div>
+        )}
+
+        {/* Likert Scale Settings */}
+        {watchedType === "likert-scale" && !isLoading && (
+          <Controller
+            control={control}
+            name="settings"
+            render={({ field }) => (
+              <LikertScaleSettings
+                scalePoints={field.value?.likertScalePoints ?? 5}
+                labels={field.value?.likertLabels}
+                onScalePointsChange={(points) => {
+                  setValue("settings", {
+                    ...field.value,
+                    likertScalePoints: points,
+                    // Reset labels when scale points change
+                    likertLabels: undefined,
+                  }, { shouldDirty: true });
+                }}
+                onLabelsChange={(labels) => {
+                  setValue("settings", {
+                    ...field.value,
+                    likertLabels: labels,
+                  }, { shouldDirty: true });
+                }}
+              />
+            )}
+          />
         )}
 
         {isOptionsType && !isLoading ? (
@@ -2183,6 +2220,88 @@ const AudioOptionItem = ({
 };
 
 export default EditQuestion;
+
+// Default Likert scale labels for common scales
+const DEFAULT_LIKERT_LABELS: Record<number, string[]> = {
+  3: ["Disagree", "Neutral", "Agree"],
+  4: ["Strongly Disagree", "Disagree", "Agree", "Strongly Agree"],
+  5: ["Strongly Disagree", "Disagree", "Neutral", "Agree", "Strongly Agree"],
+  7: ["Strongly Disagree", "Disagree", "Somewhat Disagree", "Neutral", "Somewhat Agree", "Agree", "Strongly Agree"],
+};
+
+/**
+ * Likert Scale Settings Component
+ * Allows organizers to configure the number of scale points and custom labels.
+ */
+const LikertScaleSettings = ({
+  scalePoints,
+  labels,
+  onScalePointsChange,
+  onLabelsChange,
+}: {
+  scalePoints: number;
+  labels?: string[];
+  onScalePointsChange: (points: number) => void;
+  onLabelsChange: (labels: string[]) => void;
+}) => {
+  const defaultLabels = DEFAULT_LIKERT_LABELS[scalePoints] || Array.from({ length: scalePoints }, (_, i) => `${i + 1}`);
+  const currentLabels = labels || defaultLabels;
+
+  return (
+    <div className="mt-6">
+      {/* Label Customization with Scale Points dropdown */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center justify-between">
+          <Label className="text-sm font-medium">Custom Labels</Label>
+          <div className="flex items-center gap-2">
+            <Select
+              value={scalePoints.toString()}
+              onValueChange={(value) => onScalePointsChange(parseInt(value))}
+            >
+              <SelectTrigger className="h-8 w-[110px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {[3, 4, 5, 7].map((points) => (
+                  <SelectItem key={points} value={points.toString()}>
+                    {points} points
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => onLabelsChange(defaultLabels)}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
+        <div className="grid gap-2">
+          {currentLabels.map((label, index) => (
+            <div key={index} className="flex items-center gap-2">
+              <span className="w-5 h-5 rounded-full border border-muted-foreground/30 flex items-center justify-center text-[10px] text-muted-foreground shrink-0">
+                {index + 1}
+              </span>
+              <Input
+                value={label}
+                onChange={(e) => {
+                  const newLabels = [...currentLabels];
+                  newLabels[index] = e.target.value;
+                  onLabelsChange(newLabels);
+                }}
+                placeholder={`Label ${index + 1}`}
+                className="h-8 text-sm"
+              />
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
 
 const Pagination = ({ referenceId }: { referenceId: string }) => {
   const { questionId, selectedSectionId, testId } = useSearch({

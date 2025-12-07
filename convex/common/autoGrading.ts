@@ -10,6 +10,7 @@ const MANUAL_REVIEW_TYPES = [
   "video-response",
   "matching-pairs",  // Complex scoring, needs manual review for now
   "slider-scale",    // Subjective, needs manual review
+  "likert-scale",    // Subjective, used for surveys/opinions
 ] as const;
 
 /**
@@ -91,6 +92,7 @@ export function calculateIsCorrect(
     case "video-response":
     case "matching-pairs":
     case "slider-scale":
+    case "likert-scale":
       // These require manual review
       return false;
 

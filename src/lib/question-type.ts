@@ -20,7 +20,9 @@ import { PenIcon } from "@phosphor-icons/react/dist/csr/Pen";
 import { HandIcon } from "@phosphor-icons/react/dist/csr/Hand";
 import { CheckSquareIcon } from "@phosphor-icons/react/dist/csr/CheckSquare";
 
+// Question types organized by group, ordered by commonality/usefulness within each group
 export const questionTypes = {
+  // === CHOICE GROUP (most common question types) ===
   "multiple-choice": {
     value: "multiple-choice",
     label: "Multiple Choice",
@@ -35,6 +37,22 @@ export const questionTypes = {
     group: "choice",
     isHidden: false
   },
+  "image-choice": {
+    value: "image-choice",
+    label: "Image Choice",
+    icon: ImageIcon,
+    group: "choice",
+    isHidden: false
+  },
+  "audio-choice": {
+    value: "audio-choice",
+    label: "Audio Choice",
+    icon: MicrophoneIcon,
+    group: "choice",
+    isHidden: false
+  },
+
+  // === INPUT GROUP ===
   "text-field": {
     value: "text-field",
     label: "Text Field",
@@ -42,17 +60,17 @@ export const questionTypes = {
     group: "input",
     isHidden: false
   },
-  "file-upload": {
-    value: "file-upload",
-    label: "File Upload",
-    icon: UploadIcon,
-    group: "input",
-    isHidden: false
-  },
   "fill-the-blank": {
     value: "fill-the-blank",
     label: "Fill in the Blank",
     icon: CursorIcon,
+    group: "input",
+    isHidden: false
+  },
+  "file-upload": {
+    value: "file-upload",
+    label: "File Upload",
+    icon: UploadIcon,
     group: "input",
     isHidden: false
   },
@@ -70,6 +88,22 @@ export const questionTypes = {
     group: "input",
     isHidden: false
   },
+
+  // === SCALE & STRUCTURE GROUP (ordered by commonality) ===
+  "likert-scale": {
+    value: "likert-scale",
+    label: "Likert Scale",
+    icon: ThumbsUpIcon,
+    group: "scaleStructure",
+    isHidden: false
+  },
+  "slider-scale": {
+    value: "slider-scale",
+    label: "Slider Scale",
+    icon: SlidersIcon,
+    group: "scaleStructure",
+    isHidden: true
+  },
   "ranking": {
     value: "ranking",
     label: "Ranking",
@@ -77,10 +111,17 @@ export const questionTypes = {
     group: "scaleStructure",
     isHidden: true
   },
-  "slider-scale": {
-    value: "slider-scale",
-    label: "Slider Scale",
-    icon: SlidersIcon,
+  "matching-pairs": {
+    value: "matching-pairs",
+    label: "Matching Pairs",
+    icon: IntersectIcon,
+    group: "scaleStructure",
+    isHidden: true
+  },
+  "matrix": {
+    value: "matrix",
+    label: "Matrix",
+    icon: GridFourIcon,
     group: "scaleStructure",
     isHidden: true
   },
@@ -98,32 +139,27 @@ export const questionTypes = {
     group: "scaleStructure",
     isHidden: true
   },
-  "image-choice": {
-    value: "image-choice",
-    label: "Image Choice",
-    icon: ImageIcon,
-    group: "choice",
-    isHidden: false
-  },
-  "audio-choice": {
-    value: "audio-choice",
-    label: "Audio Choice",
-    icon: MicrophoneIcon,
-    group: "choice",
-    isHidden: false
-  },
-  "matching-pairs": {
-    value: "matching-pairs",
-    label: "Matching Pairs",
-    icon: IntersectIcon,
-    group: "scaleStructure",
+
+  // === ADVANCED GROUP (ordered by usefulness for assessments) ===
+  "code-editor": {
+    value: "code-editor",
+    label: "Code Editor",
+    icon: CodeIcon,
+    group: "advanced",
     isHidden: true
   },
-  "matrix": {
-    value: "matrix",
-    label: "Matrix",
-    icon: GridFourIcon,
-    group: "scaleStructure",
+  "code-snippet": {
+    value: "code-snippet",
+    label: "Code Snippet",
+    icon: BracketsCurlyIcon,
+    group: "advanced",
+    isHidden: true
+  },
+  "drag-and-drop": {
+    value: "drag-and-drop",
+    label: "Drag and Drop",
+    icon: HandIcon,
+    group: "advanced",
     isHidden: true
   },
   "hotspot": {
@@ -140,27 +176,6 @@ export const questionTypes = {
     group: "advanced",
     isHidden: true
   },
-  "drag-and-drop": {
-    value: "drag-and-drop",
-    label: "Drag and Drop",
-    icon: HandIcon,
-    group: "advanced",
-    isHidden: true
-  },
-  "likert-scale": {
-    value: "likert-scale",
-    label: "Likert Scale",
-    icon: ThumbsUpIcon,
-    group: "scaleStructure",
-    isHidden: true
-  },
-  "code-snippet": {
-    value: "code-snippet",
-    label: "Code Snippet",
-    icon: BracketsCurlyIcon,
-    group: "advanced",
-    isHidden: true
-  },
   "math-formula": {
     value: "math-formula",
     label: "Math Formula",
@@ -172,13 +187,6 @@ export const questionTypes = {
     value: "drawing",
     label: "Drawing",
     icon: PenIcon,
-    group: "advanced",
-    isHidden: true
-  },
-  "code-editor": {
-    value: "code-editor",
-    label: "Code Editor",
-    icon: CodeIcon,
     group: "advanced",
     isHidden: true
   }
@@ -197,14 +205,14 @@ export const QUESTION_TYPES = [
   "video-response",
   "matching-pairs",
   "slider-scale",
+  "likert-scale",
   // "ranking",
   // "hotspot",
   // "drag-and-drop",
   // "matrix",
-  // "likert-scale",
   // "code-snippet",
   // "math-formula",
   // "drawing"
 ] as const;
 
-export type QuestionType = (typeof QUESTION_TYPES)[number]; 
+export type QuestionType = (typeof QUESTION_TYPES)[number];

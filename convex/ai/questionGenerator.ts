@@ -727,7 +727,8 @@ export const storeQuestion = internalMutation({
         v.literal("audio-response"),
         v.literal("video-response"),
         v.literal("matching-pairs"),
-        v.literal("slider-scale")
+        v.literal("slider-scale"),
+        v.literal("likert-scale")
       ),
       options: v.optional(v.array(v.object({
         id: v.string(),

@@ -344,6 +344,29 @@ const SectionQuestionItem = ({
           />
         </div>
       ) : null}
+
+      {/* Type: Likert Scale */}
+      {question.type === "likert-scale" ? (
+        <div className="mt-2">
+          <Label className="text-muted-foreground text-xs font-normal">
+            Select your response
+          </Label>
+          <LikertScaleAnswer
+            answer={answer}
+            questionId={question._id}
+            testAttemptId={testAttemptId}
+            settings={question.settings}
+            isDisabled={isAnswerPending}
+            onAnswerChange={(value) => {
+              setAnswerMutation({
+                questionId: question._id,
+                testAttemptId: testAttemptId,
+                answerOptions: [value],
+              });
+            }}
+          />
+        </div>
+      ) : null}
     </div>
   );
 };
@@ -1362,6 +1385,61 @@ const FileUploadAnswer = ({
         isUploading={isUploading}
         maxSize={maxSize}
       />
+    </div>
+  );
+};
+
+// Default Likert scale labels
+const DEFAULT_LIKERT_LABELS: Record<number, string[]> = {
+  3: ["Disagree", "Neutral", "Agree"],
+  4: ["Strongly Disagree", "Disagree", "Agree", "Strongly Agree"],
+  5: ["Strongly Disagree", "Disagree", "Neutral", "Agree", "Strongly Agree"],
+  7: ["Strongly Disagree", "Disagree", "Somewhat Disagree", "Neutral", "Somewhat Agree", "Agree", "Strongly Agree"],
+};
+
+/**
+ * Likert Scale Answer Component
+ * Uses Button components with rounded pills
+ */
+const LikertScaleAnswer = ({
+  answer,
+  settings,
+  isDisabled,
+  onAnswerChange,
+}: {
+  answer?: DataModel["testAttemptAnswer"]["document"];
+  questionId: Id<"question">;
+  testAttemptId: Id<"testAttempt">;
+  settings?: DataModel["question"]["document"]["settings"];
+  isDisabled?: boolean;
+  onAnswerChange: (value: string) => void;
+}) => {
+  const scalePoints = settings?.likertScalePoints ?? 5;
+  const labels = settings?.likertLabels || DEFAULT_LIKERT_LABELS[scalePoints] || Array.from({ length: scalePoints }, (_, i) => `${i + 1}`);
+  const selectedValue = answer?.answerOptions?.[0];
+
+  return (
+    <div className="mt-3">
+      <div className="flex flex-wrap gap-2">
+        {labels.map((label, index) => {
+          const value = index.toString();
+          const isSelected = selectedValue === value;
+
+          return (
+            <Button
+              key={index}
+              type="button"
+              variant={isSelected ? "default" : "secondary"}
+              size="sm"
+              rounded
+              onClick={() => onAnswerChange(value)}
+              disabled={isDisabled}
+            >
+              {label}
+            </Button>
+          );
+        })}
+      </div>
     </div>
   );
 };

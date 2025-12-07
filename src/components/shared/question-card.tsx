@@ -442,6 +442,9 @@ export default function QuestionCard({
           <span>Participant will type their answer</span>
         </div>
       )}
+      {question.type === "likert-scale" && (
+        <LikertScalePreview settings={question.settings} />
+      )}
 
       {/* Delete Confirmation Dialog */}
       <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
@@ -486,5 +489,42 @@ export default function QuestionCard({
         </AlertDialogContent>
       </AlertDialog>
     </motion.div>
+  );
+}
+
+// Default Likert scale labels
+const DEFAULT_LIKERT_LABELS: Record<number, string[]> = {
+  3: ["Disagree", "Neutral", "Agree"],
+  4: ["Strongly Disagree", "Disagree", "Agree", "Strongly Agree"],
+  5: ["Strongly Disagree", "Disagree", "Neutral", "Agree", "Strongly Agree"],
+  7: ["Strongly Disagree", "Disagree", "Somewhat Disagree", "Neutral", "Somewhat Agree", "Agree", "Strongly Agree"],
+};
+
+/**
+ * Likert Scale Preview for Question Card
+ * Minimal horizontal scale with dots on a track
+ */
+function LikertScalePreview({ settings }: { settings?: Question["settings"] }) {
+  const scalePoints = settings?.likertScalePoints ?? 5;
+  const labels = settings?.likertLabels || DEFAULT_LIKERT_LABELS[scalePoints] || [];
+
+  return (
+    <div className="mt-4">
+      {/* Scale track with dots */}
+      <div className="relative flex items-center justify-between">
+        <div className="absolute left-1.5 right-1.5 h-px bg-muted-foreground/20 top-1/2 -translate-y-1/2" />
+        {Array.from({ length: scalePoints }).map((_, index) => (
+          <div
+            key={index}
+            className="relative z-10 w-3 h-3 rounded-full border border-muted-foreground/30 bg-background"
+          />
+        ))}
+      </div>
+      {/* End labels only */}
+      <div className="flex justify-between mt-1.5">
+        <span className="text-[10px] text-muted-foreground">{labels[0]}</span>
+        <span className="text-[10px] text-muted-foreground">{labels[labels.length - 1]}</span>
+      </div>
+    </div>
   );
 }

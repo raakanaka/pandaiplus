@@ -1,6 +1,7 @@
 import { type NodeViewProps, NodeViewWrapper } from "@tiptap/react";
 import { Button } from "@/components/ui/button";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
+import { Image } from "@/components/ui/image";
 
 export default function ImageNodeView({
   node,
@@ -13,7 +14,7 @@ export default function ImageNodeView({
     <NodeViewWrapper
       className={`image-node relative group p-0 max-w-[500px] max-h-[500px] inline-block ${selected ? "ring-2 ring-primary ring-offset-2 rounded-lg" : ""}`}
     >
-      <img
+      <Image
         src={src}
         alt={alt || "Image"}
         width={width || undefined}

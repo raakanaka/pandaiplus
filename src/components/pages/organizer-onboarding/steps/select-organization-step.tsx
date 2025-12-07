@@ -7,6 +7,7 @@ import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
 import { cn } from "@/lib/utils";
+import { Image } from "@/components/ui/image";
 
 interface Organization {
   _id: Id<"organization">;
@@ -70,7 +71,9 @@ const SelectOrganizationStep: React.FC<SelectOrganizationStepProps> = ({
             )}
           >
             {org.image ? (
-              <img
+              <Image
+                width={36}
+                height={36}
                 src={org.image}
                 alt={org.name}
                 className="w-9 h-9 rounded-lg object-cover flex-shrink-0"

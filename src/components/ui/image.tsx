@@ -27,7 +27,7 @@ interface ImageProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "
  * <Image
  *   src="https://assets.evaly.io/profile.png"
  *   alt="Profile"
- *   width={80}
+ *   width={85}
  * />
  */
 export const Image = ({
@@ -35,7 +35,7 @@ export const Image = ({
   alt,
   width,
   height,
-  quality = 80,
+  quality = 85,
   fit = "scale-down",
   format = "auto",
   blur,

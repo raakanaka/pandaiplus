@@ -20,6 +20,7 @@ yarn.lock
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+/e2e/.auth/user.json
 
 
 *.local

@@ -65,7 +65,9 @@ test.describe("Organizer - Access Control", () => {
       waitUntil: "domcontentloaded",
     });
     await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(2000);
+
+    // Wait for Share Test section to confirm page loaded (QR code is in this section)
+    await page.getByText("Share Test").first().waitFor({ state: "visible", timeout: 20000 });
 
     // QR code should be visible as SVG
     const qrCode = page.locator("svg").first();
@@ -79,16 +81,18 @@ test.describe("Organizer - Access Control", () => {
       waitUntil: "domcontentloaded",
     });
     await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(2000);
 
-    // Look for copy link button or URL display
-    const copyButton = page.getByRole("button", { name: /copy/i }).first();
+    // Wait for Share Test section to confirm page loaded (appears before Access Control)
+    await page.getByText("Share Test").first().waitFor({ state: "visible", timeout: 20000 });
+
+    // Look for Direct Link label, copy button, or readonly input
+    const directLinkLabel = page.getByText("Direct Link").first();
     const linkInput = page.locator('input[readonly]').first();
 
-    const copyVisible = await copyButton.isVisible({ timeout: 5000 }).catch(() => false);
+    const directLinkVisible = await directLinkLabel.isVisible({ timeout: 5000 }).catch(() => false);
     const linkVisible = await linkInput.isVisible({ timeout: 3000 }).catch(() => false);
 
-    expect(copyVisible || linkVisible).toBe(true);
+    expect(directLinkVisible || linkVisible).toBe(true);
   });
 
   test("5. Can see password protection option", async ({ page }) => {
@@ -98,7 +102,9 @@ test.describe("Organizer - Access Control", () => {
       waitUntil: "domcontentloaded",
     });
     await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(2000);
+
+    // Wait for Access Control section to confirm page loaded
+    await page.getByText("Access Control").first().waitFor({ state: "visible", timeout: 20000 });
 
     // Look for password section
     const passwordSection = page.getByText(/password/i).first();
@@ -116,7 +122,9 @@ test.describe("Organizer - Access Control", () => {
       waitUntil: "domcontentloaded",
     });
     await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(2000);
+
+    // Wait for Access Control section to confirm page loaded
+    await page.getByText("Access Control").first().waitFor({ state: "visible", timeout: 20000 });
 
     // Find password toggle switch
     const switches = page.locator('button[role="switch"]');
@@ -139,7 +147,9 @@ test.describe("Organizer - Access Control", () => {
       waitUntil: "domcontentloaded",
     });
     await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(2000);
+
+    // Wait for Access Control section to confirm page loaded
+    await page.getByText("Access Control").first().waitFor({ state: "visible", timeout: 20000 });
 
     // Look for restrictions/access settings
     const restrictionsSection = page.getByText(/restriction|access|limit/i).first();
@@ -157,7 +167,9 @@ test.describe("Organizer - Access Control", () => {
       waitUntil: "domcontentloaded",
     });
     await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(2000);
+
+    // Wait for Access Control section to confirm page loaded
+    await page.getByText("Access Control").first().waitFor({ state: "visible", timeout: 20000 });
 
     // Look for Access tab
     const accessTab = page.getByRole("tab", { name: /access/i }).or(page.getByText("Access").first());

@@ -198,23 +198,39 @@ Comprehensive test case checklist for Evaly E2E testing. Organized by priority a
 
 | Status | Test Case | Description |
 |--------|-----------|-------------|
-| [ ] | Create library question | Can create question in library |
+| [x] | Access question banks page | Can navigate to question banks |
+| [x] | See search input | Search input visible |
+| [x] | Create Bank button | Create Bank button visible |
+| [x] | Import button | Import button visible |
+| [x] | Navigate to create page | Can go to create question bank page |
+| [x] | Create page options | Create from Scratch and Import options visible |
+| [x] | Open create dialog | Dialog opens when clicking Create from Scratch |
+| [x] | Create question bank | Can create a new question bank |
+| [x] | Search question banks | Search functionality works |
+| [x] | Empty state or table | Shows appropriate content |
 | [ ] | Add to test | Can add library question to test |
 | [ ] | Edit library question | Can edit question in library |
 | [ ] | Delete library question | Can remove from library |
-| [ ] | Search library | Can search questions |
-| [ ] | Filter by type | Can filter by question type |
 
 ### 15. Organization Management
 
 | Status | Test Case | Description |
 |--------|-----------|-------------|
-| [ ] | View settings | Can view org settings page |
+| [x] | View settings | Can view org settings page |
+| [x] | See settings tabs | General, Billing, Members, Notifications tabs visible |
+| [x] | Organization profile | General tab shows organization profile section |
+| [x] | Organization name input | Can see organization name field |
+| [x] | Organization type select | Can see organization type dropdown |
+| [x] | Danger zone | Can see danger zone with Leave Organization |
+| [x] | Navigate to Members tab | Can switch to Members tab |
+| [x] | Team members section | Members tab shows team members |
+| [x] | Invite members section | Can see invite members form |
+| [x] | Navigate to Billing tab | Can switch to Billing tab |
+| [x] | Navigate to Notifications tab | Can switch to Notifications tab |
 | [ ] | Update org name | Can change organization name |
 | [ ] | Invite member | Can send team invitation |
 | [ ] | Accept invitation | New member can join |
 | [ ] | Remove member | Can remove team member |
-| [ ] | Change member role | Can update member permissions |
 
 ### 16. Notifications
 
@@ -256,18 +272,20 @@ e2e/
 │   │   ├── publishing.spec.ts       # ✅ Publishing flow (5 tests)
 │   │   ├── results.spec.ts          # ✅ Results & auto-grading (6 tests)
 │   │   ├── settings.spec.ts         # ✅ Test settings (9 tests)
-│   │   ├── access-control.spec.ts   # ✅ Access control (9 tests)
+│   │   ├── access-control.spec.ts   # ✅ Access control (10 tests)
 │   │   ├── grading.spec.ts          # ✅ Results & grading UI (10 tests)
-│   │   └── question-types.spec.ts   # ✅ Question types (14 tests)
+│   │   ├── question-types.spec.ts   # ✅ Question types (14 tests)
+│   │   ├── question-library.spec.ts # ✅ Question library (10 tests)
+│   │   └── organization.spec.ts     # ✅ Organization management (11 tests)
 │   ├── participant/
-│   │   └── access-control.spec.ts   # ✅ Participant access (7 tests)
+│   │   └── access-control.spec.ts   # ✅ Participant access (8 tests)
 │   └── integration/
 │       └── full-flow.spec.ts        # ✅ Complete flow (8 tests)
 └── fixtures/
     └── test-helpers.ts              # ✅ Test helpers (createTestAndGetId)
 ```
 
-**Total: ~90 tests across 11 files**
+**Total: ~119 tests across 13 files**
 
 ---
 
@@ -285,11 +303,11 @@ e2e/
 - P1 Results & Grading UI tests
 - P1 Question Types tests (organizer side)
 - P1 Access Control tests (participant validation)
+- P2 Question Library tests
+- P2 Organization Management tests
 
 **Remaining:**
 - P1 Manual grading workflow (requires participant submissions)
-- P2 Question Library
-- P2 Organization Management
 - P2 Notifications
 - P2 Edge Cases
 

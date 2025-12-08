@@ -58,7 +58,8 @@
       "Bash(xargs ls:*)",
       "Bash(/opt/homebrew/bin/bun run typecheck)",
       "Bash(bun test:e2e:*)",
-      "Bash(rmdir:*)"
+      "Bash(rmdir:*)",
+      "Bash(xargs basename:*)"
     ],
     "deny": [],
     "ask": [],

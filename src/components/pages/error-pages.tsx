@@ -178,8 +178,8 @@ export function NetworkError({ onRetry, showBackButton }: ErrorPageProps) {
 }
 
 // Generic Error
-export function GenericError({ 
-  onRetry, 
+export function GenericError({
+  onRetry,
   showBackButton,
   title = "Something Went Wrong",
   description = "An unexpected error occurred. Please try again."

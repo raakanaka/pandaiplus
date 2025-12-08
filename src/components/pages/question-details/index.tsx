@@ -271,12 +271,6 @@ const EditQuestion = () => {
     return true;
   };
 
-  useEffect(() => {
-    if (question) {
-      reset(question);
-    }
-  }, [question, reset]);
-
   // Warn user about unsaved changes when leaving the page
   useEffect(() => {
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
@@ -303,6 +297,15 @@ const EditQuestion = () => {
     DataModel["question"]["document"] | null
   >(null);
   const [shouldNavigateAfterSave, setShouldNavigateAfterSave] = useState(false);
+
+  // Reset form when question data changes
+  // Skip reset if regrade dialog is showing or we have pending data
+  // This prevents the form from resetting when Convex rolls back optimistic updates
+  useEffect(() => {
+    if (question && !showRegradeConfirmation && !pendingQuestionData) {
+      reset(question);
+    }
+  }, [question, reset, showRegradeConfirmation, pendingQuestionData]);
 
   useBlocker({
     condition: isDirty || isUploading,

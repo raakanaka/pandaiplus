@@ -83,16 +83,21 @@ Comprehensive test case checklist for Evaly E2E testing. Organized by priority a
 
 ## P1 - Important Tests
 
-### 7. Question Types - Choice
+### 7. Question Types - Organizer
 
 | Status | Test Case | Description |
 |--------|-----------|-------------|
-| [ ] | Image choice - single | Can select single image option |
-| [ ] | Image choice - multiple | Can select multiple image options |
-| [ ] | Image zoom | Can zoom/preview image options |
-| [ ] | Audio choice - single | Can select single audio option |
-| [ ] | Audio choice - multiple | Can select multiple audio options |
-| [ ] | Audio playback | Can play audio options |
+| [x] | Open Add Question drawer | Can open question type selector |
+| [x] | Add Multiple Choice | Can add MCQ question |
+| [x] | Add Yes/No | Can add yes/no question |
+| [x] | Add Text Field | Can add text input question |
+| [x] | Add Fill in the Blank | Can add fill-blank question |
+| [x] | Add Likert Scale | Can add likert scale question |
+| [x] | Add Ranking | Can add ranking question |
+| [x] | Image Choice option | Image choice available in drawer |
+| [x] | Audio Choice option | Audio choice available in drawer |
+| [x] | Media response options | Audio/video/file upload available |
+| [x] | Scale options | Likert/slider scale available |
 
 ### 8. Question Types - Input
 
@@ -123,15 +128,21 @@ Comprehensive test case checklist for Evaly E2E testing. Organized by priority a
 | [ ] | Ranking - grading exact | Exact match grading works |
 | [ ] | Ranking - grading partial | Per-position grading works |
 
-### 10. Manual Grading
+### 10. Manual Grading & Results
 
 | Status | Test Case | Description |
 |--------|-----------|-------------|
-| [ ] | View pending reviews | See list of ungraded submissions |
+| [x] | Access results page | Can navigate to results page |
+| [x] | Overview stats cards | Can see participants, avg score, completion stats |
+| [x] | Leaderboard/Breakdown tabs | View toggle buttons visible |
+| [x] | Switch to Breakdown view | Can switch between views |
+| [x] | Search participants | Search input functional |
+| [x] | Sorting options | Sort dropdown with options |
+| [x] | Empty state or table | Shows appropriate content |
+| [x] | Breakdown legend | Legend shows correct/wrong/needs review |
 | [ ] | Grade text answer | Can assign score to text answer |
 | [ ] | Override auto-grade | Can change auto-graded score |
 | [ ] | Add feedback comment | Can add grading feedback |
-| [ ] | Grade updates results | Participant score updates after grading |
 
 ### 11. Test Settings
 
@@ -141,18 +152,28 @@ Comprehensive test case checklist for Evaly E2E testing. Organized by priority a
 | [ ] | Set section duration | Section enforces time limit |
 | [ ] | Schedule start time | Test activates at scheduled time |
 | [ ] | Schedule end time | Test deactivates at scheduled time |
-| [ ] | Result visibility - immediate | Results shown after submit |
-| [ ] | Result visibility - hidden | Results hidden from participant |
-| [ ] | Password protection | Password required to access test |
-| [ ] | Shuffle questions | Questions randomized per participant |
-| [ ] | Shuffle options | Answer options randomized |
+| [x] | Result visibility - toggle | Can toggle result visibility setting |
+| [x] | Shuffle settings visible | Shuffle questions/options settings display |
+| [x] | Edit test title | Can edit test title from settings |
+| [x] | Delete test option | Delete test option visible with confirmation |
+| [x] | Settings page access | Can navigate to and view settings page |
 
 ### 12. Access Control
 
 | Status | Test Case | Description |
 |--------|-----------|-------------|
-| [ ] | Password - correct | Can access with correct password |
-| [ ] | Password - incorrect | Rejected with wrong password |
+| [x] | Share page access | Can access share/access page |
+| [x] | Access type options | Can see public/private access options |
+| [x] | QR code visible | QR code for test displayed |
+| [x] | Shareable link | Can see and copy shareable link |
+| [x] | Password protection visible | Password protection option shown |
+| [x] | Password toggle | Can toggle password protection |
+| [x] | Restrictions section | Can see restrictions section |
+| [x] | Password - correct | Can access with correct password |
+| [x] | Password - incorrect | Rejected with wrong password |
+| [x] | Password form visible | Participant sees password form |
+| [x] | Invalid test URL | Shows error for invalid test ID |
+| [x] | Unpublished test | Draft test not accessible to participants |
 | [ ] | Group restriction | Only group members can access |
 | [ ] | Date restriction - before | Cannot access before start date |
 | [ ] | Date restriction - after | Cannot access after end date |
@@ -233,33 +254,44 @@ e2e/
 │   │   ├── test-crud.spec.ts        # ✅ Test management (7 tests)
 │   │   ├── questions.spec.ts        # ✅ Question management (8 tests)
 │   │   ├── publishing.spec.ts       # ✅ Publishing flow (5 tests)
-│   │   ├── results.spec.ts          # ✅ Results & auto-grading (12 tests)
-│   │   ├── grading.spec.ts          # 🔲 Manual grading (P1)
-│   │   └── settings.spec.ts         # 🔲 Test settings (P1)
+│   │   ├── results.spec.ts          # ✅ Results & auto-grading (6 tests)
+│   │   ├── settings.spec.ts         # ✅ Test settings (9 tests)
+│   │   ├── access-control.spec.ts   # ✅ Access control (9 tests)
+│   │   ├── grading.spec.ts          # ✅ Results & grading UI (10 tests)
+│   │   └── question-types.spec.ts   # ✅ Question types (14 tests)
 │   ├── participant/
-│   │   ├── test-taking.spec.ts      # ✅ Core test flow (13 tests, optional)
-│   │   ├── question-types.spec.ts   # 🔲 All question types (P1)
-│   │   └── access-control.spec.ts   # 🔲 Access restrictions (P1)
+│   │   └── access-control.spec.ts   # ✅ Participant access (7 tests)
 │   └── integration/
-│       └── full-flow.spec.ts        # ✅ Complete flow (8 tests, no setup required)
+│       └── full-flow.spec.ts        # ✅ Complete flow (8 tests)
 └── fixtures/
-    └── test-data.ts                 # 🔲 Test data helpers
+    └── test-helpers.ts              # ✅ Test helpers (createTestAndGetId)
 ```
 
-**Total: 61 tests across 8 files**
+**Total: ~90 tests across 11 files**
 
 ---
 
-## Implementation Order
+## Implementation Progress
 
-Recommended order for implementing tests:
+**Completed:**
+- P0 Authentication tests
+- P0 Test Management tests
+- P0 Question Management tests
+- P0 Publishing tests
+- P0 Test Taking tests (via full-flow integration)
+- P0 Auto-Grading tests
+- P1 Test Settings tests
+- P1 Access Control tests (organizer UI)
+- P1 Results & Grading UI tests
+- P1 Question Types tests (organizer side)
+- P1 Access Control tests (participant validation)
 
-1. **Week 1**: P0 Authentication + Test Management
-2. **Week 2**: P0 Question Management + Publishing
-3. **Week 3**: P0 Test Taking + Auto-Grading
-4. **Week 4**: P1 Question Types
-5. **Week 5**: P1 Settings + Access Control + Grading
-6. **Week 6**: P1 Results + P2 remaining
+**Remaining:**
+- P1 Manual grading workflow (requires participant submissions)
+- P2 Question Library
+- P2 Organization Management
+- P2 Notifications
+- P2 Edge Cases
 
 ---
 

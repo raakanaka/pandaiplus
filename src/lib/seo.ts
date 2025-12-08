@@ -1,4 +1,4 @@
-const siteUrl = "https://evaly.io";
+const siteUrl = "https://www.evaly.io";
 const siteName = "Evaly";
 const twitterHandle = "@evalyio";
 const defaultOgImage = `${siteUrl}/og-image.png`;

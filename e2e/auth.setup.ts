@@ -25,8 +25,27 @@ setup("authenticate", async ({ page }) => {
     );
   }
 
-  // Go to login page
-  await page.goto("/login");
+  // Go to login page with retry logic for SSR race condition
+  let lastError: Error | null = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      await page.goto("/login", { waitUntil: "domcontentloaded" });
+      // Wait for the page to be interactive
+      await page.waitForLoadState("networkidle");
+      // Check that we can see the form
+      await page.getByLabel("Email").waitFor({ state: "visible", timeout: 10000 });
+      lastError = null;
+      break;
+    } catch (error) {
+      lastError = error as Error;
+      console.log(`Login page load attempt ${attempt}/3 failed, retrying...`);
+      await page.waitForTimeout(2000);
+    }
+  }
+
+  if (lastError) {
+    throw lastError;
+  }
 
   // Fill in credentials
   await page.getByLabel("Email").fill(email);

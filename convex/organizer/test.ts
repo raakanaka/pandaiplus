@@ -319,12 +319,13 @@ export const updateTest = mutation({
     data: v.object({
       title: v.string(),
       access: v.union(v.literal("public"), v.literal("private")),
-      showResultImmediately: v.boolean(),
+      showResultImmediately: v.optional(v.boolean()), // Deprecated - use resultsReleased instead
       isPublished: v.boolean(),
       description: v.optional(v.string()),
       finishedAt: v.optional(v.number()),
       randomizeQuestions: v.optional(v.boolean()),
       randomizeAnswers: v.optional(v.boolean()),
+      resultsReleased: v.optional(v.boolean()),
     }),
   },
   handler: async (ctx, args) => {
@@ -349,6 +350,7 @@ export const updateTest = mutation({
         finishedAt: args.data.finishedAt,
         randomizeQuestions: args.data.randomizeQuestions,
         randomizeAnswers: args.data.randomizeAnswers,
+        resultsReleased: args.data.resultsReleased,
         // Clear job IDs when cancelling jobs
         activationJobId: undefined,
         finishJobId: undefined,
@@ -363,6 +365,7 @@ export const updateTest = mutation({
         finishedAt: args.data.finishedAt,
         randomizeQuestions: args.data.randomizeQuestions,
         randomizeAnswers: args.data.randomizeAnswers,
+        resultsReleased: args.data.resultsReleased,
       });
     }
   },
@@ -400,6 +403,28 @@ export const toggleUseSectionDurations = mutation({
 
     await ctx.db.patch(args.testId, {
       useSectionDurations: args.useSectionDurations,
+    });
+
+    return { success: true };
+  },
+});
+
+/**
+ * Toggle results visibility for participants
+ */
+export const toggleResultsReleased = mutation({
+  args: {
+    testId: v.id("test"),
+    resultsReleased: v.boolean(),
+  },
+  handler: async (ctx, args) => {
+    const { isOwner, test } = await checkTestOwnership(ctx, args.testId);
+    if (!isOwner || !test) {
+      throw new ConvexError({ message: "You are not allowed to update this test" });
+    }
+
+    await ctx.db.patch(args.testId, {
+      resultsReleased: args.resultsReleased,
     });
 
     return { success: true };

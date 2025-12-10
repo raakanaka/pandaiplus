@@ -100,8 +100,15 @@ const AuthedScreen = () => {
     return <NotFound />;
   }
 
-  if (test.finishedAt && test.finishedAt < Date.now()) {
-    return <SectionTestFinished isResultShowedImmediately={test.showResultImmediately} test={test} />;
+  const now = Date.now();
+
+  // Check if test has ended (either manually finished or scheduled end time passed)
+  const isTestEnded =
+    (test.finishedAt && test.finishedAt < now) ||
+    (test.scheduledEndAt && test.scheduledEndAt < now);
+
+  if (isTestEnded) {
+    return <SectionTestFinished test={test} />;
   }
 
   if (!test.isPublished) {

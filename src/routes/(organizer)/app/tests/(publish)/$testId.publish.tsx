@@ -3,12 +3,12 @@ import { useQuery } from "convex-helpers/react/cache";
 import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
-import { XIcon } from "@phosphor-icons/react/dist/csr/X";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { ListBulletsIcon } from "@phosphor-icons/react/dist/csr/ListBullets";
 import { ShieldCheckIcon } from "@phosphor-icons/react/dist/csr/ShieldCheck";
+import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar";
 import { WarningCircleIcon } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
 import { CalendarCheckIcon } from "@phosphor-icons/react/dist/csr/CalendarCheck";
@@ -20,6 +20,17 @@ import { useState, useEffect, useCallback } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { DialogStartNow } from "@/components/shared/dialog-start-now";
@@ -99,6 +110,22 @@ function PublishTestPage() {
     );
   });
   const updateSection = useMutation(api.organizer.testSection.update);
+  const toggleResultsReleased = useMutation(
+    api.organizer.test.toggleResultsReleased
+  ).withOptimisticUpdate((localStore, args) => {
+    const currentValue = localStore.getQuery(api.organizer.test.getTestById, {
+      testId: args.testId,
+    });
+    if (!currentValue) return;
+    localStore.setQuery(
+      api.organizer.test.getTestById,
+      { testId: args.testId },
+      {
+        ...currentValue,
+        resultsReleased: args.resultsReleased,
+      }
+    );
+  });
 
   // Local duration state for editing
   const [localDurations, setLocalDurations] = useState<Record<string, number | undefined>>({});
@@ -316,6 +343,23 @@ function PublishTestPage() {
     }
   };
 
+  const handleToggleResultsReleased = async (enabled: boolean) => {
+    try {
+      await toggleResultsReleased({
+        testId: testId as Id<"test">,
+        resultsReleased: enabled,
+      });
+      toast.success(
+        enabled
+          ? "Results will be visible to participants"
+          : "Results hidden from participants"
+      );
+    } catch (error) {
+      const errorMessage = getErrorMessage(error, "Failed to update results visibility");
+      toast.error(errorMessage);
+    }
+  };
+
   const handlePublish = async () => {
     setIsPublishing(true);
 
@@ -453,31 +497,47 @@ function PublishTestPage() {
 
       {/* Content Summary Card */}
       <div className="rounded-xl border bg-card overflow-hidden">
-        <div className="px-4 py-3 border-b flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-lg bg-primary/10 flex items-center justify-center">
-              <ListBulletsIcon className="size-4 text-primary" weight="fill" />
+        {sectionCount <= 1 ? (
+          // Single section - compact row
+          <div className="px-4 py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="size-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                <ListBulletsIcon className="size-4 text-primary" weight="fill" />
+              </div>
+              <p className="text-sm font-medium">Content</p>
+              <span className="px-2 py-0.5 rounded-md bg-muted/50 text-xs text-muted-foreground">
+                {questionCount} {questionCount === 1 ? "question" : "questions"}
+              </span>
             </div>
-            <p className="text-sm font-medium">Content</p>
+            <Link
+              to="/app/tests/$testId/questions"
+              params={{ testId }}
+              className="text-sm text-primary hover:underline shrink-0"
+            >
+              Edit
+            </Link>
           </div>
-          <Link
-            to="/app/tests/$testId/questions"
-            params={{ testId }}
-            className="text-sm text-primary hover:underline"
-          >
-            Edit
-          </Link>
-        </div>
-        <div className="px-4 py-3">
-          {sectionCount <= 1 ? (
-            // Single section - just show question count
-            <Badge variant="secondary">
-              {questionCount} {questionCount === 1 ? "question" : "questions"}
-            </Badge>
-          ) : (
-            // Multiple sections - show section list
-            <div className="space-y-0">
-              {sections?.map((section, index) => {
+        ) : (
+          // Multiple sections - expanded view
+          <>
+            <div className="px-4 py-3 border-b flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="size-9 rounded-lg bg-primary/10 flex items-center justify-center">
+                  <ListBulletsIcon className="size-4 text-primary" weight="fill" />
+                </div>
+                <p className="text-sm font-medium">Content</p>
+              </div>
+              <Link
+                to="/app/tests/$testId/questions"
+                params={{ testId }}
+                className="text-sm text-primary hover:underline"
+              >
+                Edit
+              </Link>
+            </div>
+            <div className="px-4 py-3">
+              <div className="space-y-0">
+                {sections?.map((section, index) => {
                 const currentDuration =
                   localDurations[section._id] !== undefined
                     ? localDurations[section._id]
@@ -490,7 +550,7 @@ function PublishTestPage() {
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <span className="text-sm text-muted-foreground w-5">{index + 1}.</span>
-                      <span className="text-sm truncate">{section.title || "Untitled"}</span>
+                      <span className="text-sm truncate">{section.title || `Section ${index + 1}`}</span>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
                       <div className="w-24 flex justify-end">
@@ -568,127 +628,156 @@ function PublishTestPage() {
                   </motion.div>
                 )}
               </AnimatePresence>
+              </div>
             </div>
-          )}
-        </div>
-        {/* Section Duration Toggle - only show when multiple sections */}
-        {sectionCount > 1 && (
-          <div className="px-4 py-2.5 border-t bg-muted/30 flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">Time limits per section</span>
-            <Switch
-              checked={test?.useSectionDurations ?? false}
-              onCheckedChange={handleToggleSectionDurations}
-            />
-          </div>
+            {/* Section Duration Toggle */}
+            <div className="px-4 py-2.5 border-t bg-muted/30 flex items-center justify-between">
+              <span className="text-sm text-muted-foreground">Time limits per section</span>
+              <Switch
+                checked={test?.useSectionDurations ?? false}
+                onCheckedChange={handleToggleSectionDurations}
+              />
+            </div>
+          </>
         )}
       </div>
 
       {/* Schedule Card */}
       <div className="rounded-xl border bg-card overflow-hidden">
-        <div className="px-4 py-3 border-b flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-              <CalendarCheckIcon className="size-4 text-emerald-600" weight="fill" />
+        {hasSchedule && scheduledStart && scheduledEnd ? (
+          <>
+            <div className="px-4 py-3 border-b flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="size-9 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0">
+                  <CalendarCheckIcon className="size-4 text-emerald-600" weight="fill" />
+                </div>
+                <p className="text-sm font-medium shrink-0">Schedule</p>
+                <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 text-xs font-medium">
+                  {Math.floor(
+                    (scheduledEnd.getTime() - scheduledStart.getTime()) /
+                      (1000 * 60)
+                  )}{" "}
+                  min
+                </span>
+              </div>
+              <div className="flex items-center gap-3 shrink-0">
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <button className="text-sm text-muted-foreground hover:text-destructive transition-colors">
+                      Remove
+                    </button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Remove schedule?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        The test will be available immediately when published, with no automatic end time.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleRemoveSchedule}>
+                        Remove
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+                <DialogScheduleLater testId={testId} showSaveOnly>
+                  <button className="text-sm text-primary hover:underline">
+                    Edit
+                  </button>
+                </DialogScheduleLater>
+              </div>
             </div>
-            <p className="text-sm font-medium">Schedule</p>
-          </div>
-          <DialogScheduleLater testId={testId} showSaveOnly>
-            <button className="text-sm text-primary hover:underline">
-              {hasSchedule ? "Edit" : "Add"}
-            </button>
-          </DialogScheduleLater>
-        </div>
-        <div className="px-4 py-3">
-          {hasSchedule && scheduledStart && scheduledEnd ? (
-            <div className="space-y-2">
+            <div className="px-4 py-3">
               <div className="grid grid-cols-2 gap-3">
                 <div className="px-3 py-2 rounded-lg bg-muted/50">
-                  <p className="text-sm text-muted-foreground mb-0.5">Starts</p>
+                  <p className="text-xs text-muted-foreground mb-0.5">Starts</p>
                   <p className="text-sm font-medium">
                     {format(scheduledStart, "MMM d, yyyy")} · {format(scheduledStart, "h:mm a")}
                   </p>
                 </div>
                 <div className="px-3 py-2 rounded-lg bg-muted/50">
-                  <p className="text-sm text-muted-foreground mb-0.5">Ends</p>
+                  <p className="text-xs text-muted-foreground mb-0.5">Ends</p>
                   <p className="text-sm font-medium">
                     {format(scheduledEnd, "MMM d, yyyy")} · {format(scheduledEnd, "h:mm a")}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <span>Duration:</span>
-                  <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 font-medium">
-                    {Math.floor(
-                      (scheduledEnd.getTime() - scheduledStart.getTime()) /
-                        (1000 * 60)
-                    )}{" "}
-                    min
-                  </span>
-                </div>
-                <button
-                  onClick={handleRemoveSchedule}
-                  className="text-sm text-muted-foreground hover:text-destructive flex items-center gap-1 transition-colors"
-                >
-                  <XIcon className="size-3.5" />
-                  Remove
-                </button>
-              </div>
             </div>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              No schedule set — test will be available immediately when published
-            </p>
-          )}
-        </div>
-        {/* Footer */}
-        <div className="px-4 py-2.5 border-t bg-muted/30 flex items-center justify-between">
-          <span className="text-sm text-muted-foreground">
-            {hasSchedule ? "Auto-start & auto-end" : "Set a schedule for timed access"}
-          </span>
-          <DialogScheduleLater testId={testId} showSaveOnly>
-            <Button variant="ghost" size="sm" className="h-7 text-xs">
-              {hasSchedule ? "Change" : "Schedule"}
-            </Button>
-          </DialogScheduleLater>
-        </div>
+          </>
+        ) : (
+          <div className="px-4 py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="size-9 rounded-lg bg-emerald-500/10 flex items-center justify-center shrink-0">
+                <CalendarCheckIcon className="size-4 text-emerald-600" weight="fill" />
+              </div>
+              <p className="text-sm font-medium">Schedule</p>
+              <span className="px-2 py-0.5 rounded-md bg-muted/50 text-xs text-muted-foreground">
+                Not set
+              </span>
+            </div>
+            <DialogScheduleLater testId={testId} showSaveOnly>
+              <button className="text-sm text-primary hover:underline shrink-0">
+                Add
+              </button>
+            </DialogScheduleLater>
+          </div>
+        )}
       </div>
 
       {/* Access Card */}
       <div className="rounded-xl border bg-card overflow-hidden">
-        <div className="px-4 py-3 border-b flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="size-9 rounded-lg bg-amber-500/10 flex items-center justify-center">
+        <div className="px-4 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="size-9 rounded-lg bg-amber-500/10 flex items-center justify-center shrink-0">
               <ShieldCheckIcon className="size-4 text-amber-600" weight="fill" />
             </div>
-            <p className="text-sm font-medium">Access</p>
+            <p className="text-sm font-medium shrink-0">Access</p>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className={`px-2 py-0.5 rounded-md text-xs font-medium capitalize ${
+                accessType === "public"
+                  ? "bg-emerald-500/10 text-emerald-600"
+                  : "bg-amber-500/10 text-amber-600"
+              }`}>
+                {accessType}
+              </span>
+              {accessType === "private" && (
+                <span className="px-2 py-0.5 rounded-md bg-muted/50 text-xs text-muted-foreground">
+                  {participantCount} participant{participantCount !== 1 ? "s" : ""}
+                </span>
+              )}
+              {hasPassword && (
+                <span className="px-2 py-0.5 rounded-md bg-muted/50 text-xs text-muted-foreground">
+                  Password
+                </span>
+              )}
+            </div>
           </div>
           <Link
             to="/app/tests/$testId/share"
             params={{ testId }}
-            className="text-sm text-primary hover:underline"
+            className="text-sm text-primary hover:underline shrink-0"
           >
             Edit
           </Link>
         </div>
-        <div className="px-4 py-3 flex items-center gap-2 flex-wrap">
-          <span className={`px-2.5 py-1 rounded-lg text-sm font-medium capitalize ${
-            accessType === "public"
-              ? "bg-emerald-500/10 text-emerald-600"
-              : "bg-amber-500/10 text-amber-600"
-          }`}>
-            {accessType}
-          </span>
-          {accessType === "private" && (
-            <span className="px-2.5 py-1 rounded-lg bg-muted/50 text-sm text-muted-foreground">
-              {participantCount} participant{participantCount !== 1 ? "s" : ""}
-            </span>
-          )}
-          {hasPassword && (
-            <span className="px-2.5 py-1 rounded-lg bg-muted/50 text-sm text-muted-foreground">
-              Password required
-            </span>
-          )}
+      </div>
+
+      {/* Results Visibility Card */}
+      <div className="rounded-xl border bg-card overflow-hidden">
+        <div className="px-4 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="size-9 rounded-lg bg-blue-500/10 flex items-center justify-center shrink-0">
+              <ChartBarIcon className="size-4 text-blue-600" weight="fill" />
+            </div>
+            <p className="text-sm font-medium">Results Visibility</p>
+          </div>
+          <Switch
+            checked={test?.resultsReleased ?? true}
+            onCheckedChange={handleToggleResultsReleased}
+            className="shrink-0"
+          />
         </div>
       </div>
 

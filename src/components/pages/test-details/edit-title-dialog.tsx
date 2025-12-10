@@ -78,7 +78,6 @@ export function EditTitleDialog({ testId }: EditTitleDialogProps) {
           title: title.trim(),
           description: test.description || "",
           access: test.access,
-          showResultImmediately: test.showResultImmediately,
           isPublished: test.isPublished,
         },
       });

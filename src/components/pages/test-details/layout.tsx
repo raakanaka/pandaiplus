@@ -2,7 +2,6 @@ import { Outlet, useParams, useNavigate, useLocation } from "@tanstack/react-rou
 import { Button, buttonVariants } from "@/components/ui/button";
 import { GearIcon } from "@phosphor-icons/react/dist/csr/Gear";
 import { PulseIcon } from "@phosphor-icons/react/dist/csr/Pulse";
-import { FileTextIcon } from "@phosphor-icons/react/dist/csr/FileText";
 import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar";
 import type { Icon } from "@phosphor-icons/react";
 import { ListChecksIcon } from "@phosphor-icons/react/dist/csr/ListChecks";
@@ -255,12 +254,6 @@ export default function TestDetailsLayout() {
       to: "/app/tests/$testId/monitor"
     },
     {
-      path: "/review",
-      label: "Review",
-      icon: FileTextIcon,
-      to: "/app/tests/$testId/review"
-    },
-    {
       path: "/results",
       label: "Results",
       icon: ChartBarIcon,
@@ -272,7 +265,7 @@ export default function TestDetailsLayout() {
   const filteredNavItems = useMemo(() => {
     return navItems.filter(item => {
       // Hide Results section items in Draft (no participants yet)
-      if (isDraft && ["/monitor", "/review", "/results"].includes(item.path)) {
+      if (isDraft && ["/monitor", "/results"].includes(item.path)) {
         return false;
       }
       // Hide Share when Finished (test is over)

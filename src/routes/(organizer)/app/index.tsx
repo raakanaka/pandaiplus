@@ -173,7 +173,7 @@ function RouteComponent() {
                   onClick={() => {
                     if (item.type === "pending_review") {
                       navigate({
-                        to: "/app/tests/$testId/review",
+                        to: "/app/tests/$testId/results",
                         params: { testId: item.testId },
                       });
                     } else {

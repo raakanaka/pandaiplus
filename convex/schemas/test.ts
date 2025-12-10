@@ -6,7 +6,7 @@ export const test = defineTable({
   type: v.optional(v.union(v.literal("live"), v.literal("self-paced"))), // Deprecated - kept for backward compatibility
   access: v.union(v.literal("public"), v.literal("private")),
   organizationId: v.id("organization"),
-  showResultImmediately: v.boolean(),
+  showResultImmediately: v.optional(v.boolean()), // Deprecated - use resultsReleased instead
   isPublished: v.boolean(),
   description: v.optional(v.string()),
   createdByOrganizerId: v.id("organizer"),
@@ -40,6 +40,9 @@ export const test = defineTable({
   // Randomization settings
   randomizeQuestions: v.optional(v.boolean()),
   randomizeAnswers: v.optional(v.boolean()),
+
+  // Results visibility - when false, participants cannot see their detailed results
+  resultsReleased: v.optional(v.boolean()),
 }).index("by_organization_id", ["organizationId"]);
 
 export const testParticipant = defineTable({

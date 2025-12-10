@@ -204,12 +204,22 @@ test.describe("Organizer - Question Library", () => {
     // Wait for page to load
     await page.getByText("Question Banks").first().waitFor({ state: "visible", timeout: 20000 });
 
-    // Should see either table or empty state
+    // Wait for data to load - either table or empty state should appear
+    // The page shows LoadingScreen while data is loading, then either table or empty state
     const table = page.locator("table").first();
-    const emptyState = page.getByText(/no question banks yet/i).first();
+    const emptyState = page.locator('[data-slot="empty"]').first();
 
-    const tableVisible = await table.isVisible({ timeout: 5000 }).catch(() => false);
-    const emptyVisible = await emptyState.isVisible({ timeout: 3000 }).catch(() => false);
+    // Wait for either to appear (with longer timeout for data loading)
+    await Promise.race([
+      table.waitFor({ state: "visible", timeout: 15000 }).catch(() => {}),
+      emptyState.waitFor({ state: "visible", timeout: 15000 }).catch(() => {}),
+    ]);
+
+    // Give a small buffer for rendering
+    await page.waitForTimeout(500);
+
+    const tableVisible = await table.isVisible().catch(() => false);
+    const emptyVisible = await emptyState.isVisible().catch(() => false);
 
     expect(tableVisible || emptyVisible).toBe(true);
   });

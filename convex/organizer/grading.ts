@@ -194,15 +194,20 @@ export const gradeAnswer = mutation({
       isOverridden: true,
     };
 
+    let gradeId;
+    let updated = false;
+
     if (existingGrade) {
       // Update existing grade
       await ctx.db.patch(existingGrade._id, gradeData);
-      return { gradeId: existingGrade._id, updated: true };
+      gradeId = existingGrade._id;
+      updated = true;
     } else {
       // Create new grade
-      const gradeId = await ctx.db.insert("questionGrade", gradeData);
-      return { gradeId, updated: false };
+      gradeId = await ctx.db.insert("questionGrade", gradeData);
     }
+
+    return { gradeId, updated };
   },
 });
 

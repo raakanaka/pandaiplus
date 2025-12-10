@@ -2,13 +2,6 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -20,9 +13,9 @@ import {
 } from "@/components/ui/alert-dialog";
 import { TrashIcon } from "@phosphor-icons/react/dist/csr/Trash";
 import { NoteIcon } from "@phosphor-icons/react/dist/csr/Note";
-import { GearIcon } from "@phosphor-icons/react/dist/csr/Gear";
 import { WarningIcon } from "@phosphor-icons/react/dist/csr/Warning";
 import { ShuffleIcon } from "@phosphor-icons/react/dist/csr/Shuffle";
+import { ChartBarIcon } from "@phosphor-icons/react/dist/csr/ChartBar";
 import { getErrorMessage } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
@@ -78,31 +71,18 @@ export default function SettingsPage() {
     },
   });
 
-  // Separate form for Test Configuration
-  const configForm = useForm<Pick<DataModel["test"]["document"], "showResultImmediately">>({
-    defaultValues: {
-      showResultImmediately: test?.showResultImmediately ?? true,
-    },
-  });
-
   useEffect(() => {
     if (test) {
       basicInfoForm.reset({
         title: test.title,
         description: test.description || "",
       });
-      configForm.reset({
-        showResultImmediately: test.showResultImmediately,
-      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [test?._id, test?.title, test?.description, test?.showResultImmediately]);
+  }, [test?._id, test?.title, test?.description]);
 
   // Check if Basic Information fields are dirty
   const isBasicInfoDirty = basicInfoForm.formState.isDirty;
-
-  // Check if Test Configuration fields are dirty
-  const isConfigDirty = configForm.formState.isDirty;
 
   const onSubmitBasicInfo = async (data: Pick<DataModel["test"]["document"], "title" | "description">) => {
     if (!test?._id) return;
@@ -115,7 +95,6 @@ export default function SettingsPage() {
           description: data.description || "",
           // Keep existing values for other fields
           access: test.access,
-          showResultImmediately: test.showResultImmediately,
           isPublished: test.isPublished,
         },
       });
@@ -126,31 +105,6 @@ export default function SettingsPage() {
       const errorMessage = getErrorMessage(error, "Failed to update basic information");
       toast.error(errorMessage);
       console.error("Error updating basic information:", error);
-    }
-  };
-
-  const onSubmitConfig = async (data: Pick<DataModel["test"]["document"], "showResultImmediately">) => {
-    if (!test?._id) return;
-
-    try {
-      await updateTest({
-        testId: test._id,
-        data: {
-          showResultImmediately: data.showResultImmediately,
-          // Keep existing values for other fields
-          title: test.title,
-          description: test.description || "",
-          isPublished: test.isPublished,
-          access: test.access,
-        },
-      });
-      // Reset form to mark as not dirty after successful save
-      configForm.reset(data);
-      toast.success("Test configuration updated successfully");
-    } catch (error) {
-      const errorMessage = getErrorMessage(error, "Failed to update test configuration");
-      toast.error(errorMessage);
-      console.error("Error updating test configuration:", error);
     }
   };
 
@@ -268,61 +222,6 @@ export default function SettingsPage() {
           </div>
         </form>
 
-        {/* Test Configuration */}
-        <form onSubmit={configForm.handleSubmit(onSubmitConfig)}>
-          <div className="rounded-2xl border bg-card overflow-hidden">
-            <div className="p-4 border-b">
-              <div className="flex items-center gap-3">
-                <div className="size-9 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-                  <GearIcon className="size-4 text-emerald-600" weight="fill" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-medium">Test Configuration</h3>
-                  <p className="text-xs text-muted-foreground">
-                    Configure how participants will take this test
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="p-4 space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="showResultImmediately">Show Results</Label>
-                <Controller
-                  name="showResultImmediately"
-                  control={configForm.control}
-                  render={({ field }) => (
-                    <Select
-                      value={field.value ? "true" : "false"}
-                      onValueChange={(value) => field.onChange(value === "true")}
-                    >
-                      <SelectTrigger id="showResultImmediately">
-                        <SelectValue placeholder="Select when to show results" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="true">Show Immediately</SelectItem>
-                        <SelectItem value="false">Show After Review</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
-                <p className="text-xs text-muted-foreground">
-                  Choose when participants can view their test results.
-                </p>
-              </div>
-            </div>
-            <div className="px-4 py-3 border-t border flex justify-end bg-muted/30">
-              <Button
-                disabled={!isConfigDirty}
-                type="submit"
-                variant={isConfigDirty ? "default" : "secondary"}
-                className="rounded-lg"
-              >
-                Save Changes
-              </Button>
-            </div>
-          </div>
-        </form>
-
         {/* Randomization Settings */}
         <div className="rounded-2xl border bg-card overflow-hidden">
           <div className="p-4 border-b">
@@ -360,7 +259,6 @@ export default function SettingsPage() {
                         title: test.title,
                         description: test.description || "",
                         access: test.access,
-                        showResultImmediately: test.showResultImmediately,
                         isPublished: test.isPublished,
                         randomizeQuestions: checked,
                         randomizeAnswers: test.randomizeAnswers,
@@ -398,13 +296,65 @@ export default function SettingsPage() {
                         title: test.title,
                         description: test.description || "",
                         access: test.access,
-                        showResultImmediately: test.showResultImmediately,
                         isPublished: test.isPublished,
                         randomizeQuestions: test.randomizeQuestions,
                         randomizeAnswers: checked,
                       },
                     });
                     toast.success(checked ? "Answer randomization enabled" : "Answer randomization disabled");
+                  } catch (error) {
+                    const errorMessage = getErrorMessage(error, "Failed to update settings");
+                    toast.error(errorMessage);
+                  }
+                }}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Results Visibility */}
+        <div className="rounded-2xl border bg-card overflow-hidden">
+          <div className="p-4 border-b">
+            <div className="flex items-center gap-3">
+              <div className="size-9 rounded-xl bg-blue-500/10 flex items-center justify-center">
+                <ChartBarIcon className="size-4 text-blue-600" weight="fill" />
+              </div>
+              <div>
+                <h3 className="text-sm font-medium">Results Visibility</h3>
+                <p className="text-xs text-muted-foreground">
+                  Control when participants can see their detailed results
+                </p>
+              </div>
+            </div>
+          </div>
+          <div className="p-4">
+            <div className="flex items-center justify-between">
+              <div className="space-y-0.5">
+                <Label htmlFor="results-released" className="text-sm font-medium">
+                  Release Results
+                </Label>
+                <p className="text-xs text-muted-foreground">
+                  When enabled, participants can view their detailed results. Keep disabled to review answers first.
+                </p>
+              </div>
+              <Switch
+                id="results-released"
+                checked={test.resultsReleased ?? true}
+                onCheckedChange={async (checked) => {
+                  try {
+                    await updateTest({
+                      testId: test._id,
+                      data: {
+                        title: test.title,
+                        description: test.description || "",
+                        access: test.access,
+                        isPublished: test.isPublished,
+                        randomizeQuestions: test.randomizeQuestions,
+                        randomizeAnswers: test.randomizeAnswers,
+                        resultsReleased: checked,
+                      },
+                    });
+                    toast.success(checked ? "Results released to participants" : "Results hidden from participants");
                   } catch (error) {
                     const errorMessage = getErrorMessage(error, "Failed to update settings");
                     toast.error(errorMessage);

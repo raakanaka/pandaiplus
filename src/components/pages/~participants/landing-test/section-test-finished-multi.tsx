@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import type { DataModel, Id } from "@convex/_generated/dataModel";
 import { useQuery } from "convex-helpers/react/cache";
 import { api } from "@convex/_generated/api";
@@ -9,10 +8,8 @@ import { CheckCircleIcon } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { CircleDashedIcon } from "@phosphor-icons/react/dist/csr/CircleDashed";
 
 const SectionTestFinishedMulti = ({
-  isResultShowedImmediately,
   test,
 }: {
-  isResultShowedImmediately?: boolean;
   test: DataModel["test"]["document"];
 }) => {
   const testSections = useQuery(api.participant.testSection.getByTestId, {
@@ -105,9 +102,7 @@ const SectionTestFinishedMulti = ({
         <div className="space-y-2">
           <h2 className="text-xl font-semibold">Test Complete!</h2>
           <p className="text-muted-foreground text-sm">
-            {isResultShowedImmediately
-              ? "Great job! Your results have been recorded successfully."
-              : "Great job! Your results have been recorded. Please wait for your instructor to review your answers."}
+            Great job! Your answers have been submitted successfully.
           </p>
         </div>
 
@@ -170,12 +165,6 @@ const SectionTestFinishedMulti = ({
             </p>
           )}
         </div>
-
-        {isResultShowedImmediately && (
-          <Button variant="default" className="w-full">
-            View Results
-          </Button>
-        )}
       </div>
     </div>
   );

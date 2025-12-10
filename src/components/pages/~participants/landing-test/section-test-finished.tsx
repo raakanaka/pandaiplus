@@ -6,10 +6,8 @@ import SectionTestFinishedSingle from "./section-test-finished-single";
 import SectionTestFinishedMulti from "./section-test-finished-multi";
 
 const SectionTestFinished = ({
-  isResultShowedImmediately,
   test,
 }: {
-  isResultShowedImmediately?: boolean;
   test: DataModel["test"]["document"];
 }) => {
   const testSections = useQuery(api.participant.testSection.getByTestId, {
@@ -26,21 +24,11 @@ const SectionTestFinished = ({
 
   // Single section test
   if (testSections.length === 1) {
-    return (
-      <SectionTestFinishedSingle
-        isResultShowedImmediately={isResultShowedImmediately}
-        test={test}
-      />
-    );
+    return <SectionTestFinishedSingle test={test} />;
   }
 
   // Multi-section test
-  return (
-    <SectionTestFinishedMulti
-      isResultShowedImmediately={isResultShowedImmediately}
-      test={test}
-    />
-  );
+  return <SectionTestFinishedMulti test={test} />;
 };
 
 export default SectionTestFinished;

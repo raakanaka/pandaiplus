@@ -69,7 +69,7 @@ const TestAttemptPage = ({
   }
 
   if (testAttempt.finishedAt){
-    return <SectionFinished testId={testId} />;
+    return <SectionFinished testId={testId} organizationId={test.organizationId} />;
   }
 
   const currentSection = testSections.find(

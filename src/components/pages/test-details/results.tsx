@@ -1,8 +1,10 @@
 import { useState, useMemo } from "react";
 import { useParams, Link } from "@tanstack/react-router";
 import { useQuery } from "convex-helpers/react/cache";
+import { useMutation } from "convex/react";
 import { api } from "@convex/_generated/api";
 import type { Id } from "@convex/_generated/dataModel";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -32,7 +34,7 @@ import { XCircleIcon } from "@phosphor-icons/react/dist/csr/XCircle";
 import { MinusCircleIcon } from "@phosphor-icons/react/dist/csr/MinusCircle";
 import { HourglassIcon } from "@phosphor-icons/react/dist/csr/Hourglass";
 import { CaretRightIcon } from "@phosphor-icons/react/dist/csr/CaretRight";
-import { cn } from "@/lib/utils";
+import { cn, getErrorMessage } from "@/lib/utils";
 
 export default function ResultsPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
@@ -69,6 +71,39 @@ export default function ResultsPage() {
       testId: testId as Id<"test">,
     }
   );
+
+  // Get test for resultsReleased status
+  const test = useQuery(api.organizer.test.getTestById, {
+    testId: testId as Id<"test">,
+  });
+
+  const updateTest = useMutation(api.organizer.test.updateTest);
+
+  const handleToggleResultsReleased = async () => {
+    if (!test) return;
+    try {
+      await updateTest({
+        testId: test._id,
+        data: {
+          title: test.title,
+          description: test.description || "",
+          access: test.access,
+          isPublished: test.isPublished,
+          randomizeQuestions: test.randomizeQuestions,
+          randomizeAnswers: test.randomizeAnswers,
+          resultsReleased: !(test.resultsReleased ?? true),
+        },
+      });
+      toast.success(
+        (test.resultsReleased ?? true)
+          ? "Results hidden from participants"
+          : "Results released to participants"
+      );
+    } catch (error) {
+      const errorMessage = getErrorMessage(error, "Failed to update settings");
+      toast.error(errorMessage);
+    }
+  };
 
   // Filter and sort participants
   const filteredAndSortedParticipants = useMemo(() => {
@@ -300,30 +335,14 @@ export default function ResultsPage() {
 
       {/* Toolbar */}
       <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-1 p-1 bg-muted/50 rounded-lg">
-          <button
-            onClick={() => setActiveView("leaderboard")}
-            className={cn(
-              "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
-              activeView === "leaderboard"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            Leaderboard {resultsWithScores && resultsWithScores.length > 0 && `(${resultsWithScores.length})`}
-          </button>
-          <button
-            onClick={() => setActiveView("breakdown")}
-            className={cn(
-              "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
-              activeView === "breakdown"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            Breakdown
-          </button>
-        </div>
+        <Tabs value={activeView} onValueChange={(v) => setActiveView(v as typeof activeView)}>
+          <TabsList>
+            <TabsTrigger value="leaderboard">
+              Leaderboard {resultsWithScores && resultsWithScores.length > 0 && `(${resultsWithScores.length})`}
+            </TabsTrigger>
+            <TabsTrigger value="breakdown">Breakdown</TabsTrigger>
+          </TabsList>
+        </Tabs>
 
         {activeView === "leaderboard" && (
           <div className="flex items-center gap-2">
@@ -349,6 +368,29 @@ export default function ResultsPage() {
                 <SelectItem value="time-desc">Slowest</SelectItem>
               </SelectContent>
             </Select>
+            {/* Release Results Toggle */}
+            {test && (
+              <button
+                type="button"
+                onClick={handleToggleResultsReleased}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-lg border bg-card hover:bg-muted/50 transition-colors"
+              >
+                <span className="text-sm font-medium">Results</span>
+                <div
+                  className={cn(
+                    "relative w-9 h-5 rounded-full transition-colors",
+                    (test.resultsReleased ?? true) ? "bg-emerald-500" : "bg-muted-foreground/30"
+                  )}
+                >
+                  <div
+                    className={cn(
+                      "absolute top-0.5 size-4 rounded-full bg-white shadow-sm transition-transform",
+                      (test.resultsReleased ?? true) ? "translate-x-4" : "translate-x-0.5"
+                    )}
+                  />
+                </div>
+              </button>
+            )}
           </div>
         )}
 
@@ -374,6 +416,29 @@ export default function ResultsPage() {
                 <SelectItem value="name-asc">Name (A-Z)</SelectItem>
               </SelectContent>
             </Select>
+            {/* Release Results Toggle */}
+            {test && (
+              <button
+                type="button"
+                onClick={handleToggleResultsReleased}
+                className="flex items-center gap-2 px-3 py-1.5 rounded-lg border bg-card hover:bg-muted/50 transition-colors"
+              >
+                <span className="text-sm font-medium">Results</span>
+                <div
+                  className={cn(
+                    "relative w-9 h-5 rounded-full transition-colors",
+                    (test.resultsReleased ?? true) ? "bg-emerald-500" : "bg-muted-foreground/30"
+                  )}
+                >
+                  <div
+                    className={cn(
+                      "absolute top-0.5 size-4 rounded-full bg-white shadow-sm transition-transform",
+                      (test.resultsReleased ?? true) ? "translate-x-4" : "translate-x-0.5"
+                    )}
+                  />
+                </div>
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -502,7 +567,7 @@ export default function ResultsPage() {
                   }
                   className="w-full"
                 >
-                  <TabsList className="w-full justify-start">
+                  <TabsList>
                     {filteredAndSortedProgressGrid.sections.map((section) => (
                       <TabsTrigger
                         key={section.sectionId}

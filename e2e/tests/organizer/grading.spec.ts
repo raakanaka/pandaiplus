@@ -66,12 +66,12 @@ test.describe("Organizer - Results & Grading", () => {
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(2000);
 
-    // Look for view toggle buttons
-    const leaderboardButton = page.getByRole("button", { name: /leaderboard/i }).first();
-    const breakdownButton = page.getByRole("button", { name: /breakdown/i }).first();
+    // Look for view toggle tabs (TabsTrigger uses role="tab")
+    const leaderboardTab = page.getByRole("tab", { name: /leaderboard/i }).first();
+    const breakdownTab = page.getByRole("tab", { name: /breakdown/i }).first();
 
-    const leaderboardVisible = await leaderboardButton.isVisible({ timeout: 5000 }).catch(() => false);
-    const breakdownVisible = await breakdownButton.isVisible({ timeout: 3000 }).catch(() => false);
+    const leaderboardVisible = await leaderboardTab.isVisible({ timeout: 5000 }).catch(() => false);
+    const breakdownVisible = await breakdownTab.isVisible({ timeout: 3000 }).catch(() => false);
 
     expect(leaderboardVisible || breakdownVisible).toBe(true);
   });
@@ -85,10 +85,10 @@ test.describe("Organizer - Results & Grading", () => {
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(2000);
 
-    // Click breakdown button
-    const breakdownButton = page.getByRole("button", { name: /breakdown/i }).first();
-    if (await breakdownButton.isVisible({ timeout: 3000 })) {
-      await breakdownButton.click();
+    // Click breakdown tab
+    const breakdownTab = page.getByRole("tab", { name: /breakdown/i }).first();
+    if (await breakdownTab.isVisible({ timeout: 3000 })) {
+      await breakdownTab.click();
       await page.waitForTimeout(1000);
     }
 
@@ -210,9 +210,9 @@ test.describe("Organizer - Results & Grading", () => {
     await page.waitForTimeout(2000);
 
     // Switch to breakdown view
-    const breakdownButton = page.getByRole("button", { name: /breakdown/i }).first();
-    if (await breakdownButton.isVisible({ timeout: 3000 })) {
-      await breakdownButton.click();
+    const breakdownTab = page.getByRole("tab", { name: /breakdown/i }).first();
+    if (await breakdownTab.isVisible({ timeout: 3000 })) {
+      await breakdownTab.click();
       await page.waitForTimeout(1000);
 
       // Look for legend items

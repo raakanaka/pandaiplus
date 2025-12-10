@@ -71,6 +71,21 @@ function Button({
 }: ButtonProps) {
   const Comp = asChild ? Slot : "button";
 
+  // When asChild is true, Slot expects exactly one child element
+  // Don't render loading spinner as sibling - it breaks Slot
+  if (asChild) {
+    return (
+      <Comp
+        data-slot="button"
+        className={cn(buttonVariants({ variant, size, className, rounded }))}
+        disabled={disabled || loading}
+        {...props}
+      >
+        {children}
+      </Comp>
+    );
+  }
+
   return (
     <Comp
       data-slot="button"

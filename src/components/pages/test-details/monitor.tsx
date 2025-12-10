@@ -50,6 +50,7 @@ import { formatDistanceToNow, format } from "date-fns";
 import { cn, getErrorMessage } from "@/lib/utils";
 import { motion, AnimatePresence } from "motion/react";
 import { toast } from "sonner";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function MonitorPage() {
   const { testId } = useParams({ from: "/(organizer)/app/tests/$testId" });
@@ -223,41 +224,13 @@ export default function MonitorPage() {
 
       {/* Toolbar */}
       <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-1 p-1 bg-muted/50 rounded-lg">
-          <button
-            onClick={() => setActiveView("participants")}
-            className={cn(
-              "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
-              activeView === "participants"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            Participants
-          </button>
-          <button
-            onClick={() => setActiveView("progress")}
-            className={cn(
-              "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
-              activeView === "progress"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            Progress
-          </button>
-          <button
-            onClick={() => setActiveView("activity")}
-            className={cn(
-              "px-3 py-1.5 text-sm font-medium rounded-md transition-colors",
-              activeView === "activity"
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            Activity
-          </button>
-        </div>
+        <Tabs value={activeView} onValueChange={(v) => setActiveView(v as typeof activeView)}>
+          <TabsList>
+            <TabsTrigger value="participants">Participants</TabsTrigger>
+            <TabsTrigger value="progress">Progress</TabsTrigger>
+            <TabsTrigger value="activity">Activity</TabsTrigger>
+          </TabsList>
+        </Tabs>
 
         {activeView === "participants" && (
           <div className="flex items-center gap-2">

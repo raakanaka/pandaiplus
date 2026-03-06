@@ -12,7 +12,7 @@ import { ClockIcon } from "@phosphor-icons/react/dist/csr/Clock";
 import { ImageIcon } from "@phosphor-icons/react/dist/csr/Image";
 import { IntersectIcon } from "@phosphor-icons/react/dist/csr/Intersect";
 import { GridFourIcon } from "@phosphor-icons/react/dist/csr/GridFour";
-import {Function as FormulaIcon} from "@phosphor-icons/react/dist/csr/Function";
+import { Function as FormulaIcon } from "@phosphor-icons/react/dist/csr/Function";
 import { CodeIcon } from "@phosphor-icons/react/dist/csr/Code";
 import { ThumbsUpIcon } from "@phosphor-icons/react/dist/csr/ThumbsUp";
 import { BracketsCurlyIcon } from "@phosphor-icons/react/dist/csr/BracketsCurly";
@@ -116,28 +116,28 @@ export const questionTypes = {
     label: "Matching Pairs",
     icon: IntersectIcon,
     group: "scaleStructure",
-    isHidden: true
+    isHidden: false
   },
   "matrix": {
     value: "matrix",
     label: "Matrix",
     icon: GridFourIcon,
     group: "scaleStructure",
-    isHidden: true
+    isHidden: false
   },
   "date-picker": {
     value: "date-picker",
     label: "Date Picker",
     icon: CalendarIcon,
     group: "scaleStructure",
-    isHidden: true
+    isHidden: false
   },
   "time-picker": {
     value: "time-picker",
     label: "Time Picker",
     icon: ClockIcon,
     group: "scaleStructure",
-    isHidden: true
+    isHidden: false
   },
 
   // === ADVANCED GROUP (ordered by usefulness for assessments) ===
@@ -146,49 +146,49 @@ export const questionTypes = {
     label: "Code Editor",
     icon: CodeIcon,
     group: "advanced",
-    isHidden: true
+    isHidden: false
   },
   "code-snippet": {
     value: "code-snippet",
     label: "Code Snippet",
     icon: BracketsCurlyIcon,
     group: "advanced",
-    isHidden: true
+    isHidden: false
   },
   "drag-and-drop": {
     value: "drag-and-drop",
     label: "Drag and Drop",
     icon: HandIcon,
     group: "advanced",
-    isHidden: true
+    isHidden: false
   },
   "hotspot": {
     value: "hotspot",
     label: "Hotspot",
     icon: CursorIcon,
     group: "advanced",
-    isHidden: true
+    isHidden: false
   },
   "formula-input": {
     value: "formula-input",
     label: "Formula Input",
     icon: FormulaIcon,
     group: "advanced",
-    isHidden: true
+    isHidden: false
   },
   "math-formula": {
     value: "math-formula",
     label: "Math Formula",
     icon: FormulaIcon,
     group: "advanced",
-    isHidden: true
+    isHidden: false
   },
   "drawing": {
     value: "drawing",
     label: "Drawing",
     icon: PenIcon,
     group: "advanced",
-    isHidden: true
+    isHidden: false
   }
 };
 

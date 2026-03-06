@@ -200,11 +200,49 @@ export function calculateAutoScore(
   }
 
   if (scoringMode === "weighted") {
-    // Weighted mode: Future feature
-    // For now, treat as percentage mode
+    // Weighted mode (e.g. for CPNS TKP): Score is based on the pointValue of the selected options
+    let autoScore = 0;
+    let maxScore = 1;
+
+    if (
+      question.options &&
+      answer.answerOptions &&
+      (question.type === "multiple-choice" ||
+        question.type === "image-choice" ||
+        question.type === "audio-choice")
+    ) {
+      // Calculate max possible score from all options (or 1 if none has points)
+      maxScore = Math.max(
+        1,
+        ...question.options.map((opt) => opt.pointValue ?? 0)
+      );
+
+      // In multiple-answers scenarios, maxScore might logically be the sum of all positive points
+      if (question.allowMultipleAnswers) {
+        maxScore = question.options.reduce(
+          (sum, opt) => sum + Math.max(0, opt.pointValue ?? 0),
+          0
+        ) || 1;
+      }
+
+      // Sum the points of the selected options
+      answer.answerOptions.forEach((optionId) => {
+        const option = question.options?.find((opt) => opt.id === optionId);
+        if (option) {
+          autoScore += option.pointValue ?? 0;
+        }
+      });
+    } else {
+      // Fallback for other question types in weighted section
+      const fallbackMode = calculateIsCorrect(question, answer);
+      const fallbackMax = question.pointValue || 1;
+      autoScore = fallbackMode ? fallbackMax : 0;
+      maxScore = fallbackMax;
+    }
+
     return {
-      autoScore: isCorrect ? 1 : 0,
-      maxScore: 1,
+      autoScore,
+      maxScore,
       needsReview: false,
     };
   }

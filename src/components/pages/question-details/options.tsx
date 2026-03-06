@@ -228,11 +228,11 @@ const OptionItem = ({
             : "Click to mark as correct answer"}
         </TooltipContent>
       </Tooltip>
-      <div className="flex-1 flex flex-row items-center">
+      <div className="flex-1 flex flex-row items-center gap-2">
         <Input
           placeholder={`Option ${index + 1}`}
           className={cn(
-            "h-9",
+            "h-9 flex-1",
             isEmptyOption ? "border-destructive" : "",
             isDuplicate ? "border-amber-500 bg-warning" : ""
           )}
@@ -243,6 +243,32 @@ const OptionItem = ({
           }}
           disabled={isDisabled}
         />
+        <Tooltip delayDuration={300}>
+          <TooltipTrigger asChild>
+            <div className="relative w-20">
+              <Input
+                type="number"
+                placeholder="Pts"
+                className="h-9 pr-6 pl-2"
+                min={0}
+                max={100}
+                value={option.pointValue ?? ""}
+                onChange={(e) => {
+                  if (isDisabled) return;
+                  const val = e.target.value === "" ? undefined : Number(e.target.value);
+                  onChange({ ...option, pointValue: val });
+                }}
+                disabled={isDisabled}
+              />
+              <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground pointer-events-none">
+                pts
+              </span>
+            </div>
+          </TooltipTrigger>
+          <TooltipContent side="top">
+            <p className="text-sm">Points (Weighted Scoring)</p>
+          </TooltipContent>
+        </Tooltip>
       </div>
       {!isDisabled && (
         <div>

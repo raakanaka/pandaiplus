@@ -14,8 +14,10 @@ export const questionGrade = defineTable({
   finalScore: v.number(), // The score that counts
   maxScore: v.number(), // Total possible points
 
-  // Feedback
+  // Feedback and AI
   feedback: v.optional(v.string()), // Grader's comments
+  isAIGraded: v.optional(v.boolean()), // True if graded by AI Auto-Grader
+  aiReasoning: v.optional(v.string()), // Feedback/Reasoning constructed by AI
 
   // Metadata
   gradedBy: v.optional(v.id("users")), // Who graded it

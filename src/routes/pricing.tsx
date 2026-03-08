@@ -28,82 +28,82 @@ import { getSeoMeta } from "@/lib/seo";
 export const Route = createFileRoute("/pricing")({
   component: PricingPage,
   head: () => getSeoMeta({
-    title: "Pricing - Evaly",
-    description: "Simple, transparent pricing. Start free and upgrade as you grow.",
+    title: "Harga - Evaly",
+    description: "Harga sederhana dan transparan. Mulai gratis dan tingkatkan seiring pertumbuhan Anda.",
     path: "/pricing",
   }),
 });
 
 const plans = [
   {
-    name: "Free",
-    description: "Perfect for getting started",
+    name: "Gratis",
+    description: "Sempurna untuk memulai",
     monthlyPrice: 0,
     yearlyPrice: 0,
     features: [
-      "All question types included",
-      "10 AI question generations/mo",
-      "25 test results/mo",
-      "3 active tests",
-      "10 concurrent participants",
-      "1 team member",
-      "10MB file upload limit",
+      "Semua jenis soal tersedia",
+      "10 pembuatan soal AI/bulan",
+      "25 hasil ujian/bulan",
+      "3 ujian aktif",
+      "10 peserta bersamaan",
+      "1 anggota tim",
+      "Batas unggah file 10MB",
     ],
-    cta: "Get Started",
+    cta: "Mulai Sekarang",
     popular: false,
   },
   {
     name: "Pro",
-    description: "For growing teams and educators",
+    description: "Untuk tim yang berkembang dan pendidik",
     monthlyPrice: 39,
     yearlyPrice: 390,
     features: [
-      "All question types included",
-      "250 AI question generations/mo",
-      "500 test results/mo",
-      "20 active tests",
-      "200 concurrent participants",
-      "5 team members",
-      "50MB file upload limit",
-      "AI analysis & insights",
+      "Semua jenis soal tersedia",
+      "250 pembuatan soal AI/bulan",
+      "500 hasil ujian/bulan",
+      "20 ujian aktif",
+      "200 peserta bersamaan",
+      "5 anggota tim",
+      "Batas unggah file 50MB",
+      "Analisis & wawasan AI",
     ],
-    cta: "Get Started",
+    cta: "Mulai Sekarang",
     popular: true,
   },
   {
     name: "Max",
-    description: "For large organizations",
+    description: "Untuk organisasi besar",
     monthlyPrice: 129,
     yearlyPrice: 1290,
     features: [
-      "All question types included",
-      "1,000 AI question generations/mo",
-      "2,000 test results/mo",
-      "100 active tests",
-      "1,000 concurrent participants",
-      "25 team members",
-      "100MB file upload limit",
-      "Advanced AI features",
+      "Semua jenis soal tersedia",
+      "1.000 pembuatan soal AI/bulan",
+      "2.000 hasil ujian/bulan",
+      "100 ujian aktif",
+      "1.000 peserta bersamaan",
+      "25 anggota tim",
+      "Batas unggah file 100MB",
+      "Fitur AI lanjutan",
     ],
-    cta: "Get Started",
+    cta: "Mulai Sekarang",
     popular: false,
   },
   {
     name: "Enterprise",
-    description: "Custom solutions for your needs",
+    description: "Solusi kustom untuk kebutuhan Anda",
     monthlyPrice: null,
     yearlyPrice: null,
     features: [
-      "All question types included",
-      "Unlimited AI generations",
-      "Unlimited test results",
-      "Unlimited active tests",
-      "Unlimited participants",
-      "Unlimited team members",
-      "Custom file upload limits",
-      "SLA & dedicated support",
+      "Semua jenis soal tersedia",
+      "Pembuatan AI tak terbatas",
+      "Hasil ujian tak terbatas",
+      "Ujian aktif tak terbatas",
+      "Peserta tak terbatas",
+      "Anggota tim tak terbatas",
+      "Batas unggah file kustom",
+      "SLA & dukungan khusus",
     ],
-    cta: "Contact Sales",
+    cta: "Hubungi Penjualan",
     popular: false,
   },
 ];
@@ -127,7 +127,7 @@ function PricingPage() {
               transition={{ duration: 0.4 }}
               className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4"
             >
-              Pricing
+              Harga
             </motion.div>
 
             <motion.h1
@@ -135,7 +135,7 @@ function PricingPage() {
               transition={{ duration: 0.4 }}
               className="text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight mb-4"
             >
-              Simple, transparent pricing
+              Harga sederhana dan transparan
             </motion.h1>
 
             <motion.p
@@ -143,7 +143,7 @@ function PricingPage() {
               transition={{ duration: 0.4 }}
               className="text-sm text-muted-foreground mb-8"
             >
-              Start free and upgrade as you grow. No hidden fees.
+              Mulai gratis dan tingkatkan seiring pertumbuhan Anda. Tanpa biaya tersembunyi.
             </motion.p>
 
             {/* Billing Toggle */}
@@ -161,7 +161,7 @@ function PricingPage() {
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                Monthly
+                Bulanan
               </button>
               <button
                 onClick={() => setBillingPeriod("yearly")}
@@ -172,8 +172,8 @@ function PricingPage() {
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                Yearly
-                <span className="ml-1.5 text-xs text-primary">Save 17%</span>
+                Tahunan
+                <span className="ml-1.5 text-xs text-primary">Hemat 17%</span>
               </button>
             </motion.div>
 
@@ -186,13 +186,13 @@ function PricingPage() {
               <button
                 onClick={() => {
                   navigator.clipboard.writeText("EVALY35");
-                  toast.success("Promo code copied!");
+                  toast.success("Kode promo disalin!");
                 }}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-dashed border-primary/50 bg-primary/5 hover:bg-primary/10 transition-colors"
               >
                 <TagIcon className="size-4 text-primary" weight="fill" />
                 <span className="text-sm">
-                  Use code <span className="font-semibold text-primary">EVALY35</span> for 35% off first 3 months
+                  Gunakan kode <span className="font-semibold text-primary">EVALY35</span> untuk diskon 35% bulan pertama
                 </span>
               </button>
             </motion.div>
@@ -231,7 +231,7 @@ function PricingPage() {
                   {plan.popular && (
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                       <span className="bg-primary text-primary-foreground text-xs font-medium px-3 py-1 rounded-full">
-                        Most Popular
+                        Paling Populer
                       </span>
                     </div>
                   )}
@@ -244,22 +244,22 @@ function PricingPage() {
                   <div className="mb-5">
                     <div className="flex items-baseline gap-1">
                       <span className="text-3xl font-semibold">
-                        {isCustomPricing ? "Custom" : `$${price}`}
+                        {isCustomPricing ? "Kustom" : `$${price}`}
                       </span>
                       {!isCustomPricing && price !== null && price > 0 && (
                         <span className="text-sm text-muted-foreground">
-                          /{billingPeriod === "monthly" ? "mo" : "yr"}
+                          /{billingPeriod === "monthly" ? "bln" : "thn"}
                         </span>
                       )}
                     </div>
                     {monthlyEquivalent && (
                       <p className="text-xs text-muted-foreground mt-1">
-                        ${monthlyEquivalent}/mo billed annually
+                        ${monthlyEquivalent}/bln ditagih tahunan
                       </p>
                     )}
                     {isCustomPricing && (
                       <p className="text-xs text-muted-foreground mt-1">
-                        Tailored to your organization
+                        Disesuaikan dengan organisasi Anda
                       </p>
                     )}
                   </div>
@@ -306,8 +306,8 @@ function PricingPage() {
               transition={{ duration: 0.4 }}
               className="text-center mb-10"
             >
-              <h2 className="text-lg font-medium mb-2">Frequently Asked Questions</h2>
-              <p className="text-sm text-muted-foreground">Common questions about pricing</p>
+              <h2 className="text-lg font-medium mb-2">Pertanyaan yang Sering Diajukan</h2>
+              <p className="text-sm text-muted-foreground">Pertanyaan umum seputar harga</p>
             </motion.div>
 
             <motion.div
@@ -319,9 +319,9 @@ function PricingPage() {
                 transition={{ duration: 0.4 }}
                 className="rounded-2xl border  bg-card p-5"
               >
-                <h3 className="text-sm font-medium mb-2">Can I try before I buy?</h3>
+                <h3 className="text-sm font-medium mb-2">Bisakah saya mencoba sebelum membeli?</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Yes! Start with the free plan to explore all features. Upgrade when you need more.
+                  Tentu! Mulai dengan paket gratis untuk menjelajahi semua fitur. Tingkatkan saat Anda membutuhkan lebih.
                 </p>
               </motion.div>
 
@@ -330,9 +330,9 @@ function PricingPage() {
                 transition={{ duration: 0.4 }}
                 className="rounded-2xl border  bg-card p-5"
               >
-                <h3 className="text-sm font-medium mb-2">What happens when I hit my limits?</h3>
+                <h3 className="text-sm font-medium mb-2">Apa yang terjadi saat kuota saya habis?</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  You'll get a notification. Upgrade anytime, or wait until next month when limits reset.
+                  Anda akan mendapat notifikasi. Tingkatkan kapan saja, atau tunggu hingga bulan depan saat kuota direset.
                 </p>
               </motion.div>
 
@@ -341,13 +341,13 @@ function PricingPage() {
                 transition={{ duration: 0.4 }}
                 className="rounded-2xl border  bg-card p-5"
               >
-                <h3 className="text-sm font-medium mb-2">How do payments work?</h3>
+                <h3 className="text-sm font-medium mb-2">Bagaimana cara pembayaran bekerja?</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Payments are processed through{" "}
+                  Pembayaran diproses melalui{" "}
                   <a href="https://polar.sh" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                     Polar
                   </a>
-                  . They handle billing, invoices, and refunds.
+                  . Mereka menangani tagihan, faktur, dan pengembalian dana.
                 </p>
               </motion.div>
             </motion.div>
@@ -368,28 +368,28 @@ function PricingPage() {
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary/20 via-primary to-primary/20" />
 
             <h2 className="text-2xl md:text-3xl font-medium tracking-tight mb-4">
-              Ready to get started?
+              Siap untuk memulai?
             </h2>
             <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
-              Create your first test in minutes. No credit card required.
+              Buat ujian pertama Anda dalam hitungan menit. Tanpa kartu kredit.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link to="/app">
                 <Button className="rounded-full">
-                  Start for Free
+                  Mulai Gratis
                   <ArrowRightIcon />
                 </Button>
               </Link>
               <Link to="/contact">
                 <Button variant="outline" className="rounded-full">
-                  Contact Sales
+                  Hubungi Penjualan
                 </Button>
               </Link>
             </div>
 
             <div className="mt-6 text-xs text-muted-foreground">
-              No credit card required • Free plan available
+              Tanpa kartu kredit • Paket gratis tersedia
             </div>
           </motion.div>
         </div>

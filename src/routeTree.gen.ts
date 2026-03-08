@@ -394,10 +394,10 @@ export interface FileRoutesByFullPath {
   '/office/tests': typeof OfficeTestsRoute
   '/office/users': typeof OfficeUsersRoute
   '/solutions/$slug': typeof SolutionsSlugRoute
-  '/blog': typeof BlogIndexRoute
-  '/docs': typeof DocsIndexRoute
+  '/blog/': typeof BlogIndexRoute
+  '/docs/': typeof DocsIndexRoute
   '/office/': typeof OfficeIndexRoute
-  '/solutions': typeof SolutionsIndexRoute
+  '/solutions/': typeof SolutionsIndexRoute
   '/app/account': typeof organizerAppAccountRoute
   '/app/notifications': typeof organizerAppNotificationsRoute
   '/s/$testId': typeof participantSTestIdRouteWithChildren
@@ -408,22 +408,22 @@ export interface FileRoutesByFullPath {
   '/app/user-groups/$id': typeof organizerAppUserGroupsIdRoute
   '/app/user-groups/create': typeof organizerAppUserGroupsCreateRoute
   '/s/$testId/attempt': typeof participantSTestIdAttemptRoute
-  '/app/questions': typeof organizerAppQuestionsIndexRoute
-  '/app/settings': typeof organizerAppSettingsIndexRoute
-  '/app/tests': typeof organizerAppTestsIndexRoute
-  '/app/user-groups': typeof organizerAppUserGroupsIndexRoute
+  '/app/questions/': typeof organizerAppQuestionsIndexRoute
+  '/app/settings/': typeof organizerAppSettingsIndexRoute
+  '/app/tests/': typeof organizerAppTestsIndexRoute
+  '/app/user-groups/': typeof organizerAppUserGroupsIndexRoute
   '/s/$testId/': typeof participantSTestIdIndexRoute
   '/app/tests/$testId/monitor': typeof organizerAppTestsTestIdMonitorRoute
   '/app/tests/$testId/questions': typeof organizerAppTestsTestIdQuestionsRoute
   '/app/tests/$testId/settings': typeof organizerAppTestsTestIdSettingsRoute
   '/app/tests/$testId/share': typeof organizerAppTestsTestIdShareRoute
-  '/app/questions/create': typeof organizerAppQuestionsCreateIndexRoute
+  '/app/questions/create/': typeof organizerAppQuestionsCreateIndexRoute
   '/app/tests/$testId/': typeof organizerAppTestsTestIdIndexRoute
   '/app/questions/create/import/$threadId': typeof organizerAppQuestionsCreateImportThreadIdRoute
   '/app/tests/$testId/results/$participantId': typeof organizerAppTestsTestIdResultsParticipantIdRoute
   '/app/tests/$testId/publish': typeof organizerAppTestspublishTestIdPublishRoute
-  '/app/questions/create/import': typeof organizerAppQuestionsCreateImportIndexRoute
-  '/app/tests/$testId/results': typeof organizerAppTestsTestIdResultsIndexRoute
+  '/app/questions/create/import/': typeof organizerAppQuestionsCreateImportIndexRoute
+  '/app/tests/$testId/results/': typeof organizerAppTestsTestIdResultsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -567,10 +567,10 @@ export interface FileRouteTypes {
     | '/office/tests'
     | '/office/users'
     | '/solutions/$slug'
-    | '/blog'
-    | '/docs'
+    | '/blog/'
+    | '/docs/'
     | '/office/'
-    | '/solutions'
+    | '/solutions/'
     | '/app/account'
     | '/app/notifications'
     | '/s/$testId'
@@ -581,22 +581,22 @@ export interface FileRouteTypes {
     | '/app/user-groups/$id'
     | '/app/user-groups/create'
     | '/s/$testId/attempt'
-    | '/app/questions'
-    | '/app/settings'
-    | '/app/tests'
-    | '/app/user-groups'
+    | '/app/questions/'
+    | '/app/settings/'
+    | '/app/tests/'
+    | '/app/user-groups/'
     | '/s/$testId/'
     | '/app/tests/$testId/monitor'
     | '/app/tests/$testId/questions'
     | '/app/tests/$testId/settings'
     | '/app/tests/$testId/share'
-    | '/app/questions/create'
+    | '/app/questions/create/'
     | '/app/tests/$testId/'
     | '/app/questions/create/import/$threadId'
     | '/app/tests/$testId/results/$participantId'
     | '/app/tests/$testId/publish'
-    | '/app/questions/create/import'
-    | '/app/tests/$testId/results'
+    | '/app/questions/create/import/'
+    | '/app/tests/$testId/results/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -807,7 +807,7 @@ declare module '@tanstack/react-router' {
     '/solutions/': {
       id: '/solutions/'
       path: '/solutions'
-      fullPath: '/solutions'
+      fullPath: '/solutions/'
       preLoaderRoute: typeof SolutionsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
@@ -821,14 +821,14 @@ declare module '@tanstack/react-router' {
     '/docs/': {
       id: '/docs/'
       path: '/docs'
-      fullPath: '/docs'
+      fullPath: '/docs/'
       preLoaderRoute: typeof DocsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
-      fullPath: '/blog'
+      fullPath: '/blog/'
       preLoaderRoute: typeof BlogIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
@@ -989,28 +989,28 @@ declare module '@tanstack/react-router' {
     '/(organizer)/app/user-groups/': {
       id: '/(organizer)/app/user-groups/'
       path: '/user-groups'
-      fullPath: '/app/user-groups'
+      fullPath: '/app/user-groups/'
       preLoaderRoute: typeof organizerAppUserGroupsIndexRouteImport
       parentRoute: typeof organizerAppRouteRoute
     }
     '/(organizer)/app/tests/': {
       id: '/(organizer)/app/tests/'
       path: '/tests'
-      fullPath: '/app/tests'
+      fullPath: '/app/tests/'
       preLoaderRoute: typeof organizerAppTestsIndexRouteImport
       parentRoute: typeof organizerAppRouteRoute
     }
     '/(organizer)/app/settings/': {
       id: '/(organizer)/app/settings/'
       path: '/settings'
-      fullPath: '/app/settings'
+      fullPath: '/app/settings/'
       preLoaderRoute: typeof organizerAppSettingsIndexRouteImport
       parentRoute: typeof organizerAppRouteRoute
     }
     '/(organizer)/app/questions/': {
       id: '/(organizer)/app/questions/'
       path: '/questions'
-      fullPath: '/app/questions'
+      fullPath: '/app/questions/'
       preLoaderRoute: typeof organizerAppQuestionsIndexRouteImport
       parentRoute: typeof organizerAppRouteRoute
     }
@@ -1066,7 +1066,7 @@ declare module '@tanstack/react-router' {
     '/(organizer)/app/questions/create/': {
       id: '/(organizer)/app/questions/create/'
       path: '/questions/create'
-      fullPath: '/app/questions/create'
+      fullPath: '/app/questions/create/'
       preLoaderRoute: typeof organizerAppQuestionsCreateIndexRouteImport
       parentRoute: typeof organizerAppRouteRoute
     }
@@ -1101,14 +1101,14 @@ declare module '@tanstack/react-router' {
     '/(organizer)/app/tests/$testId/results/': {
       id: '/(organizer)/app/tests/$testId/results/'
       path: '/results'
-      fullPath: '/app/tests/$testId/results'
+      fullPath: '/app/tests/$testId/results/'
       preLoaderRoute: typeof organizerAppTestsTestIdResultsIndexRouteImport
       parentRoute: typeof organizerAppTestsTestIdRouteRoute
     }
     '/(organizer)/app/questions/create/import/': {
       id: '/(organizer)/app/questions/create/import/'
       path: '/questions/create/import'
-      fullPath: '/app/questions/create/import'
+      fullPath: '/app/questions/create/import/'
       preLoaderRoute: typeof organizerAppQuestionsCreateImportIndexRouteImport
       parentRoute: typeof organizerAppRouteRoute
     }

@@ -22,16 +22,21 @@ const initialParticipants = [
 type Answer = "correct" | "wrong" | "unanswered" | "needs_review";
 
 export function HomePagePreview() {
-  const [participants, setParticipants] = useState(initialParticipants);
-  const [lastUpdated, setLastUpdated] = useState<{ row: number; col: number } | null>(null);
+  // Combine participants + lastUpdated into one state to avoid two separate setState calls
+  const [state, setState] = useState<{
+    participants: typeof initialParticipants;
+    lastUpdated: { row: number; col: number } | null;
+  }>({ participants: initialParticipants, lastUpdated: null });
 
   // Auto-animate answers appearing
   useEffect(() => {
     const interval = setInterval(() => {
-      setParticipants((prev) => {
+      setState((prev) => {
+        const { participants } = prev;
+
         // Find all unanswered cells
         const unansweredCells: { row: number; col: number }[] = [];
-        prev.forEach((p, rowIndex) => {
+        participants.forEach((p, rowIndex) => {
           p.answers.forEach((answer, colIndex) => {
             if (answer === "unanswered") {
               unansweredCells.push({ row: rowIndex, col: colIndex });
@@ -41,41 +46,41 @@ export function HomePagePreview() {
 
         if (unansweredCells.length === 0) {
           // Reset to initial state when all answered
-          setLastUpdated(null);
-          return initialParticipants;
+          return { participants: initialParticipants, lastUpdated: null };
         }
 
         // Pick a random unanswered cell (prefer earlier questions for realism)
         const eligibleCells = unansweredCells.filter((cell) => {
-          // Only answer if previous question is answered (sequential progress)
-          const prevAnswer = prev[cell.row].answers[cell.col - 1];
+          const prevAnswer = participants[cell.row].answers[cell.col - 1];
           return cell.col === 0 || prevAnswer !== "unanswered";
         });
 
         if (eligibleCells.length === 0) return prev;
 
         const randomCell = eligibleCells[Math.floor(Math.random() * eligibleCells.length)];
-        // Essay questions (5, 10, 15, 20, 25) get "needs_review", others get correct/wrong
         const newAnswer: Answer = essayQuestions.includes(randomCell.col)
           ? "needs_review"
-          : Math.random() > 0.2 ? "correct" : "wrong"; // 80% correct for auto-graded
+          : Math.random() > 0.2 ? "correct" : "wrong";
 
-        setLastUpdated(randomCell);
-
-        return prev.map((p, rowIndex) => {
-          if (rowIndex !== randomCell.row) return p;
-          return {
-            ...p,
-            answers: p.answers.map((a, colIndex) =>
-              colIndex === randomCell.col ? newAnswer : a
-            ),
-          };
-        });
+        return {
+          lastUpdated: randomCell,
+          participants: participants.map((p, rowIndex) => {
+            if (rowIndex !== randomCell.row) return p;
+            return {
+              ...p,
+              answers: p.answers.map((a, colIndex) =>
+                colIndex === randomCell.col ? newAnswer : a
+              ),
+            };
+          }),
+        };
       });
     }, 600); // New answer every 600ms
 
     return () => clearInterval(interval);
   }, []);
+
+  const { participants, lastUpdated } = state;
 
   return (
     <div className="relative mx-auto max-w-4xl">

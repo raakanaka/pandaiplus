@@ -41,8 +41,25 @@ export const test = defineTable({
   randomizeQuestions: v.optional(v.boolean()),
   randomizeAnswers: v.optional(v.boolean()),
 
-  // Results visibility - when false, participants cannot see their detailed results
   resultsReleased: v.optional(v.boolean()),
+
+  // Super-Engine Assessment Features
+  globalPassingGrade: v.optional(v.number()), // Minimum score required to pass overall
+  timerMode: v.optional(
+    v.union(
+      v.literal("global"),        // standard 100 mins for whole test
+      v.literal("strict-section"),// strictly timed per section (e.g TNI/POLRI)
+      v.literal("per-question")   // strictly timed per question (e.g Psikotes)
+    )
+  ),
+  isProctoringEnabled: v.optional(v.boolean()), // Master switch for anti-cheat
+  proctoringSettings: v.optional(
+    v.object({
+      maxViolationsAllowed: v.number(), // Disqualified after X tab switches
+      requireFullscreen: v.boolean(),
+      disableCopyPaste: v.boolean(),
+    })
+  ),
 }).index("by_organization_id", ["organizationId"]);
 
 export const testParticipant = defineTable({

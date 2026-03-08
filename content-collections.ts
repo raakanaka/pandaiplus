@@ -15,6 +15,7 @@ const posts = defineCollection({
     image: z.string().optional(),
     tags: z.array(z.string()).optional(),
     published: z.boolean().default(true),
+    content: z.string(),
   }),
   transform: async (document, context) => {
     const mdx = await compileMDX(context, document, {
@@ -38,6 +39,7 @@ const docs = defineCollection({
     description: z.string(),
     order: z.number().optional(),
     category: z.string().optional(),
+    content: z.string(),
   }),
   transform: async (document, context) => {
     const mdx = await compileMDX(context, document, {
@@ -62,6 +64,7 @@ const changelog = defineCollection({
     features: z.array(z.string()).optional(),
     fixes: z.array(z.string()).optional(),
     improvements: z.array(z.string()).optional(),
+    content: z.string(),
   }),
   transform: async (document, context) => {
     const mdx = await compileMDX(context, document, {

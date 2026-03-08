@@ -12,9 +12,9 @@ export const Route = createFileRoute("/changelog")({
   component: ChangelogPage,
   head: () =>
     getSeoMeta({
-      title: "Changelog - Evaly",
+      title: "Riwayat Perubahan - Evaly",
       description:
-        "See what's new in Evaly. Latest features, improvements, and bug fixes.",
+        "Lihat apa yang baru di Evaly. Fitur terbaru, peningkatan, dan perbaikan bug.",
       path: "/changelog",
     }),
 });
@@ -37,10 +37,10 @@ function ChangelogPage() {
             <RocketLaunchIcon className="size-8 text-primary" weight="fill" />
           </div>
           <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
-            What's new in Evaly?
+            Apa yang baru di Evaly?
           </h1>
           <p className="text-lg text-muted-foreground">
-            All the latest features, improvements, and fixes.
+            Semua fitur terbaru, peningkatan, dan perbaikan.
           </p>
         </div>
       </Section>
@@ -92,7 +92,7 @@ function ChangelogEntry({
                 className="size-4 text-green-600"
                 weight="fill"
               />
-              Features
+              Fitur
             </h3>
             <ul className="space-y-2">
               {entry.features.map((feature: string, i: number) => (
@@ -113,7 +113,7 @@ function ChangelogEntry({
           <div>
             <h3 className="flex items-center gap-2 text-base font-semibold mb-3">
               <SparkleIcon className="size-4 text-blue-600" weight="fill" />
-              Improvements
+              Peningkatan
             </h3>
             <ul className="space-y-2">
               {entry.improvements.map((improvement: string, i: number) => (
@@ -134,7 +134,7 @@ function ChangelogEntry({
           <div>
             <h3 className="flex items-center gap-2 text-base font-semibold mb-3">
               <WrenchIcon className="size-4 text-orange-600" weight="fill" />
-              Fixes
+              Perbaikan
             </h3>
             <ul className="space-y-2">
               {entry.fixes.map((fix: string, i: number) => (

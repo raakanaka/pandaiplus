@@ -31,8 +31,8 @@ import { getSeoMeta } from "@/lib/seo";
 export const Route = createFileRoute("/contact")({
   component: ContactPage,
   head: () => getSeoMeta({
-    title: "Contact - Evaly Testing Platform",
-    description: "Get in touch with the Evaly team. We'd love to hear from you.",
+    title: "Kontak - Platform Ujian Evaly",
+    description: "Hubungi tim Evaly. Kami senang mendengar dari Anda.",
     path: "/contact",
   }),
 });
@@ -41,14 +41,14 @@ const contactMethods = [
   {
     icon: EnvelopeIcon,
     title: "Email",
-    description: "For general inquiries and support",
+    description: "Untuk pertanyaan umum dan dukungan",
     value: "hello@evaly.io",
     href: "mailto:hello@evaly.io",
   },
   {
     icon: XLogoIcon,
     title: "X (Twitter)",
-    description: "Follow us for updates",
+    description: "Ikuti kami untuk pembaruan terbaru",
     value: "@evalyio",
     href: "https://x.com/evalyio",
   },
@@ -70,7 +70,7 @@ function ContactPage() {
     e.preventDefault();
 
     if (!formData.name || !formData.email || !formData.message) {
-      toast.error("Please fill in all required fields");
+      toast.error("Harap isi semua kolom yang wajib diisi");
       return;
     }
 
@@ -86,11 +86,11 @@ function ContactPage() {
 
       setIsSubmitting(false);
       setIsSubmitted(true);
-      toast.success("Message sent! We'll get back to you soon.");
+      toast.success("Pesan terkirim! Kami akan segera menghubungi Anda.");
     } catch (error) {
       setIsSubmitting(false);
       console.error("Failed to send message:", error);
-      toast.error("Failed to send message. Please try again.");
+      toast.error("Gagal mengirim pesan. Silakan coba lagi.");
     }
   };
 
@@ -119,7 +119,7 @@ function ContactPage() {
               transition={{ duration: 0.4 }}
               className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4"
             >
-              Contact
+              Kontak
             </motion.div>
 
             <motion.h1
@@ -127,7 +127,7 @@ function ContactPage() {
               transition={{ duration: 0.4 }}
               className="text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight mb-4"
             >
-              Get in touch
+              Hubungi kami
             </motion.h1>
 
             <motion.p
@@ -135,7 +135,7 @@ function ContactPage() {
               transition={{ duration: 0.4 }}
               className="text-sm text-muted-foreground"
             >
-              Have questions, feedback, or need help? We'd love to hear from you.
+              Punya pertanyaan, masukan, atau butuh bantuan? Kami senang mendengar dari Anda.
             </motion.p>
           </motion.div>
         </div>
@@ -182,18 +182,18 @@ function ContactPage() {
             transition={{ duration: 0.5 }}
           >
             <div className="text-center mb-8">
-              <h2 className="text-lg font-medium mb-2">Send us a message</h2>
+              <h2 className="text-lg font-medium mb-2">Kirim pesan kepada kami</h2>
               <p className="text-sm text-muted-foreground">
-                Fill out the form below and we'll get back to you as soon as possible.
+                Isi formulir di bawah dan kami akan membalas sesegera mungkin.
               </p>
             </div>
 
             {isSubmitted ? (
               <div className="text-center py-12 rounded-2xl border  bg-card">
                 <CheckCircleIcon className="h-12 w-12 mx-auto mb-4 text-primary" weight="fill" />
-                <h3 className="text-base font-medium mb-2">Message Sent!</h3>
+                <h3 className="text-base font-medium mb-2">Pesan Terkirim!</h3>
                 <p className="text-sm text-muted-foreground mb-6">
-                  Thanks for reaching out. We'll get back to you within 24-48 hours.
+                  Terima kasih telah menghubungi kami. Kami akan membalas dalam 24-48 jam.
                 </p>
                 <Button
                   variant="outline"
@@ -203,7 +203,7 @@ function ContactPage() {
                     setFormData({ name: "", email: "", subject: "", message: "" });
                   }}
                 >
-                  Send Another Message
+                  Kirim Pesan Lagi
                 </Button>
               </div>
             ) : (
@@ -211,12 +211,12 @@ function ContactPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="name" className="text-xs">
-                      Name <span className="text-destructive">*</span>
+                      Nama <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       id="name"
                       name="name"
-                      placeholder="Your name"
+                      placeholder="Nama Anda"
                       value={formData.name}
                       onChange={handleChange}
                       disabled={isSubmitting}
@@ -232,7 +232,7 @@ function ContactPage() {
                       id="email"
                       name="email"
                       type="email"
-                      placeholder="you@example.com"
+                      placeholder="anda@contoh.com"
                       value={formData.email}
                       onChange={handleChange}
                       disabled={isSubmitting}
@@ -243,11 +243,11 @@ function ContactPage() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="subject" className="text-xs">Subject</Label>
+                  <Label htmlFor="subject" className="text-xs">Subjek</Label>
                   <Input
                     id="subject"
                     name="subject"
-                    placeholder="What's this about?"
+                    placeholder="Ini tentang apa?"
                     value={formData.subject}
                     onChange={handleChange}
                     disabled={isSubmitting}
@@ -257,12 +257,12 @@ function ContactPage() {
 
                 <div className="space-y-2">
                   <Label htmlFor="message" className="text-xs">
-                    Message <span className="text-destructive">*</span>
+                    Pesan <span className="text-destructive">*</span>
                   </Label>
                   <Textarea
                     id="message"
                     name="message"
-                    placeholder="Tell us more..."
+                    placeholder="Ceritakan lebih lanjut..."
                     rows={5}
                     value={formData.message}
                     onChange={handleChange}
@@ -277,7 +277,7 @@ function ContactPage() {
                   className="w-full rounded-full"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? "Sending..." : "Send Message"}
+                  {isSubmitting ? "Mengirim..." : "Kirim Pesan"}
                 </Button>
               </form>
             )}

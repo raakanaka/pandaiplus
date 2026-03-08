@@ -47,6 +47,7 @@ export const question = defineTable({
     v.literal("ranking")
   ),
   pointValue: v.optional(v.number()),
+  penaltyPoints: v.optional(v.number()), // e.g., -1 for wrong answer
   options: v.optional(
     v.array(
       v.object({

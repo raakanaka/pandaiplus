@@ -262,43 +262,25 @@ export const generateQuestionsBackground = internalAction({
       const typeInstruction = questionTypeInstructions[questionType] || questionTypeInstructions["multiple-choice"];
       const promptText = (args.prompt || "Generate questions from this content.") + maxQuestionsText + "\n\n" + typeInstruction;
 
-      let messageContent: any;
-      if (args.fileUrl) {
-        // PDF with file attachment format
-        messageContent = {
-          role: "user" as const,
-          content: [
-            {
-              type: "file" as const,
-              data: args.fileUrl,
-              mimeType: "application/pdf",
-            },
-            {
-              type: "text" as const,
-              text: promptText,
-            },
-          ],
-        };
-      } else {
-        // Text only
-        messageContent = {
-          role: "user" as const,
-          content: promptText,
-        };
-      }
+      // Build the final prompt, appending the file URL as context if a PDF was provided
+      const finalPrompt = args.fileUrl
+        ? `${promptText}\n\nDocument URL (PDF): ${args.fileUrl}`
+        : promptText;
 
-      // Generate questions using generateText with proper message format
+      // Generate questions using generateText
+      // Cast third arg to `any` to work around a type bug in @convex-dev/agent ^0.3.0
+      // where Omit<never, ...> collapses to `never` when no tools are configured.
       const result = await questionGeneratorAgent.generateText(
         ctx,
         { threadId: agentThreadId },
-        { messages: [messageContent] }
+        { prompt: finalPrompt } as any
       );
 
       const responseText = result.text;
 
       // Parse the JSON
       const jsonMatch = responseText.match(/```(?:json)?\n?([\s\S]*?)\n?```/) ||
-                        responseText.match(/\{[\s\S]*\}/);
+        responseText.match(/\{[\s\S]*\}/);
 
       if (!jsonMatch) {
         throw new Error("AI response did not contain valid JSON");
@@ -491,15 +473,17 @@ User instruction for refinement: ${args.instruction}
 Please provide the refined questions in the same JSON format.`;
 
       // Generate refined questions
+      // Cast third arg to `any` to work around a type bug in @convex-dev/agent ^0.3.0
+      // where Omit<never, ...> collapses to `never` when no tools are configured.
       const result = await questionRefinerAgent.generateText(
         ctx,
         { threadId: thread.agentThreadId },
-        { prompt: refinementPrompt }
+        { prompt: refinementPrompt } as any
       );
 
       const responseText = result.text;
       const jsonMatch = responseText.match(/```(?:json)?\n?([\s\S]*?)\n?```/) ||
-                        responseText.match(/\{[\s\S]*\}/);
+        responseText.match(/\{[\s\S]*\}/);
 
       if (!jsonMatch) {
         throw new Error("AI response did not contain valid JSON");

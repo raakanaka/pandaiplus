@@ -16,7 +16,7 @@ export default function LandingPage() {
     e.preventDefault();
 
     if (!email || !email.includes("@")) {
-      toast.error("Please enter a valid email address");
+      toast.error("Masukkan alamat email yang valid");
       return;
     }
 
@@ -25,13 +25,13 @@ export default function LandingPage() {
       const success = await joinWaitlist({ email });
 
       if (success) {
-        toast.success("You're on the list! We'll be in touch soon.");
+        toast.success("Kamu sudah terdaftar! Kami akan segera menghubungi kamu.");
         setEmail("");
       } else {
-        toast.info("You're already on our waitlist!");
+        toast.info("Kamu sudah terdaftar di daftar tunggu kami!");
       }
     } catch (error) {
-      toast.error("Something went wrong. Please try again.");
+      toast.error("Terjadi kesalahan. Silakan coba lagi.");
       console.error(error);
     } finally {
       setIsSubmitting(false);
@@ -54,16 +54,16 @@ export default function LandingPage() {
         {/* Badge */}
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border bg-card/50 backdrop-blur-sm mb-8">
           <SparkleIcon className="size-4 text-primary" />
-          <span className="text-sm font-medium">Something amazing is brewing</span>
+          <span className="text-sm font-medium">Sesuatu yang luar biasa sedang dibangun</span>
         </div>
 
         {/* Heading */}
         <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6">
-          Coming Soon
+          Segera Hadir
         </h1>
 
         <p className="text-xl md:text-2xl text-muted-foreground mb-12 max-w-xl mx-auto">
-          We're building something special. Join the waitlist to be the first to know when we launch.
+          Kami sedang membangun sesuatu yang istimewa. Daftar ke waitlist untuk menjadi yang pertama tahu saat kami meluncur.
         </p>
 
         {/* Waitlist form */}
@@ -73,7 +73,7 @@ export default function LandingPage() {
               <EnvelopeIcon className="absolute left-3 top-1/2 -translate-y-1/2 size-5 text-muted-foreground pointer-events-none" />
               <Input
                 type="email"
-                placeholder="Enter your email"
+                placeholder="Masukkan email kamu"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="pl-10 h-12"
@@ -86,14 +86,14 @@ export default function LandingPage() {
               disabled={isSubmitting}
               className="h-12 px-8"
             >
-              {isSubmitting ? "Joining..." : "Join Waitlist"}
+              {isSubmitting ? "Mendaftarkan..." : "Daftar Sekarang"}
             </Button>
           </div>
         </form>
 
         {/* Additional info */}
         <p className="text-sm text-muted-foreground mt-6">
-          No spam, unsubscribe at any time.
+          Tanpa spam, bisa berhenti kapan saja.
         </p>
       </div>
     </div>

@@ -52,30 +52,30 @@ export function HomePage() {
           <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-12">
             <div className="mb-4 flex items-center justify-center gap-2 text-sm text-muted-foreground">
               <UsersIcon className="h-4 w-4 text-primary" weight="fill" />
-              <span>Trusted by <span className="font-medium text-foreground">160+ organizations</span></span>
+              <span>Dipercaya oleh <span className="font-medium text-foreground">160+ organisasi</span></span>
             </div>
 
             <h1 className="text-3xl sm:text-4xl tracking-tighter leading-tight sm:leading-12 font-medium md:text-balance mb-6">
-              Create, Run, and Grade <br className="hidden sm:block" />
-              Tests in Real-Time
+              Buat, Jalankan, dan Nilai <br className="hidden sm:block" />
+              Ujian Secara Real-Time
             </h1>
 
             <p className="w-full max-w-lg text-muted-foreground mb-8 leading-relaxed">
-              Stop waiting for results. See every answer the moment it happens.
-              Build tests with AI, monitor live, and get instant insights.
+              Berhenti menunggu hasil. Lihat setiap jawaban saat itu juga.
+              Buat ujian dengan AI, pantau secara langsung, dan dapatkan wawasan instan.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center gap-4">
               <Link to="/app">
                 <Button size="lg" className="rounded-full">
-                  Get started
+                  Mulai Sekarang
                   <ArrowRightIcon />
                 </Button>
               </Link>
               <Link to="/features">
                 <Button variant="outline" size="lg" className="rounded-full">
                   <PlayIcon weight="fill" />
-                  See how it works
+                  Lihat Cara Kerjanya
                 </Button>
               </Link>
             </div>
@@ -83,15 +83,15 @@ export function HomePage() {
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted-foreground">
               <div className="flex items-center gap-1.5">
                 <CheckCircleIcon className="h-3.5 w-3.5 text-primary shrink-0" weight="fill" />
-                <span>Free plan available</span>
+                <span>Paket gratis tersedia</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <CheckCircleIcon className="h-3.5 w-3.5 text-primary shrink-0" weight="fill" />
-                <span>No credit card required</span>
+                <span>Tanpa kartu kredit</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <CheckCircleIcon className="h-3.5 w-3.5 text-primary shrink-0" weight="fill" />
-                <span>Set up in minutes</span>
+                <span>Siap dalam hitungan menit</span>
               </div>
             </div>
           </div>
@@ -118,20 +118,20 @@ export function HomePage() {
                 Real-time
               </motion.div>
               <motion.h2 variants={fadeInUp} transition={{ duration: 0.4 }} className="text-2xl md:text-3xl font-medium tracking-tight">
-                Everything happens <br />
-                <span className="text-muted-foreground">in real-time.</span>
+                Semua terjadi <br />
+                <span className="text-muted-foreground">secara langsung.</span>
               </motion.h2>
               <motion.p variants={fadeInUp} transition={{ duration: 0.4 }} className="text-sm text-muted-foreground leading-relaxed">
-                No more refreshing. No more waiting. See everything as it happens,
-                from the moment participants join to the instant they submit.
+                Tidak perlu refresh halaman. Tidak perlu menunggu. Lihat segalanya saat terjadi,
+                dari saat peserta bergabung hingga saat mereka menyerahkan jawaban.
               </motion.p>
 
               <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="space-y-3">
                 {[
-                  "Live Monitoring Dashboard",
-                  "Instant Auto-Grading",
-                  "Real-time Proctoring",
-                  "Presence Tracking"
+                  "Dasbor Pemantauan Langsung",
+                  "Penilaian Otomatis Instan",
+                  "Pengawasan Real-time",
+                  "Pelacakan Kehadiran"
                 ].map((item) => (
                   <div key={item} className="flex items-center gap-2">
                     <div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
@@ -145,7 +145,7 @@ export function HomePage() {
               <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
                 <Link to="/features">
                   <Button variant="outline" className="rounded-full mt-2">
-                    Explore Features
+                    Jelajahi Fitur
                     <ArrowRightIcon />
                   </Button>
                 </Link>
@@ -172,13 +172,13 @@ export function HomePage() {
             {/* Large Card */}
             <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="md:col-span-2 rounded-2xl border  bg-card p-6 md:p-8 relative overflow-hidden group">
               <div className="relative z-10">
-                <h3 className="text-lg font-medium mb-3">AI Question Generation</h3>
+                <h3 className="text-lg font-medium mb-3">Pembuatan Soal dengan AI</h3>
                 <p className="text-muted-foreground text-sm max-w-sm mb-6">
-                  Generate questions automatically with AI. Multiple choice, essays, and more.
-                  Save time on test creation.
+                  Buat soal secara otomatis dengan AI. Pilihan ganda, esai, dan banyak lagi.
+                  Hemat waktu dalam pembuatan ujian.
                 </p>
                 <Link to="/app/questions/create/import" className="flex items-center gap-2 text-primary font-medium cursor-pointer group-hover:gap-3 transition-all">
-                  Try AI Generation <ArrowRightIcon />
+                  Coba Pembuatan AI <ArrowRightIcon />
                 </Link>
               </div>
               <div className="absolute right-0 bottom-0 w-1/2 h-full bg-gradient-to-l from-primary/5 to-transparent" />
@@ -195,9 +195,9 @@ export function HomePage() {
                 <ShieldCheckIcon weight="fill" className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-medium mb-1">Anti-Cheating</h3>
+                <h3 className="text-base font-medium mb-1">Anti-Kecurangan</h3>
                 <p className="text-muted-foreground text-xs">
-                  Randomization, time limits, and monitoring to maintain test integrity.
+                  Pengacakan, batas waktu, dan pemantauan untuk menjaga integritas ujian.
                 </p>
               </div>
             </motion.div>
@@ -208,9 +208,9 @@ export function HomePage() {
                 <ClockIcon weight="fill" className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-medium mb-1">Smart Scheduling</h3>
+                <h3 className="text-base font-medium mb-1">Penjadwalan Cerdas</h3>
                 <p className="text-muted-foreground text-xs">
-                  Schedule tests in advance. Auto-publish results when ready.
+                  Jadwalkan ujian jauh hari sebelumnya. Publikasikan hasil secara otomatis.
                 </p>
               </div>
             </motion.div>
@@ -221,9 +221,9 @@ export function HomePage() {
                 <UsersIcon weight="fill" className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-medium mb-1">Team Collaboration</h3>
+                <h3 className="text-base font-medium mb-1">Kolaborasi Tim</h3>
                 <p className="text-muted-foreground text-xs">
-                  Share question banks and collaborate on tests with your team.
+                  Bagikan bank soal dan kolaborasikan ujian bersama tim Anda.
                 </p>
               </div>
             </motion.div>
@@ -234,9 +234,9 @@ export function HomePage() {
                 <ChartLineIcon weight="fill" className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-medium mb-1">Instant Results</h3>
+                <h3 className="text-base font-medium mb-1">Hasil Instan</h3>
                 <p className="text-muted-foreground text-xs">
-                  Get automatic grading and detailed analytics as soon as tests are submitted.
+                  Dapatkan penilaian otomatis dan analitik terperinci begitu ujian diserahkan.
                 </p>
               </div>
             </motion.div>
@@ -255,14 +255,14 @@ export function HomePage() {
             variants={staggerContainer}
           >
             <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4">
-              Analytics
+              Analitik
             </motion.div>
             <motion.h2 variants={fadeInUp} transition={{ duration: 0.4 }} className="text-2xl md:text-3xl font-medium tracking-tight mb-4">
-              Live Analytics <br />
-              <span className="text-muted-foreground">Instant Insights.</span>
+              Analitik Langsung <br />
+              <span className="text-muted-foreground">Wawasan Instan.</span>
             </motion.h2>
             <motion.p variants={fadeInUp} transition={{ duration: 0.4 }} className="text-sm text-muted-foreground">
-              Watch trends emerge as responses come in. Identify patterns and insights immediately.
+              Pantau tren saat respons masuk. Identifikasi pola dan wawasan dengan segera.
             </motion.p>
           </motion.div>
 
@@ -289,10 +289,10 @@ export function HomePage() {
             variants={staggerContainer}
           >
             <motion.h2 variants={fadeInUp} transition={{ duration: 0.4 }} className="text-2xl md:text-3xl font-medium tracking-tight mb-4">
-              Built for everyone
+              Dibuat untuk semua orang
             </motion.h2>
             <motion.p variants={fadeInUp} transition={{ duration: 0.4 }} className="text-sm text-muted-foreground">
-              Whether you're teaching students or training teams, Evaly adapts to your needs.
+              Baik Anda mengajar siswa atau melatih tim, Evaly beradaptasi dengan kebutuhan Anda.
             </motion.p>
           </motion.div>
 
@@ -308,9 +308,9 @@ export function HomePage() {
                 <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                   <LightningIcon weight="fill" className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-medium mb-2 group-hover:text-primary transition-colors">Teachers & Educators</h3>
+                <h3 className="text-base font-medium mb-2 group-hover:text-primary transition-colors">Guru & Pendidik</h3>
                 <p className="text-muted-foreground text-xs leading-relaxed">
-                  Create engaging assessments, monitor student progress in real-time, and provide instant feedback.
+                  Buat penilaian yang menarik, pantau perkembangan siswa secara real-time, dan berikan umpan balik instan.
                 </p>
               </Link>
             </motion.div>
@@ -320,9 +320,9 @@ export function HomePage() {
                 <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                   <UsersIcon weight="fill" className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-medium mb-2 group-hover:text-primary transition-colors">HR & Recruitment</h3>
+                <h3 className="text-base font-medium mb-2 group-hover:text-primary transition-colors">HR & Rekrutmen</h3>
                 <p className="text-muted-foreground text-xs leading-relaxed">
-                  Screen candidates efficiently with skills assessments and make data-driven hiring decisions.
+                  Saring kandidat secara efisien dengan asesmen keterampilan dan buat keputusan rekrutmen berdasarkan data.
                 </p>
               </Link>
             </motion.div>
@@ -332,9 +332,9 @@ export function HomePage() {
                 <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center mb-4 text-primary">
                   <CheckCircleIcon weight="fill" className="w-5 h-5" />
                 </div>
-                <h3 className="text-base font-medium mb-2 group-hover:text-primary transition-colors">Training Programs</h3>
+                <h3 className="text-base font-medium mb-2 group-hover:text-primary transition-colors">Program Pelatihan</h3>
                 <p className="text-muted-foreground text-xs leading-relaxed">
-                  Evaluate learning outcomes and measure knowledge retention across your organization.
+                  Evaluasi hasil belajar dan ukur retensi pengetahuan di seluruh organisasi Anda.
                 </p>
               </Link>
             </motion.div>
@@ -356,7 +356,7 @@ export function HomePage() {
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.4 }}
             >
-              Frequently asked questions
+              Pertanyaan yang Sering Diajukan
             </motion.h2>
 
             <motion.div
@@ -369,10 +369,10 @@ export function HomePage() {
                 <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
                   <AccordionItem value="item-1" className="rounded-xl border  bg-card px-5">
                     <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
-                      How does automatic grading work?
+                      Bagaimana cara kerja penilaian otomatis?
                     </AccordionTrigger>
                     <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
-                      Multiple choice and true/false questions are graded instantly. For essay questions, you can set up AI-assisted grading or manually review submissions.
+                      Soal pilihan ganda dan benar/salah dinilai secara instan. Untuk soal esai, Anda dapat mengatur penilaian berbasis AI atau meninjau secara manual.
                     </AccordionContent>
                   </AccordionItem>
                 </motion.div>
@@ -380,10 +380,10 @@ export function HomePage() {
                 <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
                   <AccordionItem value="item-2" className="rounded-xl border  bg-card px-5">
                     <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
-                      Can I review and regrade submissions?
+                      Bisakah saya meninjau dan menilai ulang jawaban?
                     </AccordionTrigger>
                     <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
-                      Yes. You can review any participant's answers, edit grades, add feedback, and regrade submissions at any time.
+                      Ya. Anda bisa meninjau jawaban peserta mana saja, mengubah nilai, menambahkan umpan balik, dan menilai ulang kapan saja.
                     </AccordionContent>
                   </AccordionItem>
                 </motion.div>
@@ -391,10 +391,10 @@ export function HomePage() {
                 <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
                   <AccordionItem value="item-3" className="rounded-xl border  bg-card px-5">
                     <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
-                      Can I integrate with my LMS?
+                      Bisakah saya mengintegrasikan dengan LMS?
                     </AccordionTrigger>
                     <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
-                      We're working on LMS integrations. During beta, you can export results as CSV or PDF for easy import.
+                      Kami sedang mengerjakan integrasi LMS. Saat ini, Anda bisa mengekspor hasil sebagai CSV atau PDF untuk impor yang mudah.
                     </AccordionContent>
                   </AccordionItem>
                 </motion.div>
@@ -402,10 +402,10 @@ export function HomePage() {
                 <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
                   <AccordionItem value="item-4" className="rounded-xl border  bg-card px-5">
                     <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
-                      Is my data secure?
+                      Apakah data saya aman?
                     </AccordionTrigger>
                     <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
-                      Yes. All data is encrypted in transit and at rest. We follow industry-standard security practices.
+                      Ya. Semua data dienkripsi saat transit dan saat disimpan. Kami mengikuti praktik keamanan standar industri.
                     </AccordionContent>
                   </AccordionItem>
                 </motion.div>
@@ -413,10 +413,10 @@ export function HomePage() {
                 <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
                   <AccordionItem value="item-5" className="rounded-xl border  bg-card px-5">
                     <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
-                      What happens after the beta?
+                      Apa yang terjadi setelah masa beta?
                     </AccordionTrigger>
                     <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
-                      Beta users will receive early access pricing. We'll notify you well in advance before any pricing changes.
+                      Pengguna beta akan mendapatkan harga akses awal. Kami akan memberitahu Anda jauh sebelum ada perubahan harga.
                     </AccordionContent>
                   </AccordionItem>
                 </motion.div>
@@ -424,10 +424,10 @@ export function HomePage() {
                 <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
                   <AccordionItem value="item-6" className="rounded-xl border  bg-card px-5">
                     <AccordionTrigger className="text-sm font-medium hover:no-underline py-3">
-                      How many tests can I create?
+                      Berapa banyak ujian yang bisa saya buat?
                     </AccordionTrigger>
                     <AccordionContent className="text-muted-foreground text-xs leading-relaxed pb-3">
-                      During beta, there are no limits on tests, questions, or participants.
+                      Selama masa beta, tidak ada batasan jumlah ujian, soal, maupun peserta.
                     </AccordionContent>
                   </AccordionItem>
                 </motion.div>
@@ -452,28 +452,28 @@ export function HomePage() {
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary/20 via-primary to-primary/20" />
 
             <h2 className="text-2xl md:text-3xl font-medium tracking-tight mb-4">
-              Ready to get started?
+              Siap untuk memulai?
             </h2>
             <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
-              Experience the power of real-time assessments with Evaly.
+              Rasakan kekuatan penilaian real-time bersama Evaly.
             </p>
 
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link to="/app">
                 <Button className="rounded-full">
-                  Start for Free
+                  Mulai Gratis
                   <ArrowRightIcon />
                 </Button>
               </Link>
               <Link to="/contact">
                 <Button variant="outline" className="rounded-full">
-                  Contact Sales
+                  Hubungi Penjualan
                 </Button>
               </Link>
             </div>
 
             <div className="mt-6 text-xs text-muted-foreground">
-              No credit card required • Free plan available
+              Tanpa kartu kredit • Paket gratis tersedia
             </div>
           </motion.div>
         </div>

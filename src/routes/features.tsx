@@ -36,12 +36,12 @@ export const Route = createFileRoute("/features")({
   head: () => ({
     meta: [
       {
-        title: "Features - Evaly Testing Platform",
+        title: "Fitur - Platform Ujian Evaly",
       },
       {
         name: "description",
         content:
-          "Real-time test monitoring, instant results, live proctoring, and AI-powered question generation. Everything you need for modern assessments.",
+          "Pemantauan ujian real-time, hasil instan, pengawasan langsung, dan pembuatan soal berbasis AI. Semua yang Anda butuhkan untuk penilaian modern.",
       },
     ],
   }),
@@ -55,72 +55,72 @@ const realtimeFeatures: {
   benefits: string[];
   demoComponent?: "monitoring" | "results" | "questionGrid" | "antiCheating" | "activityLog";
 }[] = [
-  {
-    icon: BroadcastIcon,
-    title: "Live Monitoring Dashboard",
-    description:
-      "Watch participants take your test in real-time. See who's online, their progress, time remaining, and activity status as it happens.",
-    benefits: [
-      "See all active participants instantly",
-      "Track progress section by section",
-      "Monitor time elapsed per person",
-      "Filter by status: In Progress / Completed",
-    ],
-    demoComponent: "monitoring",
-  },
-  {
-    icon: PulseIcon,
-    title: "Instant Auto-Grading",
-    description:
-      "Results appear the moment someone submits. No waiting, no manual grading delays. Watch scores populate your dashboard live.",
-    benefits: [
-      "Automatic score calculation",
-      "Live leaderboard with rankings",
-      "Real-time analytics refresh",
-      "Export results to CSV anytime",
-    ],
-    demoComponent: "results",
-  },
-  {
-    icon: GridNineIcon,
-    title: "Question Progress Grid",
-    description:
-      "A GitHub-style contribution grid showing each participant's answers. See correct, wrong, and unanswered questions at a glance.",
-    benefits: [
-      "Color-coded answer status",
-      "Sort by performance or progress",
-      "Multi-section support",
-      "Identify struggling participants",
-    ],
-    demoComponent: "questionGrid",
-  },
-  {
-    icon: ListBulletsIcon,
-    title: "Real-time Activity Log",
-    description:
-      "Track every action as it happens. See when participants join, complete sections, submit tests, and monitor organizer actions like pausing or extending time.",
-    benefits: [
-      "Live event tracking",
-      "Search by participant name",
-      "Filter by event type",
-      "Track organizer actions",
-    ],
-    demoComponent: "activityLog",
-  },
-  {
-    icon: ShieldCheckIcon,
-    title: "Anti-Cheating Measures",
-    description:
-      "Keep your tests secure with randomization, time limits, and access controls. Multiple layers of protection built-in.",
-    benefits: [
-      "Randomize questions & answers",
-      "Section time limits",
-      "Password protection",
-      "Navigation warning on exit",
-    ],
-    demoComponent: "antiCheating",
-  },
-];
+    {
+      icon: BroadcastIcon,
+      title: "Dasbor Pemantauan Langsung",
+      description:
+        "Pantau peserta yang mengikuti ujian secara real-time. Lihat siapa yang online, progres mereka, waktu tersisa, dan status aktivitas saat terjadi.",
+      benefits: [
+        "Lihat semua peserta aktif seketika",
+        "Lacak progres per bagian",
+        "Pantau waktu yang telah berlalu per orang",
+        "Filter berdasarkan status: Sedang Berlangsung / Selesai",
+      ],
+      demoComponent: "monitoring",
+    },
+    {
+      icon: PulseIcon,
+      title: "Penilaian Otomatis Instan",
+      description:
+        "Hasil muncul begitu seseorang menyerahkan ujian. Tanpa menunggu, tanpa penundaan penilaian manual. Skor langsung terisi di dasbor Anda.",
+      benefits: [
+        "Penghitungan skor otomatis",
+        "Papan peringkat langsung",
+        "Analitik real-time yang selalu diperbarui",
+        "Ekspor hasil ke CSV kapan saja",
+      ],
+      demoComponent: "results",
+    },
+    {
+      icon: GridNineIcon,
+      title: "Grid Progres Soal",
+      description:
+        "Grid bergaya GitHub yang menunjukkan jawaban setiap peserta. Lihat soal yang benar, salah, dan belum dijawab secara sekilas.",
+      benefits: [
+        "Status jawaban berkode warna",
+        "Urutkan berdasarkan performa atau progres",
+        "Dukungan multi-bagian",
+        "Identifikasi peserta yang kesulitan",
+      ],
+      demoComponent: "questionGrid",
+    },
+    {
+      icon: ListBulletsIcon,
+      title: "Log Aktivitas Real-time",
+      description:
+        "Lacak setiap tindakan saat terjadi. Lihat kapan peserta bergabung, menyelesaikan bagian, menyerahkan ujian, dan pantau tindakan penyelenggara seperti menjeda atau memperpanjang waktu.",
+      benefits: [
+        "Pelacakan kejadian langsung",
+        "Cari berdasarkan nama peserta",
+        "Filter berdasarkan jenis kejadian",
+        "Lacak tindakan penyelenggara",
+      ],
+      demoComponent: "activityLog",
+    },
+    {
+      icon: ShieldCheckIcon,
+      title: "Langkah Anti-Kecurangan",
+      description:
+        "Jaga keamanan ujian Anda dengan pengacakan, batas waktu, dan kontrol akses. Beberapa lapisan perlindungan sudah terpasang.",
+      benefits: [
+        "Acak soal & jawaban",
+        "Batas waktu per bagian",
+        "Perlindungan kata sandi",
+        "Peringatan navigasi saat keluar",
+      ],
+      demoComponent: "antiCheating",
+    },
+  ];
 
 const mainFeatures: {
   icon: React.ComponentType<{ className?: string }>;
@@ -129,90 +129,90 @@ const mainFeatures: {
   benefits: string[];
   demoComponent?: "ai" | "translation" | "analytics" | "team" | "scheduling";
 }[] = [
-  {
-    icon: LightningIcon,
-    title: "AI Question Generation",
-    description:
-      "Generate high-quality questions instantly with AI. Create multiple choice, true/false, short answer, and essay questions in seconds.",
-    benefits: [
-      "Generate questions from any topic",
-      "Create question variations automatically",
-      "Refine and improve existing questions",
-      "Support for multiple question types",
-    ],
-    demoComponent: "ai",
-  },
-  {
-    icon: TranslateIcon,
-    title: "Multi-language Support",
-    description:
-      "Translate your tests to any language with AI-powered translation. Reach global audiences without manual translation work.",
-    benefits: [
-      "Translate entire tests with one click",
-      "Support for 50+ languages",
-      "Preserve formatting and structure",
-      "Edit translations as needed",
-    ],
-    demoComponent: "translation",
-  },
-  {
-    icon: UsersIcon,
-    title: "Team Collaboration",
-    description:
-      "Work together with your team. Share question banks, collaborate on tests, and manage permissions across your organization.",
-    benefits: [
-      "Invite team members",
-      "Role-based permissions",
-      "Shared question libraries",
-      "Activity logging",
-    ],
-    demoComponent: "team",
-  },
-  {
-    icon: ClockIcon,
-    title: "Flexible Scheduling",
-    description:
-      "Schedule tests in advance with automatic activation and deactivation. Set availability windows for participants.",
-    benefits: [
-      "Schedule start and end times",
-      "Auto-publish results",
-      "Time zone support",
-      "Recurring test schedules",
-    ],
-    demoComponent: "scheduling",
-  },
-];
+    {
+      icon: LightningIcon,
+      title: "Pembuatan Soal dengan AI",
+      description:
+        "Buat soal berkualitas tinggi secara instan dengan AI. Buat soal pilihan ganda, benar/salah, jawaban singkat, dan esai dalam hitungan detik.",
+      benefits: [
+        "Buat soal dari topik apa pun",
+        "Buat variasi soal secara otomatis",
+        "Perbaiki dan tingkatkan soal yang ada",
+        "Dukungan berbagai jenis soal",
+      ],
+      demoComponent: "ai",
+    },
+    {
+      icon: TranslateIcon,
+      title: "Dukungan Multi-Bahasa",
+      description:
+        "Terjemahkan ujian Anda ke bahasa apa pun dengan terjemahan berbasis AI. Jangkau audiens global tanpa kerja terjemahan manual.",
+      benefits: [
+        "Terjemahkan seluruh ujian dengan satu klik",
+        "Dukungan 50+ bahasa",
+        "Pertahankan format dan struktur",
+        "Edit terjemahan sesuai kebutuhan",
+      ],
+      demoComponent: "translation",
+    },
+    {
+      icon: UsersIcon,
+      title: "Kolaborasi Tim",
+      description:
+        "Bekerja bersama tim Anda. Bagikan bank soal, kolaborasikan ujian, dan kelola izin di seluruh organisasi.",
+      benefits: [
+        "Undang anggota tim",
+        "Izin berbasis peran",
+        "Perpustakaan soal bersama",
+        "Log aktivitas",
+      ],
+      demoComponent: "team",
+    },
+    {
+      icon: ClockIcon,
+      title: "Penjadwalan Fleksibel",
+      description:
+        "Jadwalkan ujian lebih awal dengan aktivasi dan nonaktivasi otomatis. Tetapkan jendela ketersediaan untuk peserta.",
+      benefits: [
+        "Jadwalkan waktu mulai dan selesai",
+        "Publikasikan hasil secara otomatis",
+        "Dukungan zona waktu",
+        "Jadwal ujian berulang",
+      ],
+      demoComponent: "scheduling",
+    },
+  ];
 
 const additionalFeatures = [
   {
     icon: PaletteIcon,
-    title: "Custom Branding",
-    description: "Add your logo and customize colors to match your brand identity.",
+    title: "Branding Kustom",
+    description: "Tambahkan logo dan sesuaikan warna agar sesuai dengan identitas merek Anda.",
   },
   {
     icon: ChartLineUpIcon,
-    title: "Detailed Reports",
-    description: "Generate comprehensive reports with participant scores and analytics.",
+    title: "Laporan Terperinci",
+    description: "Buat laporan komprehensif dengan skor dan analitik peserta.",
   },
   {
     icon: ShuffleIcon,
-    title: "Question Banks",
-    description: "Build reusable question libraries and randomize selections.",
+    title: "Bank Soal",
+    description: "Bangun perpustakaan soal yang dapat digunakan kembali dan acak pilihannya.",
   },
   {
     icon: DownloadIcon,
-    title: "Export Options",
-    description: "Export results to CSV, PDF, or integrate with your tools via API.",
+    title: "Opsi Ekspor",
+    description: "Ekspor hasil ke CSV, PDF, atau integrasikan dengan alat Anda melalui API.",
   },
   {
     icon: GlobeIcon,
-    title: "Shareable Links",
-    description: "Generate unique test links for easy distribution to participants.",
+    title: "Tautan Berbagi",
+    description: "Buat tautan ujian unik untuk distribusi mudah ke peserta.",
   },
   {
     icon: LockIcon,
-    title: "Access Controls",
-    description: "Password protection, email verification, and participant limits.",
+    title: "Kontrol Akses",
+    description: "Perlindungan kata sandi, verifikasi email, dan batas jumlah peserta.",
   },
 ];
 
@@ -293,30 +293,30 @@ function FeaturesPage() {
       <Section className="pt-24 md:pt-16 pb-8">
         <div className="max-w-3xl">
           <div className="inline-block border px-3 py-1 text-xs text-muted-foreground mb-4 md:mb-6">
-            FEATURES
+            FITUR
           </div>
 
           <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight mb-4 md:mb-6">
-            Everything you need to
+            Semua yang Anda butuhkan untuk
             <br />
-            <span className="text-muted-foreground">create better assessments</span>
+            <span className="text-muted-foreground">membuat penilaian yang lebih baik</span>
           </h1>
 
           <p className="text-base md:text-lg text-muted-foreground mb-6 md:mb-8 max-w-2xl">
-            Real-time monitoring, instant results, AI-powered questions, and
-            all the tools you need to assess with confidence.
+            Pemantauan real-time, hasil instan, soal bertenaga AI, dan
+            semua alat yang Anda butuhkan untuk menilai dengan percaya diri.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4">
             <Link to="/app">
               <Button size="lg">
-                Start for Free
+                Mulai Gratis
                 <ArrowRightIcon className="ml-2 h-4 w-4" />
               </Button>
             </Link>
             <Link to="/pricing">
               <Button variant="outline" size="lg">
-                View Pricing
+                Lihat Harga
               </Button>
             </Link>
           </div>
@@ -326,8 +326,8 @@ function FeaturesPage() {
       {/* Real-time Features - Hero Section */}
       <Section bordered>
         <SectionHeader
-          title="Built for live monitoring"
-          description="No more refreshing. No more waiting. Everything updates instantly."
+          title="Dibangun untuk pemantauan langsung"
+          description="Tidak perlu refresh lagi. Tidak perlu menunggu lagi. Semua diperbarui secara instan."
         />
 
         <div className="space-y-6">
@@ -340,8 +340,8 @@ function FeaturesPage() {
       {/* Main Features */}
       <Section bordered>
         <SectionHeader
-          title="Core Features"
-          description="The essential tools that power your assessments"
+          title="Fitur Utama"
+          description="Alat-alat penting yang mendukung penilaian Anda"
         />
 
         <div className="space-y-16">
@@ -401,8 +401,8 @@ function FeaturesPage() {
       {/* Additional Features Grid */}
       <Section bordered variant="muted">
         <SectionHeader
-          title="And much more..."
-          description="Additional features to enhance your testing experience"
+          title="Dan masih banyak lagi..."
+          description="Fitur tambahan untuk meningkatkan pengalaman pengujian Anda"
           align="center"
         />
 
@@ -430,21 +430,21 @@ function FeaturesPage() {
 
           <div className="relative text-center max-w-2xl mx-auto">
             <h2 className="text-2xl md:text-3xl font-bold mb-4">
-              Ready to get started?
+              Siap untuk memulai?
             </h2>
             <p className="opacity-90 mb-8">
-              Create your first test in minutes. No credit card required.
+              Buat ujian pertama Anda dalam hitungan menit. Tanpa kartu kredit.
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <Link to="/app">
                 <Button size="lg" variant={"outline-solid"}>
-                  Start for Free
+                  Mulai Gratis
                   <ArrowRightIcon className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
               <Link to="/solutions">
                 <Button variant="secondary" size="lg" >
-                  Explore Solutions
+                  Jelajahi Solusi
                 </Button>
               </Link>
             </div>

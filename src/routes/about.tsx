@@ -29,8 +29,8 @@ import { getSeoMeta } from "@/lib/seo";
 export const Route = createFileRoute("/about")({
   component: AboutPage,
   head: () => getSeoMeta({
-    title: "About - Evaly Testing Platform",
-    description: "Learn about Evaly - our mission to make online assessments accessible, powerful, and easy to use.",
+    title: "Tentang Kami - Platform Ujian Evaly",
+    description: "Pelajari tentang Evaly - misi kami untuk membuat penilaian online yang mudah diakses, andal, dan mudah digunakan.",
     path: "/about",
   }),
 });
@@ -38,39 +38,39 @@ export const Route = createFileRoute("/about")({
 const values = [
   {
     icon: HeartIcon,
-    title: "User First",
+    title: "Pengguna di Atas Segalanya",
     description:
-      "Every feature we build starts with understanding the needs of educators, trainers, and learners.",
+      "Setiap fitur yang kami bangun dimulai dari memahami kebutuhan pendidik, pelatih, dan peserta didik.",
   },
   {
     icon: LightbulbIcon,
-    title: "Simplicity",
+    title: "Kesederhanaan",
     description:
-      "Powerful doesn't mean complicated. We believe great software should be intuitive and easy to use.",
+      "Canggih bukan berarti rumit. Kami percaya perangkat lunak yang baik haruslah intuitif dan mudah digunakan.",
   },
   {
     icon: ShieldCheckIcon,
-    title: "Privacy & Security",
+    title: "Privasi & Keamanan",
     description:
-      "Your data belongs to you. We're committed to protecting your privacy and keeping your data secure.",
+      "Data Anda milik Anda. Kami berkomitmen melindungi privasi dan menjaga keamanan data Anda.",
   },
   {
     icon: UsersIcon,
-    title: "Customer Success",
+    title: "Kesuksesan Pelanggan",
     description:
-      "Your success is our success. We're dedicated to helping you achieve your assessment goals.",
+      "Kesuksesan Anda adalah kesuksesan kami. Kami berdedikasi membantu Anda mencapai tujuan penilaian.",
   },
   {
     icon: RocketIcon,
-    title: "Continuous Improvement",
+    title: "Peningkatan Berkelanjutan",
     description:
-      "We're always learning and improving. Feedback from our customers drives our roadmap.",
+      "Kami selalu belajar dan berkembang. Masukan dari pelanggan kami mendorong peta jalan kami.",
   },
   {
     icon: HandshakeIcon,
-    title: "Accessibility",
+    title: "Aksesibilitas",
     description:
-      "Quality education tools should be accessible to everyone, regardless of budget or location.",
+      "Alat pendidikan berkualitas seharusnya dapat diakses semua orang, terlepas dari anggaran atau lokasi.",
   },
 ];
 
@@ -91,7 +91,7 @@ function AboutPage() {
               transition={{ duration: 0.4 }}
               className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-medium mb-4"
             >
-              About Us
+              Tentang Kami
             </motion.div>
 
             <motion.h1
@@ -99,8 +99,8 @@ function AboutPage() {
               transition={{ duration: 0.4 }}
               className="text-2xl sm:text-3xl md:text-4xl font-medium tracking-tight mb-4"
             >
-              Making assessments <br />
-              <span className="text-primary">accessible to everyone</span>
+              Membuat penilaian <br />
+              <span className="text-primary">yang dapat diakses semua orang</span>
             </motion.h1>
 
             <motion.p
@@ -108,9 +108,9 @@ function AboutPage() {
               transition={{ duration: 0.4 }}
               className="text-sm text-muted-foreground leading-relaxed"
             >
-              Evaly is a modern testing platform built to help educators,
-              businesses, and organizations create, deliver, and analyze
-              assessments with ease.
+              Evaly adalah platform pengujian modern yang dibangun untuk membantu pendidik,
+              bisnis, dan organisasi membuat, menyampaikan, dan menganalisis
+              penilaian dengan mudah.
             </motion.p>
           </motion.div>
         </div>
@@ -127,24 +127,23 @@ function AboutPage() {
             variants={staggerContainer}
           >
             <motion.div variants={fadeInUp} transition={{ duration: 0.4 }}>
-              <h2 className="text-lg font-medium mb-4">Our Mission</h2>
+              <h2 className="text-lg font-medium mb-4">Misi Kami</h2>
               <div className="space-y-3 text-sm text-muted-foreground leading-relaxed">
                 <p>
-                  We believe that quality assessment tools shouldn't be locked behind
-                  expensive enterprise software or require a team of IT specialists
-                  to set up. Our mission is to democratize online testing by building
-                  powerful, user-friendly tools that are accessible to everyone.
+                  Kami percaya bahwa alat penilaian berkualitas tidak seharusnya terkunci di balik
+                  perangkat lunak enterprise yang mahal atau memerlukan tim IT untuk
+                  menyiapkannya. Misi kami adalah mendemokratisasi pengujian online dengan membangun
+                  alat yang canggih namun ramah pengguna, yang dapat diakses oleh semua orang.
                 </p>
                 <p>
-                  Whether you're a teacher creating a quiz for your students, an HR
-                  manager screening candidates, or a training center certifying
-                  professionals - you deserve tools that are powerful yet simple to
-                  use.
+                  Baik Anda seorang guru yang membuat kuis untuk siswa, manajer HR yang
+                  menyaring kandidat, atau pusat pelatihan yang mensertifikasi
+                  profesional - Anda berhak mendapatkan alat yang canggih namun sederhana untuk digunakan.
                 </p>
                 <p>
-                  That's why we're building Evaly with a focus on simplicity,
-                  reliability, and affordability. No complex setup, no hidden fees,
-                  just great software that helps you create better assessments.
+                  Itulah mengapa kami membangun Evaly dengan fokus pada kesederhanaan,
+                  keandalan, dan keterjangkauan. Tanpa pengaturan yang rumit, tanpa biaya tersembunyi,
+                  hanya perangkat lunak hebat yang membantu Anda membuat penilaian lebih baik.
                 </p>
               </div>
             </motion.div>
@@ -169,8 +168,8 @@ function AboutPage() {
             variants={staggerContainer}
           >
             <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="text-center mb-10">
-              <h2 className="text-lg font-medium mb-2">Our Values</h2>
-              <p className="text-sm text-muted-foreground">The principles that guide everything we do</p>
+              <h2 className="text-lg font-medium mb-2">Nilai-Nilai Kami</h2>
+              <p className="text-sm text-muted-foreground">Prinsip yang memandu semua yang kami lakukan</p>
             </motion.div>
 
             <motion.div
@@ -205,30 +204,29 @@ function AboutPage() {
             variants={staggerContainer}
           >
             <motion.h2 variants={fadeInUp} transition={{ duration: 0.4 }} className="text-lg font-medium mb-4">
-              Why Evaly?
+              Mengapa Evaly?
             </motion.h2>
             <motion.p variants={fadeInUp} transition={{ duration: 0.4 }} className="text-sm text-muted-foreground mb-4 leading-relaxed">
-              We built Evaly because we experienced the frustration of existing
-              tools firsthand. Overly complex interfaces, expensive pricing, and
-              poor user experience were the norm. We knew there had to be a better
-              way.
+              Kami membangun Evaly karena kami merasakan sendiri frustrasi menggunakan
+              alat yang ada. Antarmuka yang terlalu kompleks, harga yang mahal, dan
+              pengalaman pengguna yang buruk sudah menjadi hal yang biasa. Kami tahu harus ada cara yang lebih baik.
             </motion.p>
             <motion.p variants={fadeInUp} transition={{ duration: 0.4 }} className="text-sm text-muted-foreground mb-8 leading-relaxed">
-              Today, Evaly powers assessments for educators, businesses, and
-              organizations around the world. We're proud to help our customers
-              save time, gain insights, and make better decisions through better
-              assessments.
+              Hari ini, Evaly mendukung penilaian untuk pendidik, bisnis, dan
+              organisasi di seluruh dunia. Kami bangga membantu pelanggan kami
+              menghemat waktu, mendapatkan wawasan, dan membuat keputusan yang lebih baik melalui
+              penilaian yang lebih baik.
             </motion.p>
             <motion.div variants={fadeInUp} transition={{ duration: 0.4 }} className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link to="/pricing">
                 <Button className="rounded-full">
-                  View Pricing
+                  Lihat Harga
                   <ArrowRightIcon />
                 </Button>
               </Link>
               <Link to="/contact">
                 <Button variant="outline" className="rounded-full">
-                  Contact Us
+                  Hubungi Kami
                 </Button>
               </Link>
             </motion.div>
@@ -249,15 +247,15 @@ function AboutPage() {
             <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary/20 via-primary to-primary/20" />
 
             <h2 className="text-2xl md:text-3xl font-medium tracking-tight mb-4">
-              Get in Touch
+              Hubungi Kami
             </h2>
             <p className="text-sm text-muted-foreground mb-6 max-w-md mx-auto">
-              Have questions, feedback, or partnership inquiries? We'd love to hear from you.
+              Punya pertanyaan, masukan, atau kemitraan? Kami senang mendengar dari Anda.
             </p>
 
             <Link to="/contact">
               <Button className="rounded-full">
-                Contact Us
+                Kontak
                 <ArrowRightIcon />
               </Button>
             </Link>

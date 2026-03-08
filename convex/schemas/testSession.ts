@@ -8,6 +8,7 @@ export const testSession = defineTable({
   finishedAt: v.optional(v.number()),
   deletedAt: v.optional(v.number()),
   testPassword: v.optional(v.string()),
+  violationCount: v.optional(v.number()), // Number of times exited fullscreen/tab
   lastAccessAt: v.number(),
 })
   .index("by_test_id", ["testId"])
